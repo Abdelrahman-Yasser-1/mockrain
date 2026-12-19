@@ -18,4 +18,4 @@
 ## Dependencies
 
 Pins are exact. A dependency change needs a reason in the pull request, and the `yarn.lock` that CI makes (the
-`yarn-lock` artifact of the "Lockfile is current" job) when you can't run `yarn install` yourself.
+`yarn-lock` artifact or the log of the "Lockfile is current" job) when you can't run `yarn install` yourself.

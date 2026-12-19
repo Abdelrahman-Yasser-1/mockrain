@@ -27,15 +27,23 @@ jobs:
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
       - uses: actions/upload-artifact@v7
+        # The account's artifact storage can be full; the log below carries the lockfile too.
+        continue-on-error: true
         with:
           name: yarn-lock
           path: yarn.lock
           if-no-files-found: error
+      - name: Print the lockfile (gzip, base64) for when the artifact can't be stored
+        run: |
+          echo "sha256 $(sha256sum yarn.lock | cut -d' ' -f1)"
+          echo "----- BEGIN YARN LOCK -----"
+          gzip -9 -n -c yarn.lock | base64 -w 76
+          echo "----- END YARN LOCK -----"
       - name: Fail when yarn.lock is missing or out of date
         run: |
           git add -N yarn.lock
           git diff --exit-code -- yarn.lock || {
-            echo "::error::yarn.lock is missing or out of date. Commit the yarn.lock from the yarn-lock artifact."
+            echo "::error::yarn.lock is missing or out of date. Commit the yarn.lock from the yarn-lock artifact or this job's log."
             exit 1
           }
 
