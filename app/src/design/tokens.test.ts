@@ -7,7 +7,7 @@ import { type DesignTokens, darkTokens, lightTokens } from './tokens';
 
 const css = readFileSync('src/design/tokens.css', 'utf8');
 const design = JSON.parse(
-  readFileSync('../../../specs/ws17-backend-app-v2/designs/5-night-yard-tokens.json', 'utf8'),
+  readFileSync('../docs/specs/backend-app-v2/designs/5-night-yard-tokens.json', 'utf8'),
 ) as { color: { dark: Record<string, string>; light: Record<string, string> } };
 
 function declarations(block: string): Record<string, string> {

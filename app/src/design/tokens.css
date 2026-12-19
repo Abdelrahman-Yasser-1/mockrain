@@ -1,4 +1,4 @@
-/* Night Yard values from specs/ws17-backend-app-v2/designs/5-night-yard-tokens.json (amendment 64).
+/* Night Yard values from docs/specs/backend-app-v2/designs/5-night-yard-tokens.json (amendment 64).
    Dark is the default. data-tone="light" switches to the light mapping. */
 :root {
   color-scheme: dark;

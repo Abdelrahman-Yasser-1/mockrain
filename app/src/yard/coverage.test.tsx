@@ -11,7 +11,7 @@ import { DEFERRED, OLD_FEATURES, OLD_SETTINGS_SECTIONS, OLD_TAB_FILES, OLD_TABS,
 import { initialSignalState, saveSignalState, signalReducer, type Place } from './signalStore';
 import { Window } from './Window';
 
-const DESIGNS = '../../../specs/ws17-backend-app-v2';
+const DESIGNS = '../docs/specs/backend-app-v2';
 const screenIds = new Set((JSON.parse(readFileSync(`${DESIGNS}/designs/screen-ids-night-yard.json`, 'utf8')) as { screens: { id: string }[] }).screens.map((item) => item.id));
 const spec = readFileSync(`${DESIGNS}/spec.md`, 'utf8');
 /** Glob keys are relative to this folder; the map names files from `src/`. */

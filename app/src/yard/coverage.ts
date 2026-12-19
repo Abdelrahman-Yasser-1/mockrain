@@ -1,6 +1,6 @@
 /**
  * Coverage of the old backend view (T17.D5): every tab that `shell/BackendView` mounted and every section of the old
- * Settings tab, with the Night Yard screen ID (`specs/ws17-backend-app-v2/designs/screen-ids-night-yard.md`) and the
+ * Settings tab, with the Night Yard screen ID (`docs/specs/backend-app-v2/designs/screen-ids-night-yard.md`) and the
  * component that now hosts it. `coverage.test.tsx` opens the window and finds each home, so a feature that loses its
  * home fails the test. `shell/BackendView` and most of `tabs/` are deleted now; each `source` stays as the record of
  * where the feature lived, and the few `tabs/` files still in the tree are the ones Night Yard screens still use.
