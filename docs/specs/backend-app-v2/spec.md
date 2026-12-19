@@ -677,12 +677,19 @@ home; this phase changes how screens look and are laid out, not what the engine 
     the indigo accent and a new `warn` token carries the amber for warnings, unsaved dots, starting states, the
     simulation bar, one-time values and PATCH. `tokens.test.ts` checks every colour against the file and AA contrast,
     and the design baselines were taken again.
-- [ ] **T17.S2** Shell: the light sidebar with the Mockrain mark and wordmark, the backend card (name, running dot,
+- [x] **T17.S2** Shell: the light sidebar with the Mockrain mark and wordmark, the backend card (name, running dot,
   port, switch), Workspace, a Develop group (Routes, Requests, Traffic, Data and content, Simulate), then Agents,
   Share and Settings, and Quick guide in the footer. The top bar holds the sidebar toggle, the backend crumb, the page
-  title, Quick open (⌘K), the theme switch and Connect. The sidebar resizes from 207 to 320 px, hides with ⌘B, and is a
-  drawer below 1020 px. The type scale (13 to 14 px body, 29 px page titles), 8 px control radius and 12 to 13 px
-  panel radius come with the shell.
+  title, Quick open (⌘K), the theme switch and Connect.
+  - Done as: `yard/Rail.tsx` is the Studio 2 sidebar, 236 px, full height on the left, with the mark, a card for the
+    backend in use (state, name, port; on the Workspace the backend and running counts), the places in the design's
+    order and Quick guide at its foot; below 1020 px it keeps only the icons, named by their titles. Simulate opens the
+    Simulate section of Settings until S5. Mocks is called Routes and Content is called Data and content everywhere,
+    the guide included. The top bar is 62 px with Quick open and a light and dark switch. The backend switch stays in
+    the top bar's crumb. ⌘1 to ⌘8 are unchanged.
+- [ ] **T17.S2b** Shell polish: the sidebar resizes from 207 to 320 px and hides with a shortcut (⌘B on macOS; Ctrl+B
+  already toggles the Backends list on Windows and Linux), the type scale (13 to 14 px body, 29 px page titles), 8 px
+  control radius and 12 to 13 px panel radius.
 - [ ] **T17.S3** Routes with saved responses: the routes table (Endpoint, Active response, Delay, Actions) with filter,
   method and status filters, and a count; a row opens below it with the route's saved responses on the left and the
   dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what the
