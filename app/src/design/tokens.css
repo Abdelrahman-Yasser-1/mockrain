@@ -1,32 +1,34 @@
-/* Night Yard values from docs/specs/backend-app-v2/designs/5-night-yard-tokens.json (amendment 64).
-   Dark is the default. data-tone="light" switches to the light mapping. */
+/* Studio 2 colours from docs/specs/backend-app-v2/designs/7-studio-2-tokens.json (T17.S1), on the
+   Night Yard token names (amendment 64). Dark is the default. data-tone="light" switches to light. */
 :root {
   color-scheme: dark;
-  --md-ink: #0d0c0b;
-  --md-panel: #131211;
-  --md-elev: #191716;
-  --md-elev2: #201d1b;
-  --md-input: #0f0e0d;
-  --md-line: rgba(255, 246, 235, 0.075);
-  --md-line2: rgba(255, 246, 235, 0.13);
-  --md-line3: rgba(255, 246, 235, 0.2);
-  --md-chalk: #efe9e0;
-  --md-dim: #a69e93;
-  /* Raised from the design's #6f6860 so faint text meets AA; borders keep it as control-border (UX-21). */
-  --md-faint: #8f877c;
-  --md-ghost: #4a443e;
-  --md-live: #ffb43c;
-  --md-machine: #93a9ff;
-  --md-healthy: #69d6a0;
-  --md-failed: #ff7361;
-  --md-mock: #c6a0ff;
-  --md-live-dim: rgba(255, 180, 60, 0.14);
-  --md-machine-dim: rgba(147, 169, 255, 0.14);
-  --md-healthy-dim: rgba(105, 214, 160, 0.13);
-  --md-failed-dim: rgba(255, 115, 97, 0.13);
-  --md-mock-dim: rgba(198, 160, 255, 0.12);
-  --md-on-live: #221703;
-  --md-control-border: #6f6860;
+  --md-ink: #10121d;
+  --md-panel: #171925;
+  --md-elev: #1e2130;
+  --md-elev2: #262a3b;
+  --md-input: #131521;
+  --md-line: rgba(242, 243, 255, 0.08);
+  --md-line2: rgba(242, 243, 255, 0.14);
+  --md-line3: rgba(242, 243, 255, 0.22);
+  --md-chalk: #f2f3ff;
+  --md-dim: #a5aec6;
+  /* Faint is text too, so it meets AA on every surface; borders use control-border (UX-21). */
+  --md-faint: #9aa3bb;
+  --md-ghost: #3d4258;
+  --md-live: #b2b4ff;
+  --md-machine: #80baff;
+  --md-healthy: #65dfba;
+  --md-failed: #ff90a3;
+  --md-mock: #d2a8ff;
+  --md-warn: #ffce76;
+  --md-live-dim: rgba(178, 180, 255, 0.14);
+  --md-machine-dim: rgba(128, 186, 255, 0.14);
+  --md-healthy-dim: rgba(101, 223, 186, 0.13);
+  --md-failed-dim: rgba(255, 144, 163, 0.13);
+  --md-mock-dim: rgba(210, 168, 255, 0.12);
+  --md-warn-dim: rgba(255, 206, 118, 0.13);
+  --md-on-live: #191e33;
+  --md-control-border: #6b7290;
   --md-ui: 'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif;
   --md-mono: 'JetBrains Mono', ui-monospace, monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
@@ -77,36 +79,38 @@
   --md-editorFont: 11.5px;
   --md-editorLine: 19px;
   --md-shadow-popover: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --md-shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06);
-  --md-focus: 0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45);
+  --md-shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 243, 255, 0.06);
+  --md-focus: 0 0 0 1px var(--md-ink), 0 0 0 3px rgba(178, 180, 255, 0.5);
 }
 
 :root[data-tone='light'] {
   color-scheme: light;
-  --md-ink: #faf7f2;
+  --md-ink: #f5f6fa;
   --md-panel: #ffffff;
-  --md-elev: #f2ede6;
-  --md-elev2: #e8e1d8;
+  --md-elev: #f8f9fc;
+  --md-elev2: #eceef5;
   --md-input: #ffffff;
-  --md-line: rgba(20, 18, 15, 0.09);
-  --md-line2: rgba(20, 18, 15, 0.16);
-  --md-line3: rgba(20, 18, 15, 0.26);
-  --md-chalk: #14120f;
-  --md-dim: #5c554c;
-  --md-faint: #67605a;
-  --md-ghost: #b8b0a5;
-  --md-live: #a05d00;
-  --md-machine: #3f51c4;
-  --md-healthy: #0f7a4a;
-  --md-failed: #b32d1c;
-  --md-mock: #6b3fbf;
-  --md-live-dim: rgba(160, 93, 0, 0.1);
-  --md-machine-dim: rgba(63, 81, 196, 0.1);
-  --md-healthy-dim: rgba(15, 122, 74, 0.1);
-  --md-failed-dim: rgba(179, 45, 28, 0.1);
-  --md-mock-dim: rgba(107, 63, 191, 0.1);
+  --md-line: rgba(25, 30, 51, 0.1);
+  --md-line2: rgba(25, 30, 51, 0.17);
+  --md-line3: rgba(25, 30, 51, 0.27);
+  --md-chalk: #191e33;
+  --md-dim: #606982;
+  --md-faint: #5f6880;
+  --md-ghost: #b7bdcd;
+  --md-live: #4944d4;
+  --md-machine: #205ac3;
+  --md-healthy: #087660;
+  --md-failed: #bd3653;
+  --md-mock: #7440c0;
+  --md-warn: #8f5d09;
+  --md-live-dim: rgba(73, 68, 212, 0.1);
+  --md-machine-dim: rgba(32, 90, 195, 0.1);
+  --md-healthy-dim: rgba(8, 118, 96, 0.1);
+  --md-failed-dim: rgba(189, 54, 83, 0.1);
+  --md-mock-dim: rgba(116, 64, 192, 0.1);
+  --md-warn-dim: rgba(143, 93, 9, 0.1);
   --md-on-live: #ffffff;
-  --md-control-border: #8a8279;
+  --md-control-border: #838aa0;
   --md-ui: 'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif;
   --md-mono: 'JetBrains Mono', ui-monospace, monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
@@ -156,9 +160,9 @@
   --md-titleBar: 46px;
   --md-editorFont: 11.5px;
   --md-editorLine: 19px;
-  --md-shadow-popover: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --md-shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06);
-  --md-focus: 0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45);
+  --md-shadow-popover: 0 1px 2px rgba(25, 30, 51, 0.06), 0 8px 24px rgba(25, 30, 51, 0.12);
+  --md-shadow-modal: 0 18px 48px rgba(25, 30, 51, 0.18), 0 0 0 1px rgba(25, 30, 51, 0.08);
+  --md-focus: 0 0 0 1px var(--md-panel), 0 0 0 3px rgba(73, 68, 212, 0.45);
 }
 
 /* Opt in on new motion elements; the current UI is unaffected. */

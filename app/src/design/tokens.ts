@@ -1,4 +1,4 @@
-/** Night Yard tokens (amendment 64). Keys omit the --md- CSS prefix; values use the same CSS syntax. */
+/** Studio 2 tokens (T17.S1), on the Night Yard names (amendment 64). Keys omit the --md- CSS prefix; values use the same CSS syntax. */
 export interface DesignTokens {
   readonly ink: string;
   readonly panel: string;
@@ -17,11 +17,13 @@ export interface DesignTokens {
   readonly healthy: string;
   readonly failed: string;
   readonly mock: string;
+  readonly warn: string;
   readonly 'live-dim': string;
   readonly 'machine-dim': string;
   readonly 'healthy-dim': string;
   readonly 'failed-dim': string;
   readonly 'mock-dim': string;
+  readonly 'warn-dim': string;
   readonly 'on-live': string;
   readonly 'control-border': string;
   readonly ui: string;
@@ -79,30 +81,32 @@ export interface DesignTokens {
 }
 
 export const darkTokens = {
-  ink: '#0d0c0b',
-  panel: '#131211',
-  elev: '#191716',
-  elev2: '#201d1b',
-  input: '#0f0e0d',
-  line: 'rgba(255, 246, 235, 0.075)',
-  line2: 'rgba(255, 246, 235, 0.13)',
-  line3: 'rgba(255, 246, 235, 0.2)',
-  chalk: '#efe9e0',
-  dim: '#a69e93',
-  faint: '#8f877c',
-  ghost: '#4a443e',
-  live: '#ffb43c',
-  machine: '#93a9ff',
-  healthy: '#69d6a0',
-  failed: '#ff7361',
-  mock: '#c6a0ff',
-  'live-dim': 'rgba(255, 180, 60, 0.14)',
-  'machine-dim': 'rgba(147, 169, 255, 0.14)',
-  'healthy-dim': 'rgba(105, 214, 160, 0.13)',
-  'failed-dim': 'rgba(255, 115, 97, 0.13)',
-  'mock-dim': 'rgba(198, 160, 255, 0.12)',
-  'on-live': '#221703',
-  'control-border': '#6f6860',
+  ink: '#10121d',
+  panel: '#171925',
+  elev: '#1e2130',
+  elev2: '#262a3b',
+  input: '#131521',
+  line: 'rgba(242, 243, 255, 0.08)',
+  line2: 'rgba(242, 243, 255, 0.14)',
+  line3: 'rgba(242, 243, 255, 0.22)',
+  chalk: '#f2f3ff',
+  dim: '#a5aec6',
+  faint: '#9aa3bb',
+  ghost: '#3d4258',
+  live: '#b2b4ff',
+  machine: '#80baff',
+  healthy: '#65dfba',
+  failed: '#ff90a3',
+  mock: '#d2a8ff',
+  warn: '#ffce76',
+  'live-dim': 'rgba(178, 180, 255, 0.14)',
+  'machine-dim': 'rgba(128, 186, 255, 0.14)',
+  'healthy-dim': 'rgba(101, 223, 186, 0.13)',
+  'failed-dim': 'rgba(255, 144, 163, 0.13)',
+  'mock-dim': 'rgba(210, 168, 255, 0.12)',
+  'warn-dim': 'rgba(255, 206, 118, 0.13)',
+  'on-live': '#191e33',
+  'control-border': '#6b7290',
   ui: "'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
   ar: "'Noto Sans Arabic', 'Inter', sans-serif",
@@ -153,35 +157,37 @@ export const darkTokens = {
   editorFont: '11.5px',
   editorLine: '19px',
   'shadow-popover': '0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35)',
-  'shadow-modal': '0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06)',
-  focus: '0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45)',
+  'shadow-modal': '0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 243, 255, 0.06)',
+  focus: '0 0 0 1px var(--md-ink), 0 0 0 3px rgba(178, 180, 255, 0.5)',
 } as const satisfies DesignTokens;
 
 export const lightTokens = {
-  ink: '#faf7f2',
+  ink: '#f5f6fa',
   panel: '#ffffff',
-  elev: '#f2ede6',
-  elev2: '#e8e1d8',
+  elev: '#f8f9fc',
+  elev2: '#eceef5',
   input: '#ffffff',
-  line: 'rgba(20, 18, 15, 0.09)',
-  line2: 'rgba(20, 18, 15, 0.16)',
-  line3: 'rgba(20, 18, 15, 0.26)',
-  chalk: '#14120f',
-  dim: '#5c554c',
-  faint: '#67605a',
-  ghost: '#b8b0a5',
-  live: '#a05d00',
-  machine: '#3f51c4',
-  healthy: '#0f7a4a',
-  failed: '#b32d1c',
-  mock: '#6b3fbf',
-  'live-dim': 'rgba(160, 93, 0, 0.1)',
-  'machine-dim': 'rgba(63, 81, 196, 0.1)',
-  'healthy-dim': 'rgba(15, 122, 74, 0.1)',
-  'failed-dim': 'rgba(179, 45, 28, 0.1)',
-  'mock-dim': 'rgba(107, 63, 191, 0.1)',
+  line: 'rgba(25, 30, 51, 0.1)',
+  line2: 'rgba(25, 30, 51, 0.17)',
+  line3: 'rgba(25, 30, 51, 0.27)',
+  chalk: '#191e33',
+  dim: '#606982',
+  faint: '#5f6880',
+  ghost: '#b7bdcd',
+  live: '#4944d4',
+  machine: '#205ac3',
+  healthy: '#087660',
+  failed: '#bd3653',
+  mock: '#7440c0',
+  warn: '#8f5d09',
+  'live-dim': 'rgba(73, 68, 212, 0.1)',
+  'machine-dim': 'rgba(32, 90, 195, 0.1)',
+  'healthy-dim': 'rgba(8, 118, 96, 0.1)',
+  'failed-dim': 'rgba(189, 54, 83, 0.1)',
+  'mock-dim': 'rgba(116, 64, 192, 0.1)',
+  'warn-dim': 'rgba(143, 93, 9, 0.1)',
   'on-live': '#ffffff',
-  'control-border': '#8a8279',
+  'control-border': '#838aa0',
   ui: "'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
   ar: "'Noto Sans Arabic', 'Inter', sans-serif",
@@ -231,7 +237,7 @@ export const lightTokens = {
   titleBar: '46px',
   editorFont: '11.5px',
   editorLine: '19px',
-  'shadow-popover': '0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35)',
-  'shadow-modal': '0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06)',
-  focus: '0 0 0 1px var(--md-ink), 0 0 0 3px rgba(255, 180, 60, 0.45)',
+  'shadow-popover': '0 1px 2px rgba(25, 30, 51, 0.06), 0 8px 24px rgba(25, 30, 51, 0.12)',
+  'shadow-modal': '0 18px 48px rgba(25, 30, 51, 0.18), 0 0 0 1px rgba(25, 30, 51, 0.08)',
+  focus: '0 0 0 1px var(--md-panel), 0 0 0 3px rgba(73, 68, 212, 0.45)',
 } as const satisfies DesignTokens;
