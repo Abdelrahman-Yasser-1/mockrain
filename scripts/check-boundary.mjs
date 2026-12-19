@@ -87,15 +87,6 @@ function violations(root, file, line) {
       if (outside(root, resolve(dirname(file), match[1]))) reasons.add('external package link');
     }
   }
-  // Docker resolves COPY/context against its build context, rather than the source file.
-  if (
-    /docker build .*\bapps\/local-backend\//.test(line) ||
-    /\byarn workspaces focus\b/.test(line) ||
-    /(?:^|\s)(?:WORKDIR \/repo|COPY \. \.|context: \.\.\/\.\.)/.test(line) ||
-    /(?:\/repo\/|\bcd apps\/local-backend\/|dockerfile: apps\/local-backend\/)/.test(line) ||
-    /[.]yarn\b|yarn[.]lock|[.]dockerignore/.test(line)
-  )
-    reasons.add('repository build context');
   return [...reasons];
 }
 

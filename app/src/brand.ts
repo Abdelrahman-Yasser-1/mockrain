@@ -39,15 +39,15 @@ export const BRAND = {
       "sqlite",
       "openapi"
     ],
-    "repositoryUrl": "git+https://github.com/Abdelrahman-Yasser-1/rn-tempo.git",
-    "engineDirectory": "apps/local-backend/engine"
+    "repositoryUrl": "git+https://github.com/Abdelrahman-Yasser-1/mockrain.git",
+    "engineDirectory": "engine"
   },
   "docker": {
     "image": "tempo-local-backend",
     "project": "tempo-team",
     "service": "tempo",
     "ociTitle": "Tempo Local Backend (team server)",
-    "sourceUrl": "https://github.com/Abdelrahman-Yasser-1/rn-tempo"
+    "sourceUrl": "https://github.com/Abdelrahman-Yasser-1/mockrain"
   },
   "ci": {
     "workflowName": "Local Backend app",

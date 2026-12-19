@@ -1,0 +1,29 @@
+{
+  "name": "mockrain-repo",
+  "private": true,
+  "description": "Mockrain: a local fake backend for mobile and web apps (desktop app, engine and CLI).",
+  "license": "MIT",
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": ">=24.3.0"
+  },
+  "workspaces": [
+    "engine",
+    "app"
+  ],
+  "scripts": {
+    "brand:check": "node scripts/brand.mjs --check",
+    "brand:apply": "node scripts/brand.mjs --apply",
+    "boundary:check": "node scripts/check-boundary.mjs",
+    "admin-api:check": "node scripts/admin-api.mjs --check",
+    "check": "yarn brand:check && yarn boundary:check && yarn admin-api:check",
+    "lint": "yarn workspaces foreach -A --exclude mockrain-repo run lint",
+    "typecheck": "yarn workspaces foreach -A --exclude mockrain-repo run typecheck",
+    "test": "yarn workspaces foreach -A --exclude mockrain-repo run test",
+    "build": "yarn workspace @rn-tempo/local-backend build:dashboard && yarn workspace @rn-tempo/local-backend build"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4"
+  }
+}
