@@ -46,7 +46,7 @@ through the link. In front of the public API it checks, in this order:
 1. The share is still on and not past its expiry (1 h, 8 h, 24 h or until stopped). An expired share stops itself.
 2. The path is part of the public API. `/__admin`, `/mcp` and every other `/__` path stay closed, except `/__health`
    and the API docs.
-3. Visibility. **Private**, the default, needs the share key in the `x-tempo-share-key` header, or once as `?key=`,
+3. Visibility. **Private**, the default, needs the share key in the `x-mockrain-share-key` header, or once as `?key=`,
    after which an HTTP-only cookie keeps it. **Team** needs a team sign-in, which only the team relay can check: the
    relay vouches for each request it passes, as described below. **Public** is an explicit choice that comes back
    with a warning.
@@ -63,12 +63,12 @@ A team link goes through the owner's own team server instead of Cloudflare, so o
 open it. The owner chose that **any enabled team account** may open a team link, whatever its backend roles.
 
 - **Team tokens.** Every account can make its own team tokens under its profile (`GET`, `POST` and
-  `DELETE /__hub/me/tokens`). A token (`tlt_...`) is shown once; the server keeps only its hash. It works only for
+  `DELETE /__hub/me/tokens`). A token (`mkt_...`) is shown once; the server keeps only its hash. It works only for
   the relay and for team links, never for the hub or the admin API. A disabled account's tokens stop working.
 - **The relay.** To share, the engine connects out to `<server>/__relay` by WebSocket with the sharer's token, over
   HTTPS (plain HTTP only on loopback). The server answers with the link, `<public origin>/r/<id>/`. The token stays
   in memory for the share's life and never appears in the share status.
-- **Visitors** send their own token in `x-tempo-team-token`. When the server has no separate public host, a browser
+- **Visitors** send their own token in `x-mockrain-team-token`. When the server has no separate public host, a browser
   signed in to the dashboard works too, and a change must come from the dashboard's own origin. The server strips
   the token and the session cookie, sets the visitor's address itself and passes the request over the relay.
 - **The proof.** The engine adds a random header made for this tunnel to each request it passes to the share

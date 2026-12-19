@@ -27,7 +27,7 @@ kept in `.data/mcp-port`, so an agent's configuration keeps working across resta
 
 **Every request is checked before the SDK sees it:** loopback socket addresses, a loopback `Host`, no `Origin` or a
 loopback one, `POST /mcp` only, and the per-install token as `Authorization: Bearer`. The token lives in
-`~/.tempo-local-backend/mcp/token` (0600), made on first use, so it can be pasted into an agent once.
+`~/.mockrain/mcp/token` (0600), made on first use, so it can be pasted into an agent once.
 
 **Stateless.** Each `POST` gets a fresh server and transport with JSON answers and no session ids, which matches the
 2026-07-28 specification and keeps no state between requests.
@@ -35,7 +35,7 @@ loopback one, `POST /mcp` only, and the per-install token as `Authorization: Bea
 **Tools call the admin API.** Each tool sends the same `/__admin` request the app does, over loopback with the admin
 token. Validation, roles and change history stay in one place, and a tool can't do what the admin API can't.
 
-**stdio attaches.** Each running backend writes a record to `~/.tempo-local-backend/mcp/running/`. The `mcp` command
+**stdio attaches.** Each running backend writes a record to `~/.mockrain/mcp/running/`. The `mcp` command
 picks one (by `--backend`, by folder, or the only one) and relays stdio to its HTTP endpoint, so the agent and the app
 see the same live backend. Given a folder that no engine serves, it starts that backend itself on free loopback ports.
 

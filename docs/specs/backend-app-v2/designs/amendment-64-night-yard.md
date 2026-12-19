@@ -91,7 +91,7 @@ Done when: the reviewer checklist runs against Night Yard IDs, the three window 
 
 ## 9. What this amendment does not change
 
-- The frozen identifiers: `x-tempo-*`, `TEMPO_*`, `~/.tempo-local-backend`, `tlb_`, the bundle identifier, and the HKDF label.
+- The frozen identifiers: `x-mockrain-*`, `MOCKRAIN_*`, `~/.mockrain`, `mkr_`, the bundle identifier, and the HKDF label.
 - The product rules other than the two named above: selection-based actions, no tab piles, truthful labels, the guide kit, contracts-first, backend-folder compatibility, and safe-for-agents writes.
 - The scope of phases D to L as written, and the decision that research-only features stay out.
 - The share-link feature itself; only its default provider is decided here.
