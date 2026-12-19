@@ -3,7 +3,7 @@
 Implementation plan: build and test selection/ListRow first, ContextMenu second,
 Tabs third, then run the app lint, typecheck, component tests, full tests, brand
 and boundary checks. No dependencies or old UI changes. The supplied C2a brief
-and `specs/ws17-backend-app-v2/spec.md` define the interactions; the Night
+and `docs/specs/backend-app-v2/spec.md` define the interactions; the Night
 Yard design and `src/design` define all visual values.
 
 - `selection/`: controlled selection state (IDs, focus and range anchor), rows,

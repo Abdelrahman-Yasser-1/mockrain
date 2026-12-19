@@ -1,6 +1,6 @@
 // Screenshots of the app's screens (spec ws17: phase D, the Agents screen and the Share dialog) at the window sizes the
 // reviewer checklist names, 1280 × 800, 1180 × 760 and the 800 × 600 minimum, in dark and light, to hold against
-// `specs/ws17-backend-app-v2/designs/`.
+// `docs/specs/backend-app-v2/designs/`.
 //
 // It creates a throwaway backends folder with three sample backends: Shop (the products preset, plus a GraphQL,
 // WebSocket, SSE and capture route so every route kind has a screen), Empty (no routes) and Paused (never started). It

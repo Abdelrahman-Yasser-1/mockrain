@@ -6,7 +6,7 @@ the old UI's `--bg`, `--panel` and related names. Import `darkTokens` or
 `lightTokens` from `tokens.ts` when JS needs values; keys omit the prefix. The
 tests parse the CSS and compare every value to both typed palettes.
 
-The values come from `specs/ws17-backend-app-v2/designs/5-night-yard-tokens.json`
+The values come from `docs/specs/backend-app-v2/designs/5-night-yard-tokens.json`
 (amendment 64), with the design's own names. Note that `ink` is the page surface
 and `chalk` is the main text; this is the reverse of the old Harbor naming.
 
