@@ -105,7 +105,7 @@ describe('proxy mode: a served backend', () => {
 
     const response = await fetch(`${url}/api/orders?page=2`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer t1', 'x-tempo-scenario': 'serverError', origin: 'http://localhost:5173' },
+      headers: { 'content-type': 'application/json', authorization: 'Bearer t1', 'x-mockrain-scenario': 'serverError', origin: 'http://localhost:5173' },
       body: '{"item":"lamp"}',
     });
     expect(response.status).toBe(201);
@@ -115,8 +115,8 @@ describe('proxy mode: a served backend', () => {
     expect(response.headers.get('access-control-allow-origin')).not.toBe('https://real.example');
     const echoed = (await response.json()) as Echo;
     expect(echoed).toMatchObject({ method: 'POST', url: '/real/v2/api/orders?page=2', body: '{"item":"lamp"}' });
-    expect(echoed.headers).toMatchObject({ authorization: 'Bearer t1', 'content-type': 'application/json', 'x-tempo-proxied': '1', host: new URL(base).host });
-    expect(echoed.headers['x-tempo-scenario']).toBeUndefined();
+    expect(echoed.headers).toMatchObject({ authorization: 'Bearer t1', 'content-type': 'application/json', 'x-mockrain-proxied': '1', host: new URL(base).host });
+    expect(echoed.headers['x-mockrain-scenario']).toBeUndefined();
 
     const entries = backend.engine.requests.snapshot();
     expect(entries.map((entry) => [entry.status, entry.proxied])).toEqual([

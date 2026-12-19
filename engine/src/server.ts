@@ -150,11 +150,11 @@ export interface PublicListenOptions {
 
 export const publicHost = (definition: Pick<Backend, 'listenOnNetwork'>): string => definition.listenOnNetwork === false ? '127.0.0.1' : '0.0.0.0';
 
-export const ACCESS_KEY_HEADER = 'x-tempo-access-key';
+export const ACCESS_KEY_HEADER = 'x-mockrain-access-key';
 
 export interface PublicOptions {
   /**
-   * Checks the `x-tempo-access-key` header of a backend with `publicAccess: "key"`. The team server provides its scoped-key check; local engines use their persisted access key.
+   * Checks the `x-mockrain-access-key` header of a backend with `publicAccess: "key"`. The team server provides its scoped-key check; local engines use their persisted access key.
    */
   accessKey?: (key: string | undefined) => boolean;
   /** More origins CORS allows: the backend's share link (ADR-019). */
@@ -209,7 +209,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       if (streaming) ctx.stream = req;
       if (head) ctx.method = 'GET';
       if (ctx.path === '/__health') {
-        sendReply(res, { status: 200, headers: { 'content-type': 'application/json' }, body: { ok: true, service: 'tempo-local-backend', name: engine.definition.name, startedAt: engine.startedAt } }, head);
+        sendReply(res, { status: 200, headers: { 'content-type': 'application/json' }, body: { ok: true, service: 'mockrain', name: engine.definition.name, startedAt: engine.startedAt } }, head);
         return;
       }
       if ((ctx.path.split('/').find((part) => part !== '') ?? '').startsWith('__')) {

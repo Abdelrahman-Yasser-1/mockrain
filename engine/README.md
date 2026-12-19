@@ -39,7 +39,7 @@ root, or absolute). Apply writes only changed files.
 ## Commands
 
 ```sh
-node src/cli.ts create <dir> [--name shop] [--preset empty|crud-starter|products|tempo-template|shop-demo] [--port 8443]
+node src/cli.ts create <dir> [--name shop] [--preset empty|crud-starter|products|mobile-app|shop-demo] [--port 8443]
 node src/cli.ts certs  <dir>                  # mkcert leaf certificate in <dir>/.data/certs (no trust store is changed)
 node src/cli.ts check  <dir> --openapi <file> [--json]   # exit 1 when the backend differs from the file
 node src/cli.ts types  <dir> [--out <file>]   # TypeScript types for an app that calls the backend
@@ -93,7 +93,7 @@ filters `?field=value`, `q` search. Errors are `application/problem+json` naming
 Scenarios (`status`, `delayMs`, `body`, `headers`, `when`, `then`) are alternative responses for an endpoint. The
 built-ins (`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
 
-1. the `x-tempo-scenario` header (an unknown name is a 400 listing the options);
+1. the `x-mockrain-scenario` header (an unknown name is a 400 listing the options);
 2. where an earlier scenario's `then` handed over;
 3. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
 4. the first scenario, in definition order, whose `when` conditions all match;
@@ -235,7 +235,7 @@ export default async function (ctx) {
 ## Content (CMS)
 
 Content types with typed fields and per-locale entries, with draft, published and scheduled states. It is the
-data behind the WS16 `tempo` CMS adapter and the template's "What's new" screen.
+data behind a mobile app's CMS adapter and the Mobile app preset's "What's new" screen.
 
 **In `backend.json`:**
 
@@ -281,7 +281,7 @@ come become `published` on **every public read** and on a **30 second timer** (`
 engine's injectable clock, so the tests run without waiting.
 
 **Public API** (no sign-in, `GET` only, published entries only; `HEAD` works, other methods answer 405 with
-`Allow: GET`). Where `WS16` fixes no field-level shape, this is it, so the `tempo` adapter reads exactly this:
+`Allow: GET`). This is the field-level shape a CMS adapter reads:
 
 | Request | Answer |
 |---|---|
@@ -324,12 +324,12 @@ several entries.
 
 ## Presets
 
-`create <dir> --preset empty|crud-starter|products|tempo-template|shop-demo`. The engine exports `presets` (`{ id, name, description }[]`)
+`create <dir> --preset empty|crud-starter|products|mobile-app|shop-demo`. The engine exports `presets` (`{ id, name, description }[]`)
 so the desktop app can list them. A preset is plain data written at create time: a `backend.json`, optionally
 `seed/*.json` and `handlers/*.js`; nothing is hidden in the engine, and the owner edits all of it afterwards.
 
 The app lists four starting points (T17.F4): **Blank** (`empty`), **From OpenAPI** (`empty`, then the import
-dialog with the chosen file), **Mobile app** (`tempo-template`, below) and **CRUD starter** (`crud-starter`: a
+dialog with the chosen file), **Mobile app** (`mobile-app`, below) and **CRUD starter** (`crud-starter`: a
 `tasks` collection with three rows and list, search, get, create, update, patch and delete at `/tasks`).
 `products` stays for scripts that already use it.
 
@@ -343,7 +343,7 @@ webhook and a disabled proxy to dummyjson. It also writes the saved requests `re
 with checks that pass against the backend itself, run in the `Local` environment) and the environments `Staging`
 and `Production`, each with a secret `apiKey`.
 
-**Tempo template** (`src/presets.ts`) is the C13 contract of the template app, with the mock data of
+**Mobile app** (`src/presets.ts`, preset id `mobile-app`) is the C13 contract of the template app, with the mock data of
 `template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`):
 
 | Endpoint | Type | Notes |
@@ -445,7 +445,7 @@ a real API, and its response goes back to the app. Mocked routes keep their mock
 - **Where:** the target's origin and path, then the request's whole path and query: `https://api.example.com/v2` and
   `/api/orders?page=2` give `https://api.example.com/v2/api/orders?page=2`. The target has no query, `#` or user name.
 - **Request:** method, body and headers as sent (cookies and `Authorization` included), without connection headers,
-  `Accept-Encoding` and the engine's own `x-tempo-*` headers. It carries `x-tempo-proxied: 1`, so a target that points
+  `Accept-Encoding` and the engine's own `x-mockrain-*` headers. It carries `x-mockrain-proxied: 1`, so a target that points
   back at the backend answers 508 instead of looping.
 - **Response:** status, headers and body as the target sent them, with three changes: a compressed body is unpacked,
   `Access-Control-*` headers are left out (this backend's `cors` answers the app), and a `Location` on the target's own
@@ -497,13 +497,13 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/jso
   or `never`), `readOnly` (GET and HEAD only) and `rateLimitPerMinute` (600 by default, for the whole link).
 - **Admin API:** `GET`, `POST` and `DELETE /__admin/share`, for the owner only. The status gives the provider, the
   active link (its `url`, the `link` to hand out and, for a private link, its `key`) and how the last link ended.
-- **Private links** need the key in the `x-tempo-share-key` header, or once as `?key=`, after which a cookie keeps it.
+- **Private links** need the key in the `x-mockrain-share-key` header, or once as `?key=`, after which a cookie keeps it.
   The key, its header and its cookie never reach your endpoints or the request log. **Public links** come with a
   warning.
 - **Team links** go through your own team server: send `"visibility": "team"` with
-  `"team": { "server": "https://team.example.com", "token": "tlt_..." }`, a team token made under your profile there.
+  `"team": { "server": "https://team.example.com", "token": "mkt_..." }`, a team token made under your profile there.
   The engine connects out to `/__relay`, the server gives the link (`/r/<id>/`), and visitors send their own token in
-  `x-tempo-team-token`. The status shows `provider: "team-relay"` and the `relay` origin, never the token. A request
+  `x-mockrain-team-token`. The status shows `provider: "team-relay"` and the `relay` origin, never the token. A request
   that reaches the share listener without the relay's per-tunnel proof gets 401.
 - The link has its own listener on `127.0.0.1`. It serves your endpoints, `/__health` and `/__docs`, and answers 404
   for `/__admin`, `/mcp` and every other `/__` path. It carries HTTP requests only, no WebSocket upgrades.
@@ -523,18 +523,18 @@ AI agents drive a running backend over the Model Context Protocol
   on free loopback ports. stdout carries the protocol only.
 
 Every HTTP request must come from this computer (loopback socket and `Host`), carry no `Origin` or a loopback one,
-and send the per-install token from `~/.tempo-local-backend/mcp/token` (0600, made on first use) as
-`Authorization: Bearer <token>`. Running backends record their endpoint in `~/.tempo-local-backend/mcp/running/`.
+and send the per-install token from `~/.mockrain/mcp/token` (0600, made on first use) as
+`Authorization: Bearer <token>`. Running backends record their endpoint in `~/.mockrain/mcp/running/`.
 The MCP endpoint is never on the public port or a share link.
 
 **Team mode.** The team server serves MCP for each backend at `POST /b/<id>/__mcp`, behind that backend's API keys
-(`Authorization: Bearer tlb_...`). An `admin` key gets the standard profile (no deletes, handler code or outside
+(`Authorization: Bearer mkr_...`). An `admin` key gets the standard profile (no deletes, handler code or outside
 hosts), a `read-definition` key the read-only one, still limited to what the key may read; other scopes get `403`.
 The tools call the team server's own admin route with the same key, so its rules apply and the audit log records
-each change under the key. A client may narrow its profile with `x-tempo-mcp-profile`, never widen it.
+each change under the key. A client may narrow its profile with `x-mockrain-mcp-profile`, never widen it.
 
 ```bash
-claude mcp add mockrain -- npx @rn-tempo/local-backend mcp
+claude mcp add mockrain -- npx mockrain mcp
 ```
 
 Tools so far, each annotated read-only or destructive (phase G2 adds the rest of the tool set):
@@ -594,11 +594,11 @@ backend) or `external-http` (hosts outside the backend). A profile picks the sco
 | `standard` | `read`, `write` |
 | `full` | all five |
 
-The profile and the tools turned off by name live in `~/.tempo-local-backend/mcp/settings.json`
+The profile and the tools turned off by name live in `~/.mockrain/mcp/settings.json`
 (`{ "enabled": true, "profile": "standard", "disabledTools": [] }`), read on every request, so a change applies at once. `serve
 --mcp-profile` and `--mcp-disable-tools a,b` replace them for one run, as do `mcp --profile` and `--disable-tools` when
-`mcp` serves a folder itself. Attached to a running backend, `mcp` sends its flags as `x-tempo-mcp-profile` and
-`x-tempo-mcp-disable-tools`, which can only narrow what that backend allows. A tool outside the profile is not listed,
+`mcp` serves a folder itself. Attached to a running backend, `mcp` sends its flags as `x-mockrain-mcp-profile` and
+`x-mockrain-mcp-disable-tools`, which can only narrow what that backend allows. A tool outside the profile is not listed,
 and calling it answers that it does not exist. An unknown tool name in a flag is an error.
 
 **Write batches.** Before the first change of a batch, the server saves an automatic snapshot
@@ -735,7 +735,7 @@ environments/
 - **Environments:** `GET /runner/environments`, `PUT` and `DELETE /runner/environments/:name`. `Local` is built in: its
   `baseUrl` is this backend's address (`/b/<id>` on a team server). A secret variable's value is never written to the
   project or sent back (`hasValue` says whether one is stored); it is kept in `.data/secrets.json`, and a secret sent
-  without a value keeps the one it has. On a Mac with `TEMPO_SECRETS=keychain` (the desktop app sets it) the values are
+  without a value keeps the one it has. On a Mac with `MOCKRAIN_SECRETS=keychain` (the desktop app sets it) the values are
   kept in the login keychain instead, one item per environment under the service `mockyard.request-runner`, and
   `GET /runner/environments` answers `secretsIn: "keychain"`. Values kept in the file before move there on the next
   save. Set the same variable when you run `mockrain run` on that Mac, so the CLI reads them too.
@@ -891,10 +891,10 @@ messages as they come. This runs on a local engine only; a team server answers 4
 `export <dir> --to openapi` writes the same document as `/__docs/openapi.json`. `export <dir> --to postman` writes a
 Postman collection (v2.1) built from that document (`src/export/postman.ts`): one request per operation (aliases left
 out), a folder per first tag, `{{baseUrl}}` for the address (the one `serve` uses, plus the base path; `--base-url`
-changes it), bearer sign-in as `{{token}}`, and `x-tempo-access-key: {{accessKey}}` on every request when
+changes it), bearer sign-in as `{{token}}`, and `x-mockrain-access-key: {{accessKey}}` on every request when
 `publicAccess` is `key`. Query parameters that aren't required are there but switched off. A JSON request body is the
 document's example, or one made from the schema. Saved responses are the document's examples, an answer made from the
-schema for a 2xx with none, and each scenario with a body, its request carrying `x-tempo-scenario`. A 2xx scenario is
+schema for a 2xx with none, and each scenario with a body, its request carrying `x-mockrain-scenario`. A 2xx scenario is
 left out when the success wrapper would change its body. The same definition always gives the same file.
 
 A running engine serves it at `GET /__admin/export/postman` (viewer), as a download named
@@ -984,7 +984,7 @@ old definition keeps running.
 | | Public | Admin | MCP (`serve` only) |
 |---|---|---|---|
 | Address | `0.0.0.0:<port>` | `127.0.0.1:<random>` | `127.0.0.1:<kept port>` |
-| Auth | per endpoint | per-launch token (`Authorization: Bearer` or `x-tempo-token`) | per-install token (`Authorization: Bearer`) |
+| Auth | per endpoint | per-launch token (`Authorization: Bearer` or `x-mockrain-token`) | per-install token (`Authorization: Bearer`) |
 | Routes | your endpoints, `/__health`, `/__docs` | `/__admin/...` only | `POST /mcp` only |
 
 The public listener answers 404 for every `/__admin` route (tested). The admin listener also rejects a
@@ -1003,7 +1003,7 @@ The shapes the admin routes send (engine info and project paths, stats, scenario
 reports, content entries and versions, live connections) are typed once, in `src/shared/admin-api.ts`. The routes
 check their bodies against those types with `satisfies`. The app keeps an exact copy in
 `app/src/api/admin-api.gen.ts`: after changing the engine file, run
-`yarn workspace @rn-tempo/local-backend admin-api:write` and commit both. CI runs `admin-api:check`, which fails
+`yarn workspace mockrain admin-api:write` and commit both. CI runs `admin-api:check`, which fails
 when the copy differs. Keep the engine file to types only, with no imports, so the copy compiles in the app as is.
 
 ## Hot reload, logs, docs
@@ -1033,15 +1033,15 @@ The file holds types only, so it adds nothing to the app's bundle.
 ## Development
 
 ```sh
-yarn workspace @rn-tempo/local-backend test
-yarn workspace @rn-tempo/local-backend typecheck
-yarn workspace @rn-tempo/local-backend lint
-yarn workspace @rn-tempo/local-backend build   # dist/cli.mjs
+yarn workspace mockrain test
+yarn workspace mockrain typecheck
+yarn workspace mockrain lint
+yarn workspace mockrain build   # dist/cli.mjs
 ```
 
 ## Web dashboard and npx (Z1)
 
-`npx @rn-tempo/local-backend` (no arguments) is `web`: it prints a one-time login code, opens
+`npx mockrain` (no arguments) is `web`: it prints a one-time login code, opens
 `http://127.0.0.1:<port>/login` and serves the dashboard on `127.0.0.1` only. Backends live in `--backends-dir`
-(default `~/.tempo-local-backend/backends`), each on its own public port. `yarn build:dashboard` builds the web
+(default `~/.mockrain/backends`), each on its own public port. `yarn build:dashboard` builds the web
 dashboard into `dashboard/` (it is shipped in the package and embedded in the single executable).

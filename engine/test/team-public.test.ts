@@ -18,7 +18,7 @@ async function setAccess(site: Site, mode: 'open' | 'key'): Promise<void> {
   expect(put.status, put.body).toBe(200);
 }
 
-const publicCall = (site: Site, path: string, key?: string, method = 'GET') => rawCall(site.team.port, { method, path, ...(key === undefined ? {} : { headers: { 'x-tempo-access-key': key } }) });
+const publicCall = (site: Site, path: string, key?: string, method = 'GET') => rawCall(site.team.port, { method, path, ...(key === undefined ? {} : { headers: { 'x-mockrain-access-key': key } }) });
 
 describe('AC-LP-2 /b/<id> routing', () => {
   it('AC-LP-2 answers a backend public API under /b/<id> on the server port', async () => {
@@ -46,7 +46,7 @@ describe('AC-LP-2 /b/<id> routing', () => {
     const admin = (await site.owner.admin('demo', 'GET', '/openapi')).json() as { servers: { url: string }[] };
     expect(admin.servers).toEqual([{ url: '/b/demo' }]);
     const running = site.team.registry.running('demo');
-    expect(running?.engine.mediaUrl('abc', 'https://tempo.example.com')).toBe('https://tempo.example.com/b/demo/media/abc');
+    expect(running?.engine.mediaUrl('abc', 'https://mockrain.example.com')).toBe('https://mockrain.example.com/b/demo/media/abc');
     // Without a mount (desktop, local) nothing changes.
     const def = parseBackend({ name: 'x', basePath: '/api' });
     expect((buildOpenApi(def).servers as { url: string }[])[0]?.url).toBe('/api');
@@ -55,7 +55,7 @@ describe('AC-LP-2 /b/<id> routing', () => {
 
   it('AC-LP-2 builds absolute URLs from the scheme a trusted proxy reports', async () => {
     const site = await startSite({ trustProxy: ['private'] });
-    const reply = await rawCall(site.team.port, { path: '/b/demo/products?limit=1', headers: { 'x-forwarded-proto': 'https', host: 'tempo.example.com' } });
+    const reply = await rawCall(site.team.port, { path: '/b/demo/products?limit=1', headers: { 'x-forwarded-proto': 'https', host: 'mockrain.example.com' } });
     expect(reply.status).toBe(200);
   });
 });
@@ -66,7 +66,7 @@ describe('AC-LP-2 public access key', () => {
     expect((await publicCall(site, '/b/demo/products')).status).toBe(200);
     await setAccess(site, 'key');
     expect((await publicCall(site, '/b/demo/products')).status).toBe(401);
-    expect((await publicCall(site, '/b/demo/products', 'tlb_nope')).status).toBe(401);
+    expect((await publicCall(site, '/b/demo/products', 'mkr_nope')).status).toBe(401);
     const made = (await site.owner.hub('POST', '/backends/demo/api-keys', { name: 'app', scope: 'public' })).json() as { key: string; record: { id: number } };
     expect((await publicCall(site, '/b/demo/products', made.key)).status).toBe(200);
     // The health check stays open for the container's HEALTHCHECK.
@@ -91,7 +91,7 @@ describe('AC-LP-2 public access key', () => {
     const site = await startSite();
     await setAccess(site, 'key');
     const doc = (await site.owner.admin('demo', 'GET', '/openapi')).json() as { security: unknown; components: { securitySchemes: Record<string, unknown> } };
-    expect(doc.components.securitySchemes.accessKey).toEqual({ type: 'apiKey', in: 'header', name: 'x-tempo-access-key' });
+    expect(doc.components.securitySchemes.accessKey).toEqual({ type: 'apiKey', in: 'header', name: 'x-mockrain-access-key' });
     expect(doc.security).toEqual([{ accessKey: [] }]);
   });
 

@@ -101,7 +101,7 @@ fn the_app_side_runs_a_real_backend_end_to_end() {
     // 1. New backend from the template preset, on a free port.
     let made = cli::run(
         &launch,
-        &cli::create_args(&dir, "e2e shop", Preset::TempoTemplate, Some(port)),
+        &cli::create_args(&dir, "e2e shop", Preset::MobileApp, Some(port)),
         &dir,
         Duration::from_secs(60),
     )

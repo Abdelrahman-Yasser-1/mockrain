@@ -85,14 +85,14 @@ it('AC-I3-2 sends read-only, the expiry and a team link with its server and toke
   const share = within(dialog).getByRole('button', { name: 'Share' });
   expect(share).toBeDisabled();
   fireEvent.change(within(dialog).getByLabelText('Team server'), { target: { value: 'https://team.example.com/' } });
-  fireEvent.change(within(dialog).getByLabelText('Your team token'), { target: { value: 'tlt_abc' } });
+  fireEvent.change(within(dialog).getByLabelText('Your team token'), { target: { value: 'mkt_abc' } });
   fireEvent.change(within(dialog).getByRole('combobox', { name: 'Stop the link after' }), { target: { value: '24h' } });
   fireEvent.click(within(dialog).getByRole('checkbox', { name: /Read only/ }));
   fireEvent.click(share);
   expect(await within(dialog).findByText(/shop is shared/)).toBeInTheDocument();
-  expect(sent).toEqual([{ visibility: 'team', expiry: '24h', readOnly: true, team: { server: 'https://team.example.com/', token: 'tlt_abc' } }]);
+  expect(sent).toEqual([{ visibility: 'team', expiry: '24h', readOnly: true, team: { server: 'https://team.example.com/', token: 'mkt_abc' } }]);
   expect(within(dialog).getByText('Read only (GET and HEAD)', { exact: false })).toBeInTheDocument();
-  expect(within(dialog).queryByText('tlt_abc')).toBeNull();
+  expect(within(dialog).queryByText('mkt_abc')).toBeNull();
 });
 
 it('AC-I3-3 warns before and after a public link', async () => {

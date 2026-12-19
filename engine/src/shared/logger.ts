@@ -9,7 +9,7 @@ import { LEGACY } from '../brand.ts';
 const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
-  'req.headers["x-tempo-token"]',
+  'req.headers["x-mockrain-token"]',
   'res.headers["set-cookie"]',
   '*.password',
   '*.token',

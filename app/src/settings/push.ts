@@ -81,7 +81,7 @@ export function webhookBody(form: WebhookForm): { ok: true; body: WebhookBody } 
     const name = line.slice(0, at).trim();
     if (at < 1 || !HEADER_NAME.test(name)) return { ok: false, problem: 'Write headers as "Name: value", one per line.' };
     const lower = name.toLowerCase();
-    if (lower.startsWith('x-tempo-') || SERVER_HEADERS.has(lower)) return { ok: false, problem: `The header ${name} is set by the server.` };
+    if (lower.startsWith('x-mockrain-') || SERVER_HEADERS.has(lower)) return { ok: false, problem: `The header ${name} is set by the server.` };
     headers[name] = line.slice(at + 1).trim();
   }
   return {

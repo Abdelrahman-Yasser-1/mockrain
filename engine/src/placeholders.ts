@@ -27,7 +27,7 @@ const SEGMENT = /^[A-Za-z0-9_]{1,64}$/;
 const INTEGER = /^-?\d{1,15}$/;
 const BANNED = new Set(['__proto__', 'constructor', 'prototype']);
 /** Request headers that never reach a response, whatever the template says. */
-const PRIVATE_HEADERS = new Set(['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'x-tempo-access-key', 'x-tempo-token']);
+const PRIVATE_HEADERS = new Set(['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'x-mockrain-access-key', 'x-mockrain-token']);
 
 export class PlaceholderError extends Error {
   constructor(message: string) {

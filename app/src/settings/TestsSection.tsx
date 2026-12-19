@@ -296,7 +296,7 @@ function CiSessionKeys({ backend, canEdit }: { backend: BackendStatus; canEdit: 
 
 /**
  * Automated tests (S6): the expected requests a test run must see (`POST /requests/check`, read from the request
- * log), the request headers tests send, and on a team server the CI session keys. The `x-tempo-` header names are
+ * log), the request headers tests send, and on a team server the CI session keys. The `x-mockrain-` header names are
  * frozen until the product name is final (T17.K0). Test mode for the whole backend is switched in Simulate.
  */
 export function TestsSection({ backend, canEdit, onSimulate }: { backend: BackendStatus; canEdit: boolean; onSimulate: () => void }) {
@@ -306,17 +306,17 @@ export function TestsSection({ backend, canEdit, onSimulate }: { backend: Backen
       <ExpectedRequests backend={backend} />
       <SettingRow label="Headers for tests" help="Send these with a request from a UI test or a CI run. They change that request only.">
         <dl className="settings-headers">
-          <dt>x-tempo-test-mode: 1</dt>
+          <dt>x-mockrain-test-mode: 1</dt>
           <dd>No delays, speed limits or timeouts, a fixed clock and seeded random values.</dd>
-          <dt>x-tempo-test-delays: 1</dt>
+          <dt>x-mockrain-test-delays: 1</dt>
           <dd>With test mode, keeps the configured delays.</dd>
-          <dt>x-tempo-test-faults: 1</dt>
+          <dt>x-mockrain-test-faults: 1</dt>
           <dd>With test mode, keeps the faults and limits.</dd>
-          <dt>x-tempo-scenario: name</dt>
+          <dt>x-mockrain-scenario: name</dt>
           <dd>Responds with that scenario of the endpoint.</dd>
         </dl>
       </SettingRow>
-      <SettingRow label="Test mode for every request" help="The same as sending x-tempo-test-mode with each request.">
+      <SettingRow label="Test mode for every request" help="The same as sending x-mockrain-test-mode with each request.">
         <div>
           <button type="button" onClick={onSimulate}>
             Open Simulate

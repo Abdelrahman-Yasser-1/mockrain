@@ -120,7 +120,7 @@ describe('Mocks Try it', () => {
     expect(within(form).getByRole('textbox', { name: 'Header name 1' })).toHaveValue('Idempotency-Key');
     expect(within(form).getByRole('textbox', { name: 'Header name 2' })).toHaveValue('Content-Type');
     expect(within(form).getByRole('textbox', { name: 'Request body' })).toHaveValue(JSON.stringify({ cartId: 'crt_77' }, null, 2));
-    expect(within(form).getByText(/Try it sends only Accept, Authorization, Content-Type and X-Tempo-Scenario, so Idempotency-Key is left out/)).toBeInTheDocument();
+    expect(within(form).getByText(/Try it sends only Accept, Authorization, Content-Type and X-Mockrain-Scenario, so Idempotency-Key is left out/)).toBeInTheDocument();
     await userEvent.type(within(form).getByRole('textbox', { name: 'Query param value 1' }), 'X');
     await userEvent.click(within(form).getByRole('button', { name: '+ Add header' }));
     await userEvent.type(within(form).getByRole('textbox', { name: 'Header name 3' }), 'Accept');

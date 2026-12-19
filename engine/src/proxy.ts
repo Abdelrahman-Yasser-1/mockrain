@@ -7,7 +7,7 @@ import type { Proxy } from './schema.ts';
 import type { RunnerHeader, RunnerResponse } from './shared/admin-api.ts';
 
 /** Set on every request the proxy sends, so a target that points back at this backend is caught instead of looping. */
-export const PROXIED_HEADER = 'x-tempo-proxied';
+export const PROXIED_HEADER = 'x-mockrain-proxied';
 
 /** Headers about one connection, not the request: never passed from one side to the other. */
 const HOP_BY_HOP = ['connection', 'keep-alive', 'proxy-connection', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host', 'content-length'];
@@ -23,12 +23,12 @@ export function proxyUrl(target: string, requestUrl: string): string {
   return `${base.origin}${base.pathname.replace(/\/+$/, '')}${incoming.pathname}${incoming.search}`;
 }
 
-/** The app's headers as they go to the target: without connection headers and without the engine's own `x-tempo-*` ones. */
+/** The app's headers as they go to the target: without connection headers and without the engine's own `x-mockrain-*` ones. */
 export function forwardHeaders(headers: IncomingHttpHeaders): RunnerHeader[] {
   const list: RunnerHeader[] = [];
   for (const [name, value] of Object.entries(headers)) {
     const key = name.toLowerCase();
-    if (value === undefined || NOT_SENT.has(key) || key.startsWith('x-tempo-')) continue;
+    if (value === undefined || NOT_SENT.has(key) || key.startsWith('x-mockrain-')) continue;
     for (const one of Array.isArray(value) ? value : [value]) list.push({ name: key, value: one });
   }
   list.push({ name: PROXIED_HEADER, value: '1' });

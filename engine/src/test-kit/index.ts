@@ -13,9 +13,9 @@ import { parseExpectations } from '../expectations.ts';
 import { checkExpectation, checkExpectations, type ExpectationResult, type RequestExpectation } from '../shared/expectations.ts';
 import { openSocket, openStream, postGraphql } from './live.ts';
 import { loadSource, type LoadedSource } from './source.ts';
-import type { TempoBackend, TempoBackendOptions } from './types.ts';
+import type { MockrainBackend, MockrainBackendOptions } from './types.ts';
 
-export type { ExpectationReport, ExpectationResult, NearMiss, RecordedRequest, RequestExpectation, SseEvent, TempoBackend, TempoBackendOptions, TestSocket, TestStream } from './types.ts';
+export type { ExpectationReport, ExpectationResult, NearMiss, RecordedRequest, RequestExpectation, SseEvent, MockrainBackend, MockrainBackendOptions, TestSocket, TestStream } from './types.ts';
 
 type Hook = (fn: () => void | Promise<void>, timeoutMs?: number) => void;
 interface JestGlobals {
@@ -90,10 +90,10 @@ class Baseline {
  * with `isolate: 'test'`, `beforeEach` resets it. Without Jest's globals (Vitest without `globals`, a script) call
  * `start()` and `stop()` yourself.
  */
-export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBackend {
-  const source = options.source ?? process.env.TEMPO_BACKEND ?? './backend';
-  const apiKey = options.apiKey ?? process.env.TEMPO_BACKEND_KEY;
-  const cacheDir = options.cacheDir ?? 'node_modules/.cache/tempo-backend';
+export function setupMockrainBackend(options: MockrainBackendOptions = {}): MockrainBackend {
+  const source = options.source ?? process.env.MOCKRAIN_BACKEND ?? './backend';
+  const apiKey = options.apiKey ?? process.env.MOCKRAIN_BACKEND_KEY;
+  const cacheDir = options.cacheDir ?? 'node_modules/.cache/mockrain-backend';
   const testMode = options.testMode ?? true;
   const isolate = options.isolate ?? 'file';
 
@@ -116,7 +116,7 @@ export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBacke
       const began = performance.now();
       const found = await loadSource({ source, apiKey, cacheDir, ...(options.warn === undefined ? {} : { warn: options.warn }) });
       loaded = found.from;
-      workDir = mkdtempSync(join(tmpdir(), 'tempo-kit-'));
+      workDir = mkdtempSync(join(tmpdir(), 'mockrain-kit-'));
       const folder = join(workDir, 'backend');
       try {
         writeTestSnapshotFiles(found.snapshot, folder);
@@ -129,7 +129,7 @@ export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBacke
           memory: true,
           testMode,
           ...(options.testTokens === undefined ? {} : { testTokens: options.testTokens }),
-          seed: 'tempo-test-kit',
+          seed: 'mockrain-test-kit',
           now: () => clock,
         });
         if (Object.keys(found.snapshot.tables).length > 0) loadTestSnapshotData(running.engine.store.db, found.snapshot);
@@ -176,7 +176,7 @@ export function setupTempoBackend(options: TempoBackendOptions = {}): TempoBacke
     return found;
   };
 
-  const backend: TempoBackend = {
+  const backend: MockrainBackend = {
     get url(): string {
       return running === undefined ? '' : `http://127.0.0.1:${String(running.port)}`;
     },

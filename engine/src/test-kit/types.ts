@@ -27,14 +27,14 @@ export interface RecordedRequest {
  * The test kit: starts a backend in the Jest process, on `127.0.0.1` and a random port, from a downloaded or a
  * committed definition, with the database in memory and test mode on. Node only: nothing here touches React Native.
  */
-export interface TempoBackendOptions {
-  /** A backend URL (`https://host/b/name`) or a backend folder. Default: `TEMPO_BACKEND`, then `./backend`. */
+export interface MockrainBackendOptions {
+  /** A backend URL (`https://host/b/name`) or a backend folder. Default: `MOCKRAIN_BACKEND`, then `./backend`. */
   source?: string;
-  /** A `read-definition` key for a URL source. Default: `TEMPO_BACKEND_KEY`. */
+  /** A `read-definition` key for a URL source. Default: `MOCKRAIN_BACKEND_KEY`. */
   apiKey?: string;
-  /** Default `node_modules/.cache/tempo-backend`. */
+  /** Default `node_modules/.cache/mockrain-backend`. */
   cacheDir?: string;
-  /** No delays or random faults, a fixed clock and seed (default true). A request opts back in to delays with `x-tempo-test-delays: 1`. */
+  /** No delays or random faults, a fixed clock and seed (default true). A request opts back in to delays with `x-mockrain-test-delays: 1`. */
   testMode?: boolean;
   /** `file`: a fresh copy per test file (default). `test`: also reset before each test. */
   isolate?: 'file' | 'test';
@@ -55,7 +55,7 @@ export interface TempoBackendOptions {
   hooks?: boolean;
 }
 
-export interface TempoBackend {
+export interface MockrainBackend {
   /** `http://127.0.0.1:<port>`. Empty until `start()` has finished (Jest's `beforeAll` of the kit runs it). */
   readonly url: string;
   /** Where the definition came from, once started. */

@@ -96,7 +96,7 @@ mod tests {
 
     #[test]
     fn accepts_only_plain_paths() {
-        for ok in ["/", "/__tempo/info", "/products/1?q=a%20b", "/a#frag"] {
+        for ok in ["/", "/__mockrain/info", "/products/1?q=a%20b", "/a#frag"] {
             assert!(valid_path(ok), "{ok}");
         }
         for bad in [

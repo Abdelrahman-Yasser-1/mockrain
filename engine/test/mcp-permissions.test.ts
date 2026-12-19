@@ -129,7 +129,7 @@ describe('AC-G3: permissions over HTTP', () => {
 describe('AC-G3: an automatic snapshot before each write batch', () => {
   it('saves one snapshot per batch, names it in the answer, and restoring it undoes the batch', async () => {
     const { url, token, adminBase, adminToken } = await mcpBackend();
-    const adminGet = async (path: string): Promise<unknown> => (await fetch(`${adminBase}${path}`, { headers: { 'x-tempo-token': adminToken } })).json();
+    const adminGet = async (path: string): Promise<unknown> => (await fetch(`${adminBase}${path}`, { headers: { 'x-mockrain-token': adminToken } })).json();
     const client = await connect(url, token);
     const first = textOf(await client.callTool({ name: 'create_record', arguments: { collection: 'products', record: { title: 'Lamp' } } }));
     const second = textOf(await client.callTool({ name: 'create_record', arguments: { collection: 'products', record: { title: 'Desk' } } }));
@@ -138,7 +138,7 @@ describe('AC-G3: an automatic snapshot before each write batch', () => {
     const { snapshots } = (await adminGet('/snapshots')) as { snapshots: { id: string; automatic: boolean; name: string }[] };
     expect(snapshots).toEqual([expect.objectContaining({ id: snapshot, automatic: true, name: 'Before agent changes (create_record)' })]);
     expect(((await adminGet('/data/products')) as { total: number }).total).toBe(2);
-    const restored = await fetch(`${adminBase}/snapshots/${snapshot}/restore`, { method: 'POST', headers: { 'x-tempo-token': adminToken } });
+    const restored = await fetch(`${adminBase}/snapshots/${snapshot}/restore`, { method: 'POST', headers: { 'x-mockrain-token': adminToken } });
     expect(restored.status).toBe(200);
     expect(((await adminGet('/data/products')) as { total: number }).total).toBe(0);
     const read = textOf(await client.callTool({ name: 'list_endpoints', arguments: {} }));

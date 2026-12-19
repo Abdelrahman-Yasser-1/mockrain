@@ -28,10 +28,10 @@ export interface McpHttpOptions {
 }
 
 /** Headers a client sends to narrow its own permissions (the `mcp` command passes `--profile` and `--disable-tools` this way). */
-export const PROFILE_HEADER = 'x-tempo-mcp-profile';
-export const DISABLE_TOOLS_HEADER = 'x-tempo-mcp-disable-tools';
+export const PROFILE_HEADER = 'x-mockrain-mcp-profile';
+export const DISABLE_TOOLS_HEADER = 'x-mockrain-mcp-disable-tools';
 /** Sent by the `mcp` command's relay so the Connected list can tell stdio from HTTP. */
-export const TRANSPORT_HEADER = 'x-tempo-mcp-transport';
+export const TRANSPORT_HEADER = 'x-mockrain-mcp-transport';
 
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const isLoopback = (address: string | undefined): boolean => address !== undefined && LOOPBACK_ADDRESSES.has(address);

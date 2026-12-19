@@ -1,5 +1,5 @@
 // Builds the test kit, stages it the way a consumer's node_modules holds it, and runs the fixture Jest project against it.
-// Usage: node scripts/run-kit-fixture.ts [-- jest args]. Environment: TEMPO_BACKEND, TEMPO_BACKEND_KEY, TEMPO_CACHE_DIR.
+// Usage: node scripts/run-kit-fixture.ts [-- jest args]. Environment: MOCKRAIN_BACKEND, MOCKRAIN_BACKEND_KEY, MOCKRAIN_CACHE_DIR.
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,7 +14,7 @@ export function stageKit(stage: string): string {
   execFileSync(process.execPath, [require.resolve('tsdown/run'), '--no-clean'], { cwd: engine, stdio: 'pipe' });
   const pkg = JSON.parse(readFileSync(join(engine, 'package.json'), 'utf8')) as { name: string; version: string; publishConfig: { exports: unknown } };
   const modules = join(stage, 'node_modules');
-  const target = join(modules, '@rn-tempo', 'local-backend');
+  const target = join(modules, 'mockrain');
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(join(target, 'dist'), { recursive: true });
   for (const file of ['test.cjs', 'test.mjs', 'test.d.cts', 'test.d.mts']) cpSync(join(engine, 'dist', file), join(target, 'dist', file));
@@ -34,7 +34,7 @@ export function runFixture(modules: string, env: Record<string, string | undefin
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, [jest, '--config', join(project, 'jest.config.cjs'), ...args], {
       cwd: project,
-      env: { ...process.env, ...env, TEMPO_KIT_NODE_MODULES: modules, NODE_OPTIONS: '' },
+      env: { ...process.env, ...env, MOCKRAIN_KIT_NODE_MODULES: modules, NODE_OPTIONS: '' },
     });
     let output = '';
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString('utf8')));
@@ -47,8 +47,8 @@ export function runFixture(modules: string, env: Record<string, string | undefin
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const modules = stageKit(join(engine, '.kit-stage'));
   const extra = process.argv.slice(2).filter((arg) => arg !== '--');
-  const source = process.env.TEMPO_BACKEND ?? join(engine, 'test', 'fixtures', 'jest-project', 'backend');
-  const result = await runFixture(modules, { TEMPO_BACKEND: source }, extra);
+  const source = process.env.MOCKRAIN_BACKEND ?? join(engine, 'test', 'fixtures', 'jest-project', 'backend');
+  const result = await runFixture(modules, { MOCKRAIN_BACKEND: source }, extra);
   process.stdout.write(result.output);
   process.exit(result.code);
 }

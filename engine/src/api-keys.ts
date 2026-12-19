@@ -4,17 +4,17 @@ import { atLeast, type ApiKeyScope } from './roles.ts';
 import type { ApiKeyRow, TeamStore } from './team-store.ts';
 import type { Clock } from './web-auth.ts';
 
-export const KEY_PREFIX = 'tlb_';
+export const KEY_PREFIX = 'mkr_';
 /** `lastUsedAt` is written at most this often per key, so a busy public API does not write on every request. */
 const TOUCH_EVERY_MS = 60_000;
 
 const sha256Hex = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 /** True for text shaped like a key; a quick check before a database lookup. */
-export const looksLikeKey = (text: string | undefined): text is string => text !== undefined && /^tlb_[A-Za-z0-9_-]{43}$/.test(text);
+export const looksLikeKey = (text: string | undefined): text is string => text !== undefined && /^mkr_[A-Za-z0-9_-]{43}$/.test(text);
 
 /**
- * API keys: `tlb_` plus 32 random bytes (base64url). Only the SHA-256 of the key is stored (it has 256 bits of
+ * API keys: `mkr_` plus 32 random bytes (base64url). Only the SHA-256 of the key is stored (it has 256 bits of
  * randomness, so a fast hash is enough), plus a short prefix to recognise it in a list. The whole key is returned once,
  * when it is made.
  */

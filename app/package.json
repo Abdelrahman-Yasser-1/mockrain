@@ -1,5 +1,5 @@
 {
-  "name": "@rn-tempo/local-backend-app",
+  "name": "mockrain-app",
   "version": "0.0.0",
   "private": true,
   "description": "Mockrain: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",

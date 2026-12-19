@@ -160,7 +160,7 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
   }
 
   /**
-   * Who is calling. An API key (`Authorization: Bearer tlb_...`) is a credential nothing sends by itself, so it needs no
+   * Who is calling. An API key (`Authorization: Bearer mkr_...`) is a credential nothing sends by itself, so it needs no
    * CSRF token; a cookie is ambient, so a change also needs the CSRF header and a same-host `Origin`.
    */
   function authenticate(req: IncomingMessage, https: boolean): { principal: Principal } | { denied: Reply } {
@@ -355,10 +355,10 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
 
   // ---- control routes under /b/<id>: the test snapshot and the CI sessions
 
-  /** A key of this backend with one of the scopes, from `Authorization: Bearer tlb_...`; else the answer to send. */
+  /** A key of this backend with one of the scopes, from `Authorization: Bearer mkr_...`; else the answer to send. */
   function controlKey(req: IncomingMessage, id: string, scopes: readonly ApiKeyScope[], limited = true): { key: NonNullable<ReturnType<ApiKeys['verify']>> } | { denied: Reply } {
     const given = tokenOf(req);
-    if (given === undefined) return { denied: problemReply(401, { detail: 'Send an API key: Authorization: Bearer tlb_...' }) };
+    if (given === undefined) return { denied: problemReply(401, { detail: 'Send an API key: Authorization: Bearer mkr_...' }) };
     const key = looksLikeKey(given) ? keys.verify(given) : undefined;
     if (key === undefined) return { denied: problemReply(401, { detail: 'That API key is wrong or was revoked.' }) };
     if (key.backendId !== id) return { denied: problemReply(403, { detail: 'That API key belongs to another backend.' }) };
@@ -517,7 +517,7 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     void (async (): Promise<void> => {
       const client = trust.client(req);
       const pathname = new URL(req.url ?? '/', 'http://local').pathname;
-      if (pathname === '/__health') return reply(res, jsonReply(200, { ok: true, service: 'tempo-local-backend', mode: 'team' }), req.method === 'HEAD');
+      if (pathname === '/__health') return reply(res, jsonReply(200, { ok: true, service: 'mockrain', mode: 'team' }), req.method === 'HEAD');
       const onPublicHost = publicHost !== null && String(req.headers.host ?? '').toLowerCase() === publicHost.toLowerCase();
       const isSessionPath = pathname.startsWith('/s/');
       const isRelayPath = pathname.startsWith('/r/');
@@ -576,10 +576,10 @@ export async function startTeam(options: TeamOptions): Promise<RunningTeam> {
     req.url = rest;
     running.handleUpgrade(req, socket, head, { scheme: client.https ? 'https' : 'http', ip: client.ip });
   }
-  /** An engine connecting a team link: its account's own team token, sent as `Authorization: Bearer tlt_...`. */
+  /** An engine connecting a team link: its account's own team token, sent as `Authorization: Bearer mkt_...`. */
   function relayUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, https: boolean): void {
     const account = tokens.verify(tokenOf(req));
-    if (account === undefined) return refuseUpgrade(socket, 401, 'Send your team token: Authorization: Bearer tlt_...');
+    if (account === undefined) return refuseUpgrade(socket, 401, 'Send your team token: Authorization: Bearer mkt_...');
     if (relays.countOf(account.id) >= MAX_RELAYS_PER_ACCOUNT) return refuseUpgrade(socket, 429, `An account can share ${String(MAX_RELAYS_PER_ACCOUNT)} team links at once. Stop one first.`);
     const host = req.headers.host;
     const origin = publicOrigin ?? (host === undefined ? '' : `${https ? 'https' : 'http'}://${host}`);

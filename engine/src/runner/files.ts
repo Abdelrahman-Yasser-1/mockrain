@@ -218,7 +218,7 @@ export interface RunnerFilesOptions {
   /** `<dir>/.data`. */
   dataDir: string;
   secrets: SecretStore;
-  /** Where environment secrets are kept; by default the keychain when `TEMPO_SECRETS=keychain` on a Mac, else `.data/secrets.json`. */
+  /** Where environment secrets are kept; by default the keychain when `MOCKRAIN_SECRETS=keychain` on a Mac, else `.data/secrets.json`. */
   environmentSecrets?: EnvironmentSecrets;
   /** This backend's address for the `Local` environment's `baseUrl` (`http://127.0.0.1:3000`, or `/b/<id>` on a team server). */
   baseUrl: () => string;

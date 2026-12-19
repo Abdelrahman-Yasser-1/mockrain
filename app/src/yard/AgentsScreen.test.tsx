@@ -188,7 +188,7 @@ it('AC-M19: Add agent names the agent, picks a profile, shows the token once wit
   expect(await within(dialog).findByText(token)).toBeInTheDocument();
   expect(JSON.parse(created[0]?.body ?? '{}')).toEqual({ name: 'codex-dev', profile: 'read-only' });
   const setupText = within(dialog).getByLabelText('Claude Code setup with the new token').textContent;
-  expect(setupText).toContain(`-e TEMPO_MCP_TOKEN=${token}`);
+  expect(setupText).toContain(`-e MOCKRAIN_MCP_TOKEN=${token}`);
   fireEvent.click(within(dialog).getByRole('radio', { name: 'HTTP' }));
   expect(within(dialog).getByLabelText('Claude Code setup with the new token').textContent).toContain(`Bearer ${token}`);
   fireEvent.click(within(dialog).getByRole('button', { name: 'Copy the agent token' }));
@@ -212,7 +212,7 @@ it('AC-M19: the Connected list says live or idle, and the transport choice chang
   expect(rows[1]).toHaveTextContent('idle');
   const connect = await screen.findByRole('region', { name: 'Connect an agent' });
   expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('mcp ');
-  expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('npx @rn-tempo/local-backend mcp');
+  expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('npx mockrain mcp');
   fireEvent.click(within(connect).getByRole('radio', { name: 'HTTP' }));
   expect(within(connect).getByLabelText('Claude Code setup').textContent).toContain('--transport http');
 });

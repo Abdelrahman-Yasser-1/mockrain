@@ -19,7 +19,7 @@ const PUBLIC_HEADERS: [&str; 4] = [
     "content-type",
     "authorization",
     "accept",
-    "x-tempo-scenario",
+    "x-mockrain-scenario",
 ];
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 const MAX_REPLY_BYTES: usize = 16 * 1024 * 1024;
@@ -167,7 +167,7 @@ pub async fn admin_send(ready: &Ready, request: HttpRequest) -> Result<HttpReply
     let url = format!("{}{ADMIN_PREFIX}{}", admin_base(ready), request.path);
     let mut builder = admin_client(Some(Duration::from_secs(60)))?
         .request(method, url)
-        .header("x-tempo-token", ready.token());
+        .header("x-mockrain-token", ready.token());
     if let Some(body) = request.body {
         builder = builder
             .header("content-type", "application/json")
@@ -188,7 +188,7 @@ pub async fn admin_bytes(
     }
     let response = admin_client(Some(Duration::from_secs(300)))?
         .get(format!("{}{ADMIN_PREFIX}{path}", admin_base(ready)))
-        .header("x-tempo-token", ready.token())
+        .header("x-mockrain-token", ready.token())
         .send()
         .await
         .map_err(describe_error)?;

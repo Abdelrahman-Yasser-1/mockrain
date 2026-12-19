@@ -227,7 +227,7 @@ impl Launch {
     }
 }
 
-/// The environment variable that tells the engine where to keep environment secrets (`TEMPO_SECRETS`).
+/// The environment variable that tells the engine where to keep environment secrets (`MOCKRAIN_SECRETS`).
 pub fn secrets_env_name() -> String {
     format!("{}SECRETS", crate::brand::LEGACY_ENV_PREFIX)
 }
@@ -640,7 +640,7 @@ mod tests {
             .get_envs()
             .find(|(name, _)| name.to_string_lossy() == secrets_env_name())
             .and_then(|(_, value)| value.map(|v| v.to_string_lossy().into_owned()));
-        assert_eq!(secrets_env_name(), "TEMPO_SECRETS");
+        assert_eq!(secrets_env_name(), "MOCKRAIN_SECRETS");
         if cfg!(target_os = "macos") {
             assert_eq!(secrets.as_deref(), Some("keychain"));
         } else {

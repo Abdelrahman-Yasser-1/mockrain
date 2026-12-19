@@ -1,9 +1,9 @@
 const { performance } = require('node:perf_hooks');
 
-const backend = globalThis.tempoBackend;
+const backend = globalThis.mockrainBackend;
 const api = globalThis.api;
 
-describe('products against the Tempo backend', () => {
+describe('products against the Mockrain backend', () => {
   it('lists the seeded products over real HTTP', async () => {
     const res = await api.get('/products?limit=5');
     expect(res.status).toBe(200);
@@ -43,7 +43,7 @@ describe('products against the Tempo backend', () => {
 
   it('opts in to the configured delay with a header', async () => {
     const started = performance.now();
-    await api.get('/products/1', { headers: { 'x-tempo-test-delays': '1' } });
+    await api.get('/products/1', { headers: { 'x-mockrain-test-delays': '1' } });
     expect(performance.now() - started).toBeGreaterThanOrEqual(1900);
   });
 

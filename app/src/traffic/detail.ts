@@ -45,8 +45,8 @@ export function matchedLine(entry: RequestEntry): string {
   if (source === 'none' || entry.matchedBy === undefined) return 'No endpoint matched this method and path.';
   const why = `Matched by ${MATCHED[entry.matchedBy]}`;
   if (entry.matchedBy === 'header') {
-    const sent = headerList(entry.req.headers).find((header) => header.name.toLowerCase() === 'x-tempo-scenario');
-    if (sent !== undefined) return `${why} x-tempo-scenario: ${sent.value} → scenario "${entry.scenario ?? sent.value}".`;
+    const sent = headerList(entry.req.headers).find((header) => header.name.toLowerCase() === 'x-mockrain-scenario');
+    if (sent !== undefined) return `${why} x-mockrain-scenario: ${sent.value} → scenario "${entry.scenario ?? sent.value}".`;
   }
   return entry.scenario === undefined ? `${why}.` : `${why}: scenario "${entry.scenario}".`;
 }

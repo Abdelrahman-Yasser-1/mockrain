@@ -29,10 +29,10 @@ describe('agent tools and tokens (T17.M19)', () => {
 
   it('AC-M19: stdio snippets start the mcp command, and carry the agent token only in the environment', () => {
     const connection = { backend: 'Shop', url: 'http://127.0.0.1:1/mcp', token: 'agt_x', transport: 'stdio' as const, dir: '/work/my shop' };
-    expect(agentSnippet('claude-code', connection)).toBe("claude mcp add mockrain-shop -e TEMPO_MCP_TOKEN=agt_x -- npx @rn-tempo/local-backend mcp '/work/my shop'");
-    expect(agentSnippet('codex', connection)).toContain('env = { TEMPO_MCP_TOKEN = "agt_x" }');
-    expect(JSON.parse(agentSnippet('cursor', connection))).toEqual({ mcpServers: { 'mockrain-shop': { command: 'npx', args: ['-y', '@rn-tempo/local-backend', 'mcp', '/work/my shop'], env: { TEMPO_MCP_TOKEN: 'agt_x' } } } });
-    expect(agentSnippet('claude-code', { ...connection, token: '' })).not.toContain('TEMPO_MCP_TOKEN');
+    expect(agentSnippet('claude-code', connection)).toBe("claude mcp add mockrain-shop -e MOCKRAIN_MCP_TOKEN=agt_x -- npx mockrain mcp '/work/my shop'");
+    expect(agentSnippet('codex', connection)).toContain('env = { MOCKRAIN_MCP_TOKEN = "agt_x" }');
+    expect(JSON.parse(agentSnippet('cursor', connection))).toEqual({ mcpServers: { 'mockrain-shop': { command: 'npx', args: ['-y', 'mockrain', 'mcp', '/work/my shop'], env: { MOCKRAIN_MCP_TOKEN: 'agt_x' } } } });
+    expect(agentSnippet('claude-code', { ...connection, token: '' })).not.toContain('MOCKRAIN_MCP_TOKEN');
     expect(maskedSnippet('claude-code', connection)).not.toContain('agt_x');
   });
 
@@ -40,7 +40,7 @@ describe('agent tools and tokens (T17.M19)', () => {
     const evil = ["/tmp/$(rm -rf ~)", '/tmp/`id`', "/tmp/it's", '/tmp/a b', '/tmp/$HOME;x'];
     for (const dir of evil) {
       const stdio = agentSnippet('claude-code', { backend: 'Shop', url: 'http://127.0.0.1:1/mcp', token: '', transport: 'stdio', dir });
-      expect(stdio).toBe(`claude mcp add mockrain-shop -- npx @rn-tempo/local-backend mcp ${shellQuote(dir)}`);
+      expect(stdio).toBe(`claude mcp add mockrain-shop -- npx mockrain mcp ${shellQuote(dir)}`);
       expect(stdio).not.toContain(`"${dir}"`);
     }
     expect(shellQuote("/tmp/it's")).toBe("'/tmp/it'\\''s'");
@@ -49,6 +49,6 @@ describe('agent tools and tokens (T17.M19)', () => {
     const http = agentSnippet('claude-code', { backend: "Sh'op $(x)", url: 'http://127.0.0.1:1/mcp', token: 'a b$(y)' });
     expect(http).toContain("--header 'Authorization: Bearer a b$(y)'");
     expect(snippetFor('curl', 'http://localhost:8556', "/p/$(id) x's", false).blocks[0]?.code).toBe("curl 'http://localhost:8556/p/$(id) x'\\''s'");
-    expect(snippetFor('curl', 'http://localhost:8556', '/p', false, "k'$(z)").blocks[0]?.code).toBe("curl -H 'x-tempo-access-key: k'\\''$(z)' http://localhost:8556/p");
+    expect(snippetFor('curl', 'http://localhost:8556', '/p', false, "k'$(z)").blocks[0]?.code).toBe("curl -H 'x-mockrain-access-key: k'\\''$(z)' http://localhost:8556/p");
   });
 });

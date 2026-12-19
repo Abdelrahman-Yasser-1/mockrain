@@ -15,7 +15,7 @@ export type ScenarioChoice =
   /** No scenario: the endpoint answers as usual. `then` when a hand-over chose the normal response. */
   | { matchedBy: 'normal' | 'then' }
   | { matchedBy: 'header' | 'then' | 'forced' | 'when' | 'rotation'; name: string; scenario: Scenario; /** Picked by the endpoint's rotation. */ rotated?: true }
-  /** The `x-tempo-scenario` header named a scenario the endpoint does not have. */
+  /** The `x-mockrain-scenario` header named a scenario the endpoint does not have. */
   | { matchedBy: 'header'; name: string; unknown: true };
 
 /** The parts of a request a condition can read. */
@@ -38,7 +38,7 @@ export function findScenario(endpoint: Endpoint, name: string): Scenario | undef
 export type HandedTo = string | null;
 
 /**
- * Chooses the scenario of one request, in this order: the `x-tempo-scenario` header, where an earlier scenario's `then`
+ * Chooses the scenario of one request, in this order: the `x-mockrain-scenario` header, where an earlier scenario's `then`
  * handed over, the scenario forced with the admin API, the endpoint's rotation (`sequential` or `random`, over its own
  * scenarios in definition order), the first scenario (in definition order) whose `when` conditions
  * all match, then none. A scenario without conditions, or with an empty list, never matches by itself; nor does a

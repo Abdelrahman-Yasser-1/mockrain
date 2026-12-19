@@ -5,7 +5,7 @@
 // per tone: the rail's places, and Traffic and Settings from the backend's card on Home. The PNG files and `shots.json`
 // (one entry per screen, with its dark and light file names) go to --out.
 //
-// Build the web dashboard first (`yarn workspace @rn-tempo/local-backend build:dashboard`) and install Chromium
+// Build the web dashboard first (`yarn workspace mockrain build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). A screen that cannot be reached is logged and left out; the run fails only
 // when no screenshot was taken at all. With --guide <dir> it also takes the guide recipes' screenshots (guide-shots.mjs).
 import { execFileSync } from 'node:child_process';

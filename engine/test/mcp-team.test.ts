@@ -96,11 +96,11 @@ describe('AC-G1: MCP in team mode, behind the backend\'s API keys', () => {
     const key = await makeKey(site, 'admin');
     const client = new Client({ name: 'narrow', version: '1.0.0' });
     const url = new URL(`http://127.0.0.1:${String(site.team.port)}/b/demo/__mcp`);
-    await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${key}`, 'x-tempo-mcp-profile': 'read-only' } } }));
+    await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${key}`, 'x-mockrain-mcp-profile': 'read-only' } } }));
     expect(await toolNames(client)).not.toContain('create_endpoint');
     await client.close();
     const wide = new Client({ name: 'wide', version: '1.0.0' });
-    await wide.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${key}`, 'x-tempo-mcp-profile': 'full' } } }));
+    await wide.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { authorization: `Bearer ${key}`, 'x-mockrain-mcp-profile': 'full' } } }));
     expect(await toolNames(wide)).not.toContain('delete_endpoint');
     await wide.close();
   });

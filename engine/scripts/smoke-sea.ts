@@ -131,13 +131,13 @@ const httpsGet = (port: number, path: string, ca: string): Promise<{ status: num
   });
 
 async function main(): Promise<void> {
-  const work = mkdtempSync(join(tmpdir(), 'tempo-sea-'));
+  const work = mkdtempSync(join(tmpdir(), 'mockrain-sea-'));
   workDirs.push(work);
   const dir = join(work, 'backend');
   const caroot = join(work, 'caroot');
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? '', HOME: work, CAROOT: caroot };
   const port = await freePort();
-  execFileSync(binary, ['create', dir, '--name', 'smoke', '--preset', 'tempo-template', '--port', String(port)], { env, stdio: 'ignore' });
+  execFileSync(binary, ['create', dir, '--name', 'smoke', '--preset', 'mobile-app', '--port', String(port)], { env, stdio: 'ignore' });
 
   // A WebSocket echo and a GraphQL endpoint: `ws` and `graphql` must be inside the single executable and still work.
   const file = join(dir, 'backend.json');

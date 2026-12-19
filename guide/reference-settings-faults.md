@@ -8,7 +8,7 @@ questions: [How do I make random requests fail?]
 ---
 # Faults, CORS and sessions
 
-This section in Settings makes the backend misbehave on purpose. In test mode all faults are off unless a request sends `x-tempo-test-faults: 1`. Random choices repeat for the same request number.
+This section in Settings makes the backend misbehave on purpose. In test mode all faults are off unless a request sends `x-mockrain-test-faults: 1`. Random choices repeat for the same request number.
 
 - **Rate limit**: more than Requests in Per seconds answers 429 with a `Retry-After` header. Counted by is Client address, Signed-in user or Everybody together.
 - **Failure rate (%)** answers that share of requests with Failure status, 400 to 599 (500 by default).
@@ -20,4 +20,4 @@ Choose Save faults and CORS. It applies to the next request. Under the form, a l
 
 An endpoint can set its own faults under Faults in its form. Each one it fills in replaces the backend's.
 
-**Session mode** sets how sign-in works: Bearer tokens (default), HttpOnly session cookie, or Both. Choose Save session mode. Cookie sessions use SameSite=Lax. A browser page must send the CSRF token from the login in the `x-tempo-csrf` header, or come from an allowed origin.
+**Session mode** sets how sign-in works: Bearer tokens (default), HttpOnly session cookie, or Both. Choose Save session mode. Cookie sessions use SameSite=Lax. A browser page must send the CSRF token from the login in the `x-mockrain-csrf` header, or come from an allowed origin.

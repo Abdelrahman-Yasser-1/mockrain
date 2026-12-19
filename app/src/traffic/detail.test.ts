@@ -24,7 +24,7 @@ const entry = (over: Partial<RequestEntry> = {}): RequestEntry => ({
   scenario: 'Card declined',
   matchedBy: 'header',
   req: {
-    headers: { host: 'localhost:8556', 'content-type': 'application/json', authorization: '[REDACTED]', 'x-tempo-scenario': 'card-declined', 'content-length': '40' },
+    headers: { host: 'localhost:8556', 'content-type': 'application/json', authorization: '[REDACTED]', 'x-mockrain-scenario': 'card-declined', 'content-length': '40' },
     body: { cartId: 'crt_19' },
   },
   res: { headers: { 'x-request-id': 'r1', 'set-token': '[REDACTED]' }, body: { error: 'card_declined' } },
@@ -46,7 +46,7 @@ describe('reading a logged request', () => {
   });
 
   it('AC-D3-13: says why the response was chosen, or who served it instead', () => {
-    expect(matchedLine(entry())).toBe('Matched by the scenario header x-tempo-scenario: card-declined → scenario "Card declined".');
+    expect(matchedLine(entry())).toBe('Matched by the scenario header x-mockrain-scenario: card-declined → scenario "Card declined".');
     expect(matchedLine(entry({ matchedBy: 'when', scenario: 'Added' }))).toBe('Matched by a when-condition: scenario "Added".');
     expect(matchedLine(entry({ matchedBy: 'rotation', scenario: 'Pending' }))).toBe('Matched by Rotation (sequential/random): scenario "Pending".');
     expect(matchedLine(entry({ matchedBy: 'normal', scenario: undefined }))).toBe('Matched by the default response.');
@@ -65,7 +65,7 @@ describe('replay', () => {
         path: '/v1/checkout?cart=19',
         headers: [
           ['content-type', 'application/json'],
-          ['x-tempo-scenario', 'card-declined'],
+          ['x-mockrain-scenario', 'card-declined'],
         ],
         body: '{"cartId":"crt_19"}',
       },
@@ -116,7 +116,7 @@ describe('open in Requests', () => {
       url: '{{baseUrl}}/v1/checkout?cart=19',
       headers: [
         { name: 'content-type', value: 'application/json' },
-        { name: 'x-tempo-scenario', value: 'card-declined' },
+        { name: 'x-mockrain-scenario', value: 'card-declined' },
       ],
       body: { kind: 'json', text: '{\n  "cartId": "crt_19"\n}' },
     });

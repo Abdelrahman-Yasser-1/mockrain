@@ -11,12 +11,12 @@ import type { Backend, Endpoint } from '../schema.ts';
  * every endpoint type and the content routes are in it. Each operation is one request in a folder named after its first
  * tag. `{{baseUrl}}` holds the backend's address, `{{token}}` the bearer token and, when the backend asks for an access
  * key, `{{accessKey}}`. Saved responses come from the document's examples and from the endpoints' scenarios; a scenario's
- * response carries the `x-tempo-scenario` header in its request, so the request that picks it is one click away.
+ * response carries the `x-mockrain-scenario` header in its request, so the request that picks it is one click away.
  */
 
 export const POSTMAN_SCHEMA_URL = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
-const SCENARIO_HEADER = 'x-tempo-scenario';
-const ACCESS_KEY_HEADER = 'x-tempo-access-key';
+const SCENARIO_HEADER = 'x-mockrain-scenario';
+const ACCESS_KEY_HEADER = 'x-mockrain-access-key';
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 /** How deep `$ref`s are followed when a request body example is made from a schema. Deeper (or circular) parts become `{}`. */
 const MAX_REF_DEPTH = 8;

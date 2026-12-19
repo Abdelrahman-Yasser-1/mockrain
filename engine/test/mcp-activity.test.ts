@@ -26,7 +26,7 @@ const SHOP: BackendInput = {
 async function adminCall(backend: RunningBackend, method: string, path: string, body?: unknown): Promise<{ status: number; body: unknown }> {
   const response = await fetch(`http://127.0.0.1:${String(backend.admin.port)}/__admin${path}`, {
     method,
-    headers: { 'x-tempo-token': backend.admin.token, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    headers: { 'x-mockrain-token': backend.admin.token, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await response.text();

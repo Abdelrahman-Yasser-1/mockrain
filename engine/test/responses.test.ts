@@ -44,7 +44,7 @@ describe('AC-LP-6 the shared success wrapper', () => {
     expect((list.data as { items?: unknown; total: number }).total).toBe(2);
     expect(await json(await fetch(`${url}/items/1`))).toMatchObject({ success: true, data: { id: 1, title: 'one' } });
     // A scenario body is a success answer too.
-    expect(await json(await fetch(`${url}/boom`, { headers: { 'x-tempo-scenario': 'fine' } }))).toEqual({ success: true, data: { scenario: true }, message: null });
+    expect(await json(await fetch(`${url}/boom`, { headers: { 'x-mockrain-scenario': 'fine' } }))).toEqual({ success: true, data: { scenario: true }, message: null });
   });
 
   it('AC-LP-6 leaves errors, empty answers and opted-out endpoints alone', async () => {
@@ -54,7 +54,7 @@ describe('AC-LP-6 the shared success wrapper', () => {
     const missing = await fetch(`${url}/items/99`);
     expect(missing.status).toBe(404);
     expect(missing.headers.get('content-type')).toContain('problem+json');
-    const own = await fetch(`${url}/boom`, { headers: { 'x-tempo-scenario': 'custom' } });
+    const own = await fetch(`${url}/boom`, { headers: { 'x-mockrain-scenario': 'custom' } });
     expect(await json(own)).toEqual({ mine: true });
   });
 
@@ -116,7 +116,7 @@ describe('AC-LP-6 the error format', () => {
     const wrongMethod = await fetch(`${url}/config`, { method: 'POST' });
     expect(wrongMethod.status).toBe(405);
     expect(wrongMethod.headers.get('allow')).toBe('GET');
-    const limited = await fetch(`${url}/boom`, { headers: { 'x-tempo-scenario': 'rate' } });
+    const limited = await fetch(`${url}/boom`, { headers: { 'x-mockrain-scenario': 'rate' } });
     expect(limited.status).toBe(429);
     expect(limited.headers.get('retry-after')).toBe('9');
     expect(Object.keys(await json(limited))).toEqual(['message']);
@@ -133,7 +133,7 @@ describe('AC-LP-6 the error format', () => {
 
   it('AC-LP-6 does not touch an error body the definition wrote (a scenario body)', async () => {
     const { url } = await serve(errors({ format: 'dummyjson' }));
-    const own = await fetch(`${url}/boom`, { headers: { 'x-tempo-scenario': 'custom' } });
+    const own = await fetch(`${url}/boom`, { headers: { 'x-mockrain-scenario': 'custom' } });
     expect(own.status).toBe(409);
     expect(await json(own)).toEqual({ mine: true });
   });
@@ -188,10 +188,10 @@ describe('AC-LP-6 response templates', () => {
 
   it('AC-LP-6 uses a template in a scenario body, the scenario status winning over the template status', async () => {
     const { url } = await serve(templates);
-    const retired = await fetch(`${url}/scen`, { headers: { 'x-tempo-scenario': 'retired' } });
+    const retired = await fetch(`${url}/scen`, { headers: { 'x-mockrain-scenario': 'retired' } });
     expect(retired.status).toBe(410);
     expect(await json(retired)).toEqual({ gone: true });
-    expect((await fetch(`${url}/scen`, { headers: { 'x-tempo-scenario': 'ownStatus' } })).status).toBe(418);
+    expect((await fetch(`${url}/scen`, { headers: { 'x-mockrain-scenario': 'ownStatus' } })).status).toBe(418);
   });
 
   it('AC-LP-6 a body that merely has a "template" key among others is plain data', async () => {
@@ -228,12 +228,12 @@ describe('AC-LP-6 OpenAPI and the contract check see the wrapper', () => {
   });
 });
 
-describe('AC-LP-6 the Tempo template preset stays unwrapped (C13)', () => {
+describe('AC-LP-6 the Mobile app preset stays unwrapped (C13)', () => {
   const TEMPLATE_OPENAPI = resolve(import.meta.dirname, 'fixtures/template-openapi.json');
   const template = JSON.parse(readFileSync(TEMPLATE_OPENAPI, 'utf8')) as Record<string, unknown>;
 
   it('AC-LP-6 sets wrap: none on every endpoint, so a backend wrapper does not change it, and the contract check still passes', () => {
-    const input = structuredClone(presetDefinition('t', 'tempo-template')) as { endpoints: { wrap?: string }[]; responses?: unknown };
+    const input = structuredClone(presetDefinition('t', 'mobile-app')) as { endpoints: { wrap?: string }[]; responses?: unknown };
     expect(input.endpoints.every((endpoint) => endpoint.wrap === 'none')).toBe(true);
     input.responses = { success: WRAPPER, error: { format: 'dummyjson' } };
     // Success answers stay unwrapped, so the shapes still match the template's openapi.json.
@@ -244,7 +244,7 @@ describe('AC-LP-6 the Tempo template preset stays unwrapped (C13)', () => {
 
   it('AC-LP-6 serves the preset answers unwrapped even with a wrapper configured', async () => {
     const dir = join(tempDir(), 'backend');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const file = join(dir, 'backend.json');
     const input = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
     input.responses = { success: WRAPPER };

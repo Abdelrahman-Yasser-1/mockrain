@@ -139,7 +139,7 @@ describe('proxy recordings: a served backend', () => {
     });
 
     // Mocked now: the answer comes from backend.json, and `{{` is sent as written.
-    const mocked = await fetch(`${url}/api/orders`, { headers: { 'x-tempo-scenario': 'status500' } });
+    const mocked = await fetch(`${url}/api/orders`, { headers: { 'x-mockrain-scenario': 'status500' } });
     expect(mocked.status).toBe(500);
     expect(await (await fetch(`${url}/api/orders`)).json()).toEqual([{ id: 1, note: 'use {{name}}' }]);
     const left = (await admin('GET', '/proxy/recordings').then((r) => r.json())) as ProxyRecordingList;

@@ -38,7 +38,7 @@ it('AC-M1: CLI create records the new folder in the machine trust store', () => 
   const dir = join(tempDir(), 'created');
   const result = spawnSync(process.execPath, [join(import.meta.dirname, '../src/cli.ts'), 'create', dir, '--preset', 'empty'], { encoding: 'utf8', env: { ...process.env, HOME: home } });
   expect(result.status, result.stderr).toBe(0);
-  expect(JSON.parse(readFileSync(join(home, '.tempo-local-backend/trusted-folders.json'), 'utf8'))).toEqual({ folders: [realpathSync(dir)] });
+  expect(JSON.parse(readFileSync(join(home, '.mockrain/trusted-folders.json'), 'utf8'))).toEqual({ folders: [realpathSync(dir)] });
 });
 
 it('AC-M1: an untrusted folder cannot run handler code through a GraphQL resolver either', async () => {

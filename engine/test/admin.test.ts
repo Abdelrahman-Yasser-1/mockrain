@@ -56,7 +56,7 @@ describe('admin channel isolation (AC-LB-6)', () => {
     expect(backend.admin.token).toMatch(/^[0-9a-f]{64}$/);
     expect((await fetch(`${admin}/__admin/definition`)).status).toBe(401);
     expect((await fetch(`${admin}/__admin/definition`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
-    expect((await fetch(`${admin}/__admin/definition`, { headers: { 'x-tempo-token': backend.admin.token } })).status).toBe(200);
+    expect((await fetch(`${admin}/__admin/definition`, { headers: { 'x-mockrain-token': backend.admin.token } })).status).toBe(200);
   });
 
   it('refuses a request whose Host is not loopback', async () => {

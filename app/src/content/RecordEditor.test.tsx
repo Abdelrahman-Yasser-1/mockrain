@@ -24,7 +24,7 @@ const products: CollectionDef = {
 };
 const rows = [
   { id: 1, name: 'Canvas tote', price: 320, in_stock: true, released: '2026-11-30T10:00:00Z', category: 'bags', supplier: 4, image: 'm1', specs: { fit: 'boxy' } },
-  { id: 2, name: 'Tempo tee', price: 420, in_stock: false, released: null, category: 'apparel', supplier: null, image: null, specs: null },
+  { id: 2, name: 'Rain tee', price: 420, in_stock: false, released: null, category: 'apparel', supplier: null, image: null, specs: null },
 ];
 type Routes = Record<string, (request: HttpRequest) => unknown>;
 
@@ -139,7 +139,7 @@ describe('Record editor (T17.D2, design D3)', () => {
     const ask = screen.getByRole('alertdialog', { name: 'Discard changes to record 2?' });
     expect(ask).toHaveTextContent('Your changes to name are not saved.');
     await userEvent.click(within(ask).getByRole('button', { name: 'Keep editing' }));
-    expect(within(second).getByLabelText('name · text *')).toHaveValue('Tempo tee XL');
+    expect(within(second).getByLabelText('name · text *')).toHaveValue('Rain tee XL');
     await userEvent.click(within(second).getByRole('button', { name: 'Previous record' }));
     await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
     expect(screen.getByRole('complementary', { name: 'Record 1 of products' })).toBeInTheDocument();

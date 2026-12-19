@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { LEGACY } from '../brand.ts';
 
-/** Where the MCP token and the records of running backends live: `~/.tempo-local-backend/mcp`. */
+/** Where the MCP token and the records of running backends live: `~/.mockrain/mcp`. */
 export const mcpHomeDir = (home: string = homedir()): string => join(home, LEGACY.homeDir, 'mcp');
 
 const TOKEN = /^[0-9a-f]{64}$/;

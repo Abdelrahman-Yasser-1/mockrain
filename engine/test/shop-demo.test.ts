@@ -63,8 +63,8 @@ describe('Shop API demo preset', () => {
     const list = (await (await fetch(`${api}/products`)).json()) as { total: number };
     expect(list.total).toBe(20);
     expect(await (await fetch(`${api}/products?q=nothing`)).json()).toMatchObject({ total: 0 });
-    expect((await fetch(`${api}/products`, { headers: { 'x-tempo-scenario': 'server-error' } })).status).toBe(500);
-    expect((await fetch(`${api}/products`, { headers: { 'x-tempo-scenario': 'unauthorized' } })).status).toBe(401);
+    expect((await fetch(`${api}/products`, { headers: { 'x-mockrain-scenario': 'server-error' } })).status).toBe(500);
+    expect((await fetch(`${api}/products`, { headers: { 'x-mockrain-scenario': 'unauthorized' } })).status).toBe(401);
     expect(await (await post(`${api}/cart/quote`, { items: [{ productId: 1, quantity: 2 }] })).json()).toMatchObject({ subtotal: 28, shipping: 7, total: 35 });
     expect((await post(`${api}/cart/quote`, { items: [{ productId: 999 }] })).status).toBe(404);
     expect(await (await post(`${api}/graphql`, { query: '{ storeName }' })).json()).toEqual({ data: { storeName: 'Shop API demo' } });

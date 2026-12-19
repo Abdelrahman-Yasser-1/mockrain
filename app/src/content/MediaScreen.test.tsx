@@ -16,8 +16,8 @@ const C = 'c'.repeat(32);
 const D = 'd'.repeat(32);
 const items = [item(A, 'tee-front.jpg', 'image/jpeg', 212 * 1024), item(B, 'logo.svg', 'image/svg+xml', 4096), item(C, 'report.pdf', 'application/pdf'), item(D, 'hero.mp4', 'video/mp4', 2048)];
 const teeUses: MediaUse[] = [
-  { kind: 'record', collection: 'products', id: 201, field: 'image', label: 'Tempo Tee' },
-  { kind: 'entry', type: 'product', id: 4, field: 'media', title: 'Tempo Tee', status: 'published', locales: ['ar', 'en'] },
+  { kind: 'record', collection: 'products', id: 201, field: 'image', label: 'Rain Tee' },
+  { kind: 'entry', type: 'product', id: 4, field: 'media', title: 'Rain Tee', status: 'published', locales: ['ar', 'en'] },
   { kind: 'record', collection: 'banners', id: 3, field: 'picture', label: null },
 ];
 
@@ -76,8 +76,8 @@ describe('Media (T17.D2, design D6)', () => {
     expect(await within(side).findByRole('heading', { name: 'Used by · 3' })).toBeInTheDocument();
     const uses = within(side).getByRole('list', { name: /Used by/ });
     expect(within(uses).getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'products · Tempo Tee · image→',
-      'product (content) · Tempo Tee · media (ar, en)→',
+      'products · Rain Tee · image→',
+      'product (content) · Rain Tee · media (ar, en)→',
       'banners · record 3 · picture→',
     ]);
     await userEvent.click(within(uses).getByRole('button', { name: 'Open the products table, record 201' }));

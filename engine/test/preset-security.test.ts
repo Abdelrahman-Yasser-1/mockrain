@@ -10,13 +10,13 @@ import { parseBackend } from '../src/schema.ts';
 import { fixture, publicRequest, context } from './wp1-helpers.ts';
 
 it('AC-M2: presets select network only for mobile and shop', () => {
-  for (const preset of PRESETS) expect(presetDefinition('test', preset).listenOnNetwork).toBe(preset === 'tempo-template' || preset === 'shop-demo');
+  for (const preset of PRESETS) expect(presetDefinition('test', preset).listenOnNetwork).toBe(preset === 'mobile-app' || preset === 'shop-demo');
 });
 
-it('AC-M11: non-Tempo presets require bearer for CRUD writes and restrict CORS', () => {
+it('AC-M11: presets other than Mobile app require bearer for CRUD writes and restrict CORS', () => {
   for (const preset of PRESETS) {
     const definition = parseBackend(presetDefinition('test', preset));
-    if (preset === 'tempo-template') {
+    if (preset === 'mobile-app') {
       expect(definition.cors).toBeUndefined();
       expect(definition.endpoints.find((e) => e.type === 'crud' && e.method === 'POST')?.auth).toBe('none');
       continue;

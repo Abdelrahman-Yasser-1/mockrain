@@ -43,7 +43,7 @@ export function TeamKeys({ team, backend }: { team: TeamApi; backend: string }) 
 
   return (
     <>
-      <SettingRow wide label="API keys" help="For CI and tools. A key works on this backend only, with the scope you pick. Send it as Authorization: Bearer tlb_…, or as x-tempo-access-key for the public scope.">
+      <SettingRow wide label="API keys" help="For CI and tools. A key works on this backend only, with the scope you pick. Send it as Authorization: Bearer mkr_…, or as x-mockrain-access-key for the public scope.">
         <ErrorNote error={keys.error ?? create.error ?? revoke.error} />
         {made === null ? null : <OneTimeValue title="New API key" value={made} note="Copy the key now. It is stored hashed and cannot be shown again." onDone={() => { setMade(null); }} />}
         {keys.data === undefined ? (

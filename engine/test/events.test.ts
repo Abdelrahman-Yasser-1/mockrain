@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { crudEndpoints } from '../src/folder.ts';
 import { matchesEvent, type BackendEvent } from '../src/events.ts';
 import type { BackendInput } from '../src/schema.ts';
-import { setupTempoBackend } from '../src/test-kit/index.ts';
+import { setupMockrainBackend } from '../src/test-kit/index.ts';
 
 import { serve, stopAll } from './helpers.ts';
 
@@ -94,7 +94,7 @@ describe('data change events', () => {
   });
 
   it('AC-LP-7 the test kit data.insert publishes', async () => {
-    const kit = setupTempoBackend({ source: join(import.meta.dirname, 'fixtures', 'jest-project', 'backend'), hooks: false });
+    const kit = setupMockrainBackend({ source: join(import.meta.dirname, 'fixtures', 'jest-project', 'backend'), hooks: false });
     try {
       await kit.start();
       const seen: string[] = [];

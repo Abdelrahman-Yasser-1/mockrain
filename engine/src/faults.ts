@@ -21,7 +21,7 @@ export const NO_FAULTS: FaultPlan = { active: false, offline: false, fail: false
 
 const flag = (value: string | string[] | undefined): boolean => (Array.isArray(value) ? value[0] : value)?.trim() === '1';
 
-/** Faults are off in test mode, unless the request sends `x-tempo-test-faults: 1`. */
+/** Faults are off in test mode, unless the request sends `x-mockrain-test-faults: 1`. */
 export const faultsActive = (testMode: boolean, headers: IncomingHttpHeaders): boolean => !testMode || flag(headers[TEST_FAULTS_HEADER]);
 
 /** The endpoint's settings over the backend's: each setting the endpoint gives replaces the default. */

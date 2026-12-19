@@ -5,11 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildOpenApi } from '../src/openapi.ts';
 import { DefinitionError, parseBackend, type BackendInput } from '../src/schema.ts';
-import { setupTempoBackend, type TempoBackend } from '../src/test-kit/index.ts';
+import { setupMockrainBackend, type MockrainBackend } from '../src/test-kit/index.ts';
 
 import { json, serve, stopAll, tempDir } from './helpers.ts';
 
-const kits: TempoBackend[] = [];
+const kits: MockrainBackend[] = [];
 const dirs: string[] = [];
 
 afterEach(async () => {
@@ -111,17 +111,17 @@ describe('scenario conditions', () => {
 
   it('AC-8: the header wins over a forced scenario, and a forced scenario wins over conditions', async () => {
     const { url, backend } = await serve(definition);
-    expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip', 'x-tempo-scenario': 'maintenance' })).status).toBe(503);
+    expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip', 'x-mockrain-scenario': 'maintenance' })).status).toBe(503);
     backend.engine.setScenario('orders', 'maintenance');
     expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip' })).status).toBe(503);
-    expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip', 'x-tempo-scenario': 'search' })).status).toBe(200);
+    expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip', 'x-mockrain-scenario': 'search' })).status).toBe(200);
     backend.engine.clearScenario('orders');
     expect((await post(url, '/orders/main', {}, { 'x-tier': 'vip' })).status).toBe(202);
   });
 
   it('AC-9: the request log says how the scenario was chosen', async () => {
     const { url, backend } = await serve(definition);
-    await post(url, '/orders/main', {}, { 'x-tempo-scenario': 'maintenance' });
+    await post(url, '/orders/main', {}, { 'x-mockrain-scenario': 'maintenance' });
     backend.engine.setScenario('orders', 'maintenance');
     await post(url, '/orders/main');
     backend.engine.clearScenario('orders');
@@ -148,7 +148,7 @@ describe('scenario conditions', () => {
     const dir = tempDir();
     dirs.push(dir);
     writeFileSync(join(dir, 'backend.json'), JSON.stringify(definition));
-    const kit = setupTempoBackend({ source: dir, hooks: false });
+    const kit = setupMockrainBackend({ source: dir, hooks: false });
     kits.push(kit);
     await kit.start();
     const response = await post(kit.url, '/orders/outlet');
@@ -164,7 +164,7 @@ describe('scenario conditions', () => {
       endpoints: [{ id: 'cfg', type: 'static', method: 'GET', path: '/cfg', body: { v: 1 }, scenarios: { down: { status: 503 } } }],
     });
     expect(await json(await fetch(`${url}/cfg`))).toEqual({ v: 1 });
-    expect((await fetch(`${url}/cfg`, { headers: { 'x-tempo-scenario': 'down' } })).status).toBe(503);
+    expect((await fetch(`${url}/cfg`, { headers: { 'x-mockrain-scenario': 'down' } })).status).toBe(503);
     expect(backend.engine.requests.snapshot().map((entry) => entry.matchedBy)).toEqual(['normal', 'header']);
   });
 });

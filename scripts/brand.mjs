@@ -130,7 +130,7 @@ function outputs(root, brand) {
   compose = replaceOne(compose, /^name: [^\n]+$/gm, () => `name: ${d.project}`, 'compose project');
   compose = replaceOne(compose, new RegExp(`^  ${escape(service)}:$`, 'gm'), () => `  ${d.service}:`, 'compose service');
   compose = replaceOne(compose, new RegExp(`^(    depends_on:\\n)      ${escape(service)}:$`, 'gm'), (_match, start) => `${start}      ${d.service}:`, 'compose dependency');
-  compose = replaceOne(compose, /^(    image: \$\{TEMPO_IMAGE:-)[^}\n]+(\})$/gm, (_match, start, end) => `${start}${d.image}:local${end}`, 'compose image');
+  compose = replaceOne(compose, /^(    image: \$\{MOCKRAIN_IMAGE:-)[^}\n]+(\})$/gm, (_match, start, end) => `${start}${d.image}:local${end}`, 'compose image');
   compose = replaceOne(compose, /^(#   4\. docker compose exec )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
     (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'compose CLI example');
   result.set('docker/compose.yaml', compose);

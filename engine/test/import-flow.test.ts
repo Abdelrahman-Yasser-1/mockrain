@@ -29,18 +29,18 @@ async function setup(definition: Parameters<typeof serve>[0] = { name: 'shop' })
 }
 
 describe('AC-LP-5 serving an imported Swagger 2.0 file', () => {
-  it('AC-LP-5 answers with the documented example, and with each documented response through x-tempo-scenario', async () => {
+  it('AC-LP-5 answers with the documented example, and with each documented response through x-mockrain-scenario', async () => {
     const { url, apply } = await setup();
     await apply(fixture('petstore-swagger2.json'));
     const list = await fetch(`${url}/v2/pets`);
     expect(list.status).toBe(200);
     expect(await list.json()).toEqual([{ id: 1, name: 'Rex' }]);
-    const missing = await fetch(`${url}/v2/pets/7`, { headers: { 'x-tempo-scenario': '404 notFound' } });
+    const missing = await fetch(`${url}/v2/pets/7`, { headers: { 'x-mockrain-scenario': '404 notFound' } });
     expect(missing.status).toBe(404);
     const body = await json(missing);
     expect(typeof body.code).toBe('number');
     expect(typeof body.message).toBe('string');
-    const failure = await fetch(`${url}/v2/pets`, { headers: { 'x-tempo-scenario': 'default unexpectedError' } });
+    const failure = await fetch(`${url}/v2/pets`, { headers: { 'x-mockrain-scenario': 'default unexpectedError' } });
     expect(failure.status).toBe(500);
     expect((await fetch(`${url}/v2/pets/7`, { method: 'DELETE' })).status).toBe(204);
   });
@@ -87,7 +87,7 @@ describe('AC-LP-5 serving an imported Swagger 2.0 file', () => {
   it('AC-LP-5 does not check the request when a scenario stands in for the answer', async () => {
     const { url, apply } = await setup();
     await apply(fixture('petstore-swagger2.json'));
-    const answer = await fetch(`${url}/v2/pets/abc`, { headers: { 'x-tempo-scenario': '404 notFound' } });
+    const answer = await fetch(`${url}/v2/pets/abc`, { headers: { 'x-mockrain-scenario': '404 notFound' } });
     expect(answer.status).toBe(404);
   });
 
@@ -121,7 +121,7 @@ describe('AC-LP-5 importing an OpenAPI 3.1 file', () => {
     expect(bad.status).toBe(400);
     const list = (await (await fetch(`${url}/api/v1/shapes?page=1`)).json()) as { kind: string }[];
     expect(list.length).toBeGreaterThanOrEqual(2);
-    const clientProblem = await fetch(`${url}/api/v1/shapes`, { headers: { 'x-tempo-scenario': '400 badQuery' } });
+    const clientProblem = await fetch(`${url}/api/v1/shapes`, { headers: { 'x-mockrain-scenario': '400 badQuery' } });
     expect(await clientProblem.json()).toEqual({ error: 'bad page' });
   });
 });

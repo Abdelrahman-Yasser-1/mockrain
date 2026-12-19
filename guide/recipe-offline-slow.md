@@ -17,4 +17,4 @@ questions: [How do I test my app offline?, How do I simulate a slow network?]
 
 Offline here only refuses connections to this backend. Your device's own network keeps working.
 
-In test mode, faults are off unless a request sends `x-tempo-test-faults: 1`. To slow one endpoint for a moment, pick its built-in `slow` scenario, which waits 3 seconds.
+In test mode, faults are off unless a request sends `x-mockrain-test-faults: 1`. To slow one endpoint for a moment, pick its built-in `slow` scenario, which waits 3 seconds.

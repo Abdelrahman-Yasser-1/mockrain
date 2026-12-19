@@ -56,7 +56,7 @@ describe('AC-LP-2 audit log', () => {
     for (const secret of ['hunter2', 'brand new secret', 'SECRET-MEDIA-BYTES', 'a different long one', PASSWORD, totp.secret, String((minted.json() as { token?: string }).token ?? 'no-token')]) expect(all, secret).not.toContain(secret);
     expect(all).toContain('REDACTED');
     expect(all).toContain('not stored');
-    expect(all).not.toMatch(/tlb_[A-Za-z0-9_-]{20,}/);
+    expect(all).not.toMatch(/mkr_[A-Za-z0-9_-]{20,}/);
     const upl = site.team.audit.query({ action: 'POST /media' }).entries[0];
     expect(upl?.summary?.after).toMatchObject({ upload: expect.stringContaining('bytes') });
   });

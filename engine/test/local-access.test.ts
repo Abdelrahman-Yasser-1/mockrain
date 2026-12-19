@@ -25,11 +25,11 @@ it('AC-M2: local access keys persist, protect public requests and rotate immedia
     expect(key.length).toBeGreaterThanOrEqual(32);
     expect(statSync(join(backend.dir, '.data/access-key')).mode & 0o777).toBe(0o600);
     expect(readFileSync(join(backend.dir, '.data/access-key'), 'utf8')).toBe(key);
-    expect((await publicRequest(backend.engine, '/hello', { 'x-tempo-access-key': key })).status).toBe(200);
+    expect((await publicRequest(backend.engine, '/hello', { 'x-mockrain-access-key': key })).status).toBe(200);
     const rotated = (await backend.call('/access-key/rotate', 'POST')).body as { key: string };
     expect(rotated.key).not.toBe(key);
-    expect((await publicRequest(backend.engine, '/hello', { 'x-tempo-access-key': key })).status).toBe(401);
-    expect((await publicRequest(backend.engine, '/hello', { 'x-tempo-access-key': rotated.key })).status).toBe(200);
+    expect((await publicRequest(backend.engine, '/hello', { 'x-mockrain-access-key': key })).status).toBe(401);
+    expect((await publicRequest(backend.engine, '/hello', { 'x-mockrain-access-key': rotated.key })).status).toBe(200);
     key = rotated.key;
     expect((await backend.call('/settings/network', 'PUT', { listenOnNetwork: false, publicAccess: 'open' })).status).toBe(200);
     expect((await backend.call('/settings/network')).body).toMatchObject({ listenOnNetwork: false, publicAccess: 'open' });

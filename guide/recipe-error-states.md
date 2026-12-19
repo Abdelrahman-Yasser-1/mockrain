@@ -18,6 +18,6 @@ Each endpoint can switch to a scenario: a canned answer such as an error or an e
 6. Reload the screen in your app and check what it shows.
 7. Pick Normal answer to go back.
 
-To pick a scenario for one request only, send the header `x-tempo-scenario` with its name, for example from a test. The header wins over the selector.
+To pick a scenario for one request only, send the header `x-mockrain-scenario` with its name, for example from a test. The header wins over the selector.
 
 To pick a scenario from the request itself, such as a query value, see the Scenario conditions page. To fail a few times and then succeed, see the Fail, then succeed page.

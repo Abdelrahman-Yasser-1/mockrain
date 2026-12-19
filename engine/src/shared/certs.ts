@@ -40,7 +40,7 @@ export const realRunner: Runner = (command, args, options) => {
 };
 
 /** Hostnames and addresses every generated certificate covers (the 10.0.2.2 alias is the Android emulator's host). */
-export const DEFAULT_NAMES = ['localhost', '127.0.0.1', '::1', '10.0.2.2', 'dev-api.tempo.test', 'api.tempo.test', 'portal.tempo.test'];
+export const DEFAULT_NAMES = ['localhost', '127.0.0.1', '::1', '10.0.2.2', 'dev-api.mockrain.test', 'api.mockrain.test', 'portal.mockrain.test'];
 
 export function certNames(extra: string[], lan: string | undefined): string[] {
   return [...new Set([...DEFAULT_NAMES, ...(lan === undefined ? [] : [lan]), ...extra])];

@@ -685,14 +685,14 @@ export function RouteFields({ backend, form, setForm, problem, collections, temp
       </fieldset>
       <fieldset className="plain-fieldset" aria-label="Faults">
         <legend>
-          Faults <Hint text="Trouble on purpose, for this endpoint only. Each setting you fill in replaces the backend's. In test mode faults are off unless a request sends x-tempo-test-faults: 1." />
+          Faults <Hint text="Trouble on purpose, for this endpoint only. Each setting you fill in replaces the backend's. In test mode faults are off unless a request sends x-mockrain-test-faults: 1." />
         </legend>
         <FaultsFields form={form.faults} onChange={(next) => { set('faults', next); }} />
         {problem('faults') === undefined ? null : <span className="error">{problem('faults')}</span>}
       </fieldset>
       <fieldset className="plain-fieldset" aria-label="Scenarios">
         <legend>
-          Scenarios <Hint text="Canned responses you can switch to from the endpoint list or with the x-tempo-scenario header: errors, empty lists, slow responses." />
+          Scenarios <Hint text="Canned responses you can switch to from the endpoint list or with the x-mockrain-scenario header: errors, empty lists, slow responses." />
         </legend>
         {form.scenarios.length === 0 ? <span className="muted">None yet. Built-in ones (notFound, unauthorized, serverError, rateLimited...) are always there.</span> : null}
         {form.scenarios.map((scenario, index) => {

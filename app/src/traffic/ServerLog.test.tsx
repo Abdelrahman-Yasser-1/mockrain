@@ -8,9 +8,9 @@ import { ServerLog } from './ServerLog';
 
 const AT = Date.parse('2026-12-13T22:41:00.000Z');
 const LINES = [
-  JSON.stringify({ level: 30, time: AT, pid: 1, hostname: 'h', name: 'tempo', msg: 'Listening on 8556' }),
-  JSON.stringify({ level: 40, time: AT + 2000, pid: 1, hostname: 'h', name: 'tempo', msg: 'handler did not finish', handler: 'cart.ts' }),
-  JSON.stringify({ level: 50, time: AT + 4000, pid: 1, hostname: 'h', name: 'tempo', msg: 'request failed', method: 'POST', path: '/v1/checkout' }),
+  JSON.stringify({ level: 30, time: AT, pid: 1, hostname: 'h', name: 'mockrain', msg: 'Listening on 8556' }),
+  JSON.stringify({ level: 40, time: AT + 2000, pid: 1, hostname: 'h', name: 'mockrain', msg: 'handler did not finish', handler: 'cart.ts' }),
+  JSON.stringify({ level: 50, time: AT + 4000, pid: 1, hostname: 'h', name: 'mockrain', msg: 'request failed', method: 'POST', path: '/v1/checkout' }),
 ];
 
 function setup(lines: string[] = LINES, backend: BackendStatus = RUNNING) {

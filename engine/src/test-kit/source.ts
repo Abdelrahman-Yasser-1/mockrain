@@ -92,7 +92,7 @@ export async function loadSource(options: SourceOptions): Promise<LoadedSource> 
   if (!/^https?:\/\//i.test(options.source)) {
     const dir = resolve(options.source);
     if (!existsSync(dir) || !lstatSync(dir).isDirectory()) {
-      throw new Error(`TEMPO_BACKEND "${options.source}" is neither a backend folder nor an http(s) URL. Set it to a folder with backend.json or to https://<server>/b/<name>.`);
+      throw new Error(`MOCKRAIN_BACKEND "${options.source}" is neither a backend folder nor an http(s) URL. Set it to a folder with backend.json or to https://<server>/b/<name>.`);
     }
     return { snapshot: snapshotOfFolder(dir), from: 'folder' };
   }
@@ -101,7 +101,7 @@ export async function loadSource(options: SourceOptions): Promise<LoadedSource> 
     throw new Error('The backend URL uses http and is not on this machine. Use https, so the API key is not sent in the clear.');
   }
   if (options.apiKey === undefined || options.apiKey === '') {
-    throw new Error('Set TEMPO_BACKEND_KEY to a read-definition API key of the backend (or pass apiKey).');
+    throw new Error('Set MOCKRAIN_BACKEND_KEY to a read-definition API key of the backend (or pass apiKey).');
   }
   const url = new URL(`${base.pathname.replace(/\/$/, '')}/__definition`, base);
   const label = `${base.origin}${base.pathname.replace(/\/$/, '')}`;
@@ -112,14 +112,14 @@ export async function loadSource(options: SourceOptions): Promise<LoadedSource> 
     answer = await get(url, { authorization: `Bearer ${options.apiKey}`, accept: 'application/json', ...(cached === undefined ? {} : { 'if-none-match': cached.etag }) }, options.timeoutMs ?? 10_000);
   } catch (error) {
     if (cached === undefined) {
-      throw new Error(`Could not reach ${label} (${why(error)}) and there is no cached copy in ${options.cacheDir}. Run once while online, or point TEMPO_BACKEND at a backend folder.`);
+      throw new Error(`Could not reach ${label} (${why(error)}) and there is no cached copy in ${options.cacheDir}. Run once while online, or point MOCKRAIN_BACKEND at a backend folder.`);
     }
-    warn(`[tempo-backend] ${label} is not reachable (${why(error)}); using the cached copy.`);
+    warn(`[mockrain-backend] ${label} is not reachable (${why(error)}); using the cached copy.`);
     return { snapshot: parseTestSnapshot(cached.text), from: 'cache' };
   }
   if (answer.status === 304 && cached !== undefined) return { snapshot: parseTestSnapshot(cached.text), from: 'not-modified' };
   if (answer.status >= 500 && cached !== undefined) {
-    warn(`[tempo-backend] ${label} answered ${String(answer.status)}; using the cached copy.`);
+    warn(`[mockrain-backend] ${label} answered ${String(answer.status)}; using the cached copy.`);
     return { snapshot: parseTestSnapshot(cached.text), from: 'cache' };
   }
   if (answer.status === 401 || answer.status === 403) throw new Error(`${label} refused the API key (${String(answer.status)}). It needs the read-definition scope for this backend.`);

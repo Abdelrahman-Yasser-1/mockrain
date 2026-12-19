@@ -24,7 +24,7 @@ describe('certs (injected runner)', () => {
   let work: string;
   let caRoot: string;
   beforeEach(() => {
-    work = mkdtempSync(join(tmpdir(), 'tempo-certs-'));
+    work = mkdtempSync(join(tmpdir(), 'mockrain-certs-'));
     caRoot = join(work, 'ca');
     mkdirSync(caRoot);
     writeFileSync(join(caRoot, 'rootCA.pem'), 'PUBLIC CA');
@@ -39,7 +39,7 @@ describe('certs (injected runner)', () => {
     expect(calls[1]).toEqual(['mkcert', ...mkcertArgs(out, [...DEFAULT_NAMES, '192.168.1.20', 'my.test'])]);
     expect(calls[1]).toContain(join(out, 'cert.pem'));
     expect(calls[1]).toContain(join(out, 'key.pem'));
-    for (const name of ['localhost', '127.0.0.1', '::1', '10.0.2.2', 'dev-api.tempo.test', 'api.tempo.test', 'portal.tempo.test']) {
+    for (const name of ['localhost', '127.0.0.1', '::1', '10.0.2.2', 'dev-api.mockrain.test', 'api.mockrain.test', 'portal.mockrain.test']) {
       expect(calls[1]).toContain(name);
     }
     expect(readFileSync(join(out, 'rootCA.pem'), 'utf8')).toBe('PUBLIC CA');

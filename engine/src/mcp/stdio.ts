@@ -22,7 +22,7 @@ export interface StdioOptions {
   dir?: string;
   /** The name or folder of a running backend to attach to. */
   backend?: string;
-  /** The MCP home folder (tests); defaults to `~/.tempo-local-backend/mcp`. */
+  /** The MCP home folder (tests); defaults to `~/.mockrain/mcp`. */
   home?: string;
   /** Attached: narrows the profile the running backend allows, never widens it. Headless: replaces the saved profile. */
   profile?: McpProfile;

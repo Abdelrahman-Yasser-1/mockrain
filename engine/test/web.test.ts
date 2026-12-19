@@ -155,7 +155,7 @@ describe('the web listener sign-in (AC-LP-1)', () => {
     const answer = await call(site.port, { method: 'POST', path: '/__session', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: site.loginCode }) });
     expect(answer.status).toBe(200);
     const cookie = String(answer.headers['set-cookie']);
-    expect(cookie).toMatch(/^tempo_session=[A-Za-z0-9_-]{40,}; Path=\/; HttpOnly; SameSite=Strict$/);
+    expect(cookie).toMatch(/^mockrain_session=[A-Za-z0-9_-]{40,}; Path=\/; HttpOnly; SameSite=Strict$/);
     expect(cookie).not.toContain('Secure');
     const body = JSON.parse(answer.body) as { authenticated: boolean; csrf: string };
     expect(body.authenticated).toBe(true);

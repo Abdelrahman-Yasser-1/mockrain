@@ -30,7 +30,7 @@ describe('T17.H5 importing collections through the admin API and the CLI', () =>
     expect(user.status).toBe(200);
     expect(user.headers.get('x-request-id')).toBe('abc-123');
     expect(await user.json()).toEqual({ id: 1, name: 'Ada' });
-    const missing = await fetch(`${url}/api/users/0`, { headers: { 'x-tempo-scenario': '404 missingUser' } });
+    const missing = await fetch(`${url}/api/users/0`, { headers: { 'x-mockrain-scenario': '404 missingUser' } });
     expect(missing.status).toBe(404);
     const definition = JSON.parse(readFileSync(join(dir, 'backend.json'), 'utf8')) as { basePath?: string; imports: { format: string; source: string }[] };
     expect(definition.basePath).toBe('/api');

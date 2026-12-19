@@ -38,22 +38,22 @@ const tmp = (prefix: string): string => {
 function trim(output: string): string {
   return output
     .split('\n')
-    .filter((line) => /^(PASS|FAIL|Tests:|Test Suites:|Time:)|●|\[tempo-backend\]/.test(line))
+    .filter((line) => /^(PASS|FAIL|Tests:|Test Suites:|Time:)|●|\[mockrain-backend\]/.test(line))
     .join('\n');
 }
 
 describe('the Jest fixture project', () => {
-  it('resolves @rn-tempo/local-backend/test through the published exports map (require and import)', () => {
+  it('resolves mockrain/test through the published exports map (require and import)', () => {
     const from = join(STAGE, 'node_modules', 'consumer.js');
-    expect(createRequire(from).resolve('@rn-tempo/local-backend/test')).toBe(join(STAGE, 'node_modules', '@rn-tempo', 'local-backend', 'dist', 'test.cjs'));
-    expect(import.meta.resolve('@rn-tempo/local-backend/test', `file://${from}`)).toBeTypeOf('string');
-    const kit = createRequire(from)('@rn-tempo/local-backend/test') as { setupTempoBackend: unknown };
-    expect(typeof kit.setupTempoBackend).toBe('function');
+    expect(createRequire(from).resolve('mockrain/test')).toBe(join(STAGE, 'node_modules', 'mockrain', 'dist', 'test.cjs'));
+    expect(import.meta.resolve('mockrain/test', `file://${from}`)).toBeTypeOf('string');
+    const kit = createRequire(from)('mockrain/test') as { setupMockrainBackend: unknown };
+    expect(typeof kit.setupMockrainBackend).toBe('function');
   });
 
   it('AC-LP-3 passes against a committed backend folder, in parallel workers, one engine per file', async () => {
     const timing = join(tmp('kit-timing-'), 'start.txt');
-    const result = await runFixture(modules, { TEMPO_BACKEND: FIXTURE_BACKEND, EXPECT_LOADED: 'folder', TEMPO_TIMING_FILE: timing }, ['--maxWorkers=3']);
+    const result = await runFixture(modules, { MOCKRAIN_BACKEND: FIXTURE_BACKEND, EXPECT_LOADED: 'folder', MOCKRAIN_TIMING_FILE: timing }, ['--maxWorkers=3']);
     process.stdout.write(`${trim(result.output)}\n`);
     expect(result.code, result.output).toBe(0);
     expect(result.output).toMatch(/Tests:\s+\d+ passed, \d+ total/);
@@ -63,7 +63,7 @@ describe('the Jest fixture project', () => {
   }, JEST_TIMEOUT);
 
   it('AC-LP-3 passes with a fresh state for every test (isolate: test), and files one after the other', async () => {
-    const result = await runFixture(modules, { TEMPO_BACKEND: FIXTURE_BACKEND, TEMPO_ISOLATE: 'test' }, ['--runInBand']);
+    const result = await runFixture(modules, { MOCKRAIN_BACKEND: FIXTURE_BACKEND, MOCKRAIN_ISOLATE: 'test' }, ['--runInBand']);
     expect(result.code, result.output).toBe(0);
   }, JEST_TIMEOUT);
 
@@ -75,7 +75,7 @@ describe('the Jest fixture project', () => {
     expect((await site.owner.hub('POST', '/backends/jest-fixture/start', {})).status).toBe(200);
     const made = await site.owner.hub('POST', '/backends/jest-fixture/api-keys', { name: 'ci', scope: 'read-definition' });
     const key = (made.json() as { key: string }).key;
-    const env = { TEMPO_BACKEND: `http://127.0.0.1:${String(site.team.port)}/b/jest-fixture`, TEMPO_BACKEND_KEY: key, TEMPO_CACHE_DIR: tmp('kit-jest-cache-') };
+    const env = { MOCKRAIN_BACKEND: `http://127.0.0.1:${String(site.team.port)}/b/jest-fixture`, MOCKRAIN_BACKEND_KEY: key, MOCKRAIN_CACHE_DIR: tmp('kit-jest-cache-') };
 
     const online = await runFixture(modules, { ...env, EXPECT_LOADED: 'download|not-modified' });
     process.stdout.write(`${trim(online.output)}\n`);

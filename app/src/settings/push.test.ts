@@ -37,7 +37,7 @@ describe('webhook targets (T17.D4, S5)', () => {
     expect(problem({ firstRetryMs: '5' })).toBe('The first retry waits 10 to 60000 milliseconds.');
     expect(problem({ delayMs: '90000' })).toBe('The delay is 0 to 60000 milliseconds.');
     expect(problem({ headers: 'no colon here' })).toBe('Write headers as "Name: value", one per line.');
-    expect(problem({ headers: 'X-Tempo-Event: x' })).toBe('The header X-Tempo-Event is set by the server.');
+    expect(problem({ headers: 'X-Mockrain-Event: x' })).toBe('The header X-Mockrain-Event is set by the server.');
   });
 
   it('AC-D4-18: says how a target retries, each wait doubling up to five minutes', () => {

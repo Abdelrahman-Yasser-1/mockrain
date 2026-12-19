@@ -20,7 +20,7 @@
     "lint": "yarn workspaces foreach -A --exclude mockrain-repo run lint",
     "typecheck": "yarn workspaces foreach -A --exclude mockrain-repo run typecheck",
     "test": "yarn workspaces foreach -A --exclude mockrain-repo run test",
-    "build": "yarn workspace @rn-tempo/local-backend build:dashboard && yarn workspace @rn-tempo/local-backend build"
+    "build": "yarn workspace mockrain build:dashboard && yarn workspace mockrain build"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

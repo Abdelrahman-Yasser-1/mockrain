@@ -29,7 +29,7 @@ function setup({ team = null, canEdit = true, backend = RUNNING }: { team?: Team
 }
 const sent = (request: HttpRequest | undefined) => JSON.parse(request?.body ?? '{}') as { expectations: Record<string, unknown>[] };
 
-const key = (over: Partial<ApiKeyInfo>): ApiKeyInfo => ({ id: 1, name: 'github-actions', scope: 'sessions', prefix: 'tlb_abcd', createdBy: 'me', createdAt: '2026-12-01T00:00:00Z', lastUsedAt: null, revokedAt: null, ...over });
+const key = (over: Partial<ApiKeyInfo>): ApiKeyInfo => ({ id: 1, name: 'github-actions', scope: 'sessions', prefix: 'mkr_abcd', createdBy: 'me', createdAt: '2026-12-01T00:00:00Z', lastUsedAt: null, revokedAt: null, ...over });
 function team(keys: ApiKeyInfo[]) {
   return {
     apiKeys: vi.fn(() => Promise.resolve(keys)),
@@ -74,7 +74,7 @@ describe('Settings, Automated tests (T17.D4, S6)', () => {
     expect(screen.getByRole('button', { name: 'Count every logged request' })).toBeInTheDocument();
   });
 
-  it('AC-D4-36: saves the expectations as a file for the CLI, shows the CI line and the frozen x-tempo- headers, and opens Simulate', async () => {
+  it('AC-D4-36: saves the expectations as a file for the CLI, shows the CI line and the frozen x-mockrain- headers, and opens Simulate', async () => {
     const { api, onSimulate } = setup({ backend: STOPPED });
     expect(screen.getByText('Start shop to check its requests.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Path of expected request 1'), '/v1/login');
@@ -84,7 +84,7 @@ describe('Settings, Automated tests (T17.D4, S6)', () => {
     expect(api.saveExport).toHaveBeenCalledWith('expectations', 'json', '[\n  {\n    "path": "/v1/login"\n  }\n]\n');
     expect(await screen.findByText('Saved to /tmp/expectations.json.')).toBeInTheDocument();
     expect(screen.getByText('mockrain-engine expect /work/shop --file expectations.json')).toBeInTheDocument();
-    for (const name of ['x-tempo-test-mode: 1', 'x-tempo-test-delays: 1', 'x-tempo-test-faults: 1', 'x-tempo-scenario: name']) expect(screen.getByText(name)).toBeInTheDocument();
+    for (const name of ['x-mockrain-test-mode: 1', 'x-mockrain-test-delays: 1', 'x-mockrain-test-faults: 1', 'x-mockrain-scenario: name']) expect(screen.getByText(name)).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'CI session keys' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Open Simulate' }));
     expect(onSimulate).toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('Settings, Automated tests (T17.D4, S6)', () => {
     const fake = team([key({}), key({ id: 2, name: 'tools', scope: 'admin' }), key({ id: 3, name: 'old', revokedAt: '2026-12-02T00:00:00Z' })]);
     setup({ team: fake });
     const keys = await screen.findByRole('table', { name: 'CI session keys' });
-    expect(within(keys).getAllByRole('row').map((row) => row.textContent)).toEqual(['NameKeyLast usedRevoke', 'github-actionstlb_abcd…NeverRevoke…']);
+    expect(within(keys).getAllByRole('row').map((row) => row.textContent)).toEqual(['NameKeyLast usedRevoke', 'github-actionsmkr_abcd…NeverRevoke…']);
     await userEvent.type(screen.getByLabelText('Key name'), 'nightly{Enter}');
     expect(fake.createApiKey).toHaveBeenCalledWith('/work/shop', { name: 'nightly', scope: 'sessions' });
     const made = await screen.findByRole('group', { name: 'New CI key' });

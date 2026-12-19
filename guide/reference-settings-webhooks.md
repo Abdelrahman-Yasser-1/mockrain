@@ -20,7 +20,7 @@ Choose Add target and fill in:
 
 Choose Save target. A target saves at once, not through the save bar, because its signing secret shows only then. Copy it, then choose Done.
 
-Each call carries `X-Tempo-Event`, `X-Tempo-Delivery` and `X-Tempo-Signature: t=<unix>,v1=<signature>`, an HMAC-SHA256 of the timestamp, a dot and the body.
+Each call carries `X-Mockrain-Event`, `X-Mockrain-Delivery` and `X-Mockrain-Signature: t=<unix>,v1=<signature>`, an HMAC-SHA256 of the timestamp, a dot and the body.
 
 Each row has Send test to, Edit, Rotate the secret of and Delete. Rotating and deleting ask first. Changing the URL makes a new secret, which shows once.
 

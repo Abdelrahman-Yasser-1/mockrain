@@ -832,7 +832,7 @@ pub async fn upload_one(
             proxy::ADMIN_PREFIX,
             percent_encode(name)
         ))
-        .header("x-tempo-token", ready.token())
+        .header("x-mockrain-token", ready.token())
         .header("content-type", "application/octet-stream")
         .header("content-length", total)
         .body(reqwest::Body::wrap_stream(stream))
@@ -1001,7 +1001,7 @@ async fn stream_once(
             proxy::ADMIN_PREFIX
         ))
         .header("accept", "text/event-stream")
-        .header("x-tempo-token", ready.token());
+        .header("x-mockrain-token", ready.token());
     if let Some(id) = last_id.as_deref() {
         request = request.header("last-event-id", id);
     }

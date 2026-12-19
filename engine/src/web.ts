@@ -8,7 +8,7 @@ import type { Clock } from './web-auth.ts';
 import { LoginCodes, Sessions } from './web-auth.ts';
 
 /** Where `web` keeps its backends unless `--backends-dir` says otherwise. */
-export const defaultBackendsDir = (): string => join(homedir(), '.tempo-local-backend', 'backends');
+export const defaultBackendsDir = (): string => join(homedir(), '.mockrain', 'backends');
 
 /** The port the dashboard tries first; if it is taken the server picks a free one and says which. */
 export const DEFAULT_WEB_PORT = 8555;

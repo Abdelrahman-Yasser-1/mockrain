@@ -6,7 +6,7 @@ const CODE_LENGTH = 10;
 
 export const LOGIN_CODE_TTL_MS = 10 * 60_000;
 export const SESSION_IDLE_MS = 12 * 60 * 60_000;
-export const SESSION_COOKIE = 'tempo_session';
+export const SESSION_COOKIE = 'mockrain_session';
 export const CSRF_HEADER = 'x-csrf-token';
 
 export type Clock = () => number;

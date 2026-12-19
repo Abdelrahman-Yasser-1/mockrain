@@ -5,7 +5,7 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
-const PATH_MARK: &str = "__TEMPO_PATH__";
+const PATH_MARK: &str = "__MOCKRAIN_PATH__";
 const SHELL_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// The text after `mark` on the first line that starts with it, so shell start-up noise is ignored.
@@ -56,7 +56,7 @@ mod tests {
 
     #[test]
     fn reads_a_marked_value_and_ignores_noise() {
-        let out = "Last login: today\nnvm is loading\n__TEMPO_PATH__/usr/bin:/opt/homebrew/bin\n";
+        let out = "Last login: today\nnvm is loading\n__MOCKRAIN_PATH__/usr/bin:/opt/homebrew/bin\n";
         assert_eq!(
             mark_value(out, PATH_MARK).as_deref(),
             Some("/usr/bin:/opt/homebrew/bin")
@@ -65,7 +65,7 @@ mod tests {
 
     #[test]
     fn an_empty_value_is_none() {
-        assert_eq!(mark_value("__TEMPO_PATH__\n", PATH_MARK), None);
+        assert_eq!(mark_value("__MOCKRAIN_PATH__\n", PATH_MARK), None);
         assert_eq!(mark_value("", PATH_MARK), None);
     }
 }

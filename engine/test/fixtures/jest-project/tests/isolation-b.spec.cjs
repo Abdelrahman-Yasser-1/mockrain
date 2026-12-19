@@ -1,6 +1,6 @@
 // Two files write to the same backend definition at the same time (Jest runs them in separate workers or one after the other);
 // each must see only its own rows.
-const backend = globalThis.tempoBackend;
+const backend = globalThis.mockrainBackend;
 const api = globalThis.api;
 
 it('creates a product that no other test file sees', async () => {

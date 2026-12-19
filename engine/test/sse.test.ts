@@ -152,9 +152,9 @@ describe('SSE test mode', () => {
     stream.close();
   });
 
-  it('AC-LP-7 keeps a delay when the request asks for it with x-tempo-test-delays', async () => {
+  it('AC-LP-7 keeps a delay when the request asks for it with x-mockrain-test-delays', async () => {
     const { url } = await start({ script: [{ data: 'slow', delayMs: 400 }] }, { testMode: true });
-    const stream = await openSse(`${url}/live`, { 'x-tempo-test-delays': '1' });
+    const stream = await openSse(`${url}/live`, { 'x-mockrain-test-delays': '1' });
     await stream.next(2000, true);
     await expect(stream.next(100)).rejects.toThrow('no event');
     expect((await stream.next(2000)).data).toBe('slow');

@@ -31,7 +31,7 @@ import { MCP_TOOLS } from './mcp/tools.ts';
 
 const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} folder
 
-  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|tempo-template|shop-demo] [--port <n>]
+  ${BRAND.packages.cliUsageName} create <dir> [--name <name>] [--preset empty|crud-starter|products|mobile-app|shop-demo] [--port <n>]
   ${BRAND.packages.cliUsageName} certs  <dir>            create an HTTPS certificate with mkcert (never changes a trust store)
   ${BRAND.packages.cliUsageName} check  <dir> --openapi <file> [--json]   compare the backend with an OpenAPI file (exit 1 on differences)
   ${BRAND.packages.cliUsageName} types  <dir> [--out <file>]   TypeScript types for an app that calls the backend (stdout, or the file)
@@ -56,15 +56,15 @@ const USAGE = `${BRAND.packages.cliUsageName}: serve a ${BRAND.product.name} fol
 
 With no command (for example \`npx ${BRAND.packages.engine}\`) the engine runs \`web\`: it prints a one-time login code, opens
 http://127.0.0.1:<port>/login and serves the dashboard on 127.0.0.1 only. Backends live in --backends-dir
-(default ~/.tempo-local-backend/backends).
+(default ~/.mockrain/backends).
 
 --test-mode turns every delay, throttle and timeout off (and fixes {{now}} and the random values); a request can opt back in
-with the header x-tempo-test-delays: 1.
+with the header x-mockrain-test-delays: 1.
 --seed <text> makes random choices (random delays, {{random.int}}, {{fake.*}} and a random response rotation) repeat.
 
 serve prints one JSON line on stdout when it is ready, with the admin port and its token.
 That line is the only place the token appears. serve also opens the MCP endpoint on 127.0.0.1 (--no-mcp turns it off);
-clients need the token in ~/.tempo-local-backend/mcp/token.
+clients need the token in ~/.mockrain/mcp/token.
 
 MCP profiles: read-only (the default) reads; standard also makes changes that a snapshot undoes; full also deletes,
 sets handler code and calls hosts outside the backend. An automatic snapshot is saved before each batch of changes.
@@ -159,7 +159,7 @@ async function web(values: { 'backends-dir'?: string | undefined; 'admin-port'?:
 /** `mcp`: stdout carries the protocol only, so every message for a person goes to stderr. */
 async function mcp(dir: string | undefined, values: { backend?: string | undefined; profile?: string | undefined; 'disable-tools'?: string | undefined }): Promise<void> {
   // A named agent's token comes from the environment, so it never shows in a process list.
-  const agentToken = process.env.TEMPO_MCP_TOKEN;
+  const agentToken = process.env.MOCKRAIN_MCP_TOKEN;
   const session = await runMcpStdio({
     ...(agentToken === undefined || agentToken === '' ? {} : { token: agentToken }),
     ...(dir === undefined ? {} : { dir: resolve(dir) }),

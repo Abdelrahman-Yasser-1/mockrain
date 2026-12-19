@@ -13,8 +13,8 @@ name: mockrain-team
 
 services:
   mockrain:
-    # Build it here (from the repository root) or pull the published image: TEMPO_IMAGE=ghcr.io/<owner>/tempo-local-backend:<tag>
-    image: ${TEMPO_IMAGE:-mockrain:local}
+    # Build it here (from the repository root) or pull the published image: MOCKRAIN_IMAGE=ghcr.io/<owner>/mockrain:<tag>
+    image: ${MOCKRAIN_IMAGE:-mockrain:local}
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -27,12 +27,12 @@ services:
       - no-new-privileges:true
     environment:
       # Caddy is on this network, so its X-Forwarded-* headers are believed (and nobody else's).
-      TEMPO_TRUST_PROXY: private
+      MOCKRAIN_TRUST_PROXY: private
       # The public APIs have their own origin, so a script a backend answers with never runs on the dashboard's origin.
-      TEMPO_PUBLIC_ORIGIN: https://${TEMPO_API_DOMAIN:?set TEMPO_API_DOMAIN in .env}
-      TEMPO_AUDIT_DAYS: ${TEMPO_AUDIT_DAYS:-90}
+      MOCKRAIN_PUBLIC_ORIGIN: https://${MOCKRAIN_API_DOMAIN:?set MOCKRAIN_API_DOMAIN in .env}
+      MOCKRAIN_AUDIT_DAYS: ${MOCKRAIN_AUDIT_DAYS:-90}
     volumes:
-      - tempo-data:/data
+      - mockrain-data:/data
     expose:
       - '8080'
 
@@ -47,14 +47,14 @@ services:
       - '443:443'
       - '443:443/udp'
     environment:
-      TEMPO_DOMAIN: ${TEMPO_DOMAIN:?set TEMPO_DOMAIN in .env}
-      TEMPO_API_DOMAIN: ${TEMPO_API_DOMAIN:?set TEMPO_API_DOMAIN in .env}
+      MOCKRAIN_DOMAIN: ${MOCKRAIN_DOMAIN:?set MOCKRAIN_DOMAIN in .env}
+      MOCKRAIN_API_DOMAIN: ${MOCKRAIN_API_DOMAIN:?set MOCKRAIN_API_DOMAIN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
 
 volumes:
-  tempo-data:
+  mockrain-data:
   caddy-data:
   caddy-config:

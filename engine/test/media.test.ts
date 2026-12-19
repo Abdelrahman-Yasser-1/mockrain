@@ -211,7 +211,7 @@ describe('AC-LB-4 size limit: 413, enforced while streaming, temp file cleaned',
 
   it('rejects an oversized multipart file mid-stream the same way', async () => {
     const { backend } = await serve(definition(1000));
-    const boundary = '----tempotest';
+    const boundary = '----mockraintest';
     const head = Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="big.bin"\r\nContent-Type: application/octet-stream\r\n\r\n`);
     const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
     const answer = await sendChunked(backend.port, '/media', { 'content-type': `multipart/form-data; boundary=${boundary}` }, [head, ...Array.from({ length: 8 }, () => Buffer.alloc(400, 2)), tail]);
@@ -406,18 +406,18 @@ describe('admin media routes', () => {
     };
     const tee = await upload('tee.txt');
     const lone = await upload('lone.txt');
-    expect((await admin('POST', '/data/posts', { title: 'Tempo Tee', cover: tee.id })).status).toBe(201);
+    expect((await admin('POST', '/data/posts', { title: 'Rain Tee', cover: tee.id })).status).toBe(201);
     expect((await admin('POST', '/data/posts', { title: 'Mug', cover: lone.id })).status).toBe(201);
     expect((await admin('POST', '/data/posts', { title: '', cover: tee.id })).status).toBe(201);
-    const entry = await admin('POST', '/content/entries', { type: 'product', values: { en: { name: 'Tempo Tee', photo: tee.id }, ar: { name: 'تيشيرت', photo: tee.id } } });
+    const entry = await admin('POST', '/content/entries', { type: 'product', values: { en: { name: 'Rain Tee', photo: tee.id }, ar: { name: 'تيشيرت', photo: tee.id } } });
     expect(entry.status).toBe(201);
     const entryId = ((await entry.json()) as { id: number }).id;
     expect((await admin('POST', '/content/entries', { type: 'product', values: { en: { name: 'Other', photo: lone.id } } })).status).toBe(201);
     expect(await json(await admin('GET', `/media/${tee.id}/used-by`))).toEqual({
       uses: [
-        { kind: 'record', collection: 'posts', id: 1, field: 'cover', label: 'Tempo Tee' },
+        { kind: 'record', collection: 'posts', id: 1, field: 'cover', label: 'Rain Tee' },
         { kind: 'record', collection: 'posts', id: 3, field: 'cover', label: null },
-        { kind: 'entry', type: 'product', id: entryId, field: 'photo', title: 'Tempo Tee', status: 'draft', locales: ['ar', 'en'] },
+        { kind: 'entry', type: 'product', id: entryId, field: 'photo', title: 'Rain Tee', status: 'draft', locales: ['ar', 'en'] },
       ],
     });
     const other = (await json(await admin('GET', `/media/${lone.id}/used-by`))).uses as { kind: string }[];

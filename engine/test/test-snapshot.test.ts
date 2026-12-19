@@ -98,7 +98,7 @@ describe('the test snapshot route', () => {
     expect((await withKey(site, sessions, 'GET', '/b/demo/__definition')).status).toBe(403);
     expect((await withKey(site, pub, 'GET', '/b/demo/__definition')).status).toBe(403);
     expect((await withKey(site, read, 'GET', '/b/other/__definition')).status).toBe(403);
-    expect((await withKey(site, 'tlb_notarealkeynotarealkeynotarealkeynotareal1', 'GET', '/b/demo/__definition')).status).toBe(401);
+    expect((await withKey(site, 'mkr_notarealkeynotarealkeynotarealkeynotareal1', 'GET', '/b/demo/__definition')).status).toBe(401);
     expect((await rawCall(site.team.port, { path: '/b/demo/__definition' })).status).toBe(401);
     expect((await withKey(site, read, 'POST', '/b/demo/__definition')).status).toBe(405);
     // Another backend's name is not a way around it.

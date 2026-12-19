@@ -12,7 +12,7 @@ Open Mocks, press ⋯ (More route actions) in the Routes header and pick an Expo
 
 OpenAPI document is the same description that the backend serves at `/__docs/openapi.json`. Use it to generate a client, or give it to a team that writes the real API.
 
-Postman collection has one request for each endpoint, in a folder for each tag. The backend's address is in the `baseUrl` variable, so the requests work as soon as the collection is imported while the backend runs. Put a sign-in token in the `token` variable for endpoints that need one. Each scenario is a saved example, and its request carries the `x-tempo-scenario` header that picks it. Endpoints with no example get one made from their schema.
+Postman collection has one request for each endpoint, in a folder for each tag. The backend's address is in the `baseUrl` variable, so the requests work as soon as the collection is imported while the backend runs. Put a sign-in token in the `token` variable for endpoints that need one. Each scenario is a saved example, and its request carries the `x-mockrain-scenario` header that picks it. Endpoints with no example get one made from their schema.
 
 Backend archive is the backup from Settings: definitions, data and media in one zip, without secrets or certificates. It takes the admin role on a team server.
 

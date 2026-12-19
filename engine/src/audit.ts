@@ -12,7 +12,7 @@ export interface Actor {
 const MAX_STRING = 160;
 const MAX_ITEMS = 12;
 const MAX_JSON = 3000;
-const SECRET_VALUE = /\b(tlb_[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|Bearer\s+\S+)/g;
+const SECRET_VALUE = /\b(mkr_[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|Bearer\s+\S+)/g;
 
 function shrink(value: unknown, depth: number): unknown {
   if (typeof value === 'string') {

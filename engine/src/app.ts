@@ -84,7 +84,7 @@ export interface StartOptions extends EngineOptions {
   shareRelay?: (settings: TeamRelaySettings) => ShareProvider;
   /**
    * Serve MCP (ADR-022) on its own listener on 127.0.0.1. Off unless given; `serve` turns it on. `dir` is the MCP home
-   * (the token and the records the `mcp` command reads, default `~/.tempo-local-backend/mcp`); `port` defaults to the
+   * (the token and the records the `mcp` command reads, default `~/.mockrain/mcp`); `port` defaults to the
    * port of the last run, else a free one. A backend mounted by a team server or without an admin listener has none.
    */
   mcp?: McpOptions;

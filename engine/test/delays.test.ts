@@ -211,7 +211,7 @@ describe('AC-LP-6 delays on a running backend', () => {
     ];
     const { url, backend } = await serve(definition);
     await fetch(`${url}/fast`);
-    await fetch(`${url}/fast`, { headers: { 'x-tempo-scenario': 'slow' } });
+    await fetch(`${url}/fast`, { headers: { 'x-mockrain-scenario': 'slow' } });
     await fetch(`${url}/inherits`);
     const notes = (await logged(backend)).map((entry) => entry.network as { delayMs: number; delaySource: string });
     expect(notes.map((note) => [note.delayMs, note.delaySource])).toEqual([[5, 'endpoint'], [120, 'scenario'], [300, 'default']]);

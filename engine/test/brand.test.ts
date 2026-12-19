@@ -55,7 +55,7 @@ describe('T17.B0 branding infrastructure', () => {
     expect(json(dir, 'engine/package.json')).toMatchObject({ name: '@acme/stubs', description: 'Acme Stubs: Acme engine', keywords: ['acme'], repository: { url: 'git+https://example.com/acme.git', directory: 'acme/engine' }, bin: { 'acme-stubs': 'dist/cli.mjs', 'acme-alias': 'dist/cli.mjs' } });
     expect(json(dir, 'engine/package.json').scripts).toEqual(json(root, 'engine/package.json').scripts);
     expect(json(dir, 'app/package.json')).toMatchObject({ name: '@acme/app', description: 'Acme desktop' });
-    expect(json(dir, 'app/src-tauri/tauri.conf.json')).toMatchObject({ productName: 'Acme Stubs', identifier: 'dev.rntempo.localbackend', app: { windows: [{ label: 'main', title: 'Acme window' }] }, bundle: { externalBin: ['binaries/acme-engine'] } });
+    expect(json(dir, 'app/src-tauri/tauri.conf.json')).toMatchObject({ productName: 'Acme Stubs', identifier: 'dev.mockrain.app', app: { windows: [{ label: 'main', title: 'Acme window' }] }, bundle: { externalBin: ['binaries/acme-engine'] } });
     expect(json(dir, 'app/src-tauri/tauri.macos.conf.json')).toMatchObject({ app: { windows: [{ label: 'main', title: 'Acme window', titleBarStyle: 'Overlay' }] } });
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme-app"');
     expect(read(dir, 'app/src-tauri/Cargo.toml')).toContain('name = "acme_app_lib"');
@@ -138,12 +138,12 @@ describe('T17.B0 branding infrastructure', () => {
   });
 
   it.each([
-    ['engine/src/retired.ts', 'export const title = "Tempo Local Backend";'],
-    ['engine/src/lowercase.ts', 'export const title = "tempo local backend";'],
-    ['engine/src/sidecar.ts', 'export const binary = `tempo-engine-${triple}`;'],
+    ['engine/src/retired.ts', 'export const title = "Mockyard";'],
+    ['engine/src/lowercase.ts', 'export const app = "MOCKYARD-APP";'],
+    ['engine/src/sidecar.ts', 'export const binary = `mockyard-engine-${triple}`;'],
     ['app/config.json', '{"crate":"local-backend-app"}'],
     ['app/other.toml', 'name = "local_backend_app_lib"'],
-    ['engine/src/short.ts', 'export const title = "Tempo";'],
+    ['engine/src/short.ts', 'export const title = "Mockyard";'],
   ])('AC-6: rejects retired names in new source/config file %s', (file, content) => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);
@@ -158,8 +158,8 @@ describe('T17.B0 branding infrastructure', () => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);
     writeFileSync(join(dir, 'engine/src/frozen.ts'), `"${LEGACY.envPrefix}DATA_DIR ${LEGACY.headerPrefix}token ${LEGACY.sessionCookie} ${LEGACY.serviceId} ${LEGACY.hkdfLabel} ${BRAND.packages.app} ${LEGACY.presetId}"`);
-    writeFileSync(join(dir, 'engine/src/history.test.ts'), '"Tempo Local Backend tempo-engine"');
-    writeFileSync(join(dir, 'engine/src/history.md'), 'Tempo Local Backend');
+    writeFileSync(join(dir, 'engine/src/history.test.ts'), '"Mockyard mockyard-engine"');
+    writeFileSync(join(dir, 'engine/src/history.md'), 'Mockyard');
     expect(run(dir, '--check').stderr).toBe('');
     expect(run(dir, '--check').status).toBe(0);
   });
@@ -179,7 +179,7 @@ describe('T17.B0 branding infrastructure', () => {
   it('AC-5: ignores frozen identifiers and documentation without ignoring new source files', () => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);
-    writeFileSync(join(dir, 'engine/src/frozen.ts'), '"x-tempo-test TEMPO_DATA_DIR tempo_session tempo_app_csrf tempo-local-backend/{purpose}/v1 tempo-template @rn-tempo/local-backend/test"');
+    writeFileSync(join(dir, 'engine/src/frozen.ts'), '"x-mockrain-test MOCKRAIN_DATA_DIR mockrain_session mockrain_app_csrf mockrain/{purpose}/v1 mobile-app mockrain/test"');
     writeFileSync(join(dir, 'engine/src/notes.md'), BRAND.product.name);
     expect(run(dir, '--check').stderr).toBe('');
     expect(run(dir, '--check').status).toBe(0);

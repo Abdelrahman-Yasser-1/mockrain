@@ -153,7 +153,7 @@ function definition(name: string): BackendInput {
         method: 'GET',
         path: '/products',
         summary: 'List products',
-        // Pick one with the scenario switch in Mocks, or send `x-tempo-scenario`. Searching for "nothing" picks `empty`.
+        // Pick one with the scenario switch in Mocks, or send `x-mockrain-scenario`. Searching for "nothing" picks `empty`.
         scenarios: {
           empty: { when: [{ part: 'query', name: 'q', test: 'equals', value: 'nothing' }], body: LIST_BODY_EMPTY },
           unauthorized: { status: 401, body: { message: 'Your session ended. Sign in again.' } },

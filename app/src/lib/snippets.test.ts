@@ -60,14 +60,14 @@ describe('connect snippets (T17.F3)', () => {
     expect(examplePath([])).toBe('/');
   });
 
-  it('AC-M2: every framework sends the x-tempo-access-key header in Key mode, and none does without it', () => {
+  it('AC-M2: every framework sends the x-mockrain-access-key header in Key mode, and none does without it', () => {
     for (const { id } of FRAMEWORKS) {
       const plain = snippetFor(id, 'http://localhost:8556', '/products', false);
       const keyed = snippetFor(id, 'http://localhost:8556', '/products', false, 'K123');
-      expect(plain.blocks.map((block) => block.code).join('\n'), id).not.toContain('x-tempo-access-key');
-      expect(keyed.blocks.map((block) => block.code).join('\n'), id).toContain('x-tempo-access-key');
+      expect(plain.blocks.map((block) => block.code).join('\n'), id).not.toContain('x-mockrain-access-key');
+      expect(keyed.blocks.map((block) => block.code).join('\n'), id).toContain('x-mockrain-access-key');
       expect(keyed.blocks.map((block) => block.code).join('\n'), id).toContain('K123');
     }
-    expect(snippetFor('curl', 'http://localhost:8556', '/products', false, 'K').blocks[0]?.code).toBe("curl -H 'x-tempo-access-key: K' http://localhost:8556/products");
+    expect(snippetFor('curl', 'http://localhost:8556', '/products', false, 'K').blocks[0]?.code).toBe("curl -H 'x-mockrain-access-key: K' http://localhost:8556/products");
   });
 });

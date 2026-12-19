@@ -2,8 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import { isIP } from 'node:net';
 
-export const SHARE_KEY_HEADER = 'x-tempo-share-key';
-export const SHARE_COOKIE = 'tempo_share';
+export const SHARE_KEY_HEADER = 'x-mockrain-share-key';
+export const SHARE_COOKIE = 'mockrain_share';
 export const SHARE_KEY_QUERY = 'key';
 
 /** The `/__` paths a share serves: the health check and the API docs. Everything else under `/__` stays closed. */

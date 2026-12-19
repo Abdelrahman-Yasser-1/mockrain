@@ -55,7 +55,7 @@ const labels = (what: string): KeyValueLabels => ({
 });
 const emptyRow = () => ({ id: newKey('try'), enabled: true, key: '', value: '', description: '' });
 
-const SENDABLE_WORDS = 'Accept, Authorization, Content-Type and X-Tempo-Scenario';
+const SENDABLE_WORDS = 'Accept, Authorization, Content-Type and X-Mockrain-Scenario';
 
 interface Issued {
   userId: string;

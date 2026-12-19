@@ -20,7 +20,7 @@ it('AC-M2: a backend started through the hub binds by its listenOnNetwork field'
   dirs.push(dir);
   const registry = new BackendRegistry(dir, { start: { https: false, watch: false, userDataHome: tempDir() }, firstPort: 40_000 + Math.floor(Math.random() * 10_000) });
   try {
-    for (const [id, preset, host] of [['quiet', 'empty', '127.0.0.1'], ['open', 'tempo-template', '0.0.0.0']] as const) {
+    for (const [id, preset, host] of [['quiet', 'empty', '127.0.0.1'], ['open', 'mobile-app', '0.0.0.0']] as const) {
       await registry.create({ id, name: id, preset, port: null });
       const status = await registry.start(id, null);
       expect(status.state, id).toBe('running');

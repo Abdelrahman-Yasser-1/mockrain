@@ -142,7 +142,7 @@ export function SimulateSection({ backend, form, problems, update }: { backend: 
           <option value="cookie">HttpOnly session cookie</option>
           <option value="both">Both</option>
         </select>
-        {sim.session === 'bearer' ? null : <p className="settings-note">Cookie sessions use SameSite=Lax. A browser page sends the CSRF token from the sign-in in the x-tempo-csrf header, or comes from an allowed origin.</p>}
+        {sim.session === 'bearer' ? null : <p className="settings-note">Cookie sessions use SameSite=Lax. A browser page sends the CSRF token from the sign-in in the x-mockrain-csrf header, or comes from an allowed origin.</p>}
       </SettingRow>
     </>
   );

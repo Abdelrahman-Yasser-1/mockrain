@@ -17,7 +17,7 @@ export const presets: readonly PresetInfo[] = [
     description: 'A tasks collection with three rows and the usual endpoints: list, search, get, create, update and delete.',
   },
   {
-    id: 'tempo-template',
+    id: 'mobile-app',
     name: 'Mobile app',
     description:
       `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
@@ -65,7 +65,7 @@ const APP_CONFIG = {
   flags: {},
   storeUrls: {
     ios: 'https://apps.apple.com/app/id0000000000',
-    android: 'https://play.google.com/store/apps/details?id=com.rntempo.app',
+    android: 'https://play.google.com/store/apps/details?id=com.example.mockrainshop',
   },
 };
 
@@ -82,7 +82,7 @@ export default async function (ctx) {
 type RawEndpoints = NonNullable<BackendInput['endpoints']>;
 const NO_WRAP = (endpoints: RawEndpoints): RawEndpoints => endpoints.map((endpoint) => ({ ...endpoint, wrap: 'none' }));
 
-function tempoTemplate(name: string): { definition: BackendInput; files: PresetFile[] } {
+function mobileApp(name: string): { definition: BackendInput; files: PresetFile[] } {
   const crud = { type: 'crud' as const, collection: 'products', tags: ['products'] };
   const definition: BackendInput = {
     name,
@@ -279,7 +279,7 @@ function crudStarter(name: string): { definition: BackendInput; files: PresetFil
 
 /** The definition and the extra files (seed data, handlers) of a preset that needs them; `undefined` for the others. */
 export function presetBundle(id: string, name: string): { definition: BackendInput; files: PresetFile[] } | undefined {
-  if (id === 'tempo-template') return tempoTemplate(name);
+  if (id === 'mobile-app') return mobileApp(name);
   if (id === 'crud-starter') return crudStarter(name);
   if (id === SHOP_DEMO_PRESET) return shopDemo(name);
   return undefined;

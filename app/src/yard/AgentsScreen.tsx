@@ -205,7 +205,7 @@ function Connect({ backend, status }: { backend: BackendStatus; status: McpStatu
             read={async () => agentSnippet(target, { ...connection, token: http ? await readToken() : '' })}
           />
           {http && <p className="muted">The copy holds the shared token. Keep it out of files you commit, or add an agent above to give it its own.</p>}
-          {transport === 'stdio' && target !== 'agents-md' && <p className="muted">An agent token goes in the {`TEMPO_MCP_TOKEN`} environment variable; Add agent shows the setup with it.</p>}
+          {transport === 'stdio' && target !== 'agents-md' && <p className="muted">An agent token goes in the {`MOCKRAIN_MCP_TOKEN`} environment variable; Add agent shows the setup with it.</p>}
         </>
       )}
     </section>

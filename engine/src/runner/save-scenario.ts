@@ -10,7 +10,7 @@ import { RunnerSendError } from './send.ts';
  * Headers a saved scenario leaves out: the mock sets these itself (`content-type`, `content-length`, `date`), they
  * describe the transport or the server that answered, or they may carry a session (`set-cookie`).
  */
-const DROPPED = /^(content-type|content-length|content-encoding|transfer-encoding|connection|keep-alive|date|server|etag|last-modified|vary|age|via|alt-svc|set-cookie|strict-transport-security|x-powered-by|access-control-.*|x-tempo-.*|upgrade|te|trailer)$/;
+const DROPPED = /^(content-type|content-length|content-encoding|transfer-encoding|connection|keep-alive|date|server|etag|last-modified|vary|age|via|alt-svc|set-cookie|strict-transport-security|x-powered-by|access-control-.*|x-mockrain-.*|upgrade|te|trailer)$/;
 
 /** What filling placeholders costs for a value, as the engine counts it when it answers (`placeholders.ts`). */
 function fillCost(value: unknown): number {

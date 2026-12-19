@@ -8,9 +8,9 @@ import type { SecretStore } from '../secrets.ts';
 export type SecretsIn = 'keychain' | 'file';
 
 /** The environment variable that turns the keychain on. The desktop app sets it when it starts an engine on a Mac. */
-export const SECRETS_IN_ENV = 'TEMPO_SECRETS';
+export const SECRETS_IN_ENV = 'MOCKRAIN_SECRETS';
 
-/** `keychain` only on a Mac and only when asked (`TEMPO_SECRETS=keychain`), so tests and servers never touch a keychain. */
+/** `keychain` only on a Mac and only when asked (`MOCKRAIN_SECRETS=keychain`), so tests and servers never touch a keychain. */
 export function secretsIn(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): SecretsIn {
   return env[SECRETS_IN_ENV] === 'keychain' && platform === 'darwin' ? 'keychain' : 'file';
 }

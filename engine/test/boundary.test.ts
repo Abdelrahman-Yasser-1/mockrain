@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 const script = resolve(import.meta.dirname, '../../scripts/check-boundary.mjs');
 const temps: string[] = [];
-const foreignPackage = '@rn-' + 'tempo/tsconfig';
 const escaping = ['..', '..', '..', '..', 'outside.ts'].join('/');
 function fixture(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'boundary-')));
@@ -37,10 +36,10 @@ describe('T17.B3 extraction boundary', () => {
     write(
       root,
       'engine/src/main.ts',
-      "import './local.ts';\nimport '@rn-tempo/local-backend/test';",
+      "import './local.ts';\nimport 'mockrain/test';",
     );
     write(root, 'app/tsconfig.json', '{"extends":"../tsconfig.base.json"}');
-    write(root, 'app/package.json', '{"name":"@rn-tempo/local-backend-app"}');
+    write(root, 'app/package.json', '{"name":"mockrain-app"}');
     expect(run(root)).toMatchObject({ status: 0, stderr: '' });
   });
 
@@ -54,23 +53,6 @@ describe('T17.B3 extraction boundary', () => {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(`engine/src/main.ts:2:`);
       expect(result.stderr).toContain(text);
-    },
-  );
-
-  it.each(['extends', 'dependencies', 'devDependencies'])(
-    'AC-3: rejects a monorepo package in %s',
-    (key) => {
-      const root = fixture();
-      write(
-        root,
-        'app/config.json',
-        JSON.stringify({
-          [key]:
-            key === 'extends' ? `${foreignPackage}/base.json` : { [foreignPackage]: 'workspace:*' },
-        }),
-      );
-      expect(run(root)).toMatchObject({ status: 1 });
-      expect(run(root).stderr).toContain('monorepo package');
     },
   );
 
@@ -136,9 +118,9 @@ describe('T17.B3 extraction boundary', () => {
     ]) {
       write(root, `${dir}/bad.ts`, `import '${escaping}';`);
     }
-    write(root, 'asset.png', foreignPackage);
+    write(root, 'asset.png', `import '${escaping}';`);
     expect(run(root).status).toBe(0);
-    write(root, 'engine/test/fixtures/bad.ts', `import '${foreignPackage}';`);
+    write(root, 'engine/test/fixtures/bad.ts', `import '${escaping}';`);
     expect(run(root).status).toBe(1);
   });
 

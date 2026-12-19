@@ -91,7 +91,7 @@ describe('AC-M19: a token for each agent', () => {
   it('AC-M19: the shared token still works, shows as "Shared token", and a stdio relay shows as stdio', async () => {
     const { admin, mcp, shared } = await start();
     await ping(mcp, shared);
-    await ping(mcp, shared, { 'x-tempo-mcp-transport': 'stdio' });
+    await ping(mcp, shared, { 'x-mockrain-mcp-transport': 'stdio' });
     const connections = (await (await admin('/mcp/connections')).json()) as { agentId: string | null; name: string; transport: string }[];
     expect(connections.map((item) => [item.agentId, item.name, item.transport]).sort()).toEqual([[null, 'Shared token', 'http'], [null, 'Shared token', 'stdio']]);
   });

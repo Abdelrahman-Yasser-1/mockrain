@@ -20,7 +20,7 @@ describe('AC-LP-2 API keys', () => {
   it('AC-LP-2 shows a key once, stores only its hash and a display prefix, and lists it without the key', async () => {
     const site = await startSite();
     const { key } = await makeKey(site, 'read-definition');
-    expect(key).toMatch(/^tlb_[A-Za-z0-9_-]{43}$/);
+    expect(key).toMatch(/^mkr_[A-Za-z0-9_-]{43}$/);
     const listed = await site.owner.hub('GET', '/backends/demo/api-keys');
     expect(listed.body).not.toContain(key);
     const [row] = listed.json() as unknown as { prefix: string; scope: string; lastUsedAt: string | null }[];
@@ -63,7 +63,7 @@ describe('AC-LP-2 API keys', () => {
       const other = await makeKey(site, scope, scope);
       expect((await withKey(site, other.key, 'GET', '/__admin/b/demo/definition')).status, scope).toBe(403);
     }
-    expect((await withKey(site, 'tlb_notarealkeynotarealkeynotarealkeynotareal1', 'GET', '/__admin/b/demo/definition')).status).toBe(401);
+    expect((await withKey(site, 'mkr_notarealkeynotarealkeynotarealkeynotareal1', 'GET', '/__admin/b/demo/definition')).status).toBe(401);
     expect((await withKey(site, 'not-a-key', 'GET', '/__admin/b/demo/definition')).status).toBe(401);
   });
 
@@ -88,8 +88,8 @@ describe('AC-LP-2 API keys', () => {
   });
 
   it('AC-LP-2 keeps keys out of logs: the redaction covers headers, query values, bodies and text', async () => {
-    const key = `tlb_${'A'.repeat(43)}`;
-    expect(redactDeep({ 'x-tempo-access-key': key, accessKey: key, note: `see ${key} here`, nested: [{ totpSecret: 'ABC' }] })).toEqual({ 'x-tempo-access-key': REDACTED, accessKey: REDACTED, note: `see ${REDACTED} here`, nested: [{ totpSecret: REDACTED }] });
+    const key = `mkr_${'A'.repeat(43)}`;
+    expect(redactDeep({ 'x-mockrain-access-key': key, accessKey: key, note: `see ${key} here`, nested: [{ totpSecret: 'ABC' }] })).toEqual({ 'x-mockrain-access-key': REDACTED, accessKey: REDACTED, note: `see ${REDACTED} here`, nested: [{ totpSecret: REDACTED }] });
     expect(redactUrl(`/products?x=${key}`)).not.toContain(key);
     expect(redactUrl(`/b/${key}/products`)).not.toContain(key);
     expect(scrubKeys(`a ${key} b`)).toBe(`a ${REDACTED} b`);
@@ -100,7 +100,7 @@ describe('AC-LP-2 API keys', () => {
     const publicKey = await makeKey(site, 'public', 'app');
     const admin = await makeKey(site, 'admin', 'ci');
     await site.owner.admin('demo', 'PUT', '/definition', { ...(await site.owner.admin('demo', 'GET', '/definition')).json(), publicAccess: 'key' });
-    await rawCall(site.team.port, { path: `/b/demo/products?access_key=${publicKey.key}`, headers: { 'x-tempo-access-key': publicKey.key } });
+    await rawCall(site.team.port, { path: `/b/demo/products?access_key=${publicKey.key}`, headers: { 'x-mockrain-access-key': publicKey.key } });
     await withKey(site, admin.key, 'POST', '/__admin/b/demo/data/products', { title: `note ${admin.key}`, price: 1 });
     const running = site.team.registry.running('demo');
     const everything = JSON.stringify([running?.engine.requests.snapshot(0), site.team.audit.query({}).entries]);

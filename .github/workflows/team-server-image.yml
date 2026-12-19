@@ -3,7 +3,7 @@ name: Team server image
 # Builds the Mockrain team server image, smoke tests a container (start, create the owner with
 # `docker exec ... --password-stdin`, sign in with curl, create a backend, hit its public API, roles, audit, API key),
 # checks the compose and Caddy files and scans the image with Trivy. Publishing the image is off in this repository
-# until the team server ships; it was pushed to GHCR from rn-tempo.
+# until the team server ships.
 on:
   pull_request:
     paths:
@@ -46,13 +46,13 @@ jobs:
       - name: Check the compose and Caddy files
         working-directory: docker
         run: |
-          TEMPO_DOMAIN=tempo.example.com TEMPO_API_DOMAIN=api.example.com docker compose -f compose.yaml config --quiet
-          TEMPO_DOMAIN=tempo.example.com TEMPO_API_DOMAIN=api.example.com docker compose -f compose.yaml -f compose.lan.yaml config --quiet
-          docker run --rm -e TEMPO_DOMAIN=tempo.example.com -e TEMPO_API_DOMAIN=api.example.com -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
-          docker run --rm -e TEMPO_DOMAIN=tempo.lan -e TEMPO_API_DOMAIN=api.tempo.lan -v "$PWD/Caddyfile.lan:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
+          MOCKRAIN_DOMAIN=mockrain.example.com MOCKRAIN_API_DOMAIN=api.example.com docker compose -f compose.yaml config --quiet
+          MOCKRAIN_DOMAIN=mockrain.example.com MOCKRAIN_API_DOMAIN=api.example.com docker compose -f compose.yaml -f compose.lan.yaml config --quiet
+          docker run --rm -e MOCKRAIN_DOMAIN=mockrain.example.com -e MOCKRAIN_API_DOMAIN=api.example.com -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker run --rm -e MOCKRAIN_DOMAIN=mockrain.lan -e MOCKRAIN_API_DOMAIN=api.mockrain.lan -v "$PWD/Caddyfile.lan:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Smoke test a container (read-only root file system, as in the compose file)
         run: |
-          docker run -d --name mockrain --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -v tempo-data:/data -p 8080:8080 "$IMAGE_LC:ci"
+          docker run -d --name mockrain --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -v mockrain-data:/data -p 8080:8080 "$IMAGE_LC:ci"
           BASE_URL=http://127.0.0.1:8080 \
           OWNER_CMD="docker exec -i mockrain mockrain server owner create --email owner@example.com --password-stdin" \
           docker/smoke.sh
