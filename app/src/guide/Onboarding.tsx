@@ -15,7 +15,7 @@ import { callLine, FRAMEWORK_CHOICES, ONBOARDING_STEPS, readOnboarding, saveOnbo
 import './guide.css';
 import { Radio } from '../ui/controls';
 
-/** The tour that Next steps offers once: Mocks, where most people start. */
+/** The tour that Next steps offers once: Routes, where most people start. */
 const FIRST_TOUR: ShowTarget = { page: 'endpoints', place: 'mocks' };
 
 /** Waits for the app's first request after this step opened, and names it once it comes. */
@@ -171,7 +171,7 @@ export function Onboarding({
           <p>You're set up. Get started on Home lists what to try next, and ticks each item as you use it.</p>
           <div className="signal-actions">
             <button type="button" className="primary" onClick={() => { finish(); onShowMe(FIRST_TOUR); }}>
-              Take the Mocks tour
+              Take the Routes tour
             </button>
             <button type="button" onClick={finish}>Finish</button>
           </div>

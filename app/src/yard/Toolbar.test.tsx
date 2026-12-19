@@ -24,7 +24,7 @@ it.each([
   );
   expect(screen.getByText(subtitle)).toBeInTheDocument();
   expect(screen.getByText('shop')).toBeInTheDocument();
-  expect(screen.getByText('Mocks')).toBeInTheDocument();
+  expect(screen.getByText('Routes')).toBeInTheDocument();
 });
 it('AC-3 names a rail area in the title bar (T17.C14)', () => {
   renderWithApi(<Toolbar {...callbacks} area="agents" />, makeApi());

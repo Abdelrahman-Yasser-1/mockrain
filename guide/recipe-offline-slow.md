@@ -13,7 +13,7 @@ questions: [How do I test my app offline?, How do I simulate a slow network?]
 3. To make it unreachable, go to Faults, CORS and sessions and tick Offline (refuse every connection). Choose Save faults and CORS. Each connection now closes at once, as if there were no network. Untick it and save again to come back online.
 4. To make it flaky, fill in Failure rate (%) with a Failure status such as 503, or Dropped connections (%), and save. Random choices repeat for the same request number, so a run behaves the same way twice.
 5. Use your app and watch its loading, retry and error states. The line under the form counts the requests that failed, were dropped or were refused.
-6. For one endpoint only, open Mocks, choose Edit on its row and use Speed and Faults. An empty box means the backend's value.
+6. For one endpoint only, open Routes, choose Edit on its row and use Speed and Faults. An empty box means the backend's value.
 
 Offline here only refuses connections to this backend. Your device's own network keeps working.
 

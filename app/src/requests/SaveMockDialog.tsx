@@ -65,7 +65,7 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
           <p>
             The endpoint <code>{saved.endpointId}</code> now has the scenario{' '}
             <code>{saved.name}</code>
-            {saved.created ? '' : ' (replaced)'}. Pick it under Mocks to answer with this response.
+            {saved.created ? '' : ' (replaced)'}. Pick it under Routes to answer with this response.
           </p>
           {saved.droppedHeaders.length > 0 && (
             <p className="runner-muted">

@@ -8,7 +8,7 @@ export const SUGGESTIONS: readonly Readonly<{ flag: UsageFlag; text: string; tar
   { flag: 'simulate-offline', text: 'Offline in Settings closes every connection, so you can see what your app does with no network.', target: { page: 'settings', place: 'settings' } },
   { flag: 'env-secret', text: 'An environment secret is kept out of the project folder, so saved requests can go into git without it.', target: { page: 'requests', place: 'runner' } },
   { flag: 'mcp', text: 'Claude, Codex or Cursor can change your mocks over MCP, and each batch of changes is one click to undo.', target: { page: 'ai-agents', area: 'agents' } },
-  { flag: 'export-openapi', text: 'Mocks can export the backend as an OpenAPI file for your API docs or another tool.', target: { page: 'export-backend', place: 'mocks' } },
+  { flag: 'export-openapi', text: 'Routes can export the backend as an OpenAPI file for your API docs or another tool.', target: { page: 'export-backend', place: 'mocks' } },
 ];
 
 const built = new Set(CHECKLIST.flatMap((level) => level.items).filter((item) => item.built).map((item) => item.flag));

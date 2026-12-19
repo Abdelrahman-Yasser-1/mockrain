@@ -188,7 +188,7 @@ describe('Fields sheet (T17.D2, design D4)', () => {
     expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'total is required' })).toBeDisabled();
-    expect(await screen.findByText('No endpoint serves orders, so no app can read or write its fields yet. Add one in Mocks.')).toBeInTheDocument();
+    expect(await screen.findByText('No endpoint serves orders, so no app can read or write its fields yet. Add one in Routes.')).toBeInTheDocument();
     expect(within(row(sheet, 'total')).getAllByRole('cell').slice(3).map((cell) => cell.textContent)).toEqual(['Nobody', 'Nobody']);
   });
 

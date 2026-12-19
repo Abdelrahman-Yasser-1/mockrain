@@ -8,7 +8,7 @@ questions: [How do I log in as a test user?, How do I add a test account?]
 ---
 # Log in as a test user
 
-1. Make sure the backend has sign-in endpoints. Mobile app includes `emilys` / `emilyspass`; Shop demo includes `sam` / `sampass`. Otherwise, in Mocks choose Add endpoint, Sign-in, then Log in (`POST /auth/login`).
+1. Make sure the backend has sign-in endpoints. Mobile app includes `emilys` / `emilyspass`; Shop demo includes `sam` / `sampass`. Otherwise, in Routes choose Add endpoint, Sign-in, then Log in (`POST /auth/login`).
 2. Add accounts through `auth.seedUsers` in `backend.json`, with `username`, `password` and optional profile fields. Saving creates users not previously seeded; passwords are hashed.
 3. In Requests, send `POST {{baseUrl}}/auth/login` with a JSON body: `{ "username": "sam", "password": "sampass" }`.
 4. The answer includes the user, `accessToken` and `refreshToken`. Under Tests, extract `accessToken` into a variable named `token`. See Chain requests with variables.

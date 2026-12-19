@@ -79,7 +79,8 @@ describe('the simulation notice (T17.D4, S3 and X5)', () => {
     const notice = await screen.findByRole('status', { name: 'Simulation' });
     await userEvent.click(within(notice).getByRole('button', { name: 'Open Simulate' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
+    expect(within(await screen.findByRole('navigation', { name: 'Settings sections' })).getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
+    expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
     expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
     expect(screen.getByRole('status', { name: 'Simulation' })).toBeInTheDocument();
   });

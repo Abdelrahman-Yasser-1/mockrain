@@ -8,7 +8,7 @@ questions: [How do I let a tester use my backend?, How do I give QA a copy of my
 ---
 # Share my backend with QA
 
-The Share screen in the rail can't make a share link yet. These ways work today.
+The Share screen in the sidebar can't make a share link yet. These ways work today.
 
 **On the same Wi-Fi**
 

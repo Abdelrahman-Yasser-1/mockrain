@@ -86,7 +86,7 @@ it('AC-12: Connect shows the chosen snippet and celebrates the first request', a
 it('AC-12: Next steps offers the tour once and finishes', () => {
   const calls = handlers();
   renderWithApi(<Onboarding state={state({ step: 4 })} backends={[RUNNING]} canCreate {...calls} />, makeApi());
-  fireEvent.click(screen.getByRole('button', { name: 'Take the Mocks tour' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Take the Routes tour' }));
   expect(calls.onShowMe).toHaveBeenCalledWith({ page: 'endpoints', place: 'mocks' });
   expect(readOnboarding()?.done).toBe(true);
 });

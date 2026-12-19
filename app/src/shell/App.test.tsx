@@ -39,11 +39,11 @@ describe('App', () => {
     );
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
     const rail = within(screen.getByRole('navigation', { name: 'Places' }));
-    expect(rail.getByRole('button', { name: 'Mocks' })).toHaveAttribute('aria-current', 'page');
-    rail.getByRole('button', { name: 'Mocks' }).focus();
-    await userEvent.keyboard('{ArrowDown}{Enter}');
-    expect(rail.getByRole('button', { name: 'Content' })).toHaveFocus();
-    expect(rail.getByRole('button', { name: 'Content' })).toHaveAttribute('aria-current', 'page');
+    expect(rail.getByRole('button', { name: 'Routes' })).toHaveAttribute('aria-current', 'page');
+    rail.getByRole('button', { name: 'Routes' }).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    expect(rail.getByRole('button', { name: 'Data and content' })).toHaveFocus();
+    expect(rail.getByRole('button', { name: 'Data and content' })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByText('Tables, users, media and content are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
   });
 
