@@ -1,6 +1,6 @@
 # Design baselines
 
-The PNG files here are what the design check compares each screen with (`scripts/design-shots.mjs --compare`, run by `.github/workflows/local-backend-design-check.yml` on every pull request that changes the app or the engine source). A shot fails the check when more than 0.1% of its pixels differ.
+The PNG files here are what the design check compares each screen with (`scripts/design-shots.mjs --compare`, run by `.github/workflows/design-check.yml` on every pull request that changes the app or the engine source). A shot fails the check when more than 0.1% of its pixels differ.
 
 Each file is named `<visit>-<size>-<tone>.png`, for example `agents-1180-dark.png`.
 
@@ -10,8 +10,9 @@ Baselines must come from the workflow: Linux Chromium with the `fonts-inter` and
 
 To make or refresh them:
 
-1. In GitHub, open Actions, then "Local Backend design check", then "Run workflow". Pick the branch and turn on `update-baseline`.
-2. When the run ends, download the `design-baseline` artifact. It holds only the PNG files.
+1. In GitHub, open Actions, then "Local Backend design check" (the workflow in `design-check.yml`), then "Run workflow". Pick the branch and turn on `update-baseline`.
+2. When the run ends, download the `design-baseline` artifact. It holds only the PNG files. When the artifact storage
+   is full, take them from `design-run-<run id>/` on the `screenshots` branch instead.
 3. Replace the PNG files in this folder with them and commit, in the same pull request as the design change.
 
 With no PNG file here, the compare step is skipped with a notice, and the check passes.
