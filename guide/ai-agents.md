@@ -10,7 +10,7 @@ questions: [How do I let Claude or Cursor edit my mocks?]
 
 An AI coding agent can talk to your backend through the Model Context Protocol (MCP). It sees the same live backend as the app, so it can check the endpoints while it writes code that calls them.
 
-The easiest way in is the `mcp` command. Add it to your agent as a stdio server, for example `claude mcp add mockrain -- npx @rn-tempo/local-backend mcp`. It finds the backend that's running and connects to it. If several are running, add `--backend` and the backend's name. If none is running, pass the backend's folder and the command serves it itself.
+The easiest way in is the `mcp` command. Add it to your agent as a stdio server, for example `claude mcp add mockrain -- npx mockrain mcp`. It finds the backend that's running and connects to it. If several are running, add `--backend` and the backend's name. If none is running, pass the backend's folder and the command serves it itself.
 
 The Agents page copies a ready setup for Claude Code, Codex or Cursor over stdio or HTTP, plus a note for your AGENTS.md. Add agent gives each agent its own named token, shown once; Revoke stops that agent only, and Connected lists who is live or idle.
 

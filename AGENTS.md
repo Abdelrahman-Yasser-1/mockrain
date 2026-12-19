@@ -13,7 +13,7 @@ Guide for every contributor, human or AI agent, working on this repository.
 | `yarn check` | Branding, boundary and admin API checks |
 | `yarn lint` / `yarn typecheck` / `yarn test` | Both workspaces |
 | `yarn brand:apply` | Regenerate branding after editing `brand.json` |
-| `yarn workspace @rn-tempo/local-backend-app tauri dev` | Run the desktop app |
+| `yarn workspace mockrain-app tauri dev` | Run the desktop app |
 
 ## Golden rules
 1. Check library APIs for the pinned version. Never from memory.

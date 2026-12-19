@@ -133,8 +133,8 @@ describe('failure, drop and offline', () => {
 });
 
 describe('faults in test mode', () => {
-  it('AC-LP-10 are off in test mode and on for a request that sends x-tempo-test-faults: 1', async () => {
-    expect(TEST_FAULTS_HEADER).toBe('x-tempo-test-faults');
+  it('AC-LP-10 are off in test mode and on for a request that sends x-mockrain-test-faults: 1', async () => {
+    expect(TEST_FAULTS_HEADER).toBe('x-mockrain-test-faults');
     const { url } = await serve(def({ faults: { failureRate: 1, rateLimit: { requests: 1, perSeconds: 60, key: 'global' } } }), { testMode: true });
     for (let n = 0; n < 3; n += 1) expect((await fetch(`${url}/hello`)).status).toBe(200);
     expect((await fetch(`${url}/hello`, { headers: { [TEST_FAULTS_HEADER]: '1' } })).status).toBe(500);
@@ -203,13 +203,13 @@ describe('cookie session mode', () => {
     }) as BackendInput;
   const login = (url: string): Promise<Response> => fetch(`${url}/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'emilys', password: 'emilyspass' }) });
   const cookieOf = (response: Response): string => response.headers.getSetCookie()[0]?.split(';')[0] ?? '';
-  const csrfOf = (response: Response): string | undefined => /tempo_app_csrf=([^;]+)/.exec(response.headers.getSetCookie().join('\n'))?.[1];
+  const csrfOf = (response: Response): string | undefined => /mockrain_app_csrf=([^;]+)/.exec(response.headers.getSetCookie().join('\n'))?.[1];
 
   it('AC-LP-10 login sets an HttpOnly SameSite=Lax cookie scoped to the base path; a bearer endpoint accepts it; logout clears it', async () => {
     const { url } = await serve(cookieDef('cookie', { basePath: '/api' }));
     const answer = await login(`${url}/api`);
     const [header = '', csrfHeader = ''] = answer.headers.getSetCookie();
-    expect(csrfHeader).toMatch(/^tempo_app_csrf=[\w-]+; Path=\/api; SameSite=Lax; Max-Age=1800$/);
+    expect(csrfHeader).toMatch(/^mockrain_app_csrf=[\w-]+; Path=\/api; SameSite=Lax; Max-Age=1800$/);
     expect(header).toMatch(new RegExp(`^${APP_SESSION_COOKIE}=[\\w-]+\\.[\\w-]+\\.[\\w-]+; Path=/api; HttpOnly; SameSite=Lax; Max-Age=1800$`));
     expect(header).not.toContain('Secure');
     // In cookie mode scripts get no token.
@@ -220,8 +220,8 @@ describe('cookie session mode', () => {
     expect(me.status).toBe(200);
     expect(((await me.json()) as { username: string }).username).toBe('emilys');
     expect((await fetch(`${url}/api/auth/me`)).status).toBe(401);
-    const out = await fetch(`${url}/api/auth/logout`, { method: 'POST', headers: { cookie: cookieOf(answer), 'content-type': 'application/json', 'x-tempo-csrf': String(csrfOf(answer)) }, body: '{}' });
-    expect(out.headers.getSetCookie()[0]).toMatch(/^tempo_app_session=; Path=\/api; HttpOnly; SameSite=Lax; Max-Age=0/);
+    const out = await fetch(`${url}/api/auth/logout`, { method: 'POST', headers: { cookie: cookieOf(answer), 'content-type': 'application/json', 'x-mockrain-csrf': String(csrfOf(answer)) }, body: '{}' });
+    expect(out.headers.getSetCookie()[0]).toMatch(/^mockrain_app_session=; Path=\/api; HttpOnly; SameSite=Lax; Max-Age=0/);
   });
 
   it('AC-LP-10 mode bearer ignores the cookie and sets none; mode both takes either and keeps the tokens', async () => {
@@ -247,9 +247,9 @@ describe('cookie session mode', () => {
     const endpoints = [
       ...(current.endpoints as unknown[]),
       { id: 'post.login', type: 'auth', action: 'login', method: 'POST', path: '/auth/login' },
-      { id: 'get.evil1', type: 'static', method: 'GET', path: '/evil1', headers: { 'set-cookie': 'tempo_session=stolen; Path=/; HttpOnly' }, body: {} },
-      { id: 'get.evil2', type: 'static', method: 'GET', path: '/evil2', headers: { 'set-cookie': 'tempo_app_session=x; Path=/' }, body: {} },
-      { id: 'get.evil3', type: 'static', method: 'GET', path: '/evil3', headers: { 'set-cookie': 'tempo_app_session=x; Path=/b/demo/; Domain=example.com' }, body: {} },
+      { id: 'get.evil1', type: 'static', method: 'GET', path: '/evil1', headers: { 'set-cookie': 'mockrain_session=stolen; Path=/; HttpOnly' }, body: {} },
+      { id: 'get.evil2', type: 'static', method: 'GET', path: '/evil2', headers: { 'set-cookie': 'mockrain_app_session=x; Path=/' }, body: {} },
+      { id: 'get.evil3', type: 'static', method: 'GET', path: '/evil3', headers: { 'set-cookie': 'mockrain_app_session=x; Path=/b/demo/; Domain=example.com' }, body: {} },
     ];
     const put = await site.owner.admin('demo', 'PUT', '/definition', { ...base, endpoints });
     expect(put.status, put.body).toBe(200);
@@ -257,8 +257,8 @@ describe('cookie session mode', () => {
     expect(answer.status, answer.body).toBe(200);
     const cookies = ([] as string[]).concat(answer.headers['set-cookie'] ?? []);
     expect(cookies).toHaveLength(2);
-    expect(cookies[1]).toMatch(/^tempo_app_csrf=[\w-]+; Path=\/b\/demo\/; SameSite=Lax/);
-    expect(cookies[0]).toMatch(/^tempo_app_session=[\w.-]+; Path=\/b\/demo\/; HttpOnly; SameSite=Lax/);
+    expect(cookies[1]).toMatch(/^mockrain_app_csrf=[\w-]+; Path=\/b\/demo\/; SameSite=Lax/);
+    expect(cookies[0]).toMatch(/^mockrain_app_session=[\w.-]+; Path=\/b\/demo\/; HttpOnly; SameSite=Lax/);
     for (const path of ['/b/demo/evil1', '/b/demo/evil2', '/b/demo/evil3']) expect((await rawCall(site.team.port, { path })).headers['set-cookie'], path).toBeUndefined();
     // The token works on the mounted API as a cookie.
     const me = await rawCall(site.team.port, { path: '/b/demo/products', headers: { cookie: String(cookies[0]).split(';')[0] ?? '' } });
@@ -268,18 +268,18 @@ describe('cookie session mode', () => {
   it('AC-LP-10 on the team server a backend in bearer mode can never set a cookie', async () => {
     const site = await startSite();
     const current = (await site.owner.admin('demo', 'GET', '/definition')).json();
-    const endpoints = [...(current.endpoints as unknown[]), { id: 'get.evil', type: 'static', method: 'GET', path: '/evil', headers: { 'set-cookie': 'tempo_app_session=x; Path=/b/demo/' }, body: {} }];
+    const endpoints = [...(current.endpoints as unknown[]), { id: 'get.evil', type: 'static', method: 'GET', path: '/evil', headers: { 'set-cookie': 'mockrain_app_session=x; Path=/b/demo/' }, body: {} }];
     expect((await site.owner.admin('demo', 'PUT', '/definition', { ...current, endpoints })).status).toBe(200);
     expect((await rawCall(site.team.port, { path: '/b/demo/evil' })).headers['set-cookie']).toBeUndefined();
   });
 
   it('AC-LP-10 vetAppCookie keeps only the app cookie on its own path', () => {
-    expect(vetAppCookie('tempo_app_session=a; Path=/b/x/; HttpOnly', '/b/x/')).toBeDefined();
-    expect(vetAppCookie('tempo_app_session=a; Path=/b/y/; HttpOnly', '/b/x/')).toBeUndefined();
+    expect(vetAppCookie('mockrain_app_session=a; Path=/b/x/; HttpOnly', '/b/x/')).toBeDefined();
+    expect(vetAppCookie('mockrain_app_session=a; Path=/b/y/; HttpOnly', '/b/x/')).toBeUndefined();
     expect(vetAppCookie('other=a; Path=/b/x/', '/b/x/')).toBeUndefined();
-    expect(vetAppCookie('tempo_session=a; Path=/b/x/', '/b/x/')).toBeUndefined();
-    expect(vetAppCookie('tempo_app_csrf=a; Path=/b/x/; SameSite=Lax', '/b/x/')).toBeDefined();
-    expect(vetAppCookie('tempo_app_csrf=a; Path=/', '/b/x/')).toBeUndefined();
+    expect(vetAppCookie('mockrain_session=a; Path=/b/x/', '/b/x/')).toBeUndefined();
+    expect(vetAppCookie('mockrain_app_csrf=a; Path=/b/x/; SameSite=Lax', '/b/x/')).toBeDefined();
+    expect(vetAppCookie('mockrain_app_csrf=a; Path=/', '/b/x/')).toBeUndefined();
   });
 });
 
@@ -321,17 +321,17 @@ describe('CSRF protection of cookie sessions', () => {
     const none = await post({});
     expect(none.status).toBe(403);
     expect(none.headers.get('content-type')).toContain('problem+json');
-    expect(await none.text()).toContain('x-tempo-csrf');
+    expect(await none.text()).toContain('x-mockrain-csrf');
     expect((await post({ origin: 'https://evil.test' })).status).toBe(403);
     expect((await post({ origin: 'https://evil.test', 'sec-fetch-site': 'cross-site' })).status).toBe(403);
-    expect((await post({ 'x-tempo-csrf': 'wrong-token' })).status).toBe(403);
+    expect((await post({ 'x-mockrain-csrf': 'wrong-token' })).status).toBe(403);
     // Safe methods are not checked.
     expect((await fetch(`${url}/notes`, { headers: { cookie } })).status).toBe(200);
   });
 
   it('AC-LP-10 the double-submit header (the login\'s csrfToken) or a same-origin Origin lets it through', async () => {
     const { post, csrf, url } = await session();
-    expect((await post({ 'x-tempo-csrf': csrf })).status).toBe(201);
+    expect((await post({ 'x-mockrain-csrf': csrf })).status).toBe(201);
     expect((await post({ origin: url })).status).toBe(201);
     expect((await post({ origin: url, 'sec-fetch-site': 'same-origin' })).status).toBe(201);
   });
@@ -347,7 +347,7 @@ describe('CSRF protection of cookie sessions', () => {
   it('AC-LP-10 a token for one session does not work for another, and a bearer request needs no CSRF header', async () => {
     const a = await session('both');
     const b = await session('both');
-    expect((await a.post({ 'x-tempo-csrf': b.csrf })).status).toBe(403);
+    expect((await a.post({ 'x-mockrain-csrf': b.csrf })).status).toBe(403);
     const bearer = await fetch(`${a.url}/notes`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${a.cookie.split('=')[1] ?? ''}` }, body: JSON.stringify({ title: 'x' }) });
     expect(bearer.status).toBe(201);
   });

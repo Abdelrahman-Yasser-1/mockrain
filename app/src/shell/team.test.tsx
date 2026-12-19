@@ -30,7 +30,7 @@ function makeTeam(over: Partial<TeamApi> = {}, me: Me = { publicOrigin: null, ac
     accounts: vi.fn(() => Promise.resolve([])),
     setDisabled: vi.fn(() => Promise.resolve()),
     apiKeys: vi.fn(() => Promise.resolve([])),
-    createApiKey: vi.fn(() => Promise.resolve({ key: `tlb_${'K'.repeat(43)}`, record: { id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'tlb_KKKKKKKK', createdBy: 'me', createdAt: '2026-01-01T00:00:00Z', lastUsedAt: null, revokedAt: null } })),
+    createApiKey: vi.fn(() => Promise.resolve({ key: `mkr_${'K'.repeat(43)}`, record: { id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'mkr_KKKKKKKK', createdBy: 'me', createdAt: '2026-01-01T00:00:00Z', lastUsedAt: null, revokedAt: null } })),
     revokeApiKey: vi.fn(() => Promise.resolve()),
     audit: vi.fn(() => Promise.resolve({ entries: [], total: 0 })),
     ...over,

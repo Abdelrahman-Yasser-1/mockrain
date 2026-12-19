@@ -164,7 +164,7 @@ export function WebhookRows({ backend }: { backend: BackendStatus }) {
           </table>
         )}
         <p className="settings-note">
-          Each call is signed: <code>X-Tempo-Signature: t=&lt;unix&gt;,v1=&lt;HMAC-SHA256 of &quot;t.body&quot;&gt;</code>, with <code>X-Tempo-Event</code> and <code>X-Tempo-Delivery</code>.
+          Each call is signed: <code>X-Mockrain-Signature: t=&lt;unix&gt;,v1=&lt;HMAC-SHA256 of &quot;t.body&quot;&gt;</code>, with <code>X-Mockrain-Event</code> and <code>X-Mockrain-Delivery</code>.
         </p>
         {done === null ? null : (
           <p className="settings-note pass" role="status">

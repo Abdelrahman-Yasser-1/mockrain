@@ -7,7 +7,7 @@ import { openWrites, rawCall, startSite, stopTeams, type Answer, type Site } fro
 
 afterEach(stopTeams);
 
-const NO_KEY = 'tlb_notarealkeynotarealkeynotarealkeynotareal1';
+const NO_KEY = 'mkr_notarealkeynotarealkeynotarealkeynotareal1';
 
 async function makeKey(site: Site, scope: string, backend = 'demo'): Promise<string> {
   const made = await site.owner.hub('POST', `/backends/${backend}/api-keys`, { name: scope, scope });
@@ -206,7 +206,7 @@ describe('AC-LP-4 CI sessions', () => {
     expect((await call(site, 'GET', pathOf(made, 'products/1'))).status).toBe(200);
     expect(performance.now() - started).toBeLessThan(400);
     started = performance.now();
-    await call(site, 'GET', pathOf(made, 'products/1'), { headers: { 'x-tempo-test-mode': '0' } });
+    await call(site, 'GET', pathOf(made, 'products/1'), { headers: { 'x-mockrain-test-mode': '0' } });
     expect(performance.now() - started).toBeGreaterThanOrEqual(850);
     // The backend itself is not in test mode.
     started = performance.now();

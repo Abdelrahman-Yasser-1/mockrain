@@ -883,7 +883,7 @@ fieldset.plain-fieldset legend {
 .json-fallback {
   width: 100%;
 }
-.tempo-placeholder {
+.mockrain-placeholder {
   color: var(--md-live);
   background: color-mix(in srgb, var(--md-live) 14%, transparent);
   border-radius: 3px;

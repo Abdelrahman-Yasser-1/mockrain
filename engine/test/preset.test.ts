@@ -41,7 +41,7 @@ describe('presets list', () => {
       expect(preset.description.length).toBeGreaterThan(0);
     }
     expect(presets.map((preset) => preset.name)).toEqual(['Blank', 'CRUD starter', 'Mobile app', 'Products', 'Shop API demo']);
-    expect(presets.find((preset) => preset.id === 'tempo-template')?.description).toContain(BRAND.product.templateAppName);
+    expect(presets.find((preset) => preset.id === 'mobile-app')?.description).toContain(BRAND.product.templateAppName);
   });
 });
 
@@ -72,10 +72,10 @@ describe('CRUD starter preset (T17.F4)', () => {
   });
 });
 
-describe('Tempo template preset', () => {
+describe('Mobile app preset', () => {
   const create = (): string => {
     const dir = join(tempDir(), 'backend');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     return dir;
   };
 

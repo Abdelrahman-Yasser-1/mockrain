@@ -31,7 +31,7 @@ export interface MembershipRow {
   role: MemberRole;
 }
 
-/** A person's own team token (`tlt_...`): it opens team share links and the relay, and nothing else. */
+/** A person's own team token (`mkt_...`): it opens team share links and the relay, and nothing else. */
 export interface TeamTokenRow {
   id: number;
   accountId: number;

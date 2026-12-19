@@ -186,7 +186,7 @@ export const ScenarioSchema = z
       .optional()
       .meta({
         description:
-          'Pick this scenario when every condition matches the request. The x-tempo-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.',
+          'Pick this scenario when every condition matches the request. The x-mockrain-scenario header and a scenario forced with the admin API come first; then the first scenario, in definition order, whose conditions all match. Without conditions a scenario is never picked by itself.',
       }),
     status: z.number().int().min(100).max(599).optional(),
     delayMs: z.number().int().min(0).max(MAX_DELAY_MS).optional().meta({ description: 'Wait this long before answering. It wins over every other delay setting.' }),
@@ -196,7 +196,7 @@ export const ScenarioSchema = z
     schema: z.record(z.string(), z.unknown()).optional().meta({ description: 'JSON Schema of this response body (from an imported API file). Documentation only.' }),
     then: ScenarioThenSchema.optional(),
   })
-  .meta({ title: 'Scenario', description: 'A canned response, picked with the x-tempo-scenario header, the admin API or its `when` conditions.' });
+  .meta({ title: 'Scenario', description: 'A canned response, picked with the x-mockrain-scenario header, the admin API or its `when` conditions.' });
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 export type HttpMethod = (typeof HTTP_METHODS)[number];
@@ -234,7 +234,7 @@ export const FaultsSchema = z
   })
   .meta({
     title: 'Faults',
-    description: 'Simulated trouble. Random choices are seeded by the request number, so a run repeats. In test mode they are off unless a request sends `x-tempo-test-faults: 1`.',
+    description: 'Simulated trouble. Random choices are seeded by the request number, so a run repeats. In test mode they are off unless a request sends `x-mockrain-test-faults: 1`.',
   });
 export type Faults = z.infer<typeof FaultsSchema>;
 
@@ -244,7 +244,7 @@ export const CorsSchema = z
   .strictObject({
     origins: z.union([z.literal('*'), z.array(z.string().regex(CORS_ORIGIN, 'An origin looks like "https://app.example.com" (no path).')).min(1).max(100)]).default('*'),
     methods: z.array(z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'])).min(1).default(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']),
-    headers: z.array(z.string().regex(HEADER_TOKEN)).max(50).optional().meta({ description: 'Request headers a page may send. Default: the usual ones and the `x-tempo-*` headers.' }),
+    headers: z.array(z.string().regex(HEADER_TOKEN)).max(50).optional().meta({ description: 'Request headers a page may send. Default: the usual ones and the `x-mockrain-*` headers.' }),
     exposeHeaders: z.array(z.string().regex(HEADER_TOKEN)).max(50).optional().meta({ description: 'Response headers a page may read. Default: `Retry-After` and the `RateLimit` headers.' }),
     credentials: z.boolean().default(false).meta({ description: 'Allow cookies. Needs a list of origins: `*` with credentials is refused.' }),
     maxAge: z.number().int().min(0).max(86_400).default(600).meta({ description: 'Seconds a browser may cache a preflight answer.' }),
@@ -313,7 +313,7 @@ const common = {
   scenarios: z.record(z.string(), ScenarioSchema).default({}),
   rotation: z.enum(ROTATIONS).optional().meta({
     description:
-      'Which scenario answers when nothing picks one (no `x-tempo-scenario` header, no forced scenario). `"matching"` (the default): the first scenario whose `when` conditions match, else the normal response. `"sequential"`: the endpoint\'s own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `"random"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `"matching"`.',
+      'Which scenario answers when nothing picks one (no `x-mockrain-scenario` header, no forced scenario). `"matching"` (the default): the first scenario whose `when` conditions match, else the normal response. `"sequential"`: the endpoint\'s own scenarios in definition order, one per request, back to the first after the last; it starts again when the backend restarts or after a reset. `"random"`: one of them at random (repeatable with a seed). Without scenarios it behaves as `"matching"`.',
   }),
   importedFrom: z.string().max(100).optional().meta({ description: 'Fingerprint of the endpoint as an API file import made it. A different fingerprint now means someone edited it.' }),
 };
@@ -532,13 +532,13 @@ export const WebhookSchema = z
     headers: z
       .record(z.string().regex(WEBHOOK_HEADER_NAME), z.string().max(2000).refine((value) => !/[\r\n]/.test(value), { message: 'A header value is one line.' }))
       .optional()
-      .meta({ description: 'Extra headers. `x-tempo-*`, `host` and the framing headers cannot be set.' }),
+      .meta({ description: 'Extra headers. `x-mockrain-*`, `host` and the framing headers cannot be set.' }),
     body: z.unknown().optional().meta({ description: 'A body template. `{{event.id}}`, `{{event.name}}`, `{{event.createdAt}}` and `{{event.data.<path>}}` are filled in. Without it the body is `{ id, event, createdAt, data }`.' }),
   })
   .superRefine((hook, ctx) => {
     for (const name of Object.keys(hook.headers ?? {})) {
       const lower = name.toLowerCase();
-      if (lower.startsWith('x-tempo-') || lower === 'host' || FORBIDDEN_HEADERS.has(lower)) ctx.addIssue({ code: 'custom', path: ['headers', name], message: `The header "${name}" is set by the server.` });
+      if (lower.startsWith('x-mockrain-') || lower === 'host' || FORBIDDEN_HEADERS.has(lower)) ctx.addIssue({ code: 'custom', path: ['headers', name], message: `The header "${name}" is set by the server.` });
     }
   })
   .meta({ title: 'Webhook', description: 'An outgoing call on events, signed with HMAC-SHA256.' });
@@ -789,7 +789,7 @@ export const BackendSchema = z
     publicAccess: z
       .enum(['open', 'key'])
       .default('open')
-      .meta({ description: '`open`: the public API answers anyone. `key`: every public request needs an `x-tempo-access-key` header with the local access key, or a key of scope `public` on a team server.' }),
+      .meta({ description: '`open`: the public API answers anyone. `key`: every public request needs an `x-mockrain-access-key` header with the local access key, or a key of scope `public` on a team server.' }),
     certsDir: z.string().optional().meta({ description: 'Folder with cert.pem and key.pem. Defaults to `.data/certs`.' }),
     latency: z
       .strictObject({ default: LatencySchema.optional().meta({ description: 'The delay of every endpoint that does not set its own.' }) })
@@ -809,7 +809,7 @@ export const BackendSchema = z
       .enum(['log', 'reject'])
       .optional()
       .meta({ description: 'When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.' }),
-    testMode: z.boolean().default(false).meta({ description: 'Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-tempo-test-delays: 1`.' }),
+    testMode: z.boolean().default(false).meta({ description: 'Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-mockrain-test-delays: 1`.' }),
     auth: AuthConfig.default(() => AuthConfig.parse({})),
     media: z.strictObject({ maxBytes: z.number().int().positive().default(104_857_600) }).default({ maxBytes: 104_857_600 }),
     collections: z.array(CollectionSchema).default([]),

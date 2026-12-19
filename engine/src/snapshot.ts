@@ -262,7 +262,7 @@ export function snapshotStream(source: ExportSource): Readable {
   ensureRealDir(root, 'The backend folder', false);
   const now = (source.now ?? ((): Date => new Date()))();
   const dataDir = join(root, DATA_DIR);
-  const staging = mkdtempSync(join(tmpdir(), 'tempo-snapshot-'));
+  const staging = mkdtempSync(join(tmpdir(), 'mockrain-snapshot-'));
   const cleanup = (): void => rmSync(staging, { recursive: true, force: true });
   try {
     const definition = join(root, DEFINITION_FILE);

@@ -19,13 +19,13 @@ const template = JSON.parse(readFileSync(TEMPLATE_OPENAPI, 'utf8')) as Record<st
 
 /** The preset definition, parsed; `change` edits the raw input first. */
 function preset(change: (input: ReturnType<typeof presetDefinition> & { endpoints: Record<string, unknown>[]; collections: Record<string, unknown>[] }) => void = () => undefined): Backend {
-  const input = structuredClone(presetDefinition('t', 'tempo-template')) as ReturnType<typeof presetDefinition> & { endpoints: Record<string, unknown>[]; collections: Record<string, unknown>[] };
+  const input = structuredClone(presetDefinition('t', 'mobile-app')) as ReturnType<typeof presetDefinition> & { endpoints: Record<string, unknown>[]; collections: Record<string, unknown>[] };
   change(input);
   return parseBackend(input);
 }
 
 describe('contract check against the template openapi.json (AC-LB-8)', () => {
-  it('reports no differences for the Tempo template preset', () => {
+  it('reports no differences for the Mobile app preset', () => {
     const report = checkContract(preset(), template);
     expect(report.differences).toEqual([]);
     expect(report.missing).toEqual([]);
@@ -118,7 +118,7 @@ describe('contract check against the template openapi.json (AC-LB-8)', () => {
 describe('admin route and CLI', () => {
   it('POST /__admin/contract-check takes a document or a path inside the backend folder', async () => {
     const dir = join(tempDir(), 'b');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     writeFileSync(join(dir, 'contract.json'), JSON.stringify(template));
     const backend = await startBackend(dir, { port: 0, host: '127.0.0.1', https: false, watch: false });
     try {
@@ -145,7 +145,7 @@ describe('admin route and CLI', () => {
 
   it('`check` prints text, exits 0 without differences and 1 with them', () => {
     const dir = join(tempDir(), 'b');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const file = join(tempDir(), 'openapi.json');
     writeFileSync(file, JSON.stringify(template));
     const ok = spawnSync('node', [CLI, 'check', dir, '--openapi', file], { encoding: 'utf8' });

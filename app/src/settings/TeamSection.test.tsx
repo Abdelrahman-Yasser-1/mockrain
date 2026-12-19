@@ -13,10 +13,10 @@ import { TeamSection } from './TeamSection';
 
 /** Plain made-up values, never real secrets. */
 const SETUP_TOKEN = 'test.setup.token.for.nia';
-const NEW_KEY = 'tlb_test.key.shown.once';
+const NEW_KEY = 'mkr_test.key.shown.once';
 const RESET_TOKEN = 'test.reset.token.for.p2';
 
-const CI_KEY = { id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'tlb_abcd', createdBy: 'me@example.com', createdAt: '2026-12-01T00:00:00Z', lastUsedAt: null, revokedAt: null };
+const CI_KEY = { id: 1, name: 'CI', scope: 'read-definition' as const, prefix: 'mkr_abcd', createdBy: 'me@example.com', createdAt: '2026-12-01T00:00:00Z', lastUsedAt: null, revokedAt: null };
 
 const account = (over: Partial<Me['account']> = {}): Me['account'] => ({ id: 1, email: 'me@example.com', name: 'Me', owner: false, disabled: false, totp: false, recoveryCodesLeft: 0, invitePending: false, createdAt: '2026-01-01T00:00:00Z', lastLoginAt: null, ...over });
 const member = (id: number, role: MemberRole, over: Partial<Member> = {}): Member => ({ ...account({ id, email: `p${String(id)}@example.com`, name: `Person ${String(id)}` }), role, ...over });
@@ -196,13 +196,13 @@ describe('Team: members, roles and the two-step reset (T17.D4, S7)', () => {
 });
 
 describe('Team: API keys (T17.D4, S7)', () => {
-  const keys = [CI_KEY, { ...CI_KEY, id: 2, name: 'old-bot', scope: 'admin' as const, prefix: 'tlb_wxyz', lastUsedAt: '2026-12-10T08:00:00Z', revokedAt: '2026-12-11T08:00:00Z' }];
+  const keys = [CI_KEY, { ...CI_KEY, id: 2, name: 'old-bot', scope: 'admin' as const, prefix: 'mkr_wxyz', lastUsedAt: '2026-12-10T08:00:00Z', revokedAt: '2026-12-11T08:00:00Z' }];
 
   it('AC-D4-59: lists each key by name, scope and the start of the key, never the whole key', async () => {
     renderTeam(makeTeam({ apiKeys: vi.fn(() => Promise.resolve(keys)) }));
     const table = await screen.findByRole('table', { name: 'API keys' });
     expect(row(table, 'CI')).toHaveTextContent('read-definition');
-    expect(row(table, 'CI')).toHaveTextContent('tlb_abcd…');
+    expect(row(table, 'CI')).toHaveTextContent('mkr_abcd…');
     expect(row(table, 'CI')).toHaveTextContent('Never');
     expect(row(table, 'old-bot')).toHaveTextContent('Revoked');
     expect(within(table).queryByRole('button', { name: 'Revoke old-bot' })).toBeNull();

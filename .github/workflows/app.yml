@@ -56,25 +56,25 @@ jobs:
       - name: Install mkcert (the HTTPS smoke test makes a certificate)
         run: brew install mkcert
       - name: Check generated branding and literal allowlist
-        run: yarn workspace @rn-tempo/local-backend brand:check
+        run: yarn workspace mockrain brand:check
       - name: Check the app does not reach outside this repository
-        run: yarn workspace @rn-tempo/local-backend boundary:check
+        run: yarn workspace mockrain boundary:check
       - name: Check the app's copy of the admin API types matches the engine
-        run: yarn workspace @rn-tempo/local-backend admin-api:check
+        run: yarn workspace mockrain admin-api:check
       # Engine and app lint and typecheck run in the CI workflow's Packages job on every pull request (the root
       # `yarn lint` and `yarn typecheck` cover every workspace), so they are not repeated here. Tests stay: this job
       # runs them on Node 26 on macOS, where the engine ships as a single executable.
       - name: Engine tests and build
         run: |
-          yarn workspace @rn-tempo/local-backend test
-          yarn workspace @rn-tempo/local-backend build
+          yarn workspace mockrain test
+          yarn workspace mockrain build
       - name: Bundle the engine as a single executable and smoke test it
         run: |
-          yarn workspace @rn-tempo/local-backend build:dashboard
-          yarn workspace @rn-tempo/local-backend build:sea
-          yarn workspace @rn-tempo/local-backend smoke:sea --require-https
+          yarn workspace mockrain build:dashboard
+          yarn workspace mockrain build:sea
+          yarn workspace mockrain smoke:sea --require-https
       - name: App UI tests
-        run: yarn workspace @rn-tempo/local-backend-app test
+        run: yarn workspace mockrain-app test
       - name: Rust format, tests and lints
         working-directory: app/src-tauri
         run: |
@@ -82,11 +82,11 @@ jobs:
           cargo test
           cargo clippy --all-targets -- -D warnings
       - name: Build the app and the .dmg (unsigned)
-        run: yarn workspace @rn-tempo/local-backend-app tauri build --bundles app,dmg
+        run: yarn workspace mockrain-app tauri build --bundles app,dmg
       - uses: actions/upload-artifact@v7
         # Artifacts are a convenience; a full storage quota must not fail the check.
         continue-on-error: true
         with:
-          name: tempo-local-backend-dmg
+          name: mockrain-dmg
           path: app/src-tauri/target/release/bundle/dmg/*.dmg
           if-no-files-found: error

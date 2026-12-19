@@ -19,4 +19,4 @@ Choose Save network settings. It applies to the next request.
 
 An endpoint can set its own delay and network under Speed in its form. A scenario's own delay wins over both.
 
-One request can turn test mode on with the header `x-tempo-test-mode: 1`. Add `x-tempo-test-delays: 1` to keep the delays anyway. The `serve` command's `--test-mode` flag starts the backend in test mode.
+One request can turn test mode on with the header `x-mockrain-test-mode: 1`. Add `x-mockrain-test-delays: 1` to keep the delays anyway. The `serve` command's `--test-mode` flag starts the backend in test mode.

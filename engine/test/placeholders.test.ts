@@ -15,7 +15,7 @@ function context(extra: Partial<PlaceholderContext> = {}): PlaceholderContext {
   return {
     params: { id: '7', name: 'Ada' },
     query: new URLSearchParams('q=shoes&page=2&empty='),
-    headers: { 'x-request-id': 'req-1', authorization: 'Bearer secret', cookie: 'a=b', 'x-tempo-access-key': 'k', accept: 'application/json' },
+    headers: { 'x-request-id': 'req-1', authorization: 'Bearer secret', cookie: 'a=b', 'x-mockrain-access-key': 'k', accept: 'application/json' },
     body: () => ({ name: 'Bo', n: 5, ok: true, nothing: null, user: { id: 3, tags: ['a', 'b'] }, list: [{ id: 9 }] }),
     user: { id: 42, username: 'emilys' },
     now: () => new Date('2025-06-01T12:00:00.000Z'),
@@ -109,7 +109,7 @@ describe('AC-LP-6 placeholders: missing values and bad tokens never crash', () =
   });
 
   it('AC-LP-6 never reads a private header', () => {
-    for (const name of ['authorization', 'cookie', 'x_tempo_access_key', 'proxy_authorization', 'set_cookie']) expect(one(`{{headers.${name}}}`), name).toBeNull();
+    for (const name of ['authorization', 'cookie', 'x_mockrain_access_key', 'proxy_authorization', 'set_cookie']) expect(one(`{{headers.${name}}}`), name).toBeNull();
     expect(one('Bearer {{headers.authorization}}')).toBe('Bearer ');
   });
 });
@@ -231,7 +231,7 @@ describe('AC-LP-6 {{params.id}} and the rest take effect live', () => {
 
   it('AC-LP-6 fills scenario bodies and headers, and template bodies', async () => {
     const { url } = await serve(live());
-    const scenario = await echo(url, { 'x-tempo-scenario': 'alt' });
+    const scenario = await echo(url, { 'x-mockrain-scenario': 'alt' });
     expect(scenario.headers.get('x-alt')).toBe('boots');
     expect(await json(scenario)).toEqual({ alt: '7' });
     const card = await json(await fetch(`${url}/item/12`));

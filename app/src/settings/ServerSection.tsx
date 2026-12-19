@@ -59,7 +59,7 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
       <SettingRow label="Listen on your network" htmlFor="settings-network" help={`Lets phones and other computers on your Wi-Fi reach this backend${certs?.lan ? ` at ${certs.lan}` : ''}. Off keeps it on this computer. A change restarts ${backend.name}.`}>
         <Switch id="settings-network" checked={form.listenOnNetwork} onChange={(listenOnNetwork) => { update((f) => ({ ...f, listenOnNetwork })); }} />
       </SettingRow>
-      <SettingRow label="Public API access" htmlFor="settings-public" help={team ? "Open: anyone who can reach the server can call this backend's API. Key: every request needs an x-tempo-access-key header with a key of scope public, made under Team, API keys." : 'Open: anyone who can reach this backend can call its API. Key: every request needs the x-tempo-access-key header.'}>
+      <SettingRow label="Public API access" htmlFor="settings-public" help={team ? "Open: anyone who can reach the server can call this backend's API. Key: every request needs an x-mockrain-access-key header with a key of scope public, made under Team, API keys." : 'Open: anyone who can reach this backend can call its API. Key: every request needs the x-mockrain-access-key header.'}>
         <select id="settings-public" value={form.publicAccess} aria-describedby="settings-public-help" onChange={(event) => { update((f) => ({ ...f, publicAccess: event.target.value === 'key' ? 'key' : 'open' })); }}>
           <option value="open">Open</option>
           <option value="key">{team ? 'Needs an access key' : 'Key'}</option>

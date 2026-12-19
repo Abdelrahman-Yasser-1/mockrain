@@ -8,7 +8,7 @@
 // at each size and tone. A visit that cannot be reached is logged and listed under `skipped` in `design-shots.json`,
 // with the reason; the run fails only when no screenshot was taken at all.
 //
-// Build the web dashboard first (`yarn workspace @rn-tempo/local-backend build:dashboard`) and install Chromium
+// Build the web dashboard first (`yarn workspace mockrain build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). Run: `node scripts/design-shots.mjs --out <dir>`.
 //
 // The design gate (spec T17.M10) also needs lossless files:

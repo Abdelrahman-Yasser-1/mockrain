@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * A vendored copy of the Tempo template's response schemas (contract C13), refreshed by hand.
+ * A vendored copy of the template app's response schemas (contract C13), refreshed by hand.
  * The preset tests compare these with the vendored OpenAPI fixture.
  */
 export const UserSchema = z.object({

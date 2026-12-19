@@ -49,9 +49,9 @@ jobs:
       - name: Install the design fonts
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-jetbrains-mono
       - name: Install Chromium for Playwright
-        run: yarn workspace @rn-tempo/local-backend-app exec playwright install --with-deps chromium
+        run: yarn workspace mockrain-app exec playwright install --with-deps chromium
       - name: Build the web dashboard
-        run: yarn workspace @rn-tempo/local-backend build:dashboard
+        run: yarn workspace mockrain build:dashboard
       - name: Take the screenshots and compare them with the baseline
         id: shots
         # The comment and the artifact are still wanted when a shot moved, so the job fails in the last step instead.
@@ -61,12 +61,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$UPDATE_BASELINE" = "true" ]; then
-            yarn workspace @rn-tempo/local-backend-app design-shots --out "$GITHUB_WORKSPACE/design" --png
+            yarn workspace mockrain-app design-shots --out "$GITHUB_WORKSPACE/design" --png
           elif [ -n "$(ls app/design-baseline/*.png 2>/dev/null)" ]; then
-            yarn workspace @rn-tempo/local-backend-app design-shots --out "$GITHUB_WORKSPACE/design" --compare "$GITHUB_WORKSPACE/app/design-baseline"
+            yarn workspace mockrain-app design-shots --out "$GITHUB_WORKSPACE/design" --compare "$GITHUB_WORKSPACE/app/design-baseline"
           else
             echo "::notice::No baseline in app/design-baseline, so the shots are not compared."
-            yarn workspace @rn-tempo/local-backend-app design-shots --out "$GITHUB_WORKSPACE/design"
+            yarn workspace mockrain-app design-shots --out "$GITHUB_WORKSPACE/design"
           fi
       - uses: actions/upload-artifact@v7
         # Artifacts are a convenience; a full storage quota must not fail the check.

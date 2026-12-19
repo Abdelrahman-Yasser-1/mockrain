@@ -153,7 +153,7 @@ describe('AC-LP-5 re-importing a changed file', () => {
     expect(scenarios['429 tooManyRequests']?.schema).toMatchObject({ type: 'object' });
     expect(scenarios['200 aListOfPets']).toMatchObject({ delayMs: 5, body: [{ id: 5, name: 'Slow mine' }] });
     expect(merged.body).toEqual([{ id: 99, name: 'Mine' }]);
-    expect((await fetch(`${url}/v2/pets`, { headers: { 'x-tempo-scenario': '429 tooManyRequests' } })).status).toBe(429);
+    expect((await fetch(`${url}/v2/pets`, { headers: { 'x-mockrain-scenario': '429 tooManyRequests' } })).status).toBe(429);
   });
 
   it('AC-LP-5 take-new replaces an edited endpoint, and the choices can remove and skip endpoints', async () => {

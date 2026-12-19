@@ -26,7 +26,7 @@ const STATE_FILE = '.hub.json';
 const FIRST_PORT = 8443;
 const MAX_UPLOAD = 512 * 1024 * 1024;
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
-const PUBLIC_HEADERS = new Set(['content-type', 'authorization', 'accept', 'x-tempo-scenario']);
+const PUBLIC_HEADERS = new Set(['content-type', 'authorization', 'accept', 'x-mockrain-scenario']);
 
 export interface BackendStatusJson {
   path: string;
@@ -84,7 +84,7 @@ export interface RegistryOptions {
    * server starts, and "Try it" calls the engine in process.
    */
   mounted?: boolean;
-  /** Team server: checks the `x-tempo-access-key` of a backend with `publicAccess: "key"`. */
+  /** Team server: checks the `x-mockrain-access-key` of a backend with `publicAccess: "key"`. */
   accessKey?: (id: string, key: string | undefined) => boolean;
 }
 
@@ -496,7 +496,7 @@ export class BackendRegistry implements BackendHost {
     if (stream === undefined) return problemReply(400, { detail: 'Send the zip as the request body.' });
     // A private (0700) folder of our own, and a file created with O_EXCL | O_NOFOLLOW inside it: nothing planted in
     // the shared temp folder can be followed or reused.
-    const scratch = mkdtempSync(join(tmpdir(), 'tempo-restore-'));
+    const scratch = mkdtempSync(join(tmpdir(), 'mockrain-restore-'));
     const temp = join(scratch, 'backup.zip');
     let size = 0;
     stream.on('data', (chunk: Buffer) => {

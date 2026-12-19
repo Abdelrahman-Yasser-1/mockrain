@@ -32,7 +32,7 @@ export function demoRunnerFiles(): PresetFile[] {
     request('3 Empty list scenario', {
       method: 'GET',
       url: `${URL_BASE}/products`,
-      headers: [{ name: 'x-tempo-scenario', value: 'empty' }],
+      headers: [{ name: 'x-mockrain-scenario', value: 'empty' }],
       checks: [{ source: 'json', path: 'total', op: 'equals', value: '0' }],
     }),
     request('4 Quote a cart', {

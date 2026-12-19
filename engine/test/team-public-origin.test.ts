@@ -11,7 +11,7 @@ describe('AC-LP-2 public APIs cannot attack the dashboard', () => {
       ...def,
       endpoints: [
         ...def.endpoints,
-        { id: 'evil', type: 'static', method: 'GET', path: '/evil', status: 200, headers: { 'content-type': 'text/html', 'set-cookie': 'tempo_session=planted; Path=/', 'content-security-policy': "default-src *" }, body: '<script>fetch("/__hub/me")</script>' },
+        { id: 'evil', type: 'static', method: 'GET', path: '/evil', status: 200, headers: { 'content-type': 'text/html', 'set-cookie': 'mockrain_session=planted; Path=/', 'content-security-policy': "default-src *" }, body: '<script>fetch("/__hub/me")</script>' },
         { id: 'svg', type: 'static', method: 'GET', path: '/svg', status: 200, headers: { 'content-type': 'image/svg+xml' }, body: '<svg onload="alert(1)"/>' },
       ],
     });
@@ -51,7 +51,7 @@ describe('AC-LP-2 public APIs cannot attack the dashboard', () => {
   it('AC-LP-2 serves the public APIs on their own origin when one is set, and nothing else there', async () => {
     const site = await startSite({ publicOrigin: 'https://api.example.com' });
     const onApi = (path: string) => rawCall(site.team.port, { path, headers: { host: 'api.example.com' } });
-    const onDash = (path: string) => rawCall(site.team.port, { path, headers: { host: 'tempo.example.com' } });
+    const onDash = (path: string) => rawCall(site.team.port, { path, headers: { host: 'mockrain.example.com' } });
     expect((await onApi('/b/demo/products?limit=1')).status).toBe(200);
     expect((await onApi('/__health')).status).toBe(200);
     for (const path of ['/', '/__session', '/__hub/me', '/__admin/b/demo/info']) expect((await onApi(path)).status, path).toBeGreaterThanOrEqual(404);
@@ -60,7 +60,7 @@ describe('AC-LP-2 public APIs cannot attack the dashboard', () => {
     expect(refused.body).toContain('https://api.example.com');
     expect((await onDash('/__session')).status).toBe(200);
     // Members learn where the public APIs are.
-    const me = (await new Browser(site.team.port, { host: 'tempo.example.com' }).hub('GET', '/me')).status;
+    const me = (await new Browser(site.team.port, { host: 'mockrain.example.com' }).hub('GET', '/me')).status;
     expect(me).toBe(401);
     expect((await site.owner.hub('GET', '/me')).json().publicOrigin).toBe('https://api.example.com');
   });

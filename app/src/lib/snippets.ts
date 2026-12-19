@@ -66,7 +66,7 @@ export interface Snippet {
 const CA = '"$(mkcert -CAROOT)/rootCA.pem"';
 
 /** The header a backend in Key mode asks for (M2). */
-export const ACCESS_KEY_HEADER = 'x-tempo-access-key';
+export const ACCESS_KEY_HEADER = 'x-mockrain-access-key';
 
 /** Adds the access key header to the calls in a snippet, for a backend whose Public API access is Key. */
 function withAccessKey(framework: Framework, snippet: Snippet, key: string): Snippet {
@@ -91,7 +91,7 @@ function withAccessKey(framework: Framework, snippet: Snippet, key: string): Sni
 
 /**
  * The snippet for a framework and an address. `path` is an example route of the backend, such as `/products`. With
- * `accessKey` (the backend's Public API access is Key) every call sends the `x-tempo-access-key` header.
+ * `accessKey` (the backend's Public API access is Key) every call sends the `x-mockrain-access-key` header.
  */
 export function snippetFor(
   framework: Framework,

@@ -29,7 +29,7 @@ export interface BackendStatus {
   logTail: string[];
 }
 
-export type Preset = 'tempo-template' | 'crud-starter' | 'shop-demo' | 'empty';
+export type Preset = 'mobile-app' | 'crud-starter' | 'shop-demo' | 'empty';
 
 export interface FolderPick {
   path: string;

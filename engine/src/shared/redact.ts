@@ -14,12 +14,12 @@ const SENSITIVE_KEYS = new Set([
   'refreshtoken',
   'accesstoken',
   'idtoken',
-  'xtempotoken',
+  'xmockraintoken',
   'secret',
   'apikey',
   'accesskey',
-  'xtempoaccesskey',
-  'xtemposharekey',
+  'xmockrainaccesskey',
+  'xmockrainsharekey',
   'totpsecret',
   'recoverycode',
   'recoverycodes',
@@ -34,8 +34,8 @@ const SENSITIVE_KEYS = new Set([
 
 export const REDACTED = '[REDACTED]';
 
-/** An API key (`tlb_...`) wherever it shows up in a text: a log line, a URL, a body value. */
-const KEY_IN_TEXT = /\btlb_[A-Za-z0-9_-]{8,}/g;
+/** An API key (`mkr_...`) wherever it shows up in a text: a log line, a URL, a body value. */
+const KEY_IN_TEXT = /\bmkr_[A-Za-z0-9_-]{8,}/g;
 
 /** Replaces any API key inside a text. */
 export const scrubKeys = (text: string): string => text.replace(KEY_IN_TEXT, REDACTED);

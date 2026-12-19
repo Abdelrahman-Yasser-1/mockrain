@@ -36,7 +36,7 @@ const STARTS: { value: Start; title: string; note: string; hint: string }[] = [
     note: 'Starts blank, then imports an OpenAPI or Swagger file. Each operation becomes an endpoint.',
   },
   {
-    value: 'tempo-template',
+    value: 'mobile-app',
     title: 'Mobile app',
     hint: ` (the ${BRAND.product.templateAppShortName} template)`,
     note: "Login, profile, 100 products and the rest of the template app's API, with a test user.",
@@ -151,7 +151,7 @@ function NewWebBackendDialog({
 }) {
   const api = useApi();
   const { addToast } = useToast();
-  const [start, setStart] = useState<Start>('tempo-template');
+  const [start, setStart] = useState<Start>('mobile-app');
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
   const [created, setCreated] = useState<BackendStatus | null>(null);
@@ -258,7 +258,7 @@ function NewDesktopBackendDialog({
   const api = useApi();
   const { addToast } = useToast();
   const [folder, setFolder] = useState<FolderPick | null>(null);
-  const [start, setStart] = useState<Start>('tempo-template');
+  const [start, setStart] = useState<Start>('mobile-app');
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
   const [created, setCreated] = useState<BackendStatus | null>(null);

@@ -36,7 +36,6 @@ const assets = new Set([
   '.dmg',
   '.pdf',
 ]);
-const ownPackages = new Set(['@rn-tempo/local-backend', '@rn-tempo/local-backend-app']);
 const exemptionFile = 'boundary.exemptions.json';
 const outside = (root, path) => {
   const rel = relative(root, path);
@@ -58,9 +57,6 @@ function* files(root, dir = root) {
 
 function violations(root, file, line) {
   const reasons = new Set();
-  for (const match of line.matchAll(/@rn-tempo\/([a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*)/g)) {
-    if (!ownPackages.has(match[0])) reasons.add('monorepo package');
-  }
   // Relative literals also cover include!, require, extends, shell cd and path builders.
   for (const match of line.matchAll(/(?:\.\.?\/)+(?:[\w.@/-]+)?/g)) {
     if (outside(root, resolve(dirname(file), match[0]))) reasons.add('escaping relative path');

@@ -8,9 +8,9 @@ import { publicPayload } from './realtime.ts';
 import type { Backend, Webhook } from './schema.ts';
 import { newSecret, type SecretStore } from './secrets.ts';
 
-export const SIGNATURE_HEADER = 'x-tempo-signature';
-export const EVENT_HEADER = 'x-tempo-event';
-export const DELIVERY_HEADER = 'x-tempo-delivery';
+export const SIGNATURE_HEADER = 'x-mockrain-signature';
+export const EVENT_HEADER = 'x-mockrain-event';
+export const DELIVERY_HEADER = 'x-mockrain-delivery';
 
 /** How long a delivery stays in the log. */
 export const DELIVERY_KEEP_DAYS = 7;
@@ -339,7 +339,7 @@ export class WebhookService {
     const unix = Math.floor(startedAt.getTime() / 1000);
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'user-agent': 'tempo-local-backend-webhook',
+      'user-agent': 'mockrain-webhook',
       ...hook.headers,
       [EVENT_HEADER]: row.event,
       [DELIVERY_HEADER]: row.id,

@@ -11,7 +11,7 @@ import { ShareError, type ProviderStatus, type ShareProvider, type ShareTunnel }
 export interface TeamRelaySettings {
   /** The team server's address, for example `https://mockyard.example.com`. */
   server: string;
-  /** The sharing person's own team token (`tlt_...`). Kept in memory for the share's life only. */
+  /** The sharing person's own team token (`mkt_...`). Kept in memory for the share's life only. */
   token: string;
 }
 

@@ -8,7 +8,7 @@ import { quote } from './routes';
  * The headers the engine sends for Try it (`PUBLIC_HEADERS` in src-tauri/src/proxy.rs and engine/src/hub-backends.ts).
  * Any other header is left out of the request, so the screen names it.
  */
-export const SENDABLE_HEADERS = ['accept', 'authorization', 'content-type', 'x-tempo-scenario'] as const;
+export const SENDABLE_HEADERS = ['accept', 'authorization', 'content-type', 'x-mockrain-scenario'] as const;
 const SENDABLE = new Set<string>(SENDABLE_HEADERS);
 
 /** The request as Try it edits it. `path` holds the backend's base path and any filled-in path params. */
@@ -134,7 +134,7 @@ export const byteSize = (text: string): number => new TextEncoder().encode(text)
 
 /** Why a matched scenario responded, after "matched by …". */
 export const MATCHED_WHY: Record<MatchedBy, string> = {
-  header: 'the X-Tempo-Scenario header named it',
+  header: 'the X-Mockrain-Scenario header named it',
   then: 'the scenario before it handed over',
   forced: 'it is the scenario picked in Responses',
   when: 'the request met its when conditions',
@@ -145,7 +145,7 @@ export const MATCHED_WHY: Record<MatchedBy, string> = {
 /** What the engine logs in place of a value it hides. */
 const HIDDEN = '[REDACTED]';
 /** Headers a scenario does not keep: the server sets them, or they describe it or a session (engine/src/runner/save-scenario.ts). */
-const NOT_KEPT = /^(content-type|content-length|content-encoding|transfer-encoding|connection|keep-alive|date|server|etag|last-modified|vary|age|via|alt-svc|set-cookie|strict-transport-security|x-powered-by|access-control-.*|x-tempo-.*|upgrade|te|trailer)$/i;
+const NOT_KEPT = /^(content-type|content-length|content-encoding|transfer-encoding|connection|keep-alive|date|server|etag|last-modified|vary|age|via|alt-svc|set-cookie|strict-transport-security|x-powered-by|access-control-.*|x-mockrain-.*|upgrade|te|trailer)$/i;
 
 /** The response headers worth keeping in a scenario, from the log (hidden values left out). */
 export function keptHeaders(entry: RequestEntry | undefined): Record<string, string> {

@@ -112,7 +112,7 @@ function once(url: URL, address: string | undefined, options: Required<Pick<Fetc
         port: url.port === '' ? undefined : Number(url.port),
         path: `${url.pathname}${url.search}`,
         method: 'GET',
-        headers: { host: url.host, accept: 'application/json, application/yaml, text/yaml, text/plain, */*;q=0.5', 'accept-encoding': 'identity', 'user-agent': 'tempo-local-backend-import' },
+        headers: { host: url.host, accept: 'application/json, application/yaml, text/yaml, text/plain, */*;q=0.5', 'accept-encoding': 'identity', 'user-agent': 'mockrain-import' },
         ...(url.protocol === 'https:' ? { servername: url.hostname.replace(/^\[|\]$/g, '') } : {}),
       },
       (response: IncomingMessage) => {

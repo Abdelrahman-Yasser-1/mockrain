@@ -42,7 +42,7 @@ export function AccessKeyRow({ backend, saved }: Readonly<{ backend: BackendStat
     },
   });
   return (
-    <SettingRow label="Access key" help="Send it in the x-tempo-access-key header. Rotating stops the old key at once.">
+    <SettingRow label="Access key" help="Send it in the x-mockrain-access-key header. Rotating stops the old key at once.">
       {key.isError ? <p className="settings-problem" role="alert">{errorMessage(key.error)}</p> : key.data === undefined ? <p className="settings-note">Reading the key…</p> : (
         <div className="settings-inline">
           <code className="settings-secret" aria-label="Access key">{key.data.key}</code>

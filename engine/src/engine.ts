@@ -637,7 +637,7 @@ export class Engine {
   /**
    * Counts a request in its scenario's run and hands over when the scenario's `then` says so. The request that completes
    * the run, or matches `then.when`, still gets this scenario; the next one gets the new one. A request with the
-   * `x-tempo-scenario` header is a one-off and counts for nothing; a normal answer ends the run.
+   * `x-mockrain-scenario` header is a one-off and counts for nothing; a normal answer ends the run.
    */
   private advanceHandover(endpointId: string, choice: ScenarioChoice, input: MatchInput): void {
     if (choice.matchedBy === 'header' || ('rotated' in choice && choice.rotated === true)) return;

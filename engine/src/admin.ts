@@ -52,7 +52,7 @@ export function sameToken(given: string | undefined, expected: string): boolean 
 export function tokenOf(req: IncomingMessage): string | undefined {
   const header = req.headers.authorization;
   if (typeof header === 'string' && /^Bearer /i.test(header)) return header.slice(7).trim();
-  const custom = req.headers['x-tempo-token'];
+  const custom = req.headers['x-mockrain-token'];
   return typeof custom === 'string' ? custom : undefined;
 }
 

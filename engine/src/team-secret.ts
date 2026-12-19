@@ -41,7 +41,7 @@ export function loadServerSecret(dir: string): Buffer {
 }
 
 /** Separate keys for separate jobs, all derived from the one secret (HKDF-SHA256). */
-const derive = (secret: Buffer, purpose: string): Buffer => Buffer.from(hkdfSync('sha256', secret, Buffer.alloc(0), `tempo-local-backend/${purpose}/v1`, 32));
+const derive = (secret: Buffer, purpose: string): Buffer => Buffer.from(hkdfSync('sha256', secret, Buffer.alloc(0), `mockrain/${purpose}/v1`, 32));
 
 /** AES-256-GCM. The result is `v1.<iv>.<tag>.<ciphertext>` (base64url); `context` is authenticated but not stored. */
 export function encryptText(secret: Buffer, plain: string, context: string): string {

@@ -1,7 +1,7 @@
 {
-  "name": "@rn-tempo/local-backend",
+  "name": "mockrain",
   "version": "0.0.0",
-  "description": "Mockrain: serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
+  "description": "Mockrain: serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx mockrain.",
   "keywords": [
     "mock-api",
     "mock-server",

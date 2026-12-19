@@ -164,7 +164,7 @@ describe('hot reload from disk', () => {
 describe('in-flight requests', () => {
   it('finish on the old router while the next request uses the new one', async () => {
     const { url, call } = await setup();
-    const inFlight = fetch(`${url}/hello`, { headers: { 'x-tempo-scenario': 'slow' } });
+    const inFlight = fetch(`${url}/hello`, { headers: { 'x-mockrain-scenario': 'slow' } });
     await new Promise((resolve) => setTimeout(resolve, 50));
     const changed = await call('/endpoints/hello', 'PUT', { id: 'hello', type: 'static', method: 'GET', path: '/hello', body: { v: 2 }, scenarios: { slow: { delayMs: 300 } } });
     expect(changed.status).toBe(200);

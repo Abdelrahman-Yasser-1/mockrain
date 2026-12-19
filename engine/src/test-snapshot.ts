@@ -27,7 +27,7 @@ import { checkEntryName, checkRoot, walk } from './snapshot.ts';
  * (`_refresh_tokens`), and everything of the team server (accounts, API keys, the audit log, its sessions).
  */
 export const TEST_SNAPSHOT_FORMAT = 1;
-export const TEST_SNAPSHOT_KIND = 'tempo-test-snapshot';
+export const TEST_SNAPSHOT_KIND = 'mockrain-test-snapshot';
 /** Always listed in the document, so a reader can see what was left out. */
 export const TEST_SNAPSHOT_EXCLUDED = ['secrets.json', 'certs/', 'logs/', 'app users (_users)', 'sign-in sessions (_refresh_tokens)', 'webhook header values and address credentials', 'team accounts, API keys, audit log and sessions'] as const;
 

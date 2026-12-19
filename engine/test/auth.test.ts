@@ -6,7 +6,7 @@ import type { BackendInput } from '../src/schema.ts';
 
 afterEach(stopAll);
 
-// A vendored copy of the Tempo template's response schemas (contract C13), refreshed by hand.
+// A vendored copy of the template app's response schemas (contract C13), refreshed by hand.
 const UserSchema = z.object({ id: z.number(), username: z.string(), email: z.string(), firstName: z.string(), lastName: z.string(), gender: z.string(), image: z.string() });
 const LoginResponseSchema = UserSchema.extend({ accessToken: z.string(), refreshToken: z.string() });
 const TokensSchema = z.object({ accessToken: z.string(), refreshToken: z.string() });

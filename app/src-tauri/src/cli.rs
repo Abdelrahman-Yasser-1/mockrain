@@ -13,7 +13,7 @@ use crate::engine::Launch;
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum Preset {
-    TempoTemplate,
+    MobileApp,
     CrudStarter,
     ShopDemo,
     Empty,
@@ -22,7 +22,7 @@ pub enum Preset {
 impl Preset {
     pub fn arg(self) -> &'static str {
         match self {
-            Self::TempoTemplate => "tempo-template",
+            Self::MobileApp => "mobile-app",
             Self::CrudStarter => "crud-starter",
             Self::ShopDemo => "shop-demo",
             Self::Empty => "empty",
@@ -318,8 +318,8 @@ mod tests {
         assert!(serde_json::from_str::<CliAction>(r#"{"kind":"rm","path":"/"}"#).is_err());
         assert!(serde_json::from_str::<CliAction>(r#"{"kind":"serve"}"#).is_err());
         assert_eq!(
-            serde_json::from_str::<Preset>(r#""tempo-template""#).unwrap(),
-            Preset::TempoTemplate
+            serde_json::from_str::<Preset>(r#""mobile-app""#).unwrap(),
+            Preset::MobileApp
         );
         assert!(serde_json::from_str::<Preset>(r#""--evil""#).is_err());
     }
@@ -329,7 +329,7 @@ mod tests {
         let args = strings(create_args(
             Path::new("/b"),
             "  Shop\n",
-            Preset::TempoTemplate,
+            Preset::MobileApp,
             Some(8556),
         ));
         assert_eq!(
@@ -340,7 +340,7 @@ mod tests {
                 "--name",
                 "Shop",
                 "--preset",
-                "tempo-template",
+                "mobile-app",
                 "--port",
                 "8556"
             ]

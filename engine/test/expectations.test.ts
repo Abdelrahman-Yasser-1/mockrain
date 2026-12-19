@@ -9,13 +9,13 @@ import { crudEndpoints } from '../src/folder.ts';
 import type { BackendInput } from '../src/schema.ts';
 import type { ExpectationReport } from '../src/shared/admin-api.ts';
 import { bodyMismatch, checkExpectation, checkExpectations, pathMatches, type CheckableRequest } from '../src/shared/expectations.ts';
-import { setupTempoBackend, type TempoBackend } from '../src/test-kit/index.ts';
+import { setupMockrainBackend, type MockrainBackend } from '../src/test-kit/index.ts';
 
 import { serve, stopAll, tempDir } from './helpers.ts';
 
 const CLI = resolve(import.meta.dirname, '../src/cli.ts');
 const FIXTURE = join(import.meta.dirname, 'fixtures', 'jest-project', 'backend');
-const kits: TempoBackend[] = [];
+const kits: MockrainBackend[] = [];
 
 afterEach(async () => {
   await Promise.all(kits.splice(0).map((backend) => backend.stop()));
@@ -136,12 +136,12 @@ describe('request checks: admin API', () => {
 });
 
 describe('request checks: test kit', () => {
-  const kit = (): TempoBackend => {
-    const backend = setupTempoBackend({ source: FIXTURE, hooks: false });
+  const kit = (): MockrainBackend => {
+    const backend = setupMockrainBackend({ source: FIXTURE, hooks: false });
     kits.push(backend);
     return backend;
   };
-  const create = (backend: TempoBackend, body: unknown): Promise<Response> => fetch(`${backend.url}/products`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const create = (backend: MockrainBackend, body: unknown): Promise<Response> => fetch(`${backend.url}/products`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
   it('expectRequest passes on a match and throws a readable error otherwise', async () => {
     const backend = kit();

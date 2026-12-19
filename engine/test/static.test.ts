@@ -45,13 +45,13 @@ describe('static endpoints', () => {
 });
 
 describe('scenarios', () => {
-  it('are picked with the x-tempo-scenario header', async () => {
+  it('are picked with the x-mockrain-scenario header', async () => {
     const { url } = await serve(definition);
-    const response = await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'maintenance' } });
+    const response = await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'maintenance' } });
     expect(response.status).toBe(503);
     expect(await json(response)).toEqual({ maintenance: true });
-    expect((await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'blank' } })).status).toBe(204);
-    const teapot = await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'teapot' } });
+    expect((await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'blank' } })).status).toBe(204);
+    const teapot = await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'teapot' } });
     expect(teapot.status).toBe(418);
     expect(teapot.headers.get('x-tea')).toBe('yes');
     expect(teapot.headers.get('content-type')).toContain('application/problem+json');
@@ -59,9 +59,9 @@ describe('scenarios', () => {
 
   it('include the built-in ones, and an unknown name is a 400 listing the options', async () => {
     const { url } = await serve(definition);
-    expect((await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'notFound' } })).status).toBe(404);
-    expect((await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'serverError' } })).status).toBe(500);
-    const unknown = await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'nope' } });
+    expect((await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'notFound' } })).status).toBe(404);
+    expect((await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'serverError' } })).status).toBe(500);
+    const unknown = await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'nope' } });
     expect(unknown.status).toBe(400);
     expect(String((await json(unknown)).detail)).toContain('maintenance');
   });
@@ -69,7 +69,7 @@ describe('scenarios', () => {
   it('delay before answering normally', async () => {
     const { url } = await serve(definition);
     const started = Date.now();
-    const response = await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'slow' } });
+    const response = await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'slow' } });
     expect(Date.now() - started).toBeGreaterThanOrEqual(240);
     expect(await json(response)).toEqual({ minVersion: '1.2.0' });
   });
@@ -80,7 +80,7 @@ describe('scenarios', () => {
     expect(backend.engine.setScenario('config', 'nope')).toBe(false);
     expect(backend.engine.setScenario('missing', 'maintenance')).toBe(false);
     expect((await fetch(`${url}/app-config`)).status).toBe(503);
-    expect((await fetch(`${url}/app-config`, { headers: { 'x-tempo-scenario': 'blank' } })).status).toBe(204);
+    expect((await fetch(`${url}/app-config`, { headers: { 'x-mockrain-scenario': 'blank' } })).status).toBe(204);
     backend.engine.clearScenario('config');
     expect((await fetch(`${url}/app-config`)).status).toBe(200);
   });
@@ -91,6 +91,6 @@ describe('scenarios', () => {
       collections: [{ name: 'things', fields: [{ name: 'n', type: 'string' }] }],
       endpoints: [{ id: 'list', type: 'crud', collection: 'things', action: 'list', method: 'GET', path: '/things', scenarios: { empty: { body: { things: [], total: 0 } } } }],
     });
-    expect(await json(await fetch(`${url}/things`, { headers: { 'x-tempo-scenario': 'empty' } }))).toEqual({ things: [], total: 0 });
+    expect(await json(await fetch(`${url}/things`, { headers: { 'x-mockrain-scenario': 'empty' } }))).toEqual({ things: [], total: 0 });
   });
 });

@@ -21,4 +21,4 @@ These `mockrain` commands exit with 1 when something fails, so a CI job fails wi
 
 **Compare with a contract.** `check <dir> --openapi <file>` compares the backend with an OpenAPI file and lists what is missing or different. `--json` prints the report as JSON.
 
-In test mode a request can keep its delays with the header `x-tempo-test-delays: 1`, and its faults with `x-tempo-test-faults: 1`.
+In test mode a request can keep its delays with the header `x-mockrain-test-delays: 1`, and its faults with `x-mockrain-test-faults: 1`.

@@ -82,7 +82,7 @@ export function openBackend(dir: string): BackendFolder {
   return { dir: root, definitionPath, dataDir: prepareDataDir(root), definition, text };
 }
 
-export const PRESETS = ['empty', 'crud-starter', 'tempo-template', 'products', 'shop-demo'] as const;
+export const PRESETS = ['empty', 'crud-starter', 'mobile-app', 'products', 'shop-demo'] as const;
 export type Preset = (typeof PRESETS)[number];
 
 /** The text of a definition, as written to disk. */
@@ -100,8 +100,8 @@ export function writeFileAtomic(path: string, text: string): void {
 /** A starting definition. The `products` preset is a small dummyjson-style collection with its endpoints. */
 export function presetDefinition(name: string, preset: Preset): BackendInput {
   const definition = rawPresetDefinition(name, preset);
-  definition.listenOnNetwork = preset === 'tempo-template' || preset === 'shop-demo';
-  if (preset !== 'tempo-template') {
+  definition.listenOnNetwork = preset === 'mobile-app' || preset === 'shop-demo';
+  if (preset !== 'mobile-app') {
     definition.cors = { origins: ['http://localhost:*', 'http://127.0.0.1:*'] };
     definition.endpoints = definition.endpoints?.map((endpoint) => endpoint.type === 'crud' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(endpoint.method) ? { ...endpoint, auth: 'bearer' } : endpoint);
   }

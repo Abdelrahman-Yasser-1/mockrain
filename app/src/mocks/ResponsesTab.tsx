@@ -254,7 +254,7 @@ function ScenarioPanel({ item, endpoint, names, editable, onChange, onRename, on
           <ConditionsTable rows={item.when} label="Condition" editable={editable} onChange={(when) => { set({ when }); }} />
         )}
         {item.when.length === 0 ? (
-          <p className="mocks-muted">No conditions: this scenario responds only when it is picked, with Make live or the x-tempo-scenario header.</p>
+          <p className="mocks-muted">No conditions: this scenario responds only when it is picked, with Make live or the x-mockrain-scenario header.</p>
         ) : null}
 
         <h3 className="mocks-label">Then</h3>

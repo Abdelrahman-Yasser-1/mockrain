@@ -4,7 +4,7 @@ import { filterLog, loadLevelFilter, logClock, logSummary, parseLogLine, readLog
 
 const AT = Date.parse('2026-12-13T22:41:06.000Z');
 const pino = (level: number, msg: string, extra: Record<string, unknown> = {}): string =>
-  JSON.stringify({ level, time: AT, pid: 7, hostname: 'box', name: 'tempo', msg, ...extra });
+  JSON.stringify({ level, time: AT, pid: 7, hostname: 'box', name: 'mockrain', msg, ...extra });
 
 function memory(): Storage {
   const values = new Map<string, string>();

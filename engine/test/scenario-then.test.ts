@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DefinitionError, parseBackend, type BackendInput } from '../src/schema.ts';
-import { setupTempoBackend, type TempoBackend } from '../src/test-kit/index.ts';
+import { setupMockrainBackend, type MockrainBackend } from '../src/test-kit/index.ts';
 
 import { json, serve, stopAll, tempDir } from './helpers.ts';
 
-const kits: TempoBackend[] = [];
+const kits: MockrainBackend[] = [];
 const dirs: string[] = [];
 
 afterEach(async () => {
@@ -100,9 +100,9 @@ describe('stateful scenarios (T17.H6)', () => {
     const { url, backend } = await serve(definition);
     backend.engine.setScenario('login', 'flaky');
     expect((await login(url)).status).toBe(500);
-    expect((await login(url, '', { 'x-tempo-scenario': 'captcha' })).status).toBe(401);
+    expect((await login(url, '', { 'x-mockrain-scenario': 'captcha' })).status).toBe(401);
     expect(await statuses(url, 2)).toEqual([500, 200]);
-    expect((await login(url, '', { 'x-tempo-scenario': 'notFound' })).status).toBe(404);
+    expect((await login(url, '', { 'x-mockrain-scenario': 'notFound' })).status).toBe(404);
     expect((await login(url)).status).toBe(200);
   });
 
@@ -133,7 +133,7 @@ describe('stateful scenarios (T17.H6)', () => {
     const dir = tempDir();
     dirs.push(dir);
     writeFileSync(join(dir, 'backend.json'), JSON.stringify(definition));
-    const kit = setupTempoBackend({ source: dir, hooks: false });
+    const kit = setupMockrainBackend({ source: dir, hooks: false });
     kits.push(kit);
     await kit.start();
     kit.scenario('login', 'flaky');

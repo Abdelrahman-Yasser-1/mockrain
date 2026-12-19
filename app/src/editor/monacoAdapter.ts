@@ -56,7 +56,7 @@ function publishSchemas(): void {
     allowComments: false,
     enableSchemaRequest: false,
     schemaValidation: 'error',
-    schemas: [...schemas].map(([address, schema], index) => ({ uri: `inmemory://tempo/schema/${String(index)}.json`, fileMatch: [address], schema: allowPlaceholders(schema) })),
+    schemas: [...schemas].map(([address, schema], index) => ({ uri: `inmemory://mockrain/schema/${String(index)}.json`, fileMatch: [address], schema: allowPlaceholders(schema) })),
   });
 }
 
@@ -64,7 +64,7 @@ const themeName = (dark: boolean): string => (dark ? 'vs-dark' : 'vs');
 
 function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
   counter += 1;
-  const address = `inmemory://tempo/model-${String(counter)}.json`;
+  const address = `inmemory://mockrain/model-${String(counter)}.json`;
   const model = monaco.editor.createModel(options.value, 'json', monaco.Uri.parse(address));
   const editorEl = document.createElement('div');
   const diffEl = document.createElement('div');
@@ -87,7 +87,7 @@ function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
       placeholderRanges(text).map((range) => {
         const start = model.getPositionAt(range.from);
         const end = model.getPositionAt(range.to);
-        return { range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column), options: { inlineClassName: 'tempo-placeholder', hoverMessage: { value: 'A dynamic value: the engine fills it in for each request.' } } };
+        return { range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column), options: { inlineClassName: 'mockrain-placeholder', hoverMessage: { value: 'A dynamic value: the engine fills it in for each request.' } } };
       }),
     );
   };

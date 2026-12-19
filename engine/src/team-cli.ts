@@ -9,7 +9,7 @@ import { TeamAuth } from './team-auth.ts';
 import { loadServerSecret } from './team-secret.ts';
 import { TeamStore } from './team-store.ts';
 
-export const defaultServerDir = (): string => join(homedir(), '.tempo-local-backend', 'server');
+export const defaultServerDir = (): string => join(homedir(), '.mockrain', 'server');
 
 export interface ServerArgs {
   'data-dir'?: string | undefined;
@@ -85,7 +85,7 @@ async function passwordFrom(args: ServerArgs): Promise<string> {
 }
 
 function openAuth(args: ServerArgs): { auth: TeamAuth; store: TeamStore } {
-  const dataDir = resolve(args['data-dir'] ?? process.env.TEMPO_DATA_DIR ?? defaultServerDir());
+  const dataDir = resolve(args['data-dir'] ?? process.env.MOCKRAIN_DATA_DIR ?? defaultServerDir());
   const store = new TeamStore(dataDir);
   return { auth: new TeamAuth(store, loadServerSecret(dataDir)), store };
 }
@@ -113,22 +113,22 @@ export async function ownerCommand(sub: string | undefined, args: ServerArgs): P
 
 /** `server`: the team server. It listens on plain HTTP: put a TLS proxy (Caddy) in front of it. */
 export async function serverCommand(args: ServerArgs): Promise<void> {
-  const dataDir = resolve(args['data-dir'] ?? process.env.TEMPO_DATA_DIR ?? defaultServerDir());
-  const backendsDir = resolve(args['backends-dir'] ?? process.env.TEMPO_BACKENDS_DIR ?? join(dataDir, 'backends'));
+  const dataDir = resolve(args['data-dir'] ?? process.env.MOCKRAIN_DATA_DIR ?? defaultServerDir());
+  const backendsDir = resolve(args['backends-dir'] ?? process.env.MOCKRAIN_BACKENDS_DIR ?? join(dataDir, 'backends'));
   const port = intOption(args.port ?? process.env.PORT, '--port', 0, 65_535) ?? DEFAULT_TEAM_PORT;
-  const auditDays = intOption(args['audit-days'] ?? process.env.TEMPO_AUDIT_DAYS, '--audit-days', 1, 3650) ?? DEFAULT_AUDIT_DAYS;
-  const trustValue = args['trust-proxy'] ?? process.env.TEMPO_TRUST_PROXY;
+  const auditDays = intOption(args['audit-days'] ?? process.env.MOCKRAIN_AUDIT_DAYS, '--audit-days', 1, 3650) ?? DEFAULT_AUDIT_DAYS;
+  const trustValue = args['trust-proxy'] ?? process.env.MOCKRAIN_TRUST_PROXY;
   const trustProxy = trustValue === undefined || trustValue === '' ? [] : trustValue.split(',').map((item) => item.trim()).filter((item) => item !== '');
-  const publicOrigin = args['public-origin'] ?? process.env.TEMPO_PUBLIC_ORIGIN;
+  const publicOrigin = args['public-origin'] ?? process.env.MOCKRAIN_PUBLIC_ORIGIN;
   if (publicOrigin !== undefined && publicOrigin !== '' && !/^https?:\/\/[^/]+$/.test(publicOrigin)) throw new DefinitionError('--public-origin must be an origin such as https://api.example.com.');
-  const running = await startTeam({ dataDir, backendsDir, port, host: args.host ?? '0.0.0.0', trustProxy, auditDays, allowPrivateImportUrls: args['allow-private-import-urls'] === true || process.env.TEMPO_ALLOW_PRIVATE_IMPORT_URLS === '1', ...(publicOrigin === undefined || publicOrigin === '' ? {} : { publicOrigin }) });
+  const running = await startTeam({ dataDir, backendsDir, port, host: args.host ?? '0.0.0.0', trustProxy, auditDays, allowPrivateImportUrls: args['allow-private-import-urls'] === true || process.env.MOCKRAIN_ALLOW_PRIVATE_IMPORT_URLS === '1', ...(publicOrigin === undefined || publicOrigin === '' ? {} : { publicOrigin }) });
   say(BRAND.product.teamServerTitle);
   say(`  Listening:   http://${args.host ?? '0.0.0.0'}:${String(running.port)}  (plain HTTP: keep it behind a TLS proxy)`);
   say(`  Data:        ${dataDir}`);
   say(`  Backends:    ${backendsDir}  (public APIs at /b/<id>/...)`);
   say(`  Proxy trust: ${trustProxy.length === 0 ? 'off (cookies are not marked Secure, X-Forwarded-* is ignored)' : trustProxy.join(', ')}`);
   say(`  Public APIs: ${publicOrigin === undefined || publicOrigin === '' ? 'on the dashboard origin under /b/<id> (answered sandboxed; use --public-origin for a separate host)' : publicOrigin}`);
-  say(`  Import URLs: ${args['allow-private-import-urls'] === true || process.env.TEMPO_ALLOW_PRIVATE_IMPORT_URLS === '1' ? 'private network addresses allowed' : 'private network addresses refused'}`);
+  say(`  Import URLs: ${args['allow-private-import-urls'] === true || process.env.MOCKRAIN_ALLOW_PRIVATE_IMPORT_URLS === '1' ? 'private network addresses allowed' : 'private network addresses refused'}`);
   say(`  Audit log:   kept ${String(auditDays)} days`);
   if (!running.store.hasOwner()) say(`  No owner yet. Create one: ${BRAND.packages.cliBin} server owner create --email <you@example.com>`);
   const stop = (): void => void running.stop().then(() => process.exit(0));

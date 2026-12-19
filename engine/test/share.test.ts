@@ -97,18 +97,18 @@ describe('T17.I2 and T17.I4 share links', () => {
     const key = share?.key ?? '';
 
     expect((await fetch(`${provider.origin}/ping`)).status).toBe(401);
-    expect((await fetch(`${provider.origin}/ping`, { headers: { 'x-tempo-share-key': 'wrong' } })).status).toBe(401);
+    expect((await fetch(`${provider.origin}/ping`, { headers: { 'x-mockrain-share-key': 'wrong' } })).status).toBe(401);
     expect((await fetch(`${provider.origin}/ping?key=wrong`)).status).toBe(401);
-    expect((await fetch(`${provider.origin}/ping`, { headers: { cookie: 'tempo_share=wrong' } })).status).toBe(401);
+    expect((await fetch(`${provider.origin}/ping`, { headers: { cookie: 'mockrain_share=wrong' } })).status).toBe(401);
 
-    expect((await fetch(`${provider.origin}/ping`, { headers: { 'x-tempo-share-key': key } })).status).toBe(200);
+    expect((await fetch(`${provider.origin}/ping`, { headers: { 'x-mockrain-share-key': key } })).status).toBe(200);
     const first = await fetch(`${provider.origin}/ping?key=${key}&page=2`);
     expect(first.status).toBe(200);
     const cookie = first.headers.get('set-cookie') ?? '';
-    expect(cookie).toContain(`tempo_share=${key}`);
+    expect(cookie).toContain(`mockrain_share=${key}`);
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('Secure');
-    expect((await fetch(`${provider.origin}/ping`, { headers: { cookie: `theme=dark; tempo_share=${key}` } })).status).toBe(200);
+    expect((await fetch(`${provider.origin}/ping`, { headers: { cookie: `theme=dark; mockrain_share=${key}` } })).status).toBe(200);
 
     // The key never reaches the request log: not in the URL, not in a header, not in the cookie.
     const entries = await logs();
@@ -189,10 +189,10 @@ describe('T17.I2 and T17.I4 share links', () => {
   it('AC-9: CORS allows the link\'s own origin, also on the gate\'s refusals', async () => {
     const { provider, admin } = await setup();
     await start(admin);
-    const preflight = await fetch(`${provider.origin}/echo`, { method: 'OPTIONS', headers: { origin: PUBLIC_URL, 'access-control-request-method': 'POST', 'access-control-request-headers': 'x-tempo-share-key' } });
+    const preflight = await fetch(`${provider.origin}/echo`, { method: 'OPTIONS', headers: { origin: PUBLIC_URL, 'access-control-request-method': 'POST', 'access-control-request-headers': 'x-mockrain-share-key' } });
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get('access-control-allow-origin')).toBe(PUBLIC_URL);
-    expect(preflight.headers.get('access-control-allow-headers')).toContain('x-tempo-share-key');
+    expect(preflight.headers.get('access-control-allow-headers')).toContain('x-mockrain-share-key');
     const refused = await fetch(`${provider.origin}/ping`, { headers: { origin: PUBLIC_URL } });
     expect(refused.status).toBe(401);
     expect(refused.headers.get('access-control-allow-origin')).toBe(PUBLIC_URL);

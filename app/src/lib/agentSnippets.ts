@@ -36,7 +36,7 @@ export interface AgentConnection {
 }
 
 /** The environment variable `mcp` reads an agent token from. */
-export const AGENT_TOKEN_ENV = 'TEMPO_MCP_TOKEN';
+export const AGENT_TOKEN_ENV = 'MOCKRAIN_MCP_TOKEN';
 
 /** A name every agent accepts for an MCP server: lower-case letters, digits and dashes, starting with the product's name. */
 export function serverName(backend: string): string {

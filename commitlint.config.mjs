@@ -1,5 +1,5 @@
 // Conventional Commits with a required scope and a header of at most 100 characters.
-// The history moved from rn-tempo uses the `local-backend` scope, so it stays allowed.
+// Older history uses the `local-backend` scope, so it stays allowed.
 const types = ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build', 'ci', 'chore', 'revert'];
 const scopes = ['app', 'engine', 'guide', 'docker', 'brand', 'repo', 'docs', 'specs', 'ci', 'deps', 'release', 'local-backend'];
 

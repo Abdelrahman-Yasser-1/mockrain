@@ -5,7 +5,7 @@ use crate::login_env::{login_shell_output, mark_value};
 
 /// The engine uses `node:sqlite`, which needs Node 24 or newer.
 pub const MIN_NODE_MAJOR: u32 = 24;
-const NODE_MARK: &str = "__TEMPO_NODE__";
+const NODE_MARK: &str = "__MOCKRAIN_NODE__";
 
 /// The major version of `v22.3.0` or `22.3.0`. `None` for anything else.
 pub fn parse_node_major(text: &str) -> Option<u32> {
@@ -64,24 +64,24 @@ mod tests {
 
     #[test]
     fn accepts_node_24_and_newer() {
-        let found = evaluate(Some("__TEMPO_NODE__/n/node\n"), |_| Some("v24.3.0".into()));
+        let found = evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| Some("v24.3.0".into()));
         assert_eq!(found.as_deref(), Ok("/n/node"));
     }
 
     #[test]
     fn rejects_an_old_node_with_a_message() {
         let error =
-            evaluate(Some("__TEMPO_NODE__/n/node\n"), |_| Some("v22.11.1".into())).unwrap_err();
+            evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| Some("v22.11.1".into())).unwrap_err();
         assert!(error.contains("too old") && error.contains("24"));
     }
 
     #[test]
     fn reports_a_missing_node_or_one_that_does_not_run() {
-        assert!(evaluate(Some("__TEMPO_NODE__\n"), |_| None)
+        assert!(evaluate(Some("__MOCKRAIN_NODE__\n"), |_| None)
             .unwrap_err()
             .contains("not found"));
         assert!(evaluate(None, |_| None).unwrap_err().contains("not found"));
-        assert!(evaluate(Some("__TEMPO_NODE__/n/node\n"), |_| None)
+        assert!(evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| None)
             .unwrap_err()
             .contains("--version"));
     }

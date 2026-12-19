@@ -73,14 +73,14 @@ async function open(existing?: string) {
 describe('the web dashboard asks for trust like the desktop app (AC-M1)', () => {
   it('AC-M1: a folder created through the hub is trusted and runs its handlers', async () => {
     const { send } = await open();
-    await send('POST', '/__hub/backends', { body: { id: 'mine', name: 'Mine', preset: 'tempo-template', port: null } });
+    await send('POST', '/__hub/backends', { body: { id: 'mine', name: 'Mine', preset: 'mobile-app', port: null } });
     const started = status(await send('POST', '/__hub/backends/mine/start', { body: {} }));
     expect((await fetch(`http://127.0.0.1:${String(started.port)}/stats/summary`)).status).toBe(200);
   });
 
   it('AC-M1: an opened folder nobody trusted answers 503 on handlers until the owner trusts it', async () => {
     const { send, dir, home } = await open();
-    await send('POST', '/__hub/backends', { body: { id: 'clone', name: 'Clone', preset: 'tempo-template', port: null } });
+    await send('POST', '/__hub/backends', { body: { id: 'clone', name: 'Clone', preset: 'mobile-app', port: null } });
     new FolderTrust(join(dir, 'clone'), true, home).set(false);
     const started = status(await send('POST', '/__hub/backends/clone/start', { body: {} }));
     const url = `http://127.0.0.1:${String(started.port)}/stats/summary`;
@@ -95,7 +95,7 @@ const status = (answer: Answer): { path: string; name: string; state: string; po
 describe('several backends in one process (AC-LP-1)', () => {
   it('end to end: sign in with the code, create a backend, start it, call its public API, stop it', async () => {
     const { send } = await open();
-    const created = await send('POST', '/__hub/backends', { body: { id: 'shop', name: 'Shop', preset: 'tempo-template', port: null } });
+    const created = await send('POST', '/__hub/backends', { body: { id: 'shop', name: 'Shop', preset: 'mobile-app', port: null } });
     expect(created.status).toBe(201);
     expect(status(created)).toMatchObject({ path: 'shop', name: 'Shop', state: 'stopped', port: null });
     const started = status(await send('POST', '/__hub/backends/shop/start', { body: { port: null } }));
@@ -119,7 +119,7 @@ describe('several backends in one process (AC-LP-1)', () => {
   it('keeps every backend isolated: its own port, database, media and logs', async () => {
     const { send, dir } = await open();
     for (const id of ['alpha', 'beta']) {
-      expect((await send('POST', '/__hub/backends', { body: { id, name: id, preset: 'tempo-template', port: null } })).status).toBe(201);
+      expect((await send('POST', '/__hub/backends', { body: { id, name: id, preset: 'mobile-app', port: null } })).status).toBe(201);
     }
     const alpha = status(await send('POST', '/__hub/backends/alpha/start', { body: {} }));
     const beta = status(await send('POST', '/__hub/backends/beta/start', { body: {} }));
@@ -233,7 +233,7 @@ describe('several backends in one process (AC-LP-1)', () => {
 
   it('tries the public API for the dashboard, and only ordinary public paths', async () => {
     const { send } = await open();
-    await send('POST', '/__hub/backends', { body: { id: 'try', name: 'try', preset: 'tempo-template', port: null } });
+    await send('POST', '/__hub/backends', { body: { id: 'try', name: 'try', preset: 'mobile-app', port: null } });
     expect((await send('POST', '/__hub/backends/try/try', { body: { method: 'GET', path: '/products?limit=1' } })).status).toBe(409);
     await send('POST', '/__hub/backends/try/start', { body: {} });
     const reply = (await send('POST', '/__hub/backends/try/try', { body: { method: 'GET', path: '/products?limit=1', headers: [['accept', 'application/json'], ['cookie', 'no']] } })).json() as { status: number; body: string; contentType: string };
@@ -247,10 +247,10 @@ describe('several backends in one process (AC-LP-1)', () => {
   });
 
   it('restores a backup into a new folder, never over an existing one, and leaves no temp files behind', async () => {
-    const leftovers = (): string[] => readdirSync(tmpdir()).filter((name) => name.startsWith('tempo-restore-'));
+    const leftovers = (): string[] => readdirSync(tmpdir()).filter((name) => name.startsWith('mockrain-restore-'));
     const before = leftovers();
     const { send, dir } = await open();
-    await send('POST', '/__hub/backends', { body: { id: 'src', name: 'Source', preset: 'tempo-template', port: null } });
+    await send('POST', '/__hub/backends', { body: { id: 'src', name: 'Source', preset: 'mobile-app', port: null } });
     await send('POST', '/__hub/backends/src/start', { body: {} });
     const snapshot = await new Promise<Buffer>((resolve, reject) => {
       const chunks: Buffer[] = [];

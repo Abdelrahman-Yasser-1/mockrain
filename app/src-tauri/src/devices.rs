@@ -13,7 +13,7 @@ use serde::Serialize;
 use crate::simulators;
 
 /// Where the engine's `trust android` copies the CA (`ANDROID_CA_PATH` in `engine/src/trust.ts`).
-pub const ANDROID_CA_PATH: &str = "/sdcard/Download/tempo-dev-ca.pem";
+pub const ANDROID_CA_PATH: &str = "/sdcard/Download/mockrain-dev-ca.pem";
 /// Android keeps user-installed CAs here, named by the old OpenSSL subject hash.
 const ANDROID_USER_CAS: &str = "/data/misc/user/0/cacerts-added";
 /// A device that does not answer within this time is listed without the details it did not give.
@@ -722,7 +722,7 @@ mod tests {
     fn android_trust_is_read_when_the_device_allows_it() {
         let dir = tempfile::tempdir().unwrap();
         let list = "adb -s emulator-5554 shell ls /data/misc/user/0/cacerts-added";
-        let copied = "adb -s emulator-5554 shell ls /sdcard/Download/tempo-dev-ca.pem";
+        let copied = "adb -s emulator-5554 shell ls /sdcard/Download/mockrain-dev-ca.pem";
         let state = |entries: &[(&str, bool, &str)]| {
             android_trust(&Fake::new(entries), &ca(dir.path()), "emulator-5554")
         };

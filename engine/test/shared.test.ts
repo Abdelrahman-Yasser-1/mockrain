@@ -38,7 +38,7 @@ describe('request log entries', () => {
       status: 200,
       ms: 4,
       scenario: 'slow',
-      reqHeaders: { authorization: 'Bearer hunter2', 'x-tempo-token': 'ctl', accept: 'json' },
+      reqHeaders: { authorization: 'Bearer hunter2', 'x-mockrain-token': 'ctl', accept: 'json' },
       reqBody: { username: 'emilys', password: 'emilyspass', nested: { refreshToken: 'r' } },
       resBody: { accessToken: 'abc', id: 1 },
     });
@@ -59,7 +59,7 @@ describe('request log entries', () => {
       reqHeaders: {},
       reqBody: undefined,
       resBody: { id: 1 },
-      resHeaders: { 'x-request-id': 'r1', authorization: 'Bearer hunter2', link: 'key tlb_abcdefgh12345', location: 'app://cb?code=c1&state=s' },
+      resHeaders: { 'x-request-id': 'r1', authorization: 'Bearer hunter2', link: 'key mkr_abcdefgh12345', location: 'app://cb?code=c1&state=s' },
     });
     expect(entry.res.headers).toEqual({
       'x-request-id': 'r1',

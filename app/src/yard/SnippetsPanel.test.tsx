@@ -36,5 +36,5 @@ it('AC-M2: Connect adds the access key header when the backend is in Key mode', 
   renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, api);
   const snippet = within(await screen.findByRole('region', { name: 'Snippet' }));
   fireEvent.change(snippet.getByRole('combobox', { name: 'Framework' }), { target: { value: 'curl' } });
-  expect(await snippet.findByText(new RegExp(`x-tempo-access-key: ${'c'.repeat(64)}`))).toBeInTheDocument();
+  expect(await snippet.findByText(new RegExp(`x-mockrain-access-key: ${'c'.repeat(64)}`))).toBeInTheDocument();
 });

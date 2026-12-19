@@ -99,7 +99,7 @@ describe('save as scenario: the admin route', () => {
     const onDisk = JSON.parse(readFileSync(join(dir, 'backend.json'), 'utf8')) as { endpoints: { id: string; scenarios?: Record<string, unknown> }[] };
     expect(onDisk.endpoints.find((endpoint) => endpoint.id === 'todos.get')?.scenarios?.Recorded).toMatchObject({ status: 200, headers: { 'x-total-count': '1' } });
 
-    const answer = await fetch(`${url}/todos/5`, { headers: { 'x-tempo-scenario': 'Recorded' } });
+    const answer = await fetch(`${url}/todos/5`, { headers: { 'x-mockrain-scenario': 'Recorded' } });
     expect(answer.status).toBe(200);
     expect(answer.headers.get('x-total-count')).toBe('1');
     expect(await answer.json()).toEqual({ id: 5, title: 'Write {{the}} report', ['__proto__']: 'kept' });
@@ -110,7 +110,7 @@ describe('save as scenario: the admin route', () => {
     const replaced = await call('POST', '/runner/save-scenario', { method: 'GET', url: '/todos/5', name: 'Recorded', response: response({ status: 500, body: '{"error":"boom"}', headers: [] }), replace: true });
     expect(replaced.status).toBe(200);
     expect(replaced.json).toMatchObject({ created: false, scenario: { status: 500, body: { error: 'boom' } } });
-    const failing = await fetch(`${url}/todos/5`, { headers: { 'x-tempo-scenario': 'Recorded' } });
+    const failing = await fetch(`${url}/todos/5`, { headers: { 'x-mockrain-scenario': 'Recorded' } });
     expect(failing.status).toBe(500);
   });
 

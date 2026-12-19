@@ -19,9 +19,9 @@ import type { AccountRow } from './team-store.ts';
 
 export const RELAY_PATH = '/__relay';
 /** The header the relay's own engine-side provider proves a vouched request with; anything a visitor sends is dropped. */
-export const RELAY_PROOF_HEADER = 'x-tempo-relay-proof';
+export const RELAY_PROOF_HEADER = 'x-mockrain-relay-proof';
 /** The header a visitor's app or script sends its team token in (the API's own `Authorization` stays the API's). */
-export const TEAM_TOKEN_HEADER = 'x-tempo-team-token';
+export const TEAM_TOKEN_HEADER = 'x-mockrain-team-token';
 /** The most bytes a request or response body may have through the relay. */
 export const MAX_RELAY_BODY = 8 * 1024 * 1024;
 /** Relays one account may hold open at once. */

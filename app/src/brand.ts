@@ -4,12 +4,12 @@ export const BRAND = {
     "name": "Mockrain",
     "shortName": "Mockrain",
     "description": "Fake backends with saved response scenarios for any app, running on your computer.",
-    "tagline": "serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
+    "tagline": "serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx mockrain.",
     "docsTitle": "Mockrain docs",
     "webTitle": "Mockrain (web)",
     "teamServerTitle": "Mockrain (team server)",
-    "templateAppName": "Tempo template app",
-    "templateAppShortName": "Tempo",
+    "templateAppName": "Mockrain Shop app",
+    "templateAppShortName": "Mockrain Shop",
     "htmlTitle": "Mockrain",
     "appDescription": "Mockrain: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
     "cargoDescription": "Mockrain: runs and manages local backends."
@@ -25,8 +25,8 @@ export const BRAND = {
     "shortDescription": "Fake backends with saved response scenarios for any app, running on your computer."
   },
   "packages": {
-    "engine": "@rn-tempo/local-backend",
-    "app": "@rn-tempo/local-backend-app",
+    "engine": "mockrain",
+    "app": "mockrain-app",
     "cargoPackage": "mockrain-app",
     "cargoLib": "mockrain_app_lib",
     "cliBin": "mockrain",
@@ -60,22 +60,22 @@ export const BRAND = {
 } as const;
 
 export const LEGACY = {
-  "_comment": "Frozen until the final-name gate T17.K0. HKDF label and snapshot kind must never be derived from the brand. Changes require --allow-legacy-change and a reviewed update to the pinned schema snapshot.",
-  "bundleIdentifier": "dev.rntempo.localbackend",
-  "homeDir": ".tempo-local-backend",
-  "envPrefix": "TEMPO_",
-  "headerPrefix": "x-tempo-",
-  "sessionCookie": "tempo_session",
-  "appSessionCookie": "tempo_app_session",
-  "appCsrfCookie": "tempo_app_csrf",
-  "apiKeyPrefix": "tlb_",
-  "serviceId": "tempo-local-backend",
-  "hkdfLabel": "tempo-local-backend/{purpose}/v1",
-  "snapshotKind": "tempo-test-snapshot",
-  "presetId": "tempo-template",
+  "_comment": "Renamed to Mockrain in T17.K0 (2026-12-19). HKDF label and snapshot kind must never be derived from the brand. Changes require --allow-legacy-change and a reviewed update to the pinned schema snapshot.",
+  "bundleIdentifier": "dev.mockrain.app",
+  "homeDir": ".mockrain",
+  "envPrefix": "MOCKRAIN_",
+  "headerPrefix": "x-mockrain-",
+  "sessionCookie": "mockrain_session",
+  "appSessionCookie": "mockrain_app_session",
+  "appCsrfCookie": "mockrain_app_csrf",
+  "apiKeyPrefix": "mkr_",
+  "serviceId": "mockrain",
+  "hkdfLabel": "mockrain/{purpose}/v1",
+  "snapshotKind": "mockrain-test-snapshot",
+  "presetId": "mobile-app",
   "testKit": {
-    "setup": "setupTempoBackend",
-    "importPath": "@rn-tempo/local-backend/test"
+    "setup": "setupMockrainBackend",
+    "importPath": "mockrain/test"
   },
   "mmkvKey": "app.backend-url",
   "loggerName": "local-backend"

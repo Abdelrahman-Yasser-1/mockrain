@@ -117,8 +117,8 @@ describe('T17.H5 Postman collection export', () => {
     expect(JSON.parse(byName['Normal answer']?.body ?? '')).toEqual({ id: 1, paid: true });
     expect(byName.unpaid?.code).toBe(200);
     expect(byName.gone).toMatchObject({ code: 410, header: [{ key: 'Content-Type', value: 'application/json' }, { key: 'x-reason', value: 'deleted' }] });
-    expect(byName.gone?.originalRequest.header).toContainEqual({ key: 'x-tempo-scenario', value: 'gone' });
-    expect(receipt.request.header).not.toContainEqual(expect.objectContaining({ key: 'x-tempo-scenario' }));
+    expect(byName.gone?.originalRequest.header).toContainEqual({ key: 'x-mockrain-scenario', value: 'gone' });
+    expect(receipt.request.header).not.toContainEqual(expect.objectContaining({ key: 'x-mockrain-scenario' }));
   });
 
   it('leaves out a 2xx scenario when the success wrapper would change its body, and keeps error scenarios', () => {
@@ -132,7 +132,7 @@ describe('T17.H5 Postman collection export', () => {
   it('sends the access key header on every request when the backend asks for one', () => {
     const collection = build({ ...SHOP, publicAccess: 'key' });
     expect(collection.variable.map((entry) => entry.key)).toContain('accessKey');
-    for (const item of items(collection)) expect(item.request.header).toContainEqual({ key: 'x-tempo-access-key', value: '{{accessKey}}' });
+    for (const item of items(collection)) expect(item.request.header).toContainEqual({ key: 'x-mockrain-access-key', value: '{{accessKey}}' });
   });
 
   it('is the same every time for the same definition', () => {

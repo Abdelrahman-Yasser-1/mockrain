@@ -38,11 +38,11 @@ jobs:
       - name: Install the design fonts
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-jetbrains-mono
       - name: Install Chromium for Playwright
-        run: yarn workspace @rn-tempo/local-backend-app exec playwright install --with-deps chromium
+        run: yarn workspace mockrain-app exec playwright install --with-deps chromium
       - name: Build the web dashboard
-        run: yarn workspace @rn-tempo/local-backend build:dashboard
+        run: yarn workspace mockrain build:dashboard
       - name: Take the screenshots
-        run: yarn workspace @rn-tempo/local-backend-app screenshots --out "$GITHUB_WORKSPACE/shots" --guide "$GITHUB_WORKSPACE/shots/guide"
+        run: yarn workspace mockrain-app screenshots --out "$GITHUB_WORKSPACE/shots" --guide "$GITHUB_WORKSPACE/shots/guide"
       - uses: actions/upload-artifact@v7
         # Artifacts are a convenience; a full storage quota must not fail the check.
         continue-on-error: true

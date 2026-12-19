@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { caRoot, MKCERT_HINT, type Runner } from './shared/certs.ts';
 
 /** Where the CA lands on an Android device; the user then installs it from Settings. */
-export const ANDROID_CA_PATH = '/sdcard/Download/tempo-dev-ca.pem';
+export const ANDROID_CA_PATH = '/sdcard/Download/mockrain-dev-ca.pem';
 
 /** A simulator id is hex digits and dashes (or the word `booted`). Anything else could be read as a flag. */
 export const SIMULATOR_ID = /^(booted|[0-9A-Fa-f][0-9A-Fa-f-]{0,63})$/;

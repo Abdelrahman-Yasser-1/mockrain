@@ -12,7 +12,7 @@ export function httpAdminClient(base: string, token: string): AdminClient {
   return async (method, path, body) => {
     const response = await fetch(`${base}/__admin${path}`, {
       method,
-      headers: { 'x-tempo-token': token, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+      headers: { 'x-mockrain-token': token, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       redirect: 'error',
     });

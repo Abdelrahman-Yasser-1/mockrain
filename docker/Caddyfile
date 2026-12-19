@@ -7,7 +7,7 @@
 }
 
 # The dashboard and the admin API.
-{$TEMPO_DOMAIN} {
+{$MOCKRAIN_DOMAIN} {
 	import secure_headers
 	reverse_proxy mockrain:8080
 }
@@ -15,7 +15,7 @@
 # The public APIs of the backends (/b/<id>/...). A separate host, so what a backend answers never shares the dashboard's origin.
 # WebSocket upgrades and server-sent events (text/event-stream) pass through `reverse_proxy` as they are: Caddy forwards
 # the Upgrade handshake and flushes event streams at once, so nothing more is needed here.
-{$TEMPO_API_DOMAIN} {
+{$MOCKRAIN_API_DOMAIN} {
 	import secure_headers
 	reverse_proxy mockrain:8080
 }

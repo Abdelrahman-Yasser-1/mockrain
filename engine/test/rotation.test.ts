@@ -88,7 +88,7 @@ describe('AC-M20: scenario rotation', () => {
   it('AC-M20: the scenario header and a forced scenario win over the rotation, and do not move it', async () => {
     const { url, backend } = await serve(route('sequential'));
     expect(await states(url, 1)).toEqual(['pending']);
-    expect(await states(url, 2, { 'x-tempo-scenario': 'done' })).toEqual(['done', 'done']);
+    expect(await states(url, 2, { 'x-mockrain-scenario': 'done' })).toEqual(['done', 'done']);
     expect(await states(url, 1)).toEqual(['running']);
     const forced = await fetch(`http://127.0.0.1:${backend.admin.port}/__admin/scenarios/${encodeURIComponent('get.job')}`, {
       method: 'PUT',

@@ -112,7 +112,7 @@ const target = (): string => join(tempDir(), 'restored');
 /** Creates the preset, serves it, adds data and media, and returns the stopped folder. */
 async function populated(): Promise<{ dir: string; pdf: Uint8Array; mediaId: string }> {
   const dir = join(tempDir(), 'source');
-  createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+  createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
   const { url, backend } = await open(dir);
   expect((await send(`${url}/products/add`, 'POST', { title: 'Snapshot lamp', price: 12.5 })).status).toBe(201);
   const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 255]);
@@ -136,7 +136,7 @@ describe('snapshot export and import (AC-LB-9)', () => {
     const result = await importSnapshot(zip, restored);
 
     const manifest = result.manifest;
-    expect(manifest).toMatchObject({ format: 1, backend: 'Tempo template', excluded: ['secrets.json', 'certs/'], counts: { collections: 1, endpoints: 16, users: 1, mediaFiles: 1, handlers: 1, seedFiles: 1, rows: { products: 101 } } });
+    expect(manifest).toMatchObject({ format: 1, backend: 'Mobile app', excluded: ['secrets.json', 'certs/'], counts: { collections: 1, endpoints: 16, users: 1, mediaFiles: 1, handlers: 1, seedFiles: 1, rows: { products: 101 } } });
     expect(manifest.note).toMatch(/new JWT secret/);
     const names = manifest.files.map((file) => file.path);
     expect(names).toEqual(expect.arrayContaining(['backend.json', 'handlers/stats-summary.js', 'seed/products.json', 'data/db.sqlite', `media/${mediaId.slice(0, 2)}/${mediaId}`]));
@@ -169,7 +169,7 @@ describe('snapshot export and import (AC-LB-9)', () => {
 
   it('signs everyone out: an old access token and an old refresh token stop working after the import', async () => {
     const dir = join(tempDir(), 'source');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const first = await open(dir);
     const old = (await (await send(`${first.url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' })).json()) as { accessToken: string; refreshToken: string };
     // Exported from the running engine through the admin route (a streamed zip, a consistent copy).
@@ -288,7 +288,7 @@ describe('the export reads only inside the backend folder', () => {
     ['.data/media', '.data/media'],
   ])('refuses a symlinked %s folder and exports nothing', async (_name, relative) => {
     const dir = join(tempDir(), 'src');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const outside = secretFolder();
     const at = join(dir, relative);
     if (relative === '.data/media') mkdirSync(join(dir, '.data'), { recursive: true });
@@ -301,7 +301,7 @@ describe('the export reads only inside the backend folder', () => {
 
   it('skips symlinked files and folders inside the walked folders, and a symlinked backend.json is refused', async () => {
     const dir = join(tempDir(), 'src');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const outside = secretFolder();
     symlinkSync(join(outside, 'stolen.txt'), join(dir, 'seed/link.json'));
     symlinkSync(outside, join(dir, 'handlers/linked-dir'));
@@ -320,7 +320,7 @@ describe('the export reads only inside the backend folder', () => {
 
   it('refuses the admin export too when a root is a link', async () => {
     const dir = join(tempDir(), 'src');
-    createBackend(dir, { name: 'Tempo template', preset: 'tempo-template' });
+    createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
     const { backend } = await open(dir);
     rmSync(join(dir, 'seed'), { recursive: true, force: true });
     symlinkSync(secretFolder(), join(dir, 'seed'));
@@ -352,7 +352,7 @@ describe('CLI', () => {
   it('snapshot export then import (with --no-certs) and refuses a non-empty target with exit code 1', () => {
     const cli = join(import.meta.dirname, '../src/cli.ts');
     const dir = join(tempDir(), 'src');
-    expect(spawnSync('node', [cli, 'create', dir, '--preset', 'tempo-template'], { encoding: 'utf8' }).status).toBe(0);
+    expect(spawnSync('node', [cli, 'create', dir, '--preset', 'mobile-app'], { encoding: 'utf8' }).status).toBe(0);
     const zip = join(tempDir(), 'cli.zip');
     expect(spawnSync('node', [cli, 'snapshot', 'export', dir, zip], { encoding: 'utf8' }).status).toBe(0);
     const restored = target();

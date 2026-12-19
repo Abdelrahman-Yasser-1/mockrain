@@ -1,5 +1,5 @@
 # Local backend team server. Build from the repository root:
-#   docker build -f docker/Dockerfile -t tempo-local-backend .
+#   docker build -f docker/Dockerfile -t mockrain .
 #
 # Stage 1 builds the web dashboard and bundles the engine into one file (every dependency inlined). Stage 2 is the
 # official Node image with only that file, the dashboard and the four Swagger UI files: no node_modules, no yarn, no
@@ -18,8 +18,8 @@ COPY app app
 COPY guide guide
 COPY tsconfig.base.json prettier.config.mjs ./
 # Only the engine, the dashboard app and what they depend on.
-RUN yarn workspaces focus @rn-tempo/local-backend @rn-tempo/local-backend-app
-RUN yarn workspace @rn-tempo/local-backend build:dashboard \
+RUN yarn workspaces focus mockrain mockrain-app
+RUN yarn workspace mockrain build:dashboard \
  && cd engine \
  && npx tsdown -c tsdown.sea.config.ts \
  && mkdir -p /out/dist/swagger-ui /out/dashboard \
@@ -32,7 +32,7 @@ LABEL org.opencontainers.image.title="Mockrain (team server)" \
       org.opencontainers.image.source="https://github.com/Abdelrahman-Yasser-1/mockrain" \
       org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production \
-    TEMPO_DATA_DIR=/data \
+    MOCKRAIN_DATA_DIR=/data \
     PORT=8080
 WORKDIR /app
 # The newest pinned base images (checked up to node:24.24.0-alpine3.24) still ship busybox 1.37.0-r31 and OpenSSL

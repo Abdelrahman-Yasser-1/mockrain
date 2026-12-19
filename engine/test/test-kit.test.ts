@@ -4,16 +4,16 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { setupTempoBackend, type TempoBackend } from '../src/test-kit/index.ts';
+import { setupMockrainBackend, type MockrainBackend } from '../src/test-kit/index.ts';
 import { rawCall, startSite, stopTeams } from './team-helpers.ts';
 
 const FIXTURE = join(import.meta.dirname, 'fixtures', 'jest-project', 'backend');
-const open: TempoBackend[] = [];
+const open: MockrainBackend[] = [];
 const temp: string[] = [];
 
 /** A kit without Jest hooks (Vitest has no globals here), as another runner would use it. */
-function kit(options: Parameters<typeof setupTempoBackend>[0] = {}): TempoBackend {
-  const backend = setupTempoBackend({ source: FIXTURE, hooks: false, ...options });
+function kit(options: Parameters<typeof setupMockrainBackend>[0] = {}): MockrainBackend {
+  const backend = setupMockrainBackend({ source: FIXTURE, hooks: false, ...options });
   open.push(backend);
   return backend;
 }
@@ -24,7 +24,7 @@ afterEach(async () => {
   await stopTeams();
 });
 
-const get = async (backend: TempoBackend, path: string, headers: Record<string, string> = {}): Promise<{ status: number; body: Record<string, unknown> }> => {
+const get = async (backend: MockrainBackend, path: string, headers: Record<string, string> = {}): Promise<{ status: number; body: Record<string, unknown> }> => {
   const response = await fetch(`${backend.url}${path}`, { headers });
   return { status: response.status, body: (await response.json().catch(() => ({}))) as Record<string, unknown> };
 };
@@ -87,13 +87,13 @@ describe('the test kit', () => {
     await get(backend, '/products/1');
     expect(performance.now() - started).toBeLessThan(500);
     started = performance.now();
-    await get(backend, '/products/1', { 'x-tempo-test-delays': '1' });
+    await get(backend, '/products/1', { 'x-mockrain-test-delays': '1' });
     expect(performance.now() - started).toBeGreaterThanOrEqual(1900);
     // With test mode off in the kit, the configured delay applies, and the header opts one request out.
     const slow = kit({ testMode: false });
     await slow.start();
     started = performance.now();
-    await get(slow, '/products/1', { 'x-tempo-test-mode': '1' });
+    await get(slow, '/products/1', { 'x-mockrain-test-mode': '1' });
     expect(performance.now() - started).toBeLessThan(500);
   });
 
@@ -153,8 +153,8 @@ describe('the test kit', () => {
 
   it('AC-LP-3 explains a source that is neither a folder nor a URL, and a URL without a key', async () => {
     await expect(kit({ source: '/no/such/folder' }).start()).rejects.toThrow(/neither a backend folder nor an http/);
-    await expect(kit({ source: 'https://example.invalid/b/x', apiKey: '' }).start()).rejects.toThrow(/TEMPO_BACKEND_KEY/);
-    await expect(kit({ source: 'http://example.com/b/x', apiKey: 'tlb_x' }).start()).rejects.toThrow(/Use https/);
+    await expect(kit({ source: 'https://example.invalid/b/x', apiKey: '' }).start()).rejects.toThrow(/MOCKRAIN_BACKEND_KEY/);
+    await expect(kit({ source: 'http://example.com/b/x', apiKey: 'mkr_x' }).start()).rejects.toThrow(/Use https/);
   });
 });
 
@@ -202,7 +202,7 @@ describe('the test kit with a team server as the source', () => {
   it('AC-LP-3 reports a refused key without falling back to the cache', async () => {
     const site = await remote();
     await kit({ source: site.url, apiKey: site.key, cacheDir: site.cache }).start();
-    const wrong = 'tlb_notarealkeynotarealkeynotarealkeynotareal1';
+    const wrong = 'mkr_notarealkeynotarealkeynotarealkeynotareal1';
     await expect(kit({ source: site.url, apiKey: wrong, cacheDir: site.cache }).start()).rejects.toThrow(/refused the API key \(401\)/);
     expect((await rawCall(Number(new URL(site.url).port), { path: '/b/demo/__definition' })).status).toBe(401);
   });

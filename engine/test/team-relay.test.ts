@@ -80,7 +80,7 @@ describe('team tokens', () => {
   it('are made, listed and revoked under your own profile; the token is shown once', async () => {
     const site = await startSite({ backend: false });
     const token = await makeToken(site);
-    expect(token).toMatch(/^tlt_[A-Za-z0-9_-]{43}$/);
+    expect(token).toMatch(/^mkt_[A-Za-z0-9_-]{43}$/);
     const listed = await site.owner.hub('GET', '/me/tokens');
     expect(listed.status).toBe(200);
     expect(listed.body).not.toContain(token);
@@ -162,7 +162,7 @@ describe('team links through the relay', () => {
     const call = (headers: Record<string, string>): Promise<number> => rawCall(site.team.port, { path: `${path}/ping`, headers }).then((answer) => answer.status);
 
     expect(await call({})).toBe(401);
-    expect(await call({ [TEAM_TOKEN_HEADER]: `tlt_${'x'.repeat(43)}` })).toBe(401);
+    expect(await call({ [TEAM_TOKEN_HEADER]: `mkt_${'x'.repeat(43)}` })).toBe(401);
     expect(await call({ [TEAM_TOKEN_HEADER]: theirs })).toBe(200);
 
     const accounts = JSON.parse((await site.owner.hub('GET', '/team/accounts')).body) as { id: string; email: string }[];
@@ -219,7 +219,7 @@ describe('team links through the relay', () => {
     await openLink(admin, server, token);
     const origin = new URL(String(made[0]?.origin));
     const status = await new Promise<number>((resolve, reject) => {
-      const req = httpRequest({ host: origin.hostname, port: origin.port, path: '/ping', headers: { 'x-tempo-relay-proof': 'guess' } }, (res) => {
+      const req = httpRequest({ host: origin.hostname, port: origin.port, path: '/ping', headers: { 'x-mockrain-relay-proof': 'guess' } }, (res) => {
         res.resume();
         resolve(res.statusCode ?? 0);
       });
@@ -240,7 +240,7 @@ describe('team links through the relay', () => {
     const { admin, server } = await sharedBackend(site);
     expect((await admin('POST', { visibility: 'team', team: { server: 'http://team.example.com', token } })).status).toBe(400);
     expect((await admin('POST', { visibility: 'team', team: { server, token: 'nope' } })).status).toBe(400);
-    expect((await admin('POST', { visibility: 'team', team: { server, token: `tlt_${'y'.repeat(43)}` } })).status).toBe(502);
+    expect((await admin('POST', { visibility: 'team', team: { server, token: `mkt_${'y'.repeat(43)}` } })).status).toBe(502);
     expect((await admin('POST', { visibility: 'public', team: { server, token } })).status).toBe(400);
   });
 

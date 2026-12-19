@@ -123,7 +123,7 @@ function scenarioResponses(endpoint: Endpoint, responses: JsonObject, success: n
     byStatus.set(status, [...(byStatus.get(status) ?? []), name]);
   }
   for (const [status, names] of [...byStatus].sort((a, b) => a[0] - b[0])) {
-    const note = `Scenario ${names.map((name) => `\`${name}\``).join(', ')} (header \`x-tempo-scenario\`).`;
+    const note = `Scenario ${names.map((name) => `\`${name}\``).join(', ')} (header \`x-mockrain-scenario\`).`;
     const existing = responses[String(status)] as JsonObject | undefined;
     if (existing === undefined) responses[String(status)] = problem(`${STATUS_TEXT[status] ?? 'Response'}. ${note}`);
     else existing.description = `${String(existing.description)} ${note}`;
@@ -581,7 +581,7 @@ export function buildOpenApi(definition: Backend, options: { prefix?: string } =
       schemas,
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer' },
-        ...(definition.publicAccess === 'key' ? { accessKey: { type: 'apiKey', in: 'header', name: 'x-tempo-access-key' } } : {}),
+        ...(definition.publicAccess === 'key' ? { accessKey: { type: 'apiKey', in: 'header', name: 'x-mockrain-access-key' } } : {}),
       },
     },
     ...(definition.publicAccess === 'key' ? { security: [{ accessKey: [] }] } : {}),

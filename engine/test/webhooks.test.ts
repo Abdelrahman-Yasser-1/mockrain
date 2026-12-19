@@ -92,10 +92,10 @@ describe('webhook delivery queue', () => {
     const body = JSON.parse(call?.body ?? '{}') as Record<string, unknown>;
     expect(Object.keys(body).sort()).toEqual(['createdAt', 'data', 'event', 'id']);
     expect(body.event).toBe('products.created');
-    expect(call?.headers['x-tempo-event']).toBe('products.created');
-    expect(call?.headers['x-tempo-delivery']).toMatch(/^whd_/);
+    expect(call?.headers['x-mockrain-event']).toBe('products.created');
+    expect(call?.headers['x-mockrain-delivery']).toMatch(/^whd_/);
     const secret = String(r.secrets.section('webhooks').orders);
-    expect(verifySignature(secret, call?.headers['x-tempo-signature'] ?? '', call?.body ?? '')).toBe(true);
+    expect(verifySignature(secret, call?.headers['x-mockrain-signature'] ?? '', call?.body ?? '')).toBe(true);
     // Events the webhook does not list are not sent.
     r.events.emit('users.created', {});
     await flush();
@@ -173,7 +173,7 @@ describe('webhook delivery queue', () => {
     if (definition === undefined) throw new Error('missing');
     r.service.sendTest(definition);
     await vi.waitFor(() => expect(r.sent).toHaveLength(3));
-    expect(r.sent[2]?.headers['x-tempo-event']).toBe('webhook.test');
+    expect(r.sent[2]?.headers['x-mockrain-event']).toBe('webhook.test');
     r.service.close();
   });
 
@@ -185,7 +185,7 @@ describe('webhook delivery queue', () => {
     expect(captured?.id).toBe('whd_000002');
     expect((captured?.json as { id: string }).id).toBe('evt_000001');
     expect(r.service.deliveries()[0]?.status).toBe('captured');
-    expect(verifySignature(String(r.secrets.section('webhooks').orders), captured?.headers['x-tempo-signature'] ?? '', captured?.body ?? '')).toBe(true);
+    expect(verifySignature(String(r.secrets.section('webhooks').orders), captured?.headers['x-mockrain-signature'] ?? '', captured?.body ?? '')).toBe(true);
     r.service.reset();
     expect(r.service.captured()).toEqual([]);
     r.service.close();
@@ -292,7 +292,7 @@ describe('webhooks in a running backend', () => {
     await e.create('Lamp');
     await vi.waitFor(() => expect(e.target.received).toHaveLength(1));
     const got = e.target.received[0];
-    expect(verifySignature(rotated.secret, String(got?.headers['x-tempo-signature']), got?.body ?? '')).toBe(true);
+    expect(verifySignature(rotated.secret, String(got?.headers['x-mockrain-signature']), got?.body ?? '')).toBe(true);
     const parsed = JSON.parse(got?.body ?? '{}') as { event: string; data: { record: Record<string, unknown> } };
     expect(parsed.event).toBe('products.created');
     expect(parsed.data.record.title).toBe('Lamp');
@@ -335,10 +335,10 @@ describe('webhooks in a running backend', () => {
     const test = await e.admin('/webhooks/late/test', 'POST');
     expect(test.status).toBe(202);
     await vi.waitFor(() => expect(e.target.received).toHaveLength(1));
-    expect(e.target.received[0]?.headers['x-tempo-event']).toBe('webhook.test');
+    expect(e.target.received[0]?.headers['x-mockrain-event']).toBe('webhook.test');
     const rotated = (await (await e.admin('/webhooks/late/rotate-secret', 'POST')).json()) as { secret: string };
     expect(rotated.secret).not.toBe(body.secret);
-    expect(verifySignature(body.secret, String(e.target.received[0]?.headers['x-tempo-signature']), e.target.received[0]?.body ?? '')).toBe(true);
+    expect(verifySignature(body.secret, String(e.target.received[0]?.headers['x-mockrain-signature']), e.target.received[0]?.body ?? '')).toBe(true);
     expect((await e.admin('/webhooks/late', 'DELETE')).status).toBe(200);
     expect((await e.admin('/webhooks/late')).status).toBe(404);
   });
@@ -413,7 +413,7 @@ describe('webhook secrets are keyed by the webhook id only', () => {
     const secrets = r.secrets.section('webhooks') as Record<string, string>;
     expect(secrets.one).not.toBe(secrets.two);
     for (const call of r.sent) {
-      const matching = Object.entries(secrets).filter(([, secret]) => verifySignature(secret, call.headers['x-tempo-signature'] ?? '', call.body));
+      const matching = Object.entries(secrets).filter(([, secret]) => verifySignature(secret, call.headers['x-mockrain-signature'] ?? '', call.body));
       expect(matching).toHaveLength(1);
     }
     r.service.close();
@@ -465,7 +465,7 @@ describe('a webhook never signs for a receiver its secret was not made for', () 
     expect(await same.json()).not.toHaveProperty('secret');
     await e.admin('/webhooks/late/test', 'POST');
     await vi.waitFor(() => expect(e.target.received).toHaveLength(1));
-    expect(verifySignature(made.secret, String(e.target.received[0]?.headers['x-tempo-signature']), e.target.received[0]?.body ?? '')).toBe(true);
+    expect(verifySignature(made.secret, String(e.target.received[0]?.headers['x-mockrain-signature']), e.target.received[0]?.body ?? '')).toBe(true);
     // A new address: a new secret, handed out once to the caller.
     const moved = (await (await e.admin('/webhooks/late', 'PUT', { url: other.url, events: ['*'] })).json()) as { secret?: string };
     expect(moved.secret).toMatch(/^whsec_/);
@@ -474,8 +474,8 @@ describe('a webhook never signs for a receiver its secret was not made for', () 
     await e.admin('/webhooks/late/test', 'POST');
     await vi.waitFor(() => expect(other.received).toHaveLength(1));
     const got = other.received[0];
-    expect(verifySignature(made.secret, String(got?.headers['x-tempo-signature']), got?.body ?? '')).toBe(false);
-    expect(verifySignature(moved.secret ?? '', String(got?.headers['x-tempo-signature']), got?.body ?? '')).toBe(true);
+    expect(verifySignature(made.secret, String(got?.headers['x-mockrain-signature']), got?.body ?? '')).toBe(false);
+    expect(verifySignature(moved.secret ?? '', String(got?.headers['x-mockrain-signature']), got?.body ?? '')).toBe(true);
     // A new body template rotates too.
     const templated = (await (await e.admin('/webhooks/late', 'PUT', { url: other.url, events: ['*'], body: { kind: '{{event.name}}' } })).json()) as { secret?: string };
     expect(templated.secret).toMatch(/^whsec_/);
@@ -495,7 +495,7 @@ describe('a webhook never signs for a receiver its secret was not made for', () 
     await e.admin('/webhooks/late/test', 'POST');
     await vi.waitFor(() => expect(other.received).toHaveLength(1));
     const got = other.received[0];
-    expect(verifySignature(made.secret, String(got?.headers['x-tempo-signature']), got?.body ?? '')).toBe(false);
+    expect(verifySignature(made.secret, String(got?.headers['x-mockrain-signature']), got?.body ?? '')).toBe(false);
   });
 
   it('AC-LP-8 redeliver refuses (409) once the webhook\'s address changed, and sends nothing', async () => {

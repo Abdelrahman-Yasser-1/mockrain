@@ -68,7 +68,7 @@ describe('answers', () => {
       endpoints: [{ id: 'echo', type: 'handler', method: 'POST', path: '/echo/:thing', file: 'handlers/echo.js', scenarios: { calm: { delayMs: 0 } } }],
     });
     write(running.dir, 'echo.js', `export default async (ctx) => ({ ...ctx.req, scenario: ctx.scenario, hasDb: typeof ctx.db.list, hasMedia: typeof ctx.media.get, hasLog: typeof ctx.log.info });`);
-    const answer = await json(await post(`${running.url}/echo/abc?x=1&y=two`, { a: [1] }, { 'x-tempo-scenario': 'calm', 'x-custom': 'yes' }));
+    const answer = await json(await post(`${running.url}/echo/abc?x=1&y=two`, { a: [1] }, { 'x-mockrain-scenario': 'calm', 'x-custom': 'yes' }));
     expect(answer).toMatchObject({ method: 'POST', path: '/echo/abc', params: { thing: 'abc' }, query: { x: '1', y: 'two' }, body: { a: [1] }, scenario: 'calm', hasDb: 'function', hasMedia: 'function', hasLog: 'function' });
     expect((answer.headers as Record<string, string>)['x-custom']).toBe('yes');
   });

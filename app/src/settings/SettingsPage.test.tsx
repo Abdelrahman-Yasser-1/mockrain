@@ -59,7 +59,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(await server()).toBeVisible();
     await userEvent.click(within(nav).getByRole('button', { name: 'Automated tests' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Automated tests' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Automated tests' })).toHaveTextContent('x-tempo-test-mode: 1');
+    expect(screen.getByRole('region', { name: 'Automated tests' })).toHaveTextContent('x-mockrain-test-mode: 1');
     expect(screen.queryByRole('region', { name: 'Server and HTTPS' })).toBeNull();
   });
 

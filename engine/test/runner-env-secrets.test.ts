@@ -41,10 +41,10 @@ function fakeSecurity(options: { keep?: boolean; failReads?: boolean } = {}): { 
 
 describe('environment secrets', () => {
   it('uses the keychain only on a Mac and only when asked', () => {
-    expect(secretsIn({ TEMPO_SECRETS: 'keychain' }, 'darwin')).toBe('keychain');
+    expect(secretsIn({ MOCKRAIN_SECRETS: 'keychain' }, 'darwin')).toBe('keychain');
     expect(secretsIn({}, 'darwin')).toBe('file');
-    expect(secretsIn({ TEMPO_SECRETS: 'keychain' }, 'linux')).toBe('file');
-    expect(secretsIn({ TEMPO_SECRETS: 'file' }, 'darwin')).toBe('file');
+    expect(secretsIn({ MOCKRAIN_SECRETS: 'keychain' }, 'linux')).toBe('file');
+    expect(secretsIn({ MOCKRAIN_SECRETS: 'file' }, 'darwin')).toBe('file');
   });
 
   it('keeps values in .data/secrets.json when the keychain is off', () => {
