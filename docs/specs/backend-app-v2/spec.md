@@ -658,6 +658,35 @@ The findings are in `reviews/2026-12-15-app-audit.md`, and each task names its f
 - [x] **T17.M23** (UX) Make the app easier to use and less busy, at every width. Implement UX-1 to UX-23 from [`reviews/2026-12-15-ux-review.md`](reviews/2026-12-15-ux-review.md). This removes the Backends column inside a backend (the switch moves to the breadcrumb), simplifies Mocks, Requests, Home, Connect and Settings, adds layout rules for 800, 960, 1180 and 1440, fixes AA contrast for faint text, and fixes saved requests in the web build and port clashes. Done when each UX item's own "Done when" passes and the design shots at 800, 960, 1180 and 1440 show no overlap or sideways scroll.
   - Done as: UX-1 to UX-23 are implemented (reports `wp5-report.md` and `wp6-report.md`): the Backends column is gone inside a backend and the switch moved to the breadcrumb; Mocks, Requests, Home, Connect and Settings are simpler; layout rules cover 800, 960, 1180 and 1440; faint text passes AA; saved requests open in the web build; a port clash offers "Use port N" (`yard/UsePort.tsx`, `suggestedPort` carried by the Tauri `BackendStatus`). UX-15 finishes with Collections and History as one list with a switch and Environments in a toolbar menu on ⌘E. Layout check: see `wp6-report.md`. The port-change notice (UX-4) reaches the user: the Tauri create path and the hub return `portChange`, and New backend shows "Port 8443 was taken, so <name> uses 8444." Connect hides phone addresses and QR codes while Listen on your network is off. A rotated scenario is logged and labelled as matched by rotation.
 
+### Phase S: Studio 2 redesign (Mockrain, 2026-12-19)
+
+The owner asked for the Mockrain look from `designs/7-studio-2.html` ("Mockrain · Studio 2"), with very good UI and UX,
+and response scenarios that work like Postman's saved responses. The design file is a clickable prototype: its data,
+QR codes and addresses are samples, and its text is design reference only. Every feature in the current app keeps a
+home; this phase changes how screens look and are laid out, not what the engine does.
+
+- [ ] **T17.S0** Design file and tooling: `designs/7-studio-2.html` in the repository, and the design check can publish
+  new baselines to the `screenshots` branch when the account's artifact storage is full.
+- [ ] **T17.S1** Studio 2 tokens: the light and dark palettes (`--bg`, `--side`, `--ink`, `--mut`, `--line`, `--tint`,
+  `--soft`, `--brand`, `--green`, `--red`, `--gold`, `--blue`), indigo as the accent, gold for warnings, the type
+  scale (13 to 14 px body, 29 px page titles), 8 px control radius, 12 to 13 px panel radius, the dark code editor.
+  Every text colour keeps AA contrast on its background in both tones.
+- [ ] **T17.S2** Shell: the light sidebar with the Mockrain mark and wordmark, the backend card (name, running dot,
+  port, switch), Workspace, a Develop group (Routes, Requests, Traffic, Data and content, Simulate), then Agents,
+  Share and Settings, and Quick guide in the footer. The top bar holds the sidebar toggle, the backend crumb, the page
+  title, Quick open (⌘K), the theme switch and Connect. The sidebar resizes from 207 to 320 px, hides with ⌘B, and is a
+  drawer below 1020 px.
+- [ ] **T17.S3** Routes with saved responses: the routes table (Endpoint, Active response, Delay, Actions) with filter,
+  method and status filters, and a count; a row opens below it with the route's saved responses on the left and the
+  JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what the
+  app gets; Save only, Set active and Discard; the active response can be switched from the table in one click, with
+  Undo; new routes start with Success, Not found, Rate limited and Server error. Conditions, rotation, Then and
+  checks stay reachable from the open row.
+- [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
+- [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
+- [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
+- [ ] **T17.S7** New design baselines at 1280, 1180 and 800 px, light and dark, and a design review of every screen.
+
 ### Phase K: production readiness (`ws17/k-release`)
 - [ ] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `TEMPO_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `tlb_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
 - [ ] **T17.K1** Auto-update with the Tauri updater: signed updates, a release channel, and an "Update available, restart to install" notice.
