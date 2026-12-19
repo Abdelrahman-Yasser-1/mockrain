@@ -4,6 +4,7 @@ import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
 import { Tip } from '../guide/Tip';
 import { Write } from '../hooks/team';
+import { ActiveResponse } from './ActiveResponse';
 import { CaptureView } from './CaptureView';
 import { ChecksTab } from './ChecksTab';
 import { GraphqlView } from './GraphqlView';
@@ -149,6 +150,9 @@ export function RouteDetail({
           </Write>
         </div>
       </div>
+      {kind === null && (
+        <ActiveResponse backend={backend} endpoint={endpoint} scenarios={scenarios} canWrite={canWrite} onSaved={onSaved} />
+      )}
       {describes(endpoint.summary) ? <p className="mocks-summary">{endpoint.summary}</p> : null}
       <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
       {tabs.map((id) => (

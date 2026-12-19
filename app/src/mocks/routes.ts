@@ -61,3 +61,14 @@ export function statusTone(status: number): 'ok' | 'warn' | 'bad' {
   if (status >= 400) return 'warn';
   return 'ok';
 }
+
+/** The engine's built-in responses, which every route has (`shared/scenarios.ts`), with the names the app shows. */
+export const BUILT_IN_RESPONSES: Readonly<Record<string, { label: string; status?: number }>> = {
+  notFound: { label: 'Not found', status: 404 },
+  unauthorized: { label: 'Unauthorized', status: 401 },
+  forbidden: { label: 'Forbidden', status: 403 },
+  rateLimited: { label: 'Rate limited', status: 429 },
+  serverError: { label: 'Server error', status: 500 },
+  unavailable: { label: 'Unavailable', status: 503 },
+  slow: { label: 'Slow' },
+};

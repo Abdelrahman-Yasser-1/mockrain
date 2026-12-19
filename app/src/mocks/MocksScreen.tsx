@@ -17,7 +17,7 @@ import { ExportMenu } from '../tabs/ExportMenu';
 import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
-import { curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
+import { BUILT_IN_RESPONSES, curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
 
@@ -115,8 +115,10 @@ export function MocksScreen({
   const pinOf = (endpoint: EndpointDef): { label: string; tone: string } | null => {
     const name = scenarios.data?.active[endpoint.id];
     if (name === undefined) return null;
-    const status = endpoint.scenarios?.[name]?.status;
-    return { label: status === undefined ? name : `${name} ${String(status)}`, tone: statusTone(status ?? 200) };
+    const builtIn = endpoint.scenarios?.[name] === undefined ? BUILT_IN_RESPONSES[name] : undefined;
+    const status = builtIn?.status ?? endpoint.scenarios?.[name]?.status;
+    const label = builtIn?.label ?? name;
+    return { label: status === undefined ? label : `${label} ${String(status)}`, tone: statusTone(status ?? 200) };
   };
   const pinnedCount = endpoints.filter((endpoint) => scenarios.data?.active[endpoint.id] !== undefined).length;
   const totalHits = endpoints.reduce((sum, endpoint) => sum + statFor(stats.data?.endpoints, endpoint.id).hits, 0);
