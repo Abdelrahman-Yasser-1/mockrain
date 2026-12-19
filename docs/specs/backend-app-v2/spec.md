@@ -665,8 +665,10 @@ and response scenarios that work like Postman's saved responses. The design file
 QR codes and addresses are samples, and its text is design reference only. Every feature in the current app keeps a
 home; this phase changes how screens look and are laid out, not what the engine does.
 
-- [ ] **T17.S0** Design file and tooling: `designs/7-studio-2.html` in the repository, and the design check can publish
+- [x] **T17.S0** Design file and tooling: `designs/7-studio-2.html` in the repository, and the design check can publish
   new baselines to the `screenshots` branch when the account's artifact storage is full.
+  - Done as: the design file is in `designs/`, and `design-check.yml` copies the PNG baselines to `design-run-<id>/` on
+    the `screenshots` branch when `update-baseline` is on.
 - [ ] **T17.S1** Studio 2 tokens: the light and dark palettes (`--bg`, `--side`, `--ink`, `--mut`, `--line`, `--tint`,
   `--soft`, `--brand`, `--green`, `--red`, `--gold`, `--blue`), indigo as the accent, gold for warnings, the type
   scale (13 to 14 px body, 29 px page titles), 8 px control radius, 12 to 13 px panel radius, the dark code editor.
