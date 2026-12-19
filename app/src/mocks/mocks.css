@@ -255,6 +255,39 @@
 }
 
 /* The route detail (E2): the segmented views, then the Request tab's two columns. */
+/* Which saved response the app gets (T17.S3): one row of choices that wraps on a narrow window. */
+.mocks-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s3) var(--md-s5);
+}
+.mocks-active-label {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-active .md-seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.mocks-active .md-seg-item {
+  gap: var(--md-s3);
+}
+.mocks-active-status {
+  margin-left: var(--md-s3);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+}
+.mocks-active-status.ok {
+  color: var(--md-healthy);
+}
+.mocks-active-status.warn {
+  color: var(--md-warn);
+}
+.mocks-active-status.bad {
+  color: var(--md-failed);
+}
 .mocks-summary {
   margin: 0;
   color: var(--md-dim);

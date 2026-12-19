@@ -88,6 +88,39 @@ const chipNames = (list: HTMLElement) => within(list).getAllByRole('option').map
 const saveBar = () => screen.getByRole('group', { name: 'Unsaved response changes' });
 
 describe('Mocks route Responses', () => {
+  it('T17.S3: one click picks the saved response the app gets, with its status, and Undo puts it back', async () => {
+    const { picks } = setup();
+    const group = await screen.findByRole('radiogroup', { name: 'Active response for POST /checkout' });
+    expect(within(group).getAllByRole('radio').map((radio) => radio.getAttribute('aria-label'))).toEqual([
+      'Normal, status 200',
+      'card_declined, status 402',
+      'no_auth, status 401',
+      'slow_bank',
+      'Not found, status 404',
+      'Rate limited, status 429',
+      'Server error, status 500',
+    ]);
+    expect(within(group).getByRole('radio', { name: 'Normal, status 200' })).toBeChecked();
+    await userEvent.click(within(group).getByRole('radio', { name: 'card_declined, status 402' }));
+    await waitFor(() => { expect(picks).toHaveLength(1); });
+    expect(picks[0]).toMatchObject({ method: 'PUT', path: '/scenarios/post.checkout', body: JSON.stringify({ name: 'card_declined' }) });
+    expect(await screen.findByText('Your app now gets card_declined from POST /checkout.')).toBeInTheDocument();
+    await waitFor(() => { expect(within(group).getByRole('radio', { name: 'card_declined, status 402' })).toBeChecked(); });
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => { expect(picks).toHaveLength(2); });
+    expect(picks[1]).toMatchObject({ method: 'DELETE', path: '/scenarios/post.checkout' });
+    await userEvent.click(within(group).getByRole('radio', { name: 'Rate limited, status 429' }));
+    await waitFor(() => { expect(picks).toHaveLength(3); });
+    expect(picks[2]).toMatchObject({ method: 'PUT', body: JSON.stringify({ name: 'rateLimited' }) });
+    expect(await screen.findByText('Your app now gets Rate limited from POST /checkout.')).toBeInTheDocument();
+  });
+
+  it('T17.S3: a viewer sees the response the app gets but cannot change it', async () => {
+    setup({ role: 'viewer' });
+    const group = await screen.findByRole('radiogroup', { name: 'Active response for POST /checkout' });
+    for (const radio of within(group).getAllByRole('radio')) expect(radio).toBeDisabled();
+  });
+
   it('AC-M20: Rotation is a segmented control that saves the mode, and Reset rotation calls the engine', async () => {
     const { puts, resets } = setup();
     await openResponses();
