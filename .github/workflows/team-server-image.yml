@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/tempo-local-backend
+  IMAGE: ghcr.io/${{ github.repository_owner }}/mockrain
 
 jobs:
   image:
@@ -52,14 +52,14 @@ jobs:
           docker run --rm -e TEMPO_DOMAIN=tempo.lan -e TEMPO_API_DOMAIN=api.tempo.lan -v "$PWD/Caddyfile.lan:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Smoke test a container (read-only root file system, as in the compose file)
         run: |
-          docker run -d --name tempo --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -v tempo-data:/data -p 8080:8080 "$IMAGE_LC:ci"
+          docker run -d --name mockrain --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -v tempo-data:/data -p 8080:8080 "$IMAGE_LC:ci"
           BASE_URL=http://127.0.0.1:8080 \
           OWNER_CMD="docker exec -i mockrain mockrain server owner create --email owner@example.com --password-stdin" \
           docker/smoke.sh
-          test "$(docker inspect --format '{{.State.Health.Status}}' tempo)" = healthy || (sleep 20; test "$(docker inspect --format '{{.State.Health.Status}}' tempo)" = healthy)
+          test "$(docker inspect --format '{{.State.Health.Status}}' mockrain)" = healthy || (sleep 20; test "$(docker inspect --format '{{.State.Health.Status}}' mockrain)" = healthy)
       - name: Container log (no secrets are logged)
         if: failure()
-        run: docker logs tempo | tail -50
+        run: docker logs mockrain | tail -50
       - name: Scan the image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -69,4 +69,4 @@ jobs:
           exit-code: '1'
       - name: Clean up
         if: always()
-        run: docker rm -f tempo || true
+        run: docker rm -f mockrain || true
