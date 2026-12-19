@@ -8,7 +8,7 @@ questions: [How do I import a Postman collection?]
 ---
 # Import a collection
 
-Import a file, in Mocks, reads more than OpenAPI. Choose the file and the preview says what kind it found:
+Import a file, in Routes, reads more than OpenAPI. Choose the file and the preview says what kind it found:
 
 - **Postman:** a collection exported as v2.0 or v2.1. Folders become tags, and each saved example becomes a scenario.
 - **Mockoon:** an environment file. Each response becomes a scenario with its headers and latency, and the endpoint prefix becomes the base path.

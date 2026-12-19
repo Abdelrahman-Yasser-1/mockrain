@@ -245,7 +245,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
           <p className="fields-banner" role="note">
             {access.served
               ? `Read and write follow the endpoints that serve ${table.name}: an open one lets anyone in, one that needs sign-in takes an app user's token from Users and tokens${owner === '' ? '' : `, and "The owner" compares ${owner} with that token's user`}. Who can write is set on those endpoints in Mocks, not per field. Nobody also keeps a field out of GraphQL and realtime events.`
-              : `No endpoint serves ${table.name}, so no app can read or write its fields yet. Add one in Mocks.`}
+              : `No endpoint serves ${table.name}, so no app can read or write its fields yet. Add one in Routes.`}
           </p>
         </div>
       </TableViewPanel>

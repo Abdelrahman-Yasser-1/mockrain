@@ -253,7 +253,7 @@ export function LiveRequests({
       <ErrorNote error={log.error ?? (save.error === null ? null : errorMessage(save.error))} />
       <ErrorNote error={replay.error === null ? null : `Replay failed: ${errorMessage(replay.error)}`} />
       {visible.length === 0 ? (
-        <p className="traffic-empty">No requests yet. Use your app, or send one with Try in Mocks.</p>
+        <p className="traffic-empty">No requests yet. Use your app, or send one with Try in Routes.</p>
       ) : shown.length === 0 ? (
         <p className="traffic-empty">
           No requests match these filters.{' '}

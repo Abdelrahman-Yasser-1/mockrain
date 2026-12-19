@@ -26,8 +26,8 @@ const out = resolve(values.out);
 const guideOut = values.guide === undefined ? undefined : resolve(values.guide);
 
 const BACKEND = 'Shop';
-/** Places the rail opens for the backend, then the drill-downs on its Home card, then the rail's other places. */
-const RAIL_PLACES = ['Mocks', 'Content', 'Requests'];
+/** Places the rail opens for the backend, then the drill-downs on its Home card, then the sidebar's other places. */
+const RAIL_PLACES = ['Routes', 'Data and content', 'Requests'];
 const CARD_PLACES = ['Traffic', 'Settings'];
 const AREAS = ['Agents', 'Share'];
 const TONES = ['dark', 'light'];
@@ -69,7 +69,7 @@ function rail(page, name) {
 }
 
 async function goHome(page) {
-  await rail(page, 'Home').click({ timeout: STEP_TIMEOUT });
+  await rail(page, 'Workspace').click({ timeout: STEP_TIMEOUT });
   await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
 }
 

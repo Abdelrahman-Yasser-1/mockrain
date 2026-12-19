@@ -24,4 +24,4 @@ Write `{{value}}` in a response body or header. A string that is only one value 
 - Dates: `{{fake.pastDate}}`, `{{fake.futureDate}}`
 - Other: `{{fake.uuid}}`, `{{fake.boolean}}`, `{{fake.number 1 50}}`
 
-Turn on test mode to get the same fake values on every run. In Content, **Generate rows** fills a table by field type and name, and a seed makes the same rows again.
+Turn on test mode to get the same fake values on every run. In Data and content, **Generate rows** fills a table by field type and name, and a seed makes the same rows again.

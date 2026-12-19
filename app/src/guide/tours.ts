@@ -11,7 +11,7 @@ export type TourDef = Readonly<{ id: string; name: string; pages: readonly strin
 
 /** Where each tour runs (X6, T17.J5). The steps load with the tour itself (`tourSteps.ts`), off the first paint. */
 export const TOURS: readonly TourDef[] = [
-  { id: 'mocks', name: 'Mocks', pages: ['endpoints', 'stateful-scenarios'], place: 'mocks' },
+  { id: 'mocks', name: 'Routes', pages: ['endpoints', 'stateful-scenarios'], place: 'mocks' },
   { id: 'runner', name: 'Requests', pages: ['requests'], place: 'runner' },
   { id: 'traffic', name: 'Traffic', pages: ['traffic'], place: 'traffic' },
   { id: 'devices', name: 'Devices', pages: ['devices', 'troubleshoot-https-trust'], home: true },

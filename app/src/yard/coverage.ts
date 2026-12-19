@@ -100,7 +100,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'BackendView',
     source: 'shell/BackendView.tsx',
     feature: 'The tab list that switched between the parts of a backend',
-    home: { status: 'mounted', screens: ['A1'], component: 'yard/Rail.tsx', where: 'mocks', probe: { role: 'button', name: 'Content', within: { role: 'navigation', name: 'Places' } }, note: 'Traffic and Settings open from the backend card on Home.' },
+    home: { status: 'mounted', screens: ['A1'], component: 'yard/Rail.tsx', where: 'mocks', probe: { role: 'button', name: 'Data and content', within: { role: 'navigation', name: 'Places' } }, note: 'Every place is in the Studio 2 sidebar (T17.S2).' },
   },
   {
     id: 'dashboard.start-stop',

@@ -21,6 +21,8 @@ export function Toolbar({
   onHelp,
   canCreate,
   canManage,
+  tone,
+  onTheme,
 }: Readonly<{
   backend?: BackendStatus;
   /** Every backend, for the crumb's switcher. */
@@ -39,6 +41,9 @@ export function Toolbar({
   onHelp: () => void;
   canCreate: boolean;
   canManage: boolean;
+  /** The tone the window shows, for the theme switch. */
+  tone?: 'light' | 'dark';
+  onTheme?: () => void;
 }>) {
   const engine = useEngineActions();
   return (
@@ -77,7 +82,7 @@ export function Toolbar({
       </div>
       <button type="button" className="signal-search" aria-label="Search" onClick={onSearch}>
         <Icon name="search" />
-        <span>Search backends, routes and commands</span>
+        <span>Quick open</span>
         <kbd>⌘K</kbd>
       </button>
       {backend ? (
@@ -109,6 +114,17 @@ export function Toolbar({
             </button>
           </>
         )
+      )}
+      {onTheme && tone && (
+        <button
+          type="button"
+          className="signal-quiet yard-theme"
+          aria-label={tone === 'dark' ? 'Use light mode' : 'Use dark mode'}
+          title={tone === 'dark' ? 'Light mode' : 'Dark mode'}
+          onClick={onTheme}
+        >
+          <Icon name="theme" />
+        </button>
       )}
       <button type="button" className="signal-quiet" aria-label="Help for this screen" title="Help (⌘?)" onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}

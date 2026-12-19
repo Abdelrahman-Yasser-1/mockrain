@@ -131,7 +131,7 @@ const VISITS = [
   {
     id: 'connect',
     screens: 'C1',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [{ role: 'button', name: 'Connect', exact: true }],
     probe: { role: 'dialog' },
   },
@@ -139,32 +139,32 @@ const VISITS = [
   {
     id: 'mocks-request',
     screens: 'E1, E2',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [products],
     probe: { role: 'tab', name: 'Request' },
   },
   {
     id: 'mocks-responses',
     screens: 'E3',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [products, { role: 'tab', name: 'Responses' }],
   },
   {
     id: 'mocks-try-it',
     screens: 'E4',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [products, { role: 'tab', name: 'Try it' }],
   },
   {
     id: 'mocks-checks',
     screens: 'E5',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Checks' }],
   },
   {
     id: 'mocks-add',
     screens: 'E6',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [
       { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' } },
     ],
@@ -173,7 +173,7 @@ const VISITS = [
   {
     id: 'mocks-import',
     screens: 'E6',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [
       { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' } },
       { role: 'radio', name: 'Import a file' },
@@ -183,86 +183,86 @@ const VISITS = [
   {
     id: 'mocks-graphql',
     screens: 'E7',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [route(/^POST \/graphql/)],
     probe: { role: 'form', name: 'GraphQL operation' },
   },
   {
     id: 'mocks-websocket',
     screens: 'E7',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [route(/^GET \/live\/orders/)],
     probe: { role: 'form', name: 'Send a message' },
   },
-  { id: 'mocks-sse', screens: 'E7', place: 'Mocks', steps: [route(/^GET \/live\/feed/)] },
+  { id: 'mocks-sse', screens: 'E7', place: 'Routes', steps: [route(/^GET \/live\/feed/)] },
   {
     id: 'mocks-capture',
     screens: 'E7',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [route(/\/inbox\/stripe/)],
     probe: { role: 'button', name: 'Clear' },
   },
-  { id: 'mocks-empty', screens: 'E8, X2', backend: 'Empty', place: 'Mocks' },
-  { id: 'mocks-stopped', screens: 'X3', backend: 'Paused', place: 'Mocks' },
+  { id: 'mocks-empty', screens: 'E8, X2', backend: 'Empty', place: 'Routes' },
+  { id: 'mocks-stopped', screens: 'X3', backend: 'Paused', place: 'Routes' },
   {
     id: 'content-tables',
     screens: 'D2',
-    place: 'Content',
+    place: 'Data and content',
     probe: { role: 'grid', name: 'Records of products' },
   },
   {
     id: 'content-record',
     screens: 'D3',
-    place: 'Content',
+    place: 'Data and content',
     steps: [{ role: 'button', name: 'New record' }],
     probe: { role: 'heading', name: 'New record' },
   },
   {
     id: 'content-fields',
     screens: 'D4',
-    place: 'Content',
+    place: 'Data and content',
     steps: [{ role: 'tab', name: /^Fields/ }],
     probe: { role: 'table', name: 'Fields of products' },
   },
   {
     id: 'content-users',
     screens: 'D5',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Users and tokens')],
     probe: { role: 'heading', name: 'Signed in now' },
   },
-  { id: 'content-media', screens: 'D6', place: 'Content', steps: [inContent('Media')] },
+  { id: 'content-media', screens: 'D6', place: 'Data and content', steps: [inContent('Media')] },
   {
     id: 'content-entries',
     screens: 'D1',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Content')],
     probe: { role: 'button', name: 'New entry' },
   },
   {
     id: 'content-entry',
     screens: 'D1',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Content'), { role: 'button', name: 'New entry' }],
   },
   {
     id: 'content-entry-arabic',
     screens: 'D1 (Arabic, right to left)',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Content'), { role: 'button', name: /^Open / }, { role: 'tab', name: /^ar/ }],
     probe: { role: 'tab', name: /^ar/ },
   },
   {
     id: 'content-entry-nine-locales',
     screens: 'D1 (nine locales, M4)',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Content'), { role: 'button', name: /^Open / }],
     probe: { role: 'button', name: 'More languages' },
   },
   {
     id: 'content-types',
     screens: 'D7',
-    place: 'Content',
+    place: 'Data and content',
     steps: [inContent('Content'), { role: 'tab', name: 'Fields and locales' }],
   },
   {
@@ -274,7 +274,7 @@ const VISITS = [
   {
     id: 'share-dialog',
     screens: 'I1 (Connect, Share a link)',
-    place: 'Mocks',
+    place: 'Routes',
     steps: [
       { role: 'button', name: 'Connect', exact: true },
       { role: 'tab', name: 'Share a link', exact: true },
@@ -371,7 +371,7 @@ function card(page, backend) {
 
 async function goHome(page) {
   await page.keyboard.press('Escape');
-  await rail(page, 'Home').click({ timeout: STEP_TIMEOUT });
+  await rail(page, 'Workspace').click({ timeout: STEP_TIMEOUT });
   await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
 }
 

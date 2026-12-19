@@ -19,4 +19,4 @@ Routes of type `auth` and `users` check their own request body. Each one publish
 
 Without seed users the example is a made-up `username` and `password`. A wrong body answers 400 and names the field.
 
-In Mocks, the Request tab lists these rules and the example. Try it fills the example body, so Send works at once.
+In Routes, the Request tab lists these rules and the example. Try it fills the example body, so Send works at once.

@@ -10,7 +10,7 @@ questions: [How do I show an empty state in my app?, How do I make an endpoint f
 
 Each endpoint can switch to a scenario: a canned answer such as an error or an empty list. Your app keeps calling the same address.
 
-1. Start the backend and open Mocks in the rail.
+1. Start the backend and open Routes in the sidebar.
 2. For a quick error, use the Scenario selector on the endpoint's row. Every endpoint has the built-in scenarios `notFound`, `unauthorized`, `forbidden`, `rateLimited`, `serverError`, `unavailable` and `slow`, which waits 3 seconds.
 3. For an empty state, choose Edit on the row. Under Scenarios, choose Add scenario.
 4. Type a Name such as `empty`, leave Status at 200 and write the body your app expects, such as `[]` or `{ "items": [] }`. A scenario can also hold an error body, such as a 422 with a message. Choose Save endpoint.

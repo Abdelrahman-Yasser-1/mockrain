@@ -304,7 +304,7 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
 
           {kind === 'realtime' ? (
             endpoint === undefined ? (
-              <p className="traffic-empty">{definition.isPending ? 'Reading the endpoints…' : 'This backend has no WebSocket or server-events endpoint. Add one in Mocks.'}</p>
+              <p className="traffic-empty">{definition.isPending ? 'Reading the endpoints…' : 'This backend has no WebSocket or server-events endpoint. Add one in Routes.'}</p>
             ) : (
               <>
                 <div className="traffic-send-row">

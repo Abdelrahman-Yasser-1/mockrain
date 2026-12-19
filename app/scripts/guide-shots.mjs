@@ -12,7 +12,7 @@
 export const RECIPE_SHOTS = [
   {
     id: 'recipe-error-states',
-    open: { rail: 'Mocks' },
+    open: { rail: 'Routes' },
     shows: 'Mocks, with each endpoint and its Scenario selector',
   },
   {
@@ -38,7 +38,7 @@ export const RECIPE_SHOTS = [
   },
   {
     id: 'recipe-mock-and-proxy',
-    open: { rail: 'Mocks' },
+    open: { rail: 'Routes' },
     shows: 'Mocks, where you add the endpoints to mock',
   },
   {
@@ -80,8 +80,8 @@ export async function shootRecipes({ page, out, step, goHome, rail, card, headin
         await rail(page, shot.open.rail).click({ timeout: 15_000 });
         await heading(page, shot.open.rail);
       } else {
-        await rail(page, 'Mocks').click({ timeout: 15_000 });
-        await heading(page, 'Mocks');
+        await rail(page, 'Routes').click({ timeout: 15_000 });
+        await heading(page, 'Routes');
         await page
           .getByRole('button', { name: 'Connect', exact: true })
           .first()

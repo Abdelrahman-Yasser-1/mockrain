@@ -143,23 +143,31 @@ function SignalWindow() {
   const open = (path: string, place?: Place) => {
     dispatch({ type: 'open', backend: path, place });
   };
-  /** Mocks, Content and Requests belong to a backend: the open one, else the last one used, else the first in the list. */
+  /** Every place but Workspace, Agents and Share belongs to a backend: the open one, else the last one used, else the first. */
   const select = (id: RailId) => {
     setContentTable(null);
     if (id === 'home') {
       dispatch({ type: 'home' });
       return;
     }
-    if (id === 'mocks' || id === 'content' || id === 'requests') {
-      const place: Place = id === 'requests' ? 'runner' : id;
-      const target =
-        backend?.path ??
-        state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
-        list[0]?.path;
-      dispatch(target ? { type: 'open', backend: target, place } : { type: 'home' });
+    if (id === 'agents' || id === 'share') {
+      dispatch({ type: 'area', area: id });
       return;
     }
-    dispatch({ type: 'area', area: id });
+    const place: Place = id === 'requests' ? 'runner' : id === 'simulate' ? 'settings' : id;
+    const target =
+      backend?.path ??
+      state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
+      list[0]?.path;
+    if (!target) {
+      dispatch({ type: 'home' });
+      return;
+    }
+    dispatch({ type: 'open', backend: target, place });
+    // Simulate is the Settings section of the same name until it becomes its own place (T17.S5).
+    if (id === 'simulate') setSettingsRequest({ backend: target, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
+    else if (id === 'settings' && settingsRequest?.section === 'simulate')
+      setSettingsRequest({ backend: target, section: 'server', seq: settingsRequest.seq + 1 });
   };
   const opened = (value: BackendStatus) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
@@ -333,12 +341,11 @@ function SignalWindow() {
       ? 'home'
       : route.kind === 'area'
         ? route.area
-        : place === 'mocks' || place === 'content'
-          ? place
-          : place === 'runner'
-            ? 'requests'
-            : // Traffic and Settings open from a backend's card on Home, so Home stays lit (T17.M15).
-              'home';
+        : place === 'runner'
+          ? 'requests'
+          : place === 'settings' && settingsRequest?.section === 'simulate'
+            ? 'simulate'
+            : place;
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;
@@ -386,8 +393,18 @@ function SignalWindow() {
           onSearch={() => {
             setPalette('search');
           }}
+          tone={theme.tone}
+          onTheme={() => {
+            theme.setTheme(theme.tone === 'dark' ? 'light' : 'dark');
+          }}
         />
-        <Rail current={railCurrent} onSelect={select} />
+        <Rail
+          current={railCurrent}
+          onSelect={select}
+          backend={backend}
+          backends={list}
+          onGuide={toggleGuide}
+        />
         <Sidebar
           hidden={!sidebarVisible}
           state={{ ...state, route: route.kind === 'place' ? { ...route, place } : route }}
