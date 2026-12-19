@@ -7,7 +7,7 @@ import { type DesignTokens, darkTokens, lightTokens } from './tokens';
 
 const css = readFileSync('src/design/tokens.css', 'utf8');
 const design = JSON.parse(
-  readFileSync('../docs/specs/backend-app-v2/designs/5-night-yard-tokens.json', 'utf8'),
+  readFileSync('../docs/specs/backend-app-v2/designs/7-studio-2-tokens.json', 'utf8'),
 ) as { color: { dark: Record<string, string>; light: Record<string, string> } };
 
 function declarations(block: string): Record<string, string> {
@@ -38,7 +38,7 @@ const harborOnly = [
   'type-body-size', 'weight-600',
 ];
 
-describe('T17.C12 Night Yard tokens', () => {
+describe('T17.C12 and T17.S1 design tokens', () => {
   it('AC-1: keeps CSS and JS values identical, dark by default and light on data-tone', () => {
     expect(blocks.map((block) => block.selector)).toEqual([':root', ":root[data-tone='light']"]);
     expect(blocks.map((block) => block.tokens)).toEqual([darkTokens, lightTokens]);
@@ -50,20 +50,24 @@ describe('T17.C12 Night Yard tokens', () => {
     expect(Object.keys(lightTokens).sort()).toEqual(Object.keys(darkTokens).sort());
   });
 
-  it('AC-2: takes every dark colour from the design file unchanged, except faint, raised for AA text (UX-21)', () => {
-    for (const [name, value] of Object.entries(design.color.dark)) {
-      if (name === 'faint') continue;
-      expect(darkTokens[name as keyof DesignTokens], name).toBe(normalise(value));
+  it('S1-AC-1: takes every colour in both themes from the Studio 2 design file', () => {
+    for (const [theme, tokens] of [
+      ['dark', darkTokens],
+      ['light', lightTokens],
+    ] as const) {
+      expect(Object.keys(design.color[theme]).length, theme).toBeGreaterThan(20);
+      for (const [name, value] of Object.entries(design.color[theme])) {
+        expect(tokens[name as keyof DesignTokens], `${theme} ${name}`).toBe(normalise(value));
+      }
     }
   });
 
-  it('AC-2: takes the light mapping from the design file, with amber darkened to pass AA on the page', () => {
-    for (const [name, value] of Object.entries(design.color.light)) {
-      if (name === 'live' || name === 'faint') continue;
-      expect(lightTokens[name as keyof DesignTokens], name).toBe(normalise(value));
-    }
-    expect(design.color.light.live).toBe('#A86200');
-    expect(lightTokens.live).toBe('#a05d00');
+  it('S1-AC-2: uses the Studio 2 indigo as the accent and keeps amber for warnings', () => {
+    expect(lightTokens.live).toBe('#4944d4');
+    expect(darkTokens.live).toBe('#b2b4ff');
+    expect(lightTokens.warn).toBe('#8f5d09');
+    expect(darkTokens.warn).toBe('#ffce76');
+    expect(css).not.toMatch(/255, 180, 60/);
   });
 
   it('AC-3: deletes the Harbor-only tokens', () => {
@@ -87,7 +91,7 @@ describe('T17.C12 Night Yard tokens', () => {
       ),
       ['live', 'ink', tokens.ink, 4.5],
       ['on-live', 'live', tokens.live, 4.5],
-      ...(['live', 'machine', 'healthy', 'failed', 'mock'] as const).flatMap((status) => [
+      ...(['live', 'machine', 'healthy', 'failed', 'mock', 'warn'] as const).flatMap((status) => [
         [status, 'panel', tokens.panel, 4.5] as const,
         [status, `${status}-dim on panel`, tint(`${status}-dim`), 4.5] as const,
       ]),
