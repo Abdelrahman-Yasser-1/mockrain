@@ -33,7 +33,7 @@
   color: var(--md-mock);
 }
 .mocks-method.patch {
-  color: var(--md-live);
+  color: var(--md-warn);
 }
 .mocks-method.delete {
   color: var(--md-failed);
@@ -124,8 +124,8 @@
   background: var(--md-healthy-dim);
 }
 .mocks-pin.warn {
-  color: var(--md-live);
-  background: var(--md-live-dim);
+  color: var(--md-warn);
+  background: var(--md-warn-dim);
 }
 .mocks-pin.bad {
   color: var(--md-failed);
@@ -147,8 +147,8 @@
   background: var(--md-healthy-dim);
 }
 .mocks-status.warn {
-  color: var(--md-live);
-  background: var(--md-live-dim);
+  color: var(--md-warn);
+  background: var(--md-warn-dim);
 }
 .mocks-status.bad {
   color: var(--md-failed);

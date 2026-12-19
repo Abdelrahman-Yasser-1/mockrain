@@ -210,7 +210,7 @@ label.settings-inline,
   font-size: var(--md-fs-sm);
 }
 .settings-note.warn {
-  color: var(--md-live);
+  color: var(--md-warn);
 }
 .settings-note.pass {
   color: var(--md-healthy);
@@ -237,8 +237,8 @@ label.settings-inline,
   color: var(--md-dim);
 }
 .settings-callout[data-tone='warn'] {
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
+  border-color: var(--md-warn);
+  background: var(--md-warn-dim);
 }
 .settings-callout[data-tone='ok'] {
   border-color: var(--md-healthy);
@@ -456,7 +456,7 @@ label.settings-field {
   color: var(--md-faint);
 }
 .settings-once {
-  border-color: var(--md-live);
+  border-color: var(--md-warn);
 }
 
 /* Hide all tips, at the foot of every section (T17.M16). */

@@ -7,6 +7,6 @@
 .md-empty-state button:focus-visible { outline: none; box-shadow: var(--md-focus); }
 .md-status-chip { display: inline-flex; align-items: center; gap: var(--md-s3); padding: var(--md-s1) var(--md-s3); border: 1px solid currentColor; border-radius: var(--md-r1); font: var(--md-fs-xs)/var(--md-lh-ui) var(--md-mono); color: var(--md-dim); }
 .md-status-chip[data-tone='ok'] { color: var(--md-healthy); }
-.md-status-chip[data-tone='warn'] { color: var(--md-live); }
+.md-status-chip[data-tone='warn'] { color: var(--md-warn); }
 .md-status-chip[data-tone='bad'] { color: var(--md-failed); }
 .md-status-chip[data-tone='info'] { color: var(--md-chalk); }
