@@ -5,6 +5,8 @@ import { createServer as createHttpsServer } from 'node:https';
 import { join, isAbsolute, resolve } from 'node:path';
 import { pipeline, Readable, type Duplex } from 'node:stream';
 
+import { BRAND } from './brand.ts';
+
 import { CERT_FILE, KEY_FILE } from './shared/certs.ts';
 
 import type { Backend } from './schema.ts';
@@ -171,7 +173,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       const cors = corsFor(engine.definition.cors, req.method ?? 'GET', req.headers, options.corsOrigins?.() ?? []);
       for (const [name, value] of Object.entries(cors.headers)) res.setHeader(name, value);
       if (cors.preflight) {
-        sendReply(res, cors.blocked === true ? problemReply(403, { title: 'CORS blocked', detail: 'The backend cors setting does not allow this origin. Update cors.origins in backend.json or the CORS setting in Mockyard.' }) : { status: 204, headers: {} });
+        sendReply(res, cors.blocked === true ? problemReply(403, { title: 'CORS blocked', detail: `The backend cors setting does not allow this origin. Update cors.origins in backend.json or the CORS setting in ${BRAND.product.name}.` }) : { status: 204, headers: {} });
         return;
       }
       if (engine.definition.publicAccess === 'key' && path !== '/__health') {

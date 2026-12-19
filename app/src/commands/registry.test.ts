@@ -244,7 +244,7 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     const titles = (model: MenuModel) => model.map((e) => e.title);
     const group = (model: MenuModel, id: string) => model.find((e) => e.id === id);
     const mac = menu('macos');
-    expect(titles(mac)).toEqual(['Mockyard', 'File', 'Edit', 'View', 'Backend', 'Window', 'Help']);
+    expect(titles(mac)).toEqual(['Mockrain', 'File', 'Edit', 'View', 'Backend', 'Window', 'Help']);
     expect(roles(mac)).toEqual([
       'about',
       'hide',

@@ -28,7 +28,7 @@ RUN yarn workspace @rn-tempo/local-backend build:dashboard \
  && for f in swagger-ui.css swagger-ui-bundle.js favicon-16x16.png favicon-32x32.png; do cp /src/node_modules/swagger-ui-dist/$f /out/dist/swagger-ui/$f; done
 
 FROM node:24.22.3-alpine3.24
-LABEL org.opencontainers.image.title="Tempo Local Backend (team server)" \
+LABEL org.opencontainers.image.title="Mockrain (team server)" \
       org.opencontainers.image.source="https://github.com/Abdelrahman-Yasser-1/mockrain" \
       org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production \
@@ -40,13 +40,13 @@ WORKDIR /app
 # Take the fixed packages from Alpine until a base image includes them, then drop this line.
 RUN apk upgrade --no-cache busybox ssl_client libcrypto3 libssl3
 COPY --from=build /out/ /app/
-# `docker exec <container> mockyard server owner create --email you@example.com --password-stdin`
+# `docker exec <container> mockrain server owner create --email you@example.com --password-stdin`
 # The server needs only the node binary. npm, npx, corepack and yarn ship with the base image but are never used at
 # runtime, and their bundled dependencies are what vulnerability scans flag, so they are removed.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
- && printf '#!/bin/sh\nexec node /app/dist/cli.mjs "$@"\n' > /usr/local/bin/mockyard \
- && chmod 0755 /usr/local/bin/mockyard \
+ && printf '#!/bin/sh\nexec node /app/dist/cli.mjs "$@"\n' > /usr/local/bin/mockrain \
+ && chmod 0755 /usr/local/bin/mockrain \
  && mkdir -p /data \
  && chown node:node /data
 USER node
@@ -56,5 +56,5 @@ VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/__health || exit 1
-ENTRYPOINT ["mockyard"]
+ENTRYPOINT ["mockrain"]
 CMD ["server"]

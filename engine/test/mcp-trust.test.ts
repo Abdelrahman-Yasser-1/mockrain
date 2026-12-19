@@ -26,7 +26,7 @@ it('AC-M1: full-profile MCP refuses handler writes in an untrusted folder', asyn
     await client.connect(b);
     const result = await client.callTool({ name: 'set_handler', arguments: { name: 'test.js', code: 'export default () => ({ ok: true });' } });
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain('trust the folder in Mockyard');
+    expect(JSON.stringify(result.content)).toContain('trust the folder in Mockrain');
     expect(existsSync(join(backend.dir, 'handlers', 'test.js'))).toBe(false);
   } finally { await client.close(); await server.close(); backend.engine.close(); }
 });

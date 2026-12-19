@@ -181,7 +181,7 @@ describe('request checks: test kit', () => {
   });
 });
 
-describe('request checks: mockyard expect', () => {
+describe('request checks: mockrain expect', () => {
   it('checks the request files of a served backend and exits 1 when a check fails', async () => {
     const { dir, url, backend } = await serve(todos());
     await fetch(`${url}/todos`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Buy milk' }) });

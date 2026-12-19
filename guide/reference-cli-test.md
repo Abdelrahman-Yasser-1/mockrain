@@ -4,11 +4,11 @@ summary: Run saved requests, check logged requests and compare with an OpenAPI f
 screen: [home]
 keywords: [cli, ci, test, run, junit, expect, expectations, check, openapi, exit code, test mode]
 level: testing
-questions: [What exit codes does mockyard run return?]
+questions: [What exit codes does mockrain run return?]
 ---
 # Command line for tests
 
-These `mockyard` commands exit with 1 when something fails, so a CI job fails with them. Start the backend first with `serve <dir> --test-mode` for fast, repeatable answers.
+These `mockrain` commands exit with 1 when something fails, so a CI job fails with them. Start the backend first with `serve <dir> --test-mode` for fast, repeatable answers.
 
 **Run a collection.** `run <dir> <collection>` sends a collection's saved requests in order. Name a folder as `"Shop/Orders"`. A request fails when it gets no answer or a status of 400 or more.
 

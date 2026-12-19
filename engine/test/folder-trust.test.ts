@@ -14,7 +14,7 @@ it('AC-M1: refuses handlers until trusted and remembers trust across instances',
   try {
     const blocked = await first.engine.handle(context('/code'));
     expect(blocked.status).toBe(503);
-    expect(blocked.body).toMatchObject({ title: 'Folder not trusted', type: expect.stringMatching(/\/untrusted-folder$/), detail: expect.stringContaining('trust the folder in Mockyard') });
+    expect(blocked.body).toMatchObject({ title: 'Folder not trusted', type: expect.stringMatching(/\/untrusted-folder$/), detail: expect.stringContaining('trust the folder in Mockrain') });
     expect((await first.engine.handle(context('/plain'))).status).toBe(200);
     expect((await first.call('/trust')).body).toEqual({ path: realpathSync(first.dir), trusted: false, required: true, handlers: 1 });
     expect((await first.call('/trust', 'PUT', { trusted: 'yes' })).status).toBe(400);

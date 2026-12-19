@@ -190,7 +190,7 @@ describe('stdio', () => {
     const session = await runMcpStdio({ home, stdin: pipes.stdin, stdout: pipes.stdout });
     expect(session).toMatchObject({ mode: 'attach', name: 'shop' });
     const init = await pipes.ask(INITIALIZE);
-    expect(init.result).toMatchObject({ serverInfo: { name: 'mockyard' } });
+    expect(init.result).toMatchObject({ serverInfo: { name: 'mockrain' } });
     const call = await pipes.ask({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'status', arguments: {} } });
     expect(textOf(call.result).summary).toMatch(/^shop runs at/);
     await session.close();
