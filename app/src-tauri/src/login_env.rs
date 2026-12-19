@@ -56,7 +56,8 @@ mod tests {
 
     #[test]
     fn reads_a_marked_value_and_ignores_noise() {
-        let out = "Last login: today\nnvm is loading\n__MOCKRAIN_PATH__/usr/bin:/opt/homebrew/bin\n";
+        let out =
+            "Last login: today\nnvm is loading\n__MOCKRAIN_PATH__/usr/bin:/opt/homebrew/bin\n";
         assert_eq!(
             mark_value(out, PATH_MARK).as_deref(),
             Some("/usr/bin:/opt/homebrew/bin")

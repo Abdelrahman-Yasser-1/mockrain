@@ -64,14 +64,18 @@ mod tests {
 
     #[test]
     fn accepts_node_24_and_newer() {
-        let found = evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| Some("v24.3.0".into()));
+        let found = evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| {
+            Some("v24.3.0".into())
+        });
         assert_eq!(found.as_deref(), Ok("/n/node"));
     }
 
     #[test]
     fn rejects_an_old_node_with_a_message() {
-        let error =
-            evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| Some("v22.11.1".into())).unwrap_err();
+        let error = evaluate(Some("__MOCKRAIN_NODE__/n/node\n"), |_| {
+            Some("v22.11.1".into())
+        })
+        .unwrap_err();
         assert!(error.contains("too old") && error.contains("24"));
     }
 
