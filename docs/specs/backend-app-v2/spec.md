@@ -669,18 +669,23 @@ home; this phase changes how screens look and are laid out, not what the engine 
   new baselines to the `screenshots` branch when the account's artifact storage is full.
   - Done as: the design file is in `designs/`, and `design-check.yml` copies the PNG baselines to `design-run-<id>/` on
     the `screenshots` branch when `update-baseline` is on.
-- [ ] **T17.S1** Studio 2 tokens: the light and dark palettes (`--bg`, `--side`, `--ink`, `--mut`, `--line`, `--tint`,
-  `--soft`, `--brand`, `--green`, `--red`, `--gold`, `--blue`), indigo as the accent, gold for warnings, the type
-  scale (13 to 14 px body, 29 px page titles), 8 px control radius, 12 to 13 px panel radius, the dark code editor.
-  Every text colour keeps AA contrast on its background in both tones.
+- [x] **T17.S1** Studio 2 colours: the light and dark palettes (`--bg`, `--side`, `--ink`, `--mut`, `--line`, `--tint`,
+  `--soft`, `--brand`, `--green`, `--red`, `--gold`, `--blue`), indigo as the accent, gold for warnings. Every text
+  colour keeps AA contrast on its background in both tones. The type scale and radii move to S2, the dark code editor
+  to S3, because they change layout.
+  - Done as: the `--md-*` token names stay, with the Studio 2 values from `designs/7-studio-2-tokens.json`; `live` is
+    the indigo accent and a new `warn` token carries the amber for warnings, unsaved dots, starting states, the
+    simulation bar, one-time values and PATCH. `tokens.test.ts` checks every colour against the file and AA contrast,
+    and the design baselines were taken again.
 - [ ] **T17.S2** Shell: the light sidebar with the Mockrain mark and wordmark, the backend card (name, running dot,
   port, switch), Workspace, a Develop group (Routes, Requests, Traffic, Data and content, Simulate), then Agents,
   Share and Settings, and Quick guide in the footer. The top bar holds the sidebar toggle, the backend crumb, the page
   title, Quick open (⌘K), the theme switch and Connect. The sidebar resizes from 207 to 320 px, hides with ⌘B, and is a
-  drawer below 1020 px.
+  drawer below 1020 px. The type scale (13 to 14 px body, 29 px page titles), 8 px control radius and 12 to 13 px
+  panel radius come with the shell.
 - [ ] **T17.S3** Routes with saved responses: the routes table (Endpoint, Active response, Delay, Actions) with filter,
   method and status filters, and a count; a row opens below it with the route's saved responses on the left and the
-  JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what the
+  dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what the
   app gets; Save only, Set active and Discard; the active response can be switched from the table in one click, with
   Undo; new routes start with Success, Not found, Rate limited and Server error. Conditions, rotation, Then and
   checks stay reachable from the open row.
