@@ -1,7 +1,7 @@
 {
   "threshold": 0.1,
   "tolerance": 8,
-  "failed": 10,
+  "failed": 0,
   "shots": [
     {
       "name": "agents-1180-dark.png",
@@ -679,49 +679,49 @@
       "name": "mocks-capture-1180-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 210,
+      "differing": 0,
       "total": 896800,
-      "percent": 0.0234
+      "percent": 0
     },
     {
       "name": "mocks-capture-1180-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 200,
+      "differing": 0,
       "total": 896800,
-      "percent": 0.0223
+      "percent": 0
     },
     {
       "name": "mocks-capture-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 210,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.0205
+      "percent": 0
     },
     {
       "name": "mocks-capture-1280-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 200,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.0195
+      "percent": 0
     },
     {
       "name": "mocks-capture-800-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 210,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0438
+      "percent": 0
     },
     {
       "name": "mocks-capture-800-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 200,
+      "differing": 0,
       "total": 480000,
-      "percent": 0.0417
+      "percent": 0
     },
     {
       "name": "mocks-checks-1180-dark.png",
@@ -1301,35 +1301,35 @@
     },
     {
       "name": "settings-push-1180-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 5225,
+      "differing": 0,
       "total": 896800,
-      "percent": 0.5826
+      "percent": 0
     },
     {
       "name": "settings-push-1180-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 3790,
+      "differing": 0,
       "total": 896800,
-      "percent": 0.4226
+      "percent": 0
     },
     {
       "name": "settings-push-1280-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 5225,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.5103
+      "percent": 0
     },
     {
       "name": "settings-push-1280-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 3790,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.3701
+      "percent": 0
     },
     {
       "name": "settings-push-800-dark.png",
@@ -1541,51 +1541,51 @@
     },
     {
       "name": "settings-tests-1180-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 15089,
+      "differing": 0,
       "total": 896800,
-      "percent": 1.6825
+      "percent": 0
     },
     {
       "name": "settings-tests-1180-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 14791,
+      "differing": 0,
       "total": 896800,
-      "percent": 1.6493
+      "percent": 0
     },
     {
       "name": "settings-tests-1280-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 14984,
+      "differing": 0,
       "total": 1024000,
-      "percent": 1.4633
+      "percent": 0
     },
     {
       "name": "settings-tests-1280-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 14687,
+      "differing": 0,
       "total": 1024000,
-      "percent": 1.4343
+      "percent": 0
     },
     {
       "name": "settings-tests-800-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 7434,
+      "differing": 0,
       "total": 480000,
-      "percent": 1.5487
+      "percent": 0
     },
     {
       "name": "settings-tests-800-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 7289,
+      "differing": 0,
       "total": 480000,
-      "percent": 1.5185
+      "percent": 0
     },
     {
       "name": "share-1180-dark.png",
