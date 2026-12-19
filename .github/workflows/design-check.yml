@@ -77,6 +77,8 @@ jobs:
           if-no-files-found: error
       - name: Keep the new baselines
         if: inputs.update-baseline
+        # The screenshots branch keeps them too, so a full storage quota must not stop the run.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: design-baseline
