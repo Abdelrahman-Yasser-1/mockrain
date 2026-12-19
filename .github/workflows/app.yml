@@ -84,6 +84,8 @@ jobs:
       - name: Build the app and the .dmg (unsigned)
         run: yarn workspace @rn-tempo/local-backend-app tauri build --bundles app,dmg
       - uses: actions/upload-artifact@v7
+        # Artifacts are a convenience; a full storage quota must not fail the check.
+        continue-on-error: true
         with:
           name: tempo-local-backend-dmg
           path: app/src-tauri/target/release/bundle/dmg/*.dmg
