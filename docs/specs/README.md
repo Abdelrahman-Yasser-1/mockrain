@@ -1,7 +1,7 @@
 # Specs
 
-`backend-app-v2/` is the app's working spec, moved from rn-tempo (`specs/ws17-backend-app-v2`) when the app got its own
-repository. The large design files (the Night Yard HTML and PDF, the audit screenshots) stay in rn-tempo; links to them
-in `spec.md` point at paths that are not in this repository.
+`backend-app-v2/` is the app's working spec. It was written before the app had its own repository, so some older
+entries name paths and design files (the Night Yard HTML and PDF, the audit screenshots) that are not in this
+repository.
 
-`../adr/` holds the decisions made for this app while it lived in rn-tempo (018 to 022).
+`../adr/` holds the decisions made for this app before it had its own repository (018 to 022).

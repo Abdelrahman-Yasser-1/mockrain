@@ -11,8 +11,8 @@ nothing leaves your machine.
 - **Connect a device:** addresses for simulators, emulators and phones, QR pairing and certificate trust.
 - **Import and export:** OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR and cURL.
 
-Mockrain was called Mockyard while it was built inside [rn-tempo](https://github.com/Abdelrahman-Yasser-1/rn-tempo).
-The rename is in progress, so some package names and settings still say `tempo` or `mockyard`.
+Mockrain was called Mockyard before its first release. A few saved settings still use `mockyard` keys, and the
+`mockyard` command still works.
 
 ## Repository
 
@@ -36,7 +36,7 @@ yarn check        # branding, boundary and admin API checks
 yarn lint
 yarn typecheck
 yarn test
-yarn workspace @rn-tempo/local-backend-app tauri dev   # the desktop app
+yarn workspace mockrain-app tauri dev   # the desktop app
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for commits and pull requests.
