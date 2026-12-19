@@ -102,7 +102,7 @@
   color: var(--md-failed);
 }
 .signal-state.starting {
-  color: var(--md-live);
+  color: var(--md-warn);
 }
 .signal-window .signal-quiet {
   border: 0;
@@ -361,7 +361,7 @@
   color: var(--md-failed);
 }
 .signal-notice.starting {
-  color: var(--md-live);
+  color: var(--md-warn);
 }
 .signal-notice button {
   flex: none;
@@ -896,9 +896,9 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: var(--md-s3);
   min-height: 28px;
   padding: var(--md-s1) var(--md-s5);
-  background: var(--md-live-dim);
-  border-bottom: 1px solid var(--md-live);
-  color: var(--md-live);
+  background: var(--md-warn-dim);
+  border-bottom: 1px solid var(--md-warn);
+  color: var(--md-warn);
   font-size: var(--md-fs-sm);
 }
 .yard-simbar p {
@@ -926,7 +926,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--md-live);
+  color: var(--md-warn);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -979,12 +979,12 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   gap: 4px;
 }
 .share-warning {
-  border: 1px solid var(--md-live);
+  border: 1px solid var(--md-warn);
   border-radius: 6px;
   padding: 8px 10px;
 }
 .share-missing {
-  border: 1px solid var(--md-live);
+  border: 1px solid var(--md-warn);
   border-radius: 6px;
   padding: 8px 10px;
 }

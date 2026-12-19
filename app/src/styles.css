@@ -228,7 +228,7 @@ main {
   margin: 0;
 }
 .warning {
-  color: var(--md-live);
+  color: var(--md-warn);
   margin: 0;
 }
 .ok {
@@ -355,14 +355,14 @@ main {
   color: var(--md-healthy);
 }
 .method.post {
-  color: var(--md-live);
+  color: var(--md-machine);
 }
 .method.delete {
   color: var(--md-failed);
 }
 .method.put,
 .method.patch {
-  color: var(--md-live);
+  color: var(--md-warn);
 }
 .scenario {
   margin-right: 6px;
@@ -448,7 +448,7 @@ button.link {
   gap: 6px;
 }
 .confirm {
-  border: 1px solid var(--md-live);
+  border: 1px solid var(--md-warn);
   border-radius: 6px;
   padding: 8px 10px;
 }
@@ -497,7 +497,7 @@ button.bad {
   opacity: 1;
 }
 .dot.starting {
-  background: var(--md-live);
+  background: var(--md-warn);
   opacity: 1;
 }
 .dot.error {
@@ -720,8 +720,8 @@ fieldset.plain-fieldset legend {
   border-color: var(--md-healthy);
 }
 .badge.flagged {
-  color: var(--md-live);
-  border-color: var(--md-live);
+  color: var(--md-warn);
+  border-color: var(--md-warn);
 }
 .badge.scheduled {
   color: var(--md-live);
