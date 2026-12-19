@@ -16,8 +16,8 @@ services:
     # Build it here (from the repository root) or pull the published image: TEMPO_IMAGE=ghcr.io/<owner>/tempo-local-backend:<tag>
     image: ${TEMPO_IMAGE:-tempo-local-backend:local}
     build:
-      context: ../..
-      dockerfile: apps/local-backend/docker/Dockerfile
+      context: ..
+      dockerfile: docker/Dockerfile
     restart: unless-stopped
     read_only: true
     tmpfs:

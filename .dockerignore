@@ -1,0 +1,19 @@
+# The build context is the repository root (see docker/Dockerfile). Only the engine, the dashboard app and the root
+# Yarn files are needed.
+.git
+.github
+.ai
+.claude
+**/node_modules
+**/dist
+**/dist-web
+**/dist-sea
+**/coverage
+**/target
+engine/dashboard
+app/src-tauri
+docs
+**/.env
+**/.env.*
+**/*.log
+**/.DS_Store

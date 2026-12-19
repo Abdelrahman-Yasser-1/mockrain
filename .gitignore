@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# build output
+dist/
+dist-web/
+dist-sea/
+engine/dashboard/
+coverage/
+*.tsbuildinfo
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
+
+# env & secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# AI session logs: local only, never committed
+.ai/sessions/
+.ai/.current.json
+
+# logs
+*.log
+
+# desktop app (Tauri): Rust build output, generated schemas, the copied standalone dev API
+app/src-tauri/target/
+app/src-tauri/gen/
+app/src-tauri/resources/
+engine/.kit-stage/

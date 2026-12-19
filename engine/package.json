@@ -12,8 +12,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Abdelrahman-Yasser-1/rn-tempo.git",
-    "directory": "apps/local-backend/engine"
+    "url": "git+https://github.com/Abdelrahman-Yasser-1/mockrain.git",
+    "directory": "engine"
   },
   "type": "module",
   "bin": {

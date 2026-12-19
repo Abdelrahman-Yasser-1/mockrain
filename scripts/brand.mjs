@@ -139,8 +139,8 @@ function outputs(root, brand) {
   result.set('docker/smoke.sh', replaceOne(read(join(root, 'docker/smoke.sh')),
     /^(#\s+"docker exec -i )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
     (_match, start, end) => `${start}${d.service} ${pkg.cliBin}${end}`, 'smoke owner command example'));
-  // The image workflow runs the CLI inside the container. It lives outside this folder, so a fixture root may not have it.
-  const imageWorkflow = '../../.github/workflows/team-server-image.yml';
+  // The image workflow runs the CLI inside the container. A fixture root may not have it.
+  const imageWorkflow = '.github/workflows/team-server-image.yml';
   if (existsSync(join(root, imageWorkflow))) {
     result.set(imageWorkflow, replaceOne(read(join(root, imageWorkflow)),
       /^(\s*OWNER_CMD="docker exec -i )[a-z0-9-]+ [a-z0-9-]+( server owner create[^\n]*)$/gm,
