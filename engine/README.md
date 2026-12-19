@@ -534,7 +534,7 @@ The tools call the team server's own admin route with the same key, so its rules
 each change under the key. A client may narrow its profile with `x-tempo-mcp-profile`, never widen it.
 
 ```bash
-claude mcp add mockyard -- npx @rn-tempo/local-backend mcp
+claude mcp add mockrain -- npx @rn-tempo/local-backend mcp
 ```
 
 Tools so far, each annotated read-only or destructive (phase G2 adds the rest of the tool set):
@@ -543,7 +543,7 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 |---|---|---|
 | `status`, `list_endpoints`, `get_endpoint` | read | name, base URL, counts and reload errors; the endpoints; one endpoint's full JSON |
 | `list_projects` | read | the backends that serve MCP on this computer (name, folder, MCP address), the current one marked |
-| `switch_project` | read | move to another running backend, by name or folder. Over `mockyard mcp` the session follows it; a direct HTTP connection gets the other backend's address to connect to with the same token |
+| `switch_project` | read | move to another running backend, by name or folder. Over `mockrain mcp` the session follows it; a direct HTTP connection gets the other backend's address to connect to with the same token |
 | `get_logs` | read | the request log as untrusted data |
 | `set_active_scenario`, `reset_scenarios` | write | switch one endpoint's scenario, or all back to their defaults |
 | `create_record` | write | add a record to a collection |
@@ -738,7 +738,7 @@ environments/
   without a value keeps the one it has. On a Mac with `TEMPO_SECRETS=keychain` (the desktop app sets it) the values are
   kept in the login keychain instead, one item per environment under the service `mockyard.request-runner`, and
   `GET /runner/environments` answers `secretsIn: "keychain"`. Values kept in the file before move there on the next
-  save. Set the same variable when you run `mockyard run` on that Mac, so the CLI reads them too.
+  save. Set the same variable when you run `mockrain run` on that Mac, so the CLI reads them too.
 - **The token after login:** on a local engine, a send that reaches this backend's own `login` or `refresh` endpoint
   (its address is `Local`'s `baseUrl`, written as 127.0.0.1, localhost or [::1] alike) and gets a 2xx with an
   `accessToken` (or `token`) in its JSON keeps it as `Local`'s secret `{{token}}`, with `{{refreshToken}}` when the

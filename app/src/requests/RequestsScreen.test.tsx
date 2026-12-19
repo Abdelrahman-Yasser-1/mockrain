@@ -442,7 +442,7 @@ describe('Requests', () => {
     ).toBe(2);
 
     await userEvent.click(within(report).getByRole('button', { name: 'Copy CLI command' }));
-    expect(writeText).toHaveBeenCalledWith('mockyard run /work/shop Shop --junit report.xml');
+    expect(writeText).toHaveBeenCalledWith('mockrain run /work/shop Shop --junit report.xml');
 
     await userEvent.click(within(report).getByRole('button', { name: /List products/ }));
     expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(

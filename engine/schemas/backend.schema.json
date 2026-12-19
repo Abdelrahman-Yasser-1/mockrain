@@ -6550,5 +6550,5 @@
   ],
   "additionalProperties": false,
   "title": "backend.json",
-  "description": "A Mockyard definition."
+  "description": "A Mockrain definition."
 }

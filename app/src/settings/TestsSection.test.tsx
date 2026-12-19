@@ -83,7 +83,7 @@ describe('Settings, Automated tests (T17.D4, S6)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save as file…' }));
     expect(api.saveExport).toHaveBeenCalledWith('expectations', 'json', '[\n  {\n    "path": "/v1/login"\n  }\n]\n');
     expect(await screen.findByText('Saved to /tmp/expectations.json.')).toBeInTheDocument();
-    expect(screen.getByText('mockyard-engine expect /work/shop --file expectations.json')).toBeInTheDocument();
+    expect(screen.getByText('mockrain-engine expect /work/shop --file expectations.json')).toBeInTheDocument();
     for (const name of ['x-tempo-test-mode: 1', 'x-tempo-test-delays: 1', 'x-tempo-test-faults: 1', 'x-tempo-scenario: name']) expect(screen.getByText(name)).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'CI session keys' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Open Simulate' }));

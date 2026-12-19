@@ -9,7 +9,7 @@
 # The dashboard and the admin API.
 {$TEMPO_DOMAIN} {
 	import secure_headers
-	reverse_proxy tempo:8080
+	reverse_proxy mockrain:8080
 }
 
 # The public APIs of the backends (/b/<id>/...). A separate host, so what a backend answers never shares the dashboard's origin.
@@ -17,5 +17,5 @@
 # the Upgrade handshake and flushes event streams at once, so nothing more is needed here.
 {$TEMPO_API_DOMAIN} {
 	import secure_headers
-	reverse_proxy tempo:8080
+	reverse_proxy mockrain:8080
 }

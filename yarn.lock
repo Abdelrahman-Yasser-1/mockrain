@@ -1459,6 +1459,7 @@ __metadata:
     yaml: "npm:2.9.1"
     zod: "npm:4.6.7"
   bin:
+    mockrain: dist/cli.mjs
     mockyard: dist/cli.mjs
   languageName: unknown
   linkType: soft

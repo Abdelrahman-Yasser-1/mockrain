@@ -36,10 +36,10 @@ const report: RunnerRunReport = {
 describe('run report', () => {
   it('writes the run as a CLI command, quoting what a shell would read', () => {
     expect(runCommand('/work/shop', report)).toBe(
-      'mockyard run /work/shop Shop/Orders --env Staging --junit report.xml',
+      'mockrain run /work/shop Shop/Orders --env Staging --junit report.xml',
     );
     expect(runCommand("/work/my shop's", { ...report, environment: 'Local' })).toBe(
-      "mockyard run '/work/my shop'\\''s' Shop/Orders --junit report.xml",
+      "mockrain run '/work/my shop'\\''s' Shop/Orders --junit report.xml",
     );
     expect(shellWord('a b')).toBe("'a b'");
   });

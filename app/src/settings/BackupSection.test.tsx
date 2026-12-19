@@ -53,7 +53,7 @@ describe('Settings, Backup (T17.D4, S8)', () => {
     const rows = within(result).getAllByRole('row').map((row) => row.textContent);
     expect(rows).toEqual(['EndpointDifference', 'GET /v1/ordersMissing from this backend.', 'PUT /v1/cartExists here as PATCH.', 'GET /v1/productsproducts[].price is a string, the file says number']);
     expect(result).toHaveTextContent('1 endpoints exist only here. That is fine.');
-    vi.mocked(api.checkOpenapi).mockResolvedValue({ code: 2, stdout: '', stderr: 'mockyard-engine: That file is not OpenAPI 3.\n' });
+    vi.mocked(api.checkOpenapi).mockResolvedValue({ code: 2, stdout: '', stderr: 'mockrain-engine: That file is not OpenAPI 3.\n' });
     await userEvent.click(screen.getByRole('button', { name: 'Check against OpenAPI file…' }));
     expect(await screen.findByText('That file is not OpenAPI 3.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Check result')).toBeNull();

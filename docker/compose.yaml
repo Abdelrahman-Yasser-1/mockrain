@@ -3,18 +3,18 @@
 #   1. Point two DNS names at this machine: one for the dashboard, one for the public APIs.
 #   2. cp .env.example .env   and fill in the two names .
 #   3. docker compose up -d
-#   4. docker compose exec tempo mockyard server owner create --email you@example.com
+#   4. docker compose exec mockrain mockrain server owner create --email you@example.com
 #
 # For a LAN or a machine without public DNS use the internal CA instead:
 #   docker compose -f compose.yaml -f compose.lan.yaml up -d
 #
 # Only Caddy publishes ports (80 and 443). The server listens on plain HTTP inside the network.
-name: tempo-team
+name: mockrain-team
 
 services:
-  tempo:
+  mockrain:
     # Build it here (from the repository root) or pull the published image: TEMPO_IMAGE=ghcr.io/<owner>/tempo-local-backend:<tag>
-    image: ${TEMPO_IMAGE:-tempo-local-backend:local}
+    image: ${TEMPO_IMAGE:-mockrain:local}
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -40,7 +40,7 @@ services:
     image: caddy:2.11.9-alpine
     restart: unless-stopped
     depends_on:
-      tempo:
+      mockrain:
         condition: service_healthy
     ports:
       - '80:80'

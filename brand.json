@@ -1,39 +1,42 @@
 {
-  "_comment": "Display branding only. Edit this file and run yarn brand:apply. Mockyard is a working name; wire identifiers stay frozen until T17.K0.",
+  "_comment": "Display branding only. Edit this file and run yarn brand:apply. Wire identifiers in legacy stay frozen until T17.K0.",
   "product": {
-    "name": "Mockyard",
-    "shortName": "Mockyard",
-    "description": "Run and manage local backends and mocks for any app or framework.",
+    "name": "Mockrain",
+    "shortName": "Mockrain",
+    "description": "Fake backends with saved response scenarios for any app, running on your computer.",
     "tagline": "serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx @rn-tempo/local-backend.",
-    "docsTitle": "Mockyard docs",
-    "webTitle": "Mockyard (web)",
-    "teamServerTitle": "Mockyard (team server)",
+    "docsTitle": "Mockrain docs",
+    "webTitle": "Mockrain (web)",
+    "teamServerTitle": "Mockrain (team server)",
     "templateAppName": "Tempo template app",
     "templateAppShortName": "Tempo",
-    "htmlTitle": "Mockyard",
-    "appDescription": "Mockyard: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
-    "cargoDescription": "Mockyard: runs and manages local backends."
+    "htmlTitle": "Mockrain",
+    "appDescription": "Mockrain: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
+    "cargoDescription": "Mockrain: runs and manages local backends."
   },
   "tauri": {
-    "productName": "Mockyard",
-    "windowTitle": "Mockyard",
+    "productName": "Mockrain",
+    "windowTitle": "Mockrain",
     "windowLabel": "main",
-    "trayTooltip": "Mockyard",
-    "sidecar": "mockyard-engine",
-    "authors": "RN-TEMPO",
+    "trayTooltip": "Mockrain",
+    "sidecar": "mockrain-engine",
+    "authors": "Abdelrahman Yasser",
     "category": "DeveloperTool",
-    "shortDescription": "Run and manage local backends and mocks for any app or framework."
+    "shortDescription": "Fake backends with saved response scenarios for any app, running on your computer."
   },
   "packages": {
     "engine": "@rn-tempo/local-backend",
     "app": "@rn-tempo/local-backend-app",
-    "cargoPackage": "mockyard-app",
-    "cargoLib": "mockyard_app_lib",
-    "cliBin": "mockyard",
-    "cliBinAliases": [],
-    "cliUsageName": "mockyard-engine",
+    "cargoPackage": "mockrain-app",
+    "cargoLib": "mockrain_app_lib",
+    "cliBin": "mockrain",
+    "cliBinAliases": [
+      "mockyard"
+    ],
+    "cliUsageName": "mockrain-engine",
     "keywords": [
       "mock-api",
+      "mock-server",
       "local-backend",
       "react-native",
       "sqlite",
@@ -43,15 +46,15 @@
     "engineDirectory": "engine"
   },
   "docker": {
-    "image": "tempo-local-backend",
-    "project": "tempo-team",
-    "service": "tempo",
-    "ociTitle": "Tempo Local Backend (team server)",
+    "image": "mockrain",
+    "project": "mockrain-team",
+    "service": "mockrain",
+    "ociTitle": "Mockrain (team server)",
     "sourceUrl": "https://github.com/Abdelrahman-Yasser-1/mockrain"
   },
   "ci": {
-    "workflowName": "Local Backend app",
-    "dmgArtifactName": "tempo-local-backend-dmg",
+    "workflowName": "Mockrain app",
+    "dmgArtifactName": "mockrain-dmg",
     "commitScope": "local-backend"
   },
   "legacy": {
@@ -82,6 +85,10 @@
     "local_backend_app_lib",
     "local-backend-app",
     "tempo-local-backend",
-    "Tempo"
+    "Tempo",
+    "Mockyard",
+    "mockyard-engine",
+    "mockyard-app",
+    "mockyard_app_lib"
   ]
 }

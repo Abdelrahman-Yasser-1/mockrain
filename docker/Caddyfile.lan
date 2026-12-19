@@ -12,7 +12,7 @@
 {$TEMPO_DOMAIN} {
 	tls internal
 	import secure_headers
-	reverse_proxy tempo:8080
+	reverse_proxy mockrain:8080
 }
 
 # WebSocket upgrades and server-sent events (text/event-stream) pass through `reverse_proxy` as they are: Caddy forwards
@@ -20,5 +20,5 @@
 {$TEMPO_API_DOMAIN} {
 	tls internal
 	import secure_headers
-	reverse_proxy tempo:8080
+	reverse_proxy mockrain:8080
 }

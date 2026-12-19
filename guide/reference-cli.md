@@ -1,6 +1,6 @@
 ---
 title: Command line
-summary: Serve, create, import, export and back up backends from a terminal with the mockyard command.
+summary: Serve, create, import, export and back up backends from a terminal with the mockrain command.
 screen: [home]
 keywords: [cli, command line, terminal, npx, serve, web, create, import, export, snapshot, trust, mcp]
 level: advanced
@@ -8,7 +8,7 @@ questions: [How do I run a backend from the terminal?]
 ---
 # Command line
 
-The engine package installs the `mockyard` command. Run it with `npx @rn-tempo/local-backend` and the same arguments. Each command takes a backend folder, written `<dir>` here. `--help` prints the full usage.
+The engine package installs the `mockrain` command. Run it with `npx @rn-tempo/local-backend` and the same arguments. Each command takes a backend folder, written `<dir>` here. `--help` prints the full usage.
 
 With no command it runs `web`: the dashboard in a browser on `127.0.0.1` only, with a one-time login code. `--backends-dir` picks where backends live, `--admin-port` its port, and `--no-open` skips opening the browser.
 
