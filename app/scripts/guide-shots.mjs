@@ -1,6 +1,6 @@
 // Screenshots for the guide's task recipes (T17.J7), taken by `screenshots.mjs --guide <dir>`.
 //
-// Each recipe page in apps/local-backend/guide/recipe-*.md gets one light screenshot of the place where its work
+// Each recipe page in guide/recipe-*.md gets one light screenshot of the place where its work
 // happens, scrolled to the part the steps use. The files are named after the page id (`recipe-error-states.png`), and
 // `guide-shots.json` lists them with the page id and what the shot shows. The app does not show these pictures; the
 // docs site built from guide/ (J8) does. Because they are retaken from the web build, they stay current.
