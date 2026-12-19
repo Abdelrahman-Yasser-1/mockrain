@@ -7,12 +7,12 @@ and follows the user as they move; a page they pick stays until they leave that
 screen. Esc closes it and gives focus back to whatever opened it. Inside the
 Connect sheet, help stays a dialog (`HelpSheet`) so Escape returns to Connect.
 Both use `GuideContent`. It uses local Markdown and works
-without a docs site. `index.ts` eagerly imports `apps/local-backend/guide/*.md`
+without a docs site. `index.ts` eagerly imports `guide/*.md`
 as raw text in Vite. No network request or Markdown dependency is needed.
 
 ## Add a page
 
-Create a Markdown file in `apps/local-backend/guide/`. Its filename without `.md`
+Create a Markdown file in `guide/`. Its filename without `.md`
 is its page id. Keep ids unique and stable. Start with this front matter:
 
 ```md
