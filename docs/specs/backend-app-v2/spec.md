@@ -690,12 +690,17 @@ home; this phase changes how screens look and are laid out, not what the engine 
 - [ ] **T17.S2b** Shell polish: the sidebar resizes from 207 to 320 px and hides with a shortcut (⌘B on macOS; Ctrl+B
   already toggles the Backends list on Windows and Linux), the type scale (13 to 14 px body, 29 px page titles), 8 px
   control radius and 12 to 13 px panel radius.
-- [ ] **T17.S3** Routes with saved responses: the routes table (Endpoint, Active response, Delay, Actions) with filter,
+- [x] **T17.S3** Saved responses, one click: the response the app gets can be switched in one click, with Undo, and
+  every route starts with Not found, Rate limited and Server error beside its own saved responses.
+  - Done as: `mocks/ActiveResponse.tsx` puts **Active response** above the route's tabs: Normal (with its status), the
+    route's own scenarios and the engine's built-in `notFound`, `rateLimited` and `serverError` (any other built-in
+    shows while it is pinned), each with its status. Choosing one pins it through `/scenarios/:id` at once; the notice
+    has Undo; Normal unpins. The routes list names a pinned built-in by its label and status. Viewers see it read-only.
+- [ ] **T17.S3b** Routes table and open row: the routes table (Endpoint, Active response, Delay, Actions) with filter,
   method and status filters, and a count; a row opens below it with the route's saved responses on the left and the
-  dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what the
-  app gets; Save only, Set active and Discard; the active response can be switched from the table in one click, with
-  Undo; new routes start with Success, Not found, Rate limited and Server error. Conditions, rotation, Then and
-  checks stay reachable from the open row.
+  dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what
+  the app gets; Save only, Set active and Discard. Conditions, rotation, Then and checks stay reachable from the open
+  row.
 - [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
 - [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
 - [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
