@@ -254,7 +254,9 @@ export function CaptureView({ backend, endpoint, url, canWrite }: CaptureViewPro
           <tbody>
             {[...entries].reverse().map((entry) => (
               <tr key={entry.id} aria-current={open?.id === entry.id ? 'true' : undefined}>
-                <td className="v">{clock(entry.at)}</td>
+                <td className="v">
+                  <time dateTime={entry.at}>{clock(entry.at)}</time>
+                </td>
                 <td className="v">{entry.method}</td>
                 <td className="k">{entry.path}</td>
                 <td className="v">{formatBytes(entry.size)}</td>
