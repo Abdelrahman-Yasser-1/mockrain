@@ -88,6 +88,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          UPDATE_BASELINE: ${{ inputs.update-baseline }}
         run: |
           set -euo pipefail
           if [ -n "${PR:-}" ]; then dir="design-pr-$PR"; else dir="design-run-$GITHUB_RUN_ID"; fi
@@ -109,6 +110,8 @@ jobs:
             mkdir -p "$branch/$dir"
             cp design/*.jpg design/design-shots.json "$branch/$dir/"
             cp design/diff-*.png design/compare.json "$branch/$dir/" 2>/dev/null || true
+            # New baselines (update-baseline) also go here, because the artifact storage can be full.
+            if [ "${UPDATE_BASELINE:-}" = "true" ]; then cp design/*.png "$branch/$dir/"; fi
             git -C "$branch" add -A
             git -C "$branch" commit --quiet -m "chore: design check screenshots ($dir) at ${HEAD_SHA:0:7}" || true
             if git -C "$branch" push --quiet origin HEAD:refs/heads/screenshots; then break; fi
