@@ -1082,12 +1082,18 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   list-style: none;
   margin: 0;
   padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r5);
+  background: var(--md-panel);
 }
 .share-row {
   display: grid;
   gap: 8px;
-  padding: 12px 0;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--md-line);
+}
+.share-row:last-child {
+  border-bottom: 0;
 }
 .share-row-head,
 .share-summary {
@@ -1236,3 +1242,28 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   }
 }
 
+/*
+ * Agents and Share open like the other pages (T17.S6): the Studio 2 page title, then one quiet line on what the
+ * place is for.
+ */
+.agents-screen > h1,
+.share-screen > h1 {
+  margin: 0 0 var(--md-s3);
+  font-size: var(--md-fs-page);
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
+}
+.agents-screen > h1 + p,
+.share-screen > h1 + p {
+  margin: 0 0 var(--md-s8);
+  color: var(--md-dim);
+}
+
+.agents-screen > h1 + p .link,
+.share-screen > h1 + p .link {
+  color: var(--md-live);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

@@ -722,7 +722,10 @@ home; this phase changes how screens look and are laid out, not what the engine 
 - [x] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
   - Done (2026-12-20): Simulate in the sidebar opens the backend's Simulate page on its own, titled Simulate, with no
     Settings section list; Settings no longer lists it. Open Simulate on the notice and Automated tests open the place.
-- [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
+- [x] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
+  - Done (2026-12-20): Workspace and Settings took the Studio 2 page title with the type scale (S2b). Agents and Share
+    now open the same way: the page title, then one quiet line on what the place is for, and Share's backends sit in
+    one panel.
 - [ ] **T17.S7** New design baselines at 1280, 1180 and 800 px, light and dark, and a design review of every screen.
 
 ### Phase K: production readiness (`ws17/k-release`)
