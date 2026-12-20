@@ -8,7 +8,7 @@ import { quote } from './routes';
  * The headers the engine sends for Try it (`PUBLIC_HEADERS` in src-tauri/src/proxy.rs and engine/src/hub-backends.ts).
  * Any other header is left out of the request, so the screen names it.
  */
-export const SENDABLE_HEADERS = ['accept', 'authorization', 'content-type', 'x-mockrain-scenario'] as const;
+export const SENDABLE_HEADERS = ['accept', 'authorization', 'content-type', 'x-mockrain-scenario', 'x-mockrain-draft'] as const;
 const SENDABLE = new Set<string>(SENDABLE_HEADERS);
 
 /** The request as Try it edits it. `path` holds the backend's base path and any filled-in path params. */

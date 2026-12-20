@@ -1,12 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Role } from '../api/team';
 import type { Definition, EndpointDef, HttpRequest } from '../api/types';
 import { ToastProvider } from '../components/Toast';
 import { RoleProvider } from '../hooks/team';
-import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+import { adminRoutes, makeApi, renderWithApi, reply, RUNNING } from '../test/fakeApi';
 import { MocksScreen } from './MocksScreen';
 
 const checkout: EndpointDef = {
@@ -41,6 +41,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
   const puts: EndpointDef[] = [];
   const picks: HttpRequest[] = [];
   const resets: string[] = [];
+  const drafts: unknown[] = [];
   let current = definition;
   let active: Record<string, string> = {};
   const api = makeApi({
@@ -57,6 +58,10 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
         active = Object.fromEntries(Object.entries(active).filter(([key]) => key !== params.id));
         return { ok: true, active };
       },
+      'POST /drafts': (request) => {
+        drafts.push(JSON.parse(request.body ?? '{}'));
+        return { token: 'tok-1', header: 'x-mockrain-draft', expiresInMs: 600000 };
+      },
       'POST /endpoints/:id/rotation/reset': (_request, params) => (resets.push(params.id ?? ''), { ok: true, endpointId: params.id }),
       'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
       'GET /data/:collection': () => ({ rows: [{ id: 1, title: 'Lamp', category: 'a', ownerId: 3 }], total: 12, skip: 0, limit: 3 }),
@@ -67,6 +72,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
         return { ok: true };
       },
     }),
+    tryIt: vi.fn(() => Promise.resolve({ ...reply({ error: 'conflict' }, 409), ms: 14 })),
   });
   renderWithApi(
     <ToastProvider label="Notices" dismissLabel="Dismiss">
@@ -76,7 +82,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
     </ToastProvider>,
     api,
   );
-  return { puts, picks, resets };
+  return { puts, picks, resets, drafts, api };
 }
 
 const openResponses = async (route?: RegExp) => {
@@ -248,6 +254,30 @@ describe('Mocks route Responses', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Delay in ms' }), '100');
     expect(within(saveBar()).getByRole('button', { name: 'Save' })).toBeEnabled();
     expect(within(saveBar()).queryByRole('button', { name: 'Save and set active' })).toBeNull();
+  });
+
+  it('T17.S3b: Test response sends the unsaved draft once and shows what came back, without saving or pinning', async () => {
+    const { puts, picks, drafts, api } = setup();
+    const chips = await openResponses();
+    await userEvent.click(within(chips).getByRole('option', { name: /^card_declined/ }));
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Status' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Status' }), '409');
+    const section = screen.getByRole('region', { name: 'Test response' });
+    await userEvent.click(within(section).getByRole('button', { name: 'Test response' }));
+    const result = await within(section).findByRole('status', { name: 'Test result' });
+    expect(result).toHaveTextContent('40914 ms');
+    expect(result).toHaveTextContent('"error": "conflict"');
+    expect(drafts).toEqual([{ endpointId: 'post.checkout', scenario: expect.objectContaining({ status: 409, body: { error: 'card_declined' } }) as unknown }]);
+    expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, expect.objectContaining({ method: 'POST', path: '/checkout', headers: expect.arrayContaining([['x-mockrain-draft', 'tok-1']]) as unknown }));
+    expect(puts).toEqual([]);
+    expect(picks).toEqual([]);
+    expect(saveBar()).toBeInTheDocument();
+  });
+
+  it('T17.S3b: Test response is left out under Normal', async () => {
+    setup();
+    await openResponses();
+    expect(screen.queryByRole('region', { name: 'Test response' })).toBeNull();
   });
 
   it('AC-D1-37: a body that is not JSON or a missing value blocks Save, and Discard drops the edits', async () => {

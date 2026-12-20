@@ -696,7 +696,7 @@ home; this phase changes how screens look and are laid out, not what the engine 
     route's own scenarios and the engine's built-in `notFound`, `rateLimited` and `serverError` (any other built-in
     shows while it is pinned), each with its status. Choosing one pins it through `/scenarios/:id` at once; the notice
     has Undo; Normal unpins. The routes list names a pinned built-in by its label and status. Viewers see it read-only.
-- [ ] **T17.S3b** Routes table and open row: the routes table (Endpoint, Active response, Delay, Actions) with filter,
+- [x] **T17.S3b** Routes table and open row: the routes table (Endpoint, Active response, Delay, Actions) with filter,
   method and status filters, and a count; a row opens below it with the route's saved responses on the left and the
   dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what
   the app gets; Save only, Set active and Discard. Conditions, rotation, Then and checks stay reachable from the open
@@ -707,7 +707,10 @@ home; this phase changes how screens look and are laid out, not what the engine 
   - Part done (2026-12-20): Save and set active saves a scenario and pins it in one step (PR 9).
   - Changed (2026-12-20, owner's choice): the Routes screen keeps its list beside the route instead of a full-width
     table. Each row shows what the app gets (Normal and the usual status, or the pinned scenario) and the delay under
-    the path. Still to do: Test response, which needs the engine to answer a draft without pinning it.
+    the path.
+  - Part done (2026-12-20): Test response. `POST /drafts` keeps the selected scenario, saved or not, for ten minutes
+    and gives a token; the route's example request is sent with it in `x-mockrain-draft`, and the Responses tab shows
+    the status, time and body. Nothing is saved or pinned. With this, T17.S3b is done.
 - [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
 - [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
 - [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
