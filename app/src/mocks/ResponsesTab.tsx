@@ -574,16 +574,27 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
       addToast({ message: `Rotation of ${route} starts again from the first scenario.` });
     },
   });
+  /**
+   * Save writes the drafts to backend.json. "Save and set active" (T17.S3b) also pins the selected scenario, so the app
+   * gets it from the next request: one step where it took Save, then Make live.
+   */
   const save = useMutation({
-    mutationFn: (value: ResponsesDraft) => adminSend(api, backend, 'PUT', `/endpoints/${id}`, withResponses(endpoint, value)),
-    onSuccess: async (_reply, value) => {
+    mutationFn: async ({ value, activate }: { value: ResponsesDraft; activate: string | null }) => {
+      await adminSend(api, backend, 'PUT', `/endpoints/${id}`, withResponses(endpoint, value));
+      if (activate !== null) await adminSend(api, backend, 'PUT', `/scenarios/${id}`, { name: activate });
+    },
+    onSuccess: async (_reply, { value, activate }) => {
       await onSaved();
       const chosen = value.items.find((item) => item.key === selected);
       setEdits(null);
       setSelected(chosen === undefined ? NORMAL : savedKey(chosen.name.trim()));
-      addToast({ message: `Saved the responses of ${route}.` });
+      addToast({
+        message: activate === null ? `Saved the responses of ${route}.` : `Saved the responses of ${route}. Your app now gets ${activate} from it.`,
+      });
     },
   });
+  /** The scenario that "Save and set active" would pin: the selected one, named, and not already the active response. */
+  const activatable = current === undefined || current.name.trim() === '' || current.name.trim() === live ? null : current.name.trim();
 
   const select = (key: string, focus = false) => {
     setSelected(key);
@@ -849,7 +860,12 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           <button type="button" disabled={save.isPending} onClick={() => { setEdits(null); save.reset(); }}>
             Discard
           </button>
-          <button type="button" className="primary" disabled={save.isPending || problems.length > 0} onClick={() => { save.mutate(draft); }}>
+          {activatable === null ? null : (
+            <button type="button" disabled={save.isPending || problems.length > 0} onClick={() => { save.mutate({ value: draft, activate: activatable }); }}>
+              Save and set active
+            </button>
+          )}
+          <button type="button" className="primary" disabled={save.isPending || problems.length > 0} onClick={() => { save.mutate({ value: draft, activate: null }); }}>
             {save.isPending ? 'Saving…' : 'Save'}
           </button>
         </div>
