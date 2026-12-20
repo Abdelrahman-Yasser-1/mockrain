@@ -419,6 +419,19 @@ button.link {
   padding: 0;
   text-align: left;
   font-family: inherit;
+  min-height: 0;
+  color: var(--md-live);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* A table cell that opens its row reads as the cell's text, and underlines only under the pointer (T17.S7). */
+button.link.traffic-mono {
+  color: inherit;
+  text-decoration: none;
+}
+button.link.traffic-mono:hover {
+  text-decoration: underline;
 }
 .drawer {
   background: var(--md-panel);
