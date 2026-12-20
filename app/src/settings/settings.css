@@ -112,7 +112,9 @@
 }
 .settings-head h2 {
   margin: 0;
-  font-size: var(--md-fs-title);
+  font-size: var(--md-fs-page);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
   font-weight: var(--md-fw-semibold);
   color: var(--md-title);
 }

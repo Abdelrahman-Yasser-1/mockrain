@@ -687,12 +687,14 @@ home; this phase changes how screens look and are laid out, not what the engine 
     Simulate section of Settings until S5. Mocks is called Routes and Content is called Data and content everywhere,
     the guide included. The top bar is 62 px with Quick open and a light and dark switch. The backend switch stays in
     the top bar's crumb. ⌘1 to ⌘8 are unchanged.
-- [ ] **T17.S2b** Shell polish: the sidebar resizes from 207 to 320 px and hides with a shortcut (⌘B on macOS; Ctrl+B
+- [x] **T17.S2b** Shell polish: the sidebar resizes from 207 to 320 px and hides with a shortcut (⌘B on macOS; Ctrl+B
   already toggles the Backends list on Windows and Linux), the type scale (13 to 14 px body, 29 px page titles), 8 px
   control radius and 12 to 13 px panel radius.
   - Part done (2026-12-20): the sidebar's edge drags its width from 207 to 320 px (arrow keys, Home and End too;
     a double click goes back to 236), and "Show sidebar icons only" keeps just the icons (⌘B on macOS, Ctrl+Shift+B
-    on Windows and Linux). Both are kept for the next launch. The type scale and radii are still to do.
+    on Windows and Linux). Both are kept for the next launch.
+  - Part done (2026-12-20): text is 13 to 14 px (fs-base 13, fs-md 13.5, fs-lg 14), page titles use fs-page
+    (29 px in a wide window, down to 22 px), controls have an 8 px radius and panels 12 px. With this, S2b is done.
 - [x] **T17.S3** Saved responses, one click: the response the app gets can be switched in one click, with Undo, and
   every route starts with Not found, Rate limited and Server error beside its own saved responses.
   - Done as: `mocks/ActiveResponse.tsx` puts **Active response** above the route's tabs: Normal (with its status), the

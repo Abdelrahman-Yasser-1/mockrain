@@ -39,6 +39,14 @@ const harborOnly = [
 ];
 
 describe('T17.C12 and T17.S1 design tokens', () => {
+  it('S2b-AC-1: uses the Studio 2 type scale and radii: 13 to 14 px text, 29 px page titles, 8 px controls, 12 px panels', () => {
+    for (const tokens of [darkTokens, lightTokens]) {
+      expect([tokens['fs-base'], tokens['fs-md'], tokens['fs-lg']]).toEqual(['13px', '13.5px', '14px']);
+      expect(tokens['fs-page']).toBe('clamp(22px, 2.3vw, 29px)');
+      expect([tokens.r2, tokens.r5]).toEqual(['8px', '12px']);
+    }
+  });
+
   it('AC-1: keeps CSS and JS values identical, dark by default and light on data-tone', () => {
     expect(blocks.map((block) => block.selector)).toEqual([':root', ":root[data-tone='light']"]);
     expect(blocks.map((block) => block.tokens)).toEqual([darkTokens, lightTokens]);

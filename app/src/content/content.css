@@ -157,7 +157,7 @@
 }
 .content-head h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--md-fs-page);
   font-weight: var(--md-fw-semibold);
   letter-spacing: -0.02em;
   line-height: var(--md-lh-tight);
