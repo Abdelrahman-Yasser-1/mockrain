@@ -218,6 +218,38 @@ describe('Mocks route Responses', () => {
     expect(within(chips).getByRole('option', { name: /^card_declined/ })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('T17.S3b: Save and set active saves the drafts and makes the selected scenario the response the app gets', async () => {
+    const { puts, picks } = setup();
+    const chips = await openResponses();
+    await userEvent.click(within(chips).getByRole('option', { name: /^card_declined/ }));
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Status' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Status' }), '409');
+    await userEvent.click(within(saveBar()).getByRole('button', { name: 'Save and set active' }));
+    expect(await screen.findByText('Saved the responses of POST /checkout. Your app now gets card_declined from it.')).toBeInTheDocument();
+    expect(puts[0]?.scenarios?.card_declined?.status).toBe(409);
+    expect(picks.map((request) => [request.method, request.body])).toEqual([['PUT', JSON.stringify({ name: 'card_declined' })]]);
+    await waitFor(() => {
+      expect(within(chips).getByRole('option', { name: /^card_declined/ })).toHaveAccessibleName(/Live/);
+    });
+  });
+
+  it('T17.S3b: Save and set active is left out under Normal and for the scenario that is already active', async () => {
+    setup();
+    const chips = await openResponses();
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Normal status' }), { target: { value: '201' } });
+    expect(within(saveBar()).queryByRole('button', { name: 'Save and set active' })).toBeNull();
+    await userEvent.click(within(saveBar()).getByRole('button', { name: 'Discard' }));
+    await userEvent.click(within(chips).getByRole('option', { name: /^slow_bank/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Make live' }));
+    await waitFor(() => {
+      expect(within(chips).getByRole('option', { name: /^slow_bank/ })).toHaveAccessibleName(/Live/);
+    });
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Delay in ms' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Delay in ms' }), '100');
+    expect(within(saveBar()).getByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(within(saveBar()).queryByRole('button', { name: 'Save and set active' })).toBeNull();
+  });
+
   it('AC-D1-37: a body that is not JSON or a missing value blocks Save, and Discard drops the edits', async () => {
     setup();
     const chips = await openResponses();
