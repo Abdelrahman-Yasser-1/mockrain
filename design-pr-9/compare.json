@@ -1,7 +1,7 @@
 {
   "threshold": 0.1,
   "tolerance": 8,
-  "failed": 12,
+  "failed": 0,
   "shots": [
     {
       "name": "agents-1180-dark.png",
@@ -599,9 +599,9 @@
       "name": "home-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 2,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.0002
+      "percent": 0
     },
     {
       "name": "home-1280-light.png",
@@ -1685,99 +1685,99 @@
     },
     {
       "name": "traffic-detail-1180-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 12218,
+      "differing": 51,
       "total": 896800,
-      "percent": 1.3624
+      "percent": 0.0057
     },
     {
       "name": "traffic-detail-1180-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 19063,
+      "differing": 51,
       "total": 896800,
-      "percent": 2.1257
+      "percent": 0.0057
     },
     {
       "name": "traffic-detail-1280-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 10139,
+      "differing": 51,
       "total": 1024000,
-      "percent": 0.9901
+      "percent": 0.005
     },
     {
       "name": "traffic-detail-1280-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 17014,
+      "differing": 51,
       "total": 1024000,
-      "percent": 1.6615
+      "percent": 0.005
     },
     {
       "name": "traffic-detail-800-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 15971,
+      "differing": 4,
       "total": 480000,
-      "percent": 3.3273
+      "percent": 0.0008
     },
     {
       "name": "traffic-detail-800-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 18962,
+      "differing": 0,
       "total": 480000,
-      "percent": 3.9504
+      "percent": 0
     },
     {
       "name": "traffic-live-1180-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 13926,
+      "differing": 0,
       "total": 896800,
-      "percent": 1.5529
+      "percent": 0
     },
     {
       "name": "traffic-live-1180-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 21262,
+      "differing": 0,
       "total": 896800,
-      "percent": 2.3709
+      "percent": 0
     },
     {
       "name": "traffic-live-1280-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 11423,
+      "differing": 0,
       "total": 1024000,
-      "percent": 1.1155
+      "percent": 0
     },
     {
       "name": "traffic-live-1280-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 18664,
+      "differing": 0,
       "total": 1024000,
-      "percent": 1.8227
+      "percent": 0
     },
     {
       "name": "traffic-live-800-dark.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 15964,
+      "differing": 0,
       "total": 480000,
-      "percent": 3.3258
+      "percent": 0
     },
     {
       "name": "traffic-live-800-light.png",
-      "status": "failed",
+      "status": "passed",
       "sameSize": true,
-      "differing": 21707,
+      "differing": 0,
       "total": 480000,
-      "percent": 4.5223
+      "percent": 0
     },
     {
       "name": "traffic-log-1180-dark.png",
