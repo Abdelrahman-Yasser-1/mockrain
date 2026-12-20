@@ -20,3 +20,13 @@ export type MatchedBy = 'header' | 'then' | 'forced' | 'when' | 'rotation' | 'no
 
 /** Header that picks a scenario for one request. It wins over the scenario set with the admin API. */
 export const SCENARIO_HEADER = 'x-mockrain-scenario';
+
+/**
+ * Header that answers one request with a draft scenario, by the token `POST /drafts` gave for it (T17.S3b, Test
+ * response). The draft is not saved and changes nothing the app gets; the token is random and lasts ten minutes.
+ */
+export const DRAFT_HEADER = 'x-mockrain-draft';
+
+/** How long a Test response draft answers, and how many drafts the engine keeps at once. */
+export const DRAFT_TTL_MS = 10 * 60_000;
+export const MAX_DRAFTS = 100;

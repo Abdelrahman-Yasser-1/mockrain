@@ -26,7 +26,7 @@ const STATE_FILE = '.hub.json';
 const FIRST_PORT = 8443;
 const MAX_UPLOAD = 512 * 1024 * 1024;
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
-const PUBLIC_HEADERS = new Set(['content-type', 'authorization', 'accept', 'x-mockrain-scenario']);
+const PUBLIC_HEADERS = new Set(['content-type', 'authorization', 'accept', 'x-mockrain-scenario', 'x-mockrain-draft']);
 
 export interface BackendStatusJson {
   path: string;

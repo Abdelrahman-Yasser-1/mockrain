@@ -2,7 +2,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 import type { Cors } from './schema.ts';
 
-const DEFAULT_REQUEST_HEADERS = ['content-type', 'authorization', 'accept', 'x-mockrain-scenario', 'x-mockrain-test-mode', 'x-mockrain-test-delays', 'x-mockrain-test-faults', 'x-mockrain-access-key', 'x-mockrain-csrf', 'x-mockrain-share-key'];
+const DEFAULT_REQUEST_HEADERS = ['content-type', 'authorization', 'accept', 'x-mockrain-scenario', 'x-mockrain-draft', 'x-mockrain-test-mode', 'x-mockrain-test-delays', 'x-mockrain-test-faults', 'x-mockrain-access-key', 'x-mockrain-csrf', 'x-mockrain-share-key'];
 /** The rules for the share link's own origin when the backend has no `cors` setting: the schema's defaults. */
 const SHARE_CORS: Cors = { origins: '*', methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], credentials: false, maxAge: 600 };
 const DEFAULT_EXPOSED = ['retry-after', 'ratelimit', 'ratelimit-limit', 'ratelimit-remaining', 'ratelimit-reset', 'ratelimit-policy'];

@@ -18,7 +18,8 @@ import { importAuditBody } from './import/admin-import.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { Manager, NotFoundError } from './manager.ts';
 import { atLeast, decide, settingsChanged, type AdminAccess } from './roles.ts';
-import { DefinitionError, type Collection } from './schema.ts';
+import { DefinitionError, ScenarioSchema, type Collection } from './schema.ts';
+import { DRAFT_HEADER, DRAFT_TTL_MS } from './shared/scenarios.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
 import { validateRecord } from './values.ts';
@@ -348,6 +349,24 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
       handler: (_ctx, params) => {
         engine.clearScenario(params.endpointId);
         return jsonReply(200, { ok: true, active: engine.activeScenarios() });
+      },
+    },
+    {
+      // Test response (T17.S3b): keeps an unsaved scenario for ten minutes and gives the token that one request sends in
+      // `x-mockrain-draft` to get it. Nothing is saved, and the response the app gets otherwise stays as it was.
+      method: 'POST',
+      pattern: '/drafts',
+      handler: (ctx) => {
+        const parsed = body(ctx);
+        if (!parsed.ok) return parsed.reply;
+        const { endpointId, scenario } = asObject(parsed.value);
+        const checked = ScenarioSchema.safeParse(scenario);
+        if (typeof endpointId !== 'string' || !checked.success) {
+          return problemReply(400, { detail: 'Send { "endpointId", "scenario" } with a scenario as backend.json writes it.' });
+        }
+        const token = engine.addDraft(endpointId, checked.data);
+        if (token === undefined) return problemReply(404, { detail: `No endpoint ${endpointId}.` });
+        return jsonReply(201, { token, header: DRAFT_HEADER, expiresInMs: DRAFT_TTL_MS });
       },
     },
     {
