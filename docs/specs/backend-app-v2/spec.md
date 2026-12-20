@@ -701,6 +701,9 @@ home; this phase changes how screens look and are laid out, not what the engine 
   dark JSON editor (status, delay, Format, validity) on the right; Test response sends a draft without changing what
   the app gets; Save only, Set active and Discard. Conditions, rotation, Then and checks stay reachable from the open
   row.
+  - Part done (2026-12-20): the routes list filters by words, method and last status (or "Not called yet" and
+    "Pinned response"), shows "x of y", says "No route matches" with a Clear the filter button, and the arrow keys move
+    over the matching routes only. The table columns and the open-row editor are still to do.
 - [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
 - [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
 - [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.

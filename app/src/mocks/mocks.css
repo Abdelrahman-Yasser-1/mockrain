@@ -1184,3 +1184,35 @@
 .mocks-disclosure:not([open]) {
   align-self: start;
 }
+
+/* The routes filter (T17.S3b): words, a method and a kind of last status, under the Routes header. */
+.mocks-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--md-s3);
+  padding: 0 var(--md-s7) var(--md-s5);
+}
+.mocks-filters input[type='search'] {
+  grid-column: 1 / -1;
+}
+.mocks-filters select {
+  padding: 0 var(--md-s2);
+  text-overflow: ellipsis;
+}
+.mocks-filters input,
+.mocks-filters select {
+  min-width: 0;
+  min-height: var(--md-controlSm);
+  padding: 0 var(--md-s4);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r2);
+  background: var(--md-input);
+  color: var(--md-chalk);
+  font: inherit;
+  font-size: var(--md-fs-sm);
+}
+@media (max-width: 1019px) {
+  .mocks-filters select {
+    font-size: var(--md-fs-xs);
+  }
+}
