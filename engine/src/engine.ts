@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
-import { BUILTIN_SCENARIOS, SCENARIO_HEADER } from './shared/scenarios.ts';
+import { BUILTIN_SCENARIOS, DRAFT_HEADER, DRAFT_TTL_MS, MAX_DRAFTS, SCENARIO_HEADER } from './shared/scenarios.ts';
 import { chooseScenario, conditionMatches, findScenario, type HandedTo, type MatchInput, type ScenarioChoice } from './scenario-match.ts';
 
 import { FolderTrust, untrustedFolder } from './folder-trust.ts';
@@ -37,7 +37,7 @@ import { cleanHeaders, errorBody, expandTemplate, isTemplateRef, wrapBody, wrapp
 import { mountPath, Router, type Handler, type Params } from './router.ts';
 import { toCtx } from './server.ts';
 import { buildRequestValidator, invalidRequest, invalidRequestsMode, missingHeadersMode, missingRequiredHeaders } from './import/request-validation.ts';
-import type { Backend, Collection, Endpoint, GraphqlEndpoint, StaticEndpoint } from './schema.ts';
+import type { Backend, Collection, Endpoint, GraphqlEndpoint, Scenario, StaticEndpoint } from './schema.ts';
 import { Stats } from './stats.ts';
 import { Store, type Plan, type RenameHints } from './store.ts';
 import { loadJwtSecret } from './tokens.ts';
@@ -181,6 +181,8 @@ export class Engine {
   /** The `{{seq}}` counter of each endpoint (requests that reached it). Test kits reset it per session. */
   private readonly sequences = new Map<string, number>();
   private readonly scenarioPicks = new Map<string, string>();
+  /** Draft scenarios for Test response, by their one-off token (`POST /drafts`). Never saved, gone after DRAFT_TTL_MS. */
+  private readonly drafts = new Map<string, { endpointId: string; scenario: Scenario; expires: number }>();
   /** Where a scenario's `then` handed over, per endpoint: a scenario name, or `null` for the normal response. */
   private readonly handovers = new Map<string, HandedTo>();
   /** How many requests each endpoint's `sequential` rotation has answered (in memory, so a restart starts again). */
@@ -572,6 +574,34 @@ export class Engine {
   }
 
 
+  /**
+   * Keeps a draft scenario of one endpoint for Test response and returns its token, or undefined for an unknown endpoint.
+   * A request with the token in `x-mockrain-draft` gets the draft once, like the scenario header: it changes no pick,
+   * hand-over or rotation. Old drafts are dropped after DRAFT_TTL_MS, and only the newest MAX_DRAFTS are kept.
+   */
+  addDraft(endpointId: string, scenario: Scenario): string | undefined {
+    if (!this.state.definition.endpoints.some((candidate) => candidate.id === endpointId)) return undefined;
+    const now = this.options.now().getTime();
+    for (const [token, draft] of this.drafts) if (draft.expires <= now) this.drafts.delete(token);
+    while (this.drafts.size >= MAX_DRAFTS) {
+      const oldest = this.drafts.keys().next().value;
+      if (oldest === undefined) break;
+      this.drafts.delete(oldest);
+    }
+    const token = randomUUID();
+    this.drafts.set(token, { endpointId, scenario, expires: now + DRAFT_TTL_MS });
+    return token;
+  }
+
+  /** The draft a request asks for with `x-mockrain-draft`, when its token is current and belongs to this endpoint. */
+  private draftFor(endpointId: string, headers: IncomingHttpHeaders): Scenario | undefined {
+    const token = headers[DRAFT_HEADER];
+    if (typeof token !== 'string' || token === '') return undefined;
+    const draft = this.drafts.get(token);
+    if (draft === undefined || draft.endpointId !== endpointId || draft.expires <= this.options.now().getTime()) return undefined;
+    return draft.scenario;
+  }
+
   /** Picks a scenario for an endpoint until cleared. Returns false for an unknown endpoint or scenario. */
   setScenario(endpointId: string, name: string): boolean {
     const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
@@ -671,7 +701,8 @@ export class Engine {
     const requestId = (this.requestCounter += 1);
     const header = headers[SCENARIO_HEADER];
     const picked = typeof header === 'string' && header !== '' ? header : endpoint === undefined ? undefined : this.standingPick(endpoint.id);
-    const scenario = endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked);
+    const draft = endpoint === undefined ? undefined : this.draftFor(endpoint.id, headers);
+    const scenario = draft ?? (endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked));
     const seedText = requestSeed(testMode ? TEST_MODE_SEED : this.seed, requestId);
     const network = planNetwork({ definition, endpoint, scenario, zeroed, rng: new Rng(seedText) });
     // Faults only touch requests that reach an endpoint, and are off in test mode unless the request opts in.
@@ -833,7 +864,11 @@ export class Engine {
           if (missing.length > 0) ctx.missingHeaders = missing;
         }
         const input: MatchInput = { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText };
-        choice = chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId), (names) => this.rotate(endpointId ?? '', names, plan.testMode));
+        const draft = this.draftFor(endpointId, ctx.headers);
+        choice =
+          draft === undefined
+            ? chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId), (names) => this.rotate(endpointId ?? '', names, plan.testMode))
+            : { matchedBy: 'header', name: 'draft', scenario: draft };
         // Counted when chosen, not when answered, so requests sent together still hand over after the right number.
         this.advanceHandover(endpointId, choice, input);
         // The plan was made before the body was read, so it only knew the header, the hand-over and the forced scenario.

@@ -60,6 +60,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'PUT /scenarios/:endpointId': 'editor',
   'DELETE /scenarios/:endpointId': 'editor',
   'DELETE /scenarios': 'editor',
+  'POST /drafts': 'editor',
   'GET /requests': 'viewer',
   /** Local engines only; a team server lists none. */
   'GET /devices/network': 'viewer',

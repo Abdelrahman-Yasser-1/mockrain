@@ -93,11 +93,13 @@ filters `?field=value`, `q` search. Errors are `application/problem+json` naming
 Scenarios (`status`, `delayMs`, `body`, `headers`, `when`, `then`) are alternative responses for an endpoint. The
 built-ins (`notFound`, `serverError`, `slow`...) exist on every endpoint. A request gets one in this order:
 
-1. the `x-mockrain-scenario` header (an unknown name is a 400 listing the options);
-2. where an earlier scenario's `then` handed over;
-3. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
-4. the first scenario, in definition order, whose `when` conditions all match;
-5. otherwise the normal response.
+1. a Test response draft, sent with the token `POST /drafts` gave in the `x-mockrain-draft` header (the draft is not
+   saved, lasts ten minutes and changes nothing else; an unknown token is ignored);
+2. the `x-mockrain-scenario` header (an unknown name is a 400 listing the options);
+3. where an earlier scenario's `then` handed over;
+4. the scenario forced for the endpoint with the admin API (`PUT /scenarios/:endpointId`);
+5. the first scenario, in definition order, whose `when` conditions all match;
+6. otherwise the normal response.
 
 `when` holds up to 20 conditions `{ part, name, test, value }`. `part` is `query`, `header` (name matched
 without case), `body` (name is a JSON path such as `$.items[0].sku`; a body that is not JSON matches nothing)
