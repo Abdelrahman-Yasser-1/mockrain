@@ -184,6 +184,7 @@ export function RouteDetail({
               scenarios={scenarios}
               canWrite={canWrite}
               onSaved={onSaved}
+              {...(basePath === undefined ? {} : { basePath })}
             />
           ) : id === 'try' ? (
             <TryItTab

@@ -15,11 +15,12 @@ use crate::http::{describe_error, valid_path};
 
 const ALLOWED_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 /// The only request headers "Try it" may set.
-const PUBLIC_HEADERS: [&str; 4] = [
+const PUBLIC_HEADERS: [&str; 5] = [
     "content-type",
     "authorization",
     "accept",
     "x-mockrain-scenario",
+    "x-mockrain-draft",
 ];
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 const MAX_REPLY_BYTES: usize = 16 * 1024 * 1024;
