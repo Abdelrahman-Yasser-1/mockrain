@@ -293,7 +293,9 @@ export function LiveRequests({
                         setSelectedKey(key);
                       }}
                     >
-                      <td className="traffic-mono">{new Date(entry.at).toLocaleTimeString()}</td>
+                      <td className="traffic-mono">
+                        <time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleTimeString()}</time>
+                      </td>
                       <td>
                         <span className={`traffic-method ${entry.method.toLowerCase()}`}>{entry.method}</span>
                       </td>
