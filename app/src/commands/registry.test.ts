@@ -28,6 +28,7 @@ describe('Signal commands', () => {
         'go:agents',
         'go:share',
         'view:toggle-sidebar',
+        'view:compact-rail',
         'requests:environment',
         'backend:start-stop',
         'backend:restart',

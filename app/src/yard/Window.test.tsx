@@ -62,6 +62,49 @@ it.each([
   expect(document.querySelector('.signal-window')).toHaveAttribute('data-sidebar', 'false');
 });
 
+it.each([
+  ['macos', { key: 'b', metaKey: true }],
+  ['windows', { key: 'b', ctrlKey: true, shiftKey: true }],
+  ['linux', { key: 'b', ctrlKey: true, shiftKey: true }],
+] as const)('T17.S2b: the %s shortcut shows the sidebar icons only, and again shows the names', async (os, keys) => {
+  document.documentElement.dataset.os = os;
+  localStorage.removeItem('mockrain.rail');
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await screen.findByRole('listitem', { name: 'shop' });
+  const win = document.querySelector('.signal-window');
+  expect(win).toHaveAttribute('data-rail', 'full');
+  fireEvent.keyDown(document, keys);
+  expect(win).toHaveAttribute('data-rail', 'compact');
+  expect(screen.queryByRole('separator', { name: 'Sidebar width' })).toBeNull();
+  fireEvent.keyDown(document, keys);
+  expect(win).toHaveAttribute('data-rail', 'full');
+});
+
+it('T17.S2b: the sidebar edge resizes it from 207 to 320 px with the keys, and keeps the width', async () => {
+  localStorage.removeItem('mockrain.rail');
+  const { unmount } = renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  const edge = await screen.findByRole('separator', { name: 'Sidebar width' });
+  expect(edge).toHaveAttribute('aria-valuenow', '236');
+  expect(edge).toHaveAttribute('aria-valuemin', '207');
+  expect(edge).toHaveAttribute('aria-valuemax', '320');
+  fireEvent.keyDown(edge, { key: 'ArrowRight' });
+  expect(edge).toHaveAttribute('aria-valuenow', '244');
+  fireEvent.keyDown(edge, { key: 'End' });
+  expect(edge).toHaveAttribute('aria-valuenow', '320');
+  expect((document.querySelector('.signal-window') as HTMLElement).style.getPropertyValue('--yard-rail')).toBe('320px');
+  fireEvent.keyDown(edge, { key: 'ArrowRight' });
+  expect(edge).toHaveAttribute('aria-valuenow', '320');
+  fireEvent.keyDown(edge, { key: 'Home' });
+  expect(edge).toHaveAttribute('aria-valuenow', '207');
+  fireEvent.keyDown(edge, { key: 'ArrowLeft' });
+  expect(edge).toHaveAttribute('aria-valuenow', '207');
+  unmount();
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  expect(await screen.findByRole('separator', { name: 'Sidebar width' })).toHaveAttribute('aria-valuenow', '207');
+  fireEvent.doubleClick(screen.getByRole('separator', { name: 'Sidebar width' }));
+  expect(screen.getByRole('separator', { name: 'Sidebar width' })).toHaveAttribute('aria-valuenow', '236');
+});
+
 it.each(['viewer', 'admin'] as const)(
   'AC-3 preserves account and Settings permissions for %s',
   async (role) => {

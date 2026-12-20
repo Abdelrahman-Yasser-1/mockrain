@@ -6,7 +6,8 @@ import { tourById, tourFor, type TourDef } from '../guide/tours';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState, type CSSProperties } from 'react';
+import { useRailLayout } from './railLayout';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import { atLeast, type Role } from '../api/team';
@@ -80,6 +81,7 @@ function SignalWindow() {
   const { addToast } = useToast();
   const theme = useAppearance();
   const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
+  const rail = useRailLayout();
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
@@ -305,6 +307,7 @@ function SignalWindow() {
         dispatch({ type: 'area', area });
       },
       toggleSidebar: toggle,
+      toggleRail: rail.toggle,
       environment: () => {
         dispatch({ type: 'place', place: 'runner' });
         requestEnvironmentMenu();
@@ -371,7 +374,13 @@ function SignalWindow() {
   return (
     <GuideContext value={showGuide}>
     <div className="signal-app">
-      <div className="signal-window yard-window" data-sidebar={sidebarVisible} data-guide={guideOpen}>
+      <div
+        className="signal-window yard-window"
+        data-sidebar={sidebarVisible}
+        data-guide={guideOpen}
+        data-rail={rail.compact ? 'compact' : 'full'}
+        style={{ '--yard-rail': `${String(rail.width)}px` } as CSSProperties}
+      >
         <Toolbar
           sidebarVisible={route.kind === 'home' ? sidebarVisible : undefined}
           backend={backend}
@@ -407,6 +416,7 @@ function SignalWindow() {
           backend={backend}
           backends={list}
           onGuide={toggleGuide}
+          {...(rail.compact ? {} : { width: rail.width, onResize: rail.setWidth })}
         />
         <Sidebar
           hidden={!sidebarVisible}

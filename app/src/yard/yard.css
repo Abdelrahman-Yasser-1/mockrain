@@ -452,14 +452,14 @@
  * below 1020 px it keeps only its icons.
  */
 .yard-window {
-  grid-template-columns: 236px 248px minmax(0, 1fr);
+  grid-template-columns: var(--yard-rail, 236px) 248px minmax(0, 1fr);
   grid-template-rows: 62px minmax(0, 1fr);
   grid-template-areas:
     'rail title title'
     'rail list main';
 }
 .yard-window[data-sidebar='false'] {
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: var(--yard-rail, 236px) minmax(0, 1fr);
   grid-template-areas:
     'rail title'
     'rail main';
@@ -700,6 +700,44 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
     padding: 0;
   }
   .yard-rail-foot {
+    justify-items: center;
+  }
+}
+/* Show sidebar icons only (⌘B or Ctrl+Shift+B, T17.S2b): the same icon rail as below 1020 px. */
+@media (min-width: 1020px) {
+  .yard-window[data-rail='compact'] {
+    grid-template-columns: 64px 220px minmax(0, 1fr);
+  }
+  .yard-window[data-rail='compact'][data-sidebar='false'] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .yard-window[data-rail='compact'] .yard-rail {
+    align-items: center;
+    padding: 12px 8px;
+  }
+  html[data-platform='desktop'][data-os='macos'] .yard-window[data-rail='compact'] .yard-rail {
+    padding-top: 40px;
+  }
+  .yard-window[data-rail='compact'] .yard-brand {
+    padding: 2px 0 10px;
+  }
+  .yard-window[data-rail='compact'] .yard-brand-name,
+  .yard-window[data-rail='compact'] .yard-project,
+  .yard-window[data-rail='compact'] .yard-rail-label,
+  .yard-window[data-rail='compact'] .yard-rail-item span,
+  .yard-window[data-rail='compact'] .yard-rail-guide span {
+    display: none;
+  }
+  .yard-window[data-rail='compact'] .yard-rail-group {
+    justify-items: center;
+  }
+  .yard-window[data-rail='compact'] .yard-rail-item,
+  .yard-window[data-rail='compact'] .yard-rail-guide {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .yard-window[data-rail='compact'] .yard-rail-foot {
     justify-items: center;
   }
 }
@@ -1172,3 +1210,29 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* The sidebar's edge (T17.S2b): a thin strip that drags the width, with a line on hover and focus. */
+.yard-rail {
+  position: relative;
+}
+.yard-rail-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 2;
+}
+.yard-rail-resize:hover,
+.yard-rail-resize:focus-visible {
+  outline: none;
+  background: linear-gradient(to right, transparent 3px, var(--md-live) 3px);
+}
+@media (max-width: 1019px) {
+  .yard-rail-resize {
+    display: none;
+  }
+}
+
