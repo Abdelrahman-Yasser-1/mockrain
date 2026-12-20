@@ -106,18 +106,45 @@
   font-family: var(--md-mono);
   font-size: var(--md-fs-sm);
 }
-/* A pinned scenario sits under the path, in its status colour (UX-6). */
-.mocks-pin {
+/*
+ * Under the path, what the app gets from the route and after how long (T17.S3b): Normal and the usual status in quiet
+ * text, or the pinned scenario in its status colour (UX-6), then the delay.
+ */
+.mocks-active-line {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--md-s3);
+  min-width: 0;
+  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
+  font: var(--md-fs-xs) var(--md-mono);
+}
+.mocks-active-name {
+  color: var(--md-faint);
+  white-space: nowrap;
+}
+.mocks-active-delay {
+  color: var(--md-faint);
+  white-space: nowrap;
+}
+.mocks-active-delay::before {
+  content: '· ';
+}
+/* "Blocked until trusted" sits on its own line under the path. */
+.mocks-row > .mocks-pin {
   grid-column: 2 / -1;
   justify-self: start;
   max-width: 100%;
+  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
+  font: var(--md-fs-xs) var(--md-mono);
+}
+.mocks-pin {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
   padding: 0 var(--md-s2);
   border-radius: var(--md-r1);
-  font: var(--md-fs-xs) var(--md-mono);
 }
 .mocks-pin.ok {
   color: var(--md-healthy);

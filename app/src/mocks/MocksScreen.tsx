@@ -17,6 +17,7 @@ import { ExportMenu } from '../tabs/ExportMenu';
 import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
+import { delayText, normalStatus } from './responses';
 import { BUILT_IN_RESPONSES, curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
@@ -135,6 +136,19 @@ export function MocksScreen({
     const status = builtIn?.status ?? endpoint.scenarios?.[name]?.status;
     const label = builtIn?.label ?? name;
     return { label: status === undefined ? label : `${label} ${String(status)}`, tone: statusTone(status ?? 200) };
+  };
+  /**
+   * What the app gets from a route right now and after how long (T17.S3b): the pinned scenario, or Normal with the
+   * route's usual status, and the scenario's own delay or the route's.
+   */
+  const activeOf = (endpoint: EndpointDef): { label: string; status: number | null; delay: string | null; pinned: boolean } => {
+    const pin = pinOf(endpoint);
+    const name = scenarios.data?.active[endpoint.id];
+    const own = name === undefined ? undefined : endpoint.scenarios?.[name];
+    const routeDelay = delayText(endpoint.latency);
+    if (pin === null) return { label: 'Normal', status: normalStatus(endpoint), delay: routeDelay, pinned: false };
+    const delay = own?.delayMs === undefined ? routeDelay : `${String(own.delayMs)} ms`;
+    return { label: pin.label, status: null, delay, pinned: true };
   };
   const pinnedCount = endpoints.filter((endpoint) => scenarios.data?.active[endpoint.id] !== undefined).length;
   const methods = [...new Set(endpoints.map((endpoint) => endpoint.method))];
@@ -332,6 +346,7 @@ export function MocksScreen({
               const on = endpoint.id === selected?.id;
               const focusable = on || (index === 0 && !visible.some((item) => item.id === selected?.id));
               const pin = pinOf(endpoint);
+              const active = activeOf(endpoint);
               const blocked = trust.blocked && endpoint.type === 'handler';
               return (
                 <div
@@ -340,7 +355,7 @@ export function MocksScreen({
                   aria-selected={on}
                   tabIndex={focusable ? 0 : -1}
                   data-route={endpoint.id}
-                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}${blocked ? ', blocked until trusted' : ''}`}
+                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}${active.delay === null ? '' : `, delay ${active.delay}`}${blocked ? ', blocked until trusted' : ''}`}
                   className="mocks-row"
                   onClick={(event) => {
                     event.currentTarget.focus();
@@ -366,11 +381,13 @@ export function MocksScreen({
                       Blocked until trusted
                     </span>
                   ) : null}
-                  {pin === null ? null : (
-                    <span className={`mocks-pin ${pin.tone}`} aria-hidden="true">
-                      {pin.label}
+                  <span className="mocks-active-line" aria-hidden="true">
+                    <span className={pin === null ? 'mocks-active-name' : `mocks-pin ${pin.tone}`}>
+                      {active.label}
+                      {active.status === null ? null : <span className="mocks-active-status"> {active.status}</span>}
                     </span>
-                  )}
+                    {active.delay === null ? null : <span className="mocks-active-delay">{active.delay}</span>}
+                  </span>
                 </div>
               );
             })}

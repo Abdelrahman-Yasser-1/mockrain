@@ -703,7 +703,11 @@ home; this phase changes how screens look and are laid out, not what the engine 
   row.
   - Part done (2026-12-20): the routes list filters by words, method and last status (or "Not called yet" and
     "Pinned response"), shows "x of y", says "No route matches" with a Clear the filter button, and the arrow keys move
-    over the matching routes only. The table columns and the open-row editor are still to do.
+    over the matching routes only.
+  - Part done (2026-12-20): Save and set active saves a scenario and pins it in one step (PR 9).
+  - Changed (2026-12-20, owner's choice): the Routes screen keeps its list beside the route instead of a full-width
+    table. Each row shows what the app gets (Normal and the usual status, or the pinned scenario) and the delay under
+    the path. Still to do: Test response, which needs the engine to answer a draft without pinning it.
 - [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
 - [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
 - [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
