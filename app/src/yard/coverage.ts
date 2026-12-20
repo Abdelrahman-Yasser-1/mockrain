@@ -81,6 +81,8 @@ export type Deferred = Readonly<{ screens: readonly string[]; what: string; phas
 
 const settingsNav = { role: 'navigation', name: 'Settings sections' } as const;
 const section = (name: string): Step => ({ role: 'button', name, within: settingsNav });
+/** Simulate is its own place in the sidebar (T17.S5). */
+const simulatePlace: Step = { role: 'button', name: 'Simulate', within: { role: 'navigation', name: 'Places' } };
 const region = (name: string) => ({ role: 'region', name }) as const;
 const contentNav = { role: 'navigation', name: 'Content sections' } as const;
 const trafficNav = { role: 'navigation', name: 'Traffic sections' } as const;
@@ -362,7 +364,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Network',
     source: 'tabs/SettingsNetwork.tsx',
     feature: 'Network presets, delay and test mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [section('Simulate')], probe: { setting: 'Test mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [simulatePlace], probe: { setting: 'Test mode', within: region('Simulate') } },
   },
   {
     id: 'settings.responses',
@@ -378,7 +380,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Faults, CORS and sessions',
     source: 'tabs/SettingsFaults.tsx',
     feature: 'Failures, rate limit and session mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [section('Simulate')], probe: { setting: 'Session mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [simulatePlace], probe: { setting: 'Session mode', within: region('Simulate') } },
   },
   {
     id: 'settings.cors',

@@ -465,3 +465,9 @@ label.settings-field {
   padding-top: var(--md-s6);
   border-top: 1px solid var(--md-line);
 }
+
+/* The Simulate place (T17.S5): the one section fills the page, with no section list beside it. */
+.settings.settings-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+

@@ -72,16 +72,22 @@ describe('the simulation notice (T17.D4, S3 and X5)', () => {
     expect(within(notice).queryByRole('button', { name: 'Turn off' })).toBeNull();
   });
 
-  it('AC-D4-14: shows on every place of the backend, and Open Simulate opens that section of Settings', async () => {
+  it('AC-D4-14: shows on every place of the backend, and Open Simulate opens the Simulate place (T17.S5)', async () => {
     const { admin } = settings(SIMULATED);
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'traffic' }));
     renderWithApi(<Window />, makeApi({ admin, listBackends: () => Promise.resolve([RUNNING]) }));
     const notice = await screen.findByRole('status', { name: 'Simulation' });
     await userEvent.click(within(notice).getByRole('button', { name: 'Open Simulate' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    expect(within(await screen.findByRole('navigation', { name: 'Settings sections' })).getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Simulate' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
     expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
     expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
     expect(screen.getByRole('status', { name: 'Simulation' })).toBeInTheDocument();
+    // Settings no longer lists Simulate, since the sidebar has it.
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Settings' }));
+    const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
+    expect(within(sections).queryByRole('button', { name: 'Simulate' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
   });
 });

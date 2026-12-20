@@ -56,7 +56,23 @@ function serverAbout(backend: BackendStatus): string {
  * and Backup's tools. Removing the backend calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
  * new `seq` opens it again.
  */
-export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend: BackendStatus; onOpen: (path: string) => void; onRemoved?: () => void; request?: { section: SectionId; seq: number } }) {
+export function SettingsPage({
+  backend,
+  onOpen,
+  onRemoved,
+  request,
+  only,
+  onSimulate,
+}: {
+  backend: BackendStatus;
+  onOpen: (path: string) => void;
+  onRemoved?: () => void;
+  request?: { section: SectionId; seq: number };
+  /** Simulate is its own place (T17.S5): the page shows that one section, with no section list, under its own title. */
+  only?: 'simulate';
+  /** Opens the Simulate place, from Automated tests. Without it, the Settings page opens its own Simulate section. */
+  onSimulate?: () => void;
+}) {
   const api = useApi();
   const queryClient = useQueryClient();
   const role = useRole();
@@ -66,13 +82,22 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
   const running = backend.state === 'running';
   const definition = useAdminQuery<Definition>(backend.path, '/definition', { enabled: running });
   const certs = useQuery({ queryKey: keys.admin(backend.path, 'certs'), queryFn: () => api.certInfo(backend.path) });
-  const [current, setCurrent] = useState<SectionId>('server');
-  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set(['server']));
+  const [current, setCurrent] = useState<SectionId>(only ?? 'server');
+  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set([only ?? 'server']));
   const [draft, setDraft] = useState<SettingsForm | null>(null);
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
+  const sections =
+    only !== undefined
+      ? SECTIONS.filter((section) => section.id === only)
+      : SECTIONS.filter(
+          (section) =>
+            (section.id !== 'team' || (team && canEdit)) &&
+            (section.id !== 'trust' || role === 'owner') &&
+            // Simulate has its own place in the sidebar when the window can open it.
+            (section.id !== 'simulate' || onSimulate === undefined),
+        );
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft ?? base;
@@ -160,7 +185,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
 
   return (
     <div
-      className="settings"
+      className={only === undefined ? 'settings' : 'settings settings-single'}
       onKeyDown={(event) => {
         if (!dirty) return;
         if (event.key === 's' && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
@@ -172,27 +197,35 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
         }
       }}
     >
-      <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
-        <p className="settings-nav-group">{backend.name}</p>
-        <ul>
-          {sections.map((section) => (
-            <li key={section.id}>
-              <button type="button" aria-current={section.id === currentSection?.id ? 'page' : undefined} onClick={() => { open(section.id); }}>
-                {section.label}
-                {section.id === 'simulate' && simulating ? (
-                  <span className="settings-nav-on" aria-hidden="true">
-                    on
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {only !== undefined ? null : (
+        <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
+          <p className="settings-nav-group">{backend.name}</p>
+          <ul>
+            {sections.map((section) => (
+              <li key={section.id}>
+                <button type="button" aria-current={section.id === currentSection?.id ? 'page' : undefined} onClick={() => { open(section.id); }}>
+                  {section.label}
+                  {section.id === 'simulate' && simulating ? (
+                    <span className="settings-nav-on" aria-hidden="true">
+                      on
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <div className="settings-main">
         <div className="settings-head">
           <h2>{currentSection?.label}</h2>
-          <p>{currentSection?.id === 'server' ? serverAbout(backend) : currentSection?.about}</p>
+          <p>
+            {currentSection?.id === 'server'
+              ? serverAbout(backend)
+              : only === undefined
+                ? currentSection?.about
+                : `${backend.name}: ${currentSection?.about ?? ''}`}
+          </p>
         </div>
         {/* The save bar explains itself when a change appears; no tip repeats it (UX-19). */}
         {canEdit ? null : (
@@ -211,7 +244,7 @@ export function SettingsPage({ backend, onOpen, onRemoved, request }: { backend:
           .map((section) => (
             <section key={section.id} className="settings-section" aria-label={section.label} hidden={section.id !== currentSection?.id}>
               {section.id === 'tests' ? (
-                <TestsSection backend={backend} canEdit={canEdit} onSimulate={() => { open('simulate'); }} />
+                <TestsSection backend={backend} canEdit={canEdit} onSimulate={onSimulate ?? (() => { open('simulate'); })} />
               ) : (
                 <fieldset className="settings-fieldset" disabled={!canEdit}>
                   {body[section.id]()}
