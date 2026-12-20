@@ -690,6 +690,9 @@ home; this phase changes how screens look and are laid out, not what the engine 
 - [ ] **T17.S2b** Shell polish: the sidebar resizes from 207 to 320 px and hides with a shortcut (⌘B on macOS; Ctrl+B
   already toggles the Backends list on Windows and Linux), the type scale (13 to 14 px body, 29 px page titles), 8 px
   control radius and 12 to 13 px panel radius.
+  - Part done (2026-12-20): the sidebar's edge drags its width from 207 to 320 px (arrow keys, Home and End too;
+    a double click goes back to 236), and "Show sidebar icons only" keeps just the icons (⌘B on macOS, Ctrl+Shift+B
+    on Windows and Linux). Both are kept for the next launch. The type scale and radii are still to do.
 - [x] **T17.S3** Saved responses, one click: the response the app gets can be switched in one click, with Undo, and
   every route starts with Not found, Rate limited and Server error beside its own saved responses.
   - Done as: `mocks/ActiveResponse.tsx` puts **Active response** above the route's tabs: Normal (with its status), the

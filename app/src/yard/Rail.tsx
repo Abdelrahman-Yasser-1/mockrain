@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 
 import type { BackendStatus } from '../api/types';
 import mark from '../assets/brand-mark.png';
@@ -6,6 +6,7 @@ import { BRAND } from '../brand';
 import { backendPort, BackendState, STATE_WORD } from './BackendState';
 import { Icon } from './Icon';
 import { RAIL, type RailId } from './places';
+import { RAIL_DEFAULT, RAIL_MAX, RAIL_MIN } from './railLayout';
 
 export type RailProps = Readonly<{
   current: RailId | null;
@@ -16,6 +17,9 @@ export type RailProps = Readonly<{
   backends?: readonly BackendStatus[];
   onGuide?: () => void;
   account?: Readonly<{ label: string; initials: string; onOpen: () => void }>;
+  /** The sidebar's width in px and how to change it, for the handle on its edge (T17.S2b). */
+  width?: number;
+  onResize?: (width: number) => void;
 }>;
 
 type Item = (typeof RAIL)[number];
@@ -26,7 +30,7 @@ const groupOf = (item: Item): string | undefined => ('group' in item ? item.grou
  * group, then Agents, Share and Settings, with Quick guide and the account at its foot. Below 1020 px it keeps only
  * the icons. Arrow keys move focus between places.
  */
-export function Rail({ current, onSelect, backend, backends = [], onGuide, account }: RailProps) {
+export function Rail({ current, onSelect, backend, backends = [], onGuide, account, width, onResize }: RailProps) {
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -113,6 +117,51 @@ export function Rail({ current, onSelect, backend, backends = [], onGuide, accou
           </button>
         )}
       </div>
+      {width === undefined || onResize === undefined ? null : <ResizeHandle width={width} onResize={onResize} />}
     </nav>
+  );
+}
+
+/**
+ * The sidebar's edge (T17.S2b): drag it, or use the arrow keys, to make the sidebar 207 to 320 px wide. Home and End
+ * go to either end, and a double click goes back to the usual width.
+ */
+function ResizeHandle({ width, onResize }: { width: number; onResize: (width: number) => void }) {
+  const down = (event: PointerEvent<HTMLDivElement>) => {
+    const left = event.currentTarget.parentElement?.getBoundingClientRect().left ?? 0;
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const move = (moved: globalThis.PointerEvent) => {
+      onResize(moved.clientX - left);
+    };
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+  };
+  return (
+    <div
+      className="yard-rail-resize"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Sidebar width"
+      aria-valuemin={RAIL_MIN}
+      aria-valuemax={RAIL_MAX}
+      aria-valuenow={width}
+      tabIndex={0}
+      onPointerDown={down}
+      onDoubleClick={() => {
+        onResize(RAIL_DEFAULT);
+      }}
+      onKeyDown={(event) => {
+        const next =
+          event.key === 'ArrowLeft' ? width - 8 : event.key === 'ArrowRight' ? width + 8 : event.key === 'Home' ? RAIL_MIN : event.key === 'End' ? RAIL_MAX : null;
+        if (next === null) return;
+        event.preventDefault();
+        onResize(next);
+      }}
+    />
   );
 }

@@ -70,6 +70,8 @@ export type CommandActions = Readonly<{
   /** Opens a workspace place on the rail: Agents or Share. */
   area: (area: Area) => void;
   toggleSidebar: () => void;
+  /** Keeps only the sidebar's icons, or shows its names again (T17.S2b). */
+  toggleRail: () => void;
   /** Opens Requests, then its Environment menu (UX-15). */
   environment: () => void;
   theme: (value: 'light' | 'dark' | 'system') => void;
@@ -129,9 +131,10 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'app:shortcuts': { key: '/' },
 };
 export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortcut>>>> = {
-  macos: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 's', control: true } },
-  windows: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' } },
-  linux: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' } },
+  macos: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 's', control: true }, 'view:compact-rail': { key: 'b' } },
+  // Ctrl+B already shows or hides the Backends list here, so the sidebar's own shortcut adds Shift (T17.S2b).
+  windows: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' }, 'view:compact-rail': { key: 'b', shift: true } },
+  linux: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' }, 'view:compact-rail': { key: 'b', shift: true } },
 };
 /** Menu-only aliases: the platform's usual Settings key. */
 const MENU_SHORTCUTS: Readonly<Record<string, Shortcut>> = { 'go:settings': { key: ',' } };
@@ -267,6 +270,7 @@ export function createRegistry(
     ),
     placeCommand('traffic'),
     command('view:toggle-sidebar', 'Show or hide sidebar', 'View', actions.toggleSidebar),
+    command('view:compact-rail', 'Show sidebar icons only', 'View', actions.toggleRail),
     command('app:search', 'Search and actions', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
       ...command(

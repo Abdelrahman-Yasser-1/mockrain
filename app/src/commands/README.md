@@ -21,6 +21,7 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 | `go:traffic`             | Traffic                    | ⌘7                          | Ctrl+7                     |
 | `go:settings`            | Settings                   | ⌘8; Backend menu: ⌘,        | Ctrl+8; Backend menu: Ctrl+, |
 | `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         | Ctrl+B                     |
+| `view:compact-rail`      | Show sidebar icons only    | ⌘B                          | Ctrl+Shift+B               |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
 | `backend:connect`        | Connect a device (QR)…     | —                           | —                          |
