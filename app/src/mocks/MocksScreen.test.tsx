@@ -209,6 +209,31 @@ describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
   });
 });
 
+describe('T17.S3b: each route row shows its active response and delay', () => {
+  it('shows Normal with the usual status, the pinned scenario with its own delay, and the route delay', async () => {
+    const data: Definition = {
+      ...definition,
+      endpoints: (definition.endpoints ?? []).map((endpoint) =>
+        endpoint.id === 'get.products'
+          ? { ...endpoint, scenarios: { slow_list: { status: 200, delayMs: 900 } } }
+          : endpoint.id === 'post.orders'
+            ? { ...endpoint, latency: { fixedMs: 250 } }
+            : endpoint,
+      ),
+    };
+    setup({ data, active: { 'get.products': 'slow_list' } });
+    const routes = await screen.findByRole('listbox', { name: 'Routes' });
+    const products = within(routes).getByRole('option', { name: /^GET \/products,/ });
+    expect(products).toHaveAccessibleName(/pinned slow_list 200, delay 900 ms$/);
+    expect(products).toHaveTextContent('slow_list 200900 ms');
+    const orders = within(routes).getByRole('option', { name: /^POST \/orders,/ });
+    expect(orders).toHaveAccessibleName(/delay 250 ms$/);
+    expect(within(orders).getByText('Normal')).toHaveClass('mocks-active-name');
+    expect(orders).toHaveTextContent('Normal 201');
+    expect(orders).toHaveTextContent('250 ms');
+  });
+});
+
 describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', () => {
   it('shows the counts in the Routes header, the tabs beside the route title, and no place header', async () => {
     setup();
