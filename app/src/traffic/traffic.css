@@ -83,7 +83,9 @@
 }
 .traffic-head h2 {
   margin: 0 0 var(--md-s1);
-  font-size: var(--md-fs-title);
+  font-size: var(--md-fs-page);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
   font-weight: var(--md-fw-semibold);
 }
 .traffic-actions {

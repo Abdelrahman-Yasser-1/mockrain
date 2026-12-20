@@ -191,7 +191,7 @@
   margin: 0 auto;
 }
 .signal-home h1 {
-  font-size: var(--md-fs-title);
+  font-size: var(--md-fs-page);
   letter-spacing: -0.02em;
   margin: 0 0 16px;
 }
