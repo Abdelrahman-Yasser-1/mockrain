@@ -1260,10 +1260,3 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   color: var(--md-dim);
 }
 
-.agents-screen > h1 + p .link,
-.share-screen > h1 + p .link {
-  color: var(--md-live);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}

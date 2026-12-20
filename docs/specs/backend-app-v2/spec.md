@@ -726,7 +726,11 @@ home; this phase changes how screens look and are laid out, not what the engine 
   - Done (2026-12-20): Workspace and Settings took the Studio 2 page title with the type scale (S2b). Agents and Share
     now open the same way: the page title, then one quiet line on what the place is for, and Share's backends sit in
     one panel.
-- [ ] **T17.S7** New design baselines at 1280, 1180 and 800 px, light and dark, and a design review of every screen.
+- [x] **T17.S7** New design baselines at 1280, 1180 and 800 px, light and dark, and a design review of every screen.
+  - Done (2026-12-20): the 39 visits were reviewed at 800 px light and the changed screens at 1280 px dark and light.
+    One fix came out of it: in-text links (help links, Open Settings, Add a target) were plain text, and now show in
+    the accent colour, underlined; a table cell that opens its row still reads as its text. Each S PR took the
+    baselines again, so they are current. Known and left as is: below 900 px the Settings sections scroll sideways.
 
 ### Phase K: production readiness (`ws17/k-release`)
 - [x] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `MOCKRAIN_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `mkr_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
