@@ -256,3 +256,42 @@ describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', 
     expect(screen.queryByText('Blocked until trusted')).toBeNull();
   });
 });
+
+describe('T17.S3b: the routes filter', () => {
+  it('narrows the routes by words, method and last status, and shows how many match', async () => {
+    setup();
+    const list = await screen.findByRole('listbox', { name: 'Routes' });
+    const names = () => within(list).queryAllByRole('option').map((option) => option.getAttribute('aria-label'));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter routes by path' }), 'orders');
+    expect(names()).toEqual(['POST /orders, 3 hits, last status 402', 'GET /live/orders, 0 hits']);
+    expect(screen.getByLabelText('2 of 3 routes shown')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'GET');
+    expect(names()).toEqual(['GET /live/orders, 0 hits']);
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Filter routes by path' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'all');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Last status' }), '4xx');
+    expect(names()).toEqual(['POST /orders, 3 hits, last status 402']);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Last status' }), 'none');
+    expect(names()).toEqual(['GET /live/orders, 0 hits']);
+  });
+
+  it('says when nothing matches and clears the filter in one step', async () => {
+    setup();
+    await screen.findByRole('listbox', { name: 'Routes' });
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter routes by path' }), 'nothing-here');
+    expect(screen.getByText('No route matches')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the filter' }));
+    expect(screen.getByRole('searchbox', { name: 'Filter routes by path' })).toHaveValue('');
+    expect(within(screen.getByRole('listbox', { name: 'Routes' })).getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('moves with the arrow keys over the matching routes only', async () => {
+    setup();
+    await screen.findByRole('listbox', { name: 'Routes' });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'GET');
+    const first = screen.getByRole('option', { name: /^GET \/products/ });
+    first.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('option', { name: /^GET \/live\/orders/ })).toHaveFocus();
+  });
+});

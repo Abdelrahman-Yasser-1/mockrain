@@ -28,6 +28,18 @@ type Menu = { endpoint: EndpointDef; position: MenuPosition; returnFocus: HTMLEl
 const methodClass = (method: string): string => `mocks-method ${method.toLowerCase()}`;
 const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
 
+/** The kinds of last status the routes filter offers (T17.S3b). */
+type StatusFilter = 'all' | '2xx' | '3xx' | '4xx' | '5xx' | 'none' | 'pinned';
+const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
+  ['all', 'Any status'],
+  ['2xx', '2xx success'],
+  ['3xx', '3xx redirect'],
+  ['4xx', '4xx client error'],
+  ['5xx', '5xx server error'],
+  ['none', 'Not called yet'],
+  ['pinned', 'Pinned response'],
+];
+
 /**
  * The Mocks place (E1, E2, E8): the routes of a running backend with their hits and last status, and the selected route
  * beside them, or Add routes (E6) in its place. Pasting a cURL command in Mocks opens Add routes on Paste cURL, already
@@ -56,6 +68,10 @@ export function MocksScreen({
   const scenarios = useAdminQuery<Scenarios>(path, '/scenarios');
   const stats = useAdminQuery<Stats>(path, '/stats', { refetchInterval: 3000 });
   const [chosen, setChosen] = useState<string | null>(null);
+  /** The routes filter (T17.S3b): words in the path or method, a method, and a kind of last status. */
+  const [query, setQuery] = useState('');
+  const [methodFilter, setMethodFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [menu, setMenu] = useState<Menu | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   /** The view picked; null shows the route's first view (its own view for a GraphQL, live or capture route). */
@@ -121,6 +137,19 @@ export function MocksScreen({
     return { label: status === undefined ? label : `${label} ${String(status)}`, tone: statusTone(status ?? 200) };
   };
   const pinnedCount = endpoints.filter((endpoint) => scenarios.data?.active[endpoint.id] !== undefined).length;
+  const methods = [...new Set(endpoints.map((endpoint) => endpoint.method))];
+  const words = query.trim().toLowerCase().split(/\s+/).filter((word) => word !== '');
+  const visible = endpoints.filter((endpoint) => {
+    if (methodFilter !== 'all' && endpoint.method !== methodFilter) return false;
+    const text = `${endpoint.method} ${endpoint.path} ${endpoint.summary ?? ''}`.toLowerCase();
+    if (!words.every((word) => text.includes(word))) return false;
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'pinned') return scenarios.data?.active[endpoint.id] !== undefined;
+    const { last } = statFor(stats.data?.endpoints, endpoint.id);
+    if (statusFilter === 'none') return last === null;
+    return last !== null && Math.floor(last / 100) === Number(statusFilter[0]);
+  });
+  const filtered = visible.length !== endpoints.length;
   const totalHits = endpoints.reduce((sum, endpoint) => sum + statFor(stats.data?.endpoints, endpoint.id).hits, 0);
 
   const copy = (text: string, done: string) => {
@@ -168,17 +197,17 @@ export function MocksScreen({
     setMenu({ endpoint, position, returnFocus: element });
   };
   const rowKey = (event: KeyboardEvent<HTMLDivElement>, endpoint: EndpointDef) => {
-    const index = endpoints.indexOf(endpoint);
+    const index = visible.indexOf(endpoint);
     const move = (target: EndpointDef | undefined) => {
       if (target === undefined) return;
       event.preventDefault();
       select(target);
       list.current?.querySelector<HTMLElement>(`[data-route="${CSS.escape(target.id)}"]`)?.focus();
     };
-    if (event.key === 'ArrowDown') move(endpoints[index + 1]);
-    else if (event.key === 'ArrowUp') move(endpoints[index - 1]);
-    else if (event.key === 'Home') move(endpoints[0]);
-    else if (event.key === 'End') move(endpoints.at(-1));
+    if (event.key === 'ArrowDown') move(visible[index + 1]);
+    else if (event.key === 'ArrowUp') move(visible[index - 1]);
+    else if (event.key === 'Home') move(visible[0]);
+    else if (event.key === 'End') move(visible.at(-1));
     else if (event.key === 'Enter') {
       event.preventDefault();
       setChosen(endpoint.id);
@@ -221,7 +250,8 @@ export function MocksScreen({
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
           {/* The counts the place header used to repeat (UX-7). */}
-          <span className="mocks-count">
+          <span className="mocks-count" aria-label={filtered ? `${String(visible.length)} of ${String(endpoints.length)} routes shown` : undefined}>
+            {filtered ? `${String(visible.length)} of ` : ''}
             {endpoints.length}
             {endpoints.length === 0 ? '' : ` · ${hitsWord(totalHits)}`}
             {pinnedCount === 0 ? '' : ` · ${String(pinnedCount)} pinned`}
@@ -251,16 +281,56 @@ export function MocksScreen({
           </span>
         </div>
         {spec === null ? null : <p className="mocks-spec">{spec} linked</p>}
+        {endpoints.length < 2 ? null : (
+          <div className="mocks-filters" role="search" aria-label="Filter routes">
+            <input
+              type="search"
+              aria-label="Filter routes by path"
+              placeholder="Filter routes"
+              value={query}
+              onChange={(event) => { setQuery(event.target.value); }}
+            />
+            <select aria-label="Method" value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); }}>
+              <option value="all">Any method</option>
+              {methods.map((method) => (
+                <option key={method} value={method}>{method}</option>
+              ))}
+            </select>
+            <select aria-label="Last status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); }}>
+              {STATUS_FILTERS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+        )}
         {endpoints.length === 0 ? (
           <div className="mocks-routes-empty">
             <p>No routes</p>
             <p className="mocks-muted">Routes appear here with their hits.</p>
           </div>
         ) : (
+          <>
+          {visible.length === 0 ? (
+            <div className="mocks-routes-empty" role="status">
+              <p>No route matches</p>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  setQuery('');
+                  setMethodFilter('all');
+                  setStatusFilter('all');
+                }}
+              >
+                Clear the filter
+              </button>
+            </div>
+          ) : null}
           <div className="mocks-list" role="listbox" aria-label="Routes" ref={list}>
-            {endpoints.map((endpoint) => {
+            {visible.map((endpoint, index) => {
               const { hits, last } = statFor(stats.data?.endpoints, endpoint.id);
               const on = endpoint.id === selected?.id;
+              const focusable = on || (index === 0 && !visible.some((item) => item.id === selected?.id));
               const pin = pinOf(endpoint);
               const blocked = trust.blocked && endpoint.type === 'handler';
               return (
@@ -268,7 +338,7 @@ export function MocksScreen({
                   key={endpoint.id}
                   role="option"
                   aria-selected={on}
-                  tabIndex={on ? 0 : -1}
+                  tabIndex={focusable ? 0 : -1}
                   data-route={endpoint.id}
                   aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}${blocked ? ', blocked until trusted' : ''}`}
                   className="mocks-row"
@@ -305,6 +375,7 @@ export function MocksScreen({
               );
             })}
           </div>
+          </>
         )}
       </aside>
       <div className="mocks-main">
