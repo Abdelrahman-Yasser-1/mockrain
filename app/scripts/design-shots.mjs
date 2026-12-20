@@ -310,7 +310,8 @@ const VISITS = [
     probe: { role: 'navigation', name: 'Settings sections' },
   },
   { id: 'settings-responses', screens: 'S1', place: 'Settings', steps: [inSettings('Responses')] },
-  { id: 'settings-simulate', screens: 'S3', place: 'Settings', steps: [inSettings('Simulate')] },
+  // Simulate is its own place (T17.S5), opened from the sidebar.
+  { id: 'settings-simulate', screens: 'S3', place: 'Simulate' },
   {
     id: 'settings-sign-in',
     screens: 'S4',

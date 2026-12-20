@@ -12,6 +12,7 @@ export function Toolbar({
   onSwitch,
   sidebarVisible,
   place,
+  placeName,
   area,
   onToggle,
   onConnect,
@@ -32,6 +33,8 @@ export function Toolbar({
   /** Whether the Backends column shows; undefined where there is none (inside a backend). */
   sidebarVisible?: boolean;
   place?: Place;
+  /** The title of the place when it is not its usual name: Simulate shows the Settings page with one section (T17.S5). */
+  placeName?: string;
   area?: Area;
   onToggle: () => void;
   onConnect: () => void;
@@ -73,7 +76,7 @@ export function Toolbar({
             <span className="yard-crumb-sep" aria-hidden="true">
               /
             </span>
-            <strong>{PLACE_NAMES[place]}</strong>
+            <strong>{placeName ?? PLACE_NAMES[place]}</strong>
             <span className="signal-sr-only">{backendSubtitle(backend)}</span>
           </>
         ) : (

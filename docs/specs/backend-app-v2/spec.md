@@ -711,8 +711,12 @@ home; this phase changes how screens look and are laid out, not what the engine 
   - Part done (2026-12-20): Test response. `POST /drafts` keeps the selected scenario, saved or not, for ten minutes
     and gives a token; the route's example request is sent with it in `x-mockrain-draft`, and the Responses tab shows
     the status, time and body. Nothing is saved or pinned. With this, T17.S3b is done.
-- [ ] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
-- [ ] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
+- [x] **T17.S4** Requests, Traffic and Data and content in the Studio 2 layout.
+  - Done as (2026-12-20): no separate restyle was needed. With the Studio 2 tokens (S1) and shell (S2) these screens
+    already have the Studio 2 header, section list, filters and tables; the design baselines show them.
+- [x] **T17.S5** Simulate as its own place: network, delays, faults and test mode, with the simulation notice.
+  - Done (2026-12-20): Simulate in the sidebar opens the backend's Simulate page on its own, titled Simulate, with no
+    Settings section list; Settings no longer lists it. Open Simulate on the notice and Automated tests open the place.
 - [ ] **T17.S6** Workspace, Settings, Agents and Share in the Studio 2 layout.
 - [ ] **T17.S7** New design baselines at 1280, 1180 and 800 px, light and dark, and a design review of every screen.
 

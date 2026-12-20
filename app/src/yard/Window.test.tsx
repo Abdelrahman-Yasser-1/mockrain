@@ -233,15 +233,16 @@ it('AC-M15, S2: Traffic opened from a backend card menu lights Traffic, and the 
   expect(within(within(rail).getByRole('group', { name: 'Backend in use' })).getByText('shop')).toBeInTheDocument();
 });
 
-it('S2: Simulate opens the Simulate section of Settings, and Settings goes back to its first section', async () => {
+it('S5: Simulate is its own place, and Settings goes back to its first section', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('listitem', { name: 'shop' });
   const rail = screen.getByRole('navigation', { name: 'Places' });
   fireEvent.click(within(rail).getByRole('button', { name: 'Simulate' }));
   expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Simulate');
-  expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
   fireEvent.click(within(rail).getByRole('button', { name: 'Settings' }));
   expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Settings');
+  expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
 });
 
 it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one click away', async () => {

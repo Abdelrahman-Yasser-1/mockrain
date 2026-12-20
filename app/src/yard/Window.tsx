@@ -164,7 +164,7 @@ function SignalWindow() {
       return;
     }
     dispatch({ type: 'open', backend: target, place });
-    // Simulate is the Settings section of the same name until it becomes its own place (T17.S5).
+    // Simulate is its own place (T17.S5): the Settings page shows only its Simulate section, under its own title.
     if (id === 'simulate') setSettingsRequest({ backend: target, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
     else if (id === 'settings' && settingsRequest?.section === 'simulate')
       setSettingsRequest({ backend: target, section: 'server', seq: settingsRequest.seq + 1 });
@@ -336,6 +336,8 @@ function SignalWindow() {
   useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
   const place =
     route.kind === 'place' && backend ? route.place : 'mocks';
+  /** The Simulate place: the backend's Settings page showing only Simulate (T17.S5). */
+  const simulating = place === 'settings' && settingsRequest?.section === 'simulate' && settingsRequest.backend === backend?.path;
   const railCurrent: RailId | null =
     route.kind === 'home'
       ? 'home'
@@ -343,7 +345,7 @@ function SignalWindow() {
         ? route.area
         : place === 'runner'
           ? 'requests'
-          : place === 'settings' && settingsRequest?.section === 'simulate'
+          : simulating
             ? 'simulate'
             : place;
   const connectBackend = connecting
@@ -378,6 +380,7 @@ function SignalWindow() {
             open(path, route.kind === 'place' ? route.place : undefined);
           }}
           place={route.kind === 'place' ? place : undefined}
+          {...(simulating ? { placeName: 'Simulate' } : {})}
           area={route.kind === 'area' ? route.area : undefined}
           canCreate={canCreate}
           canManage={backend ? canManage(backend.path) : false}
@@ -504,7 +507,7 @@ function SignalWindow() {
             ) : backend ? (
               <RoleProvider role={roleFor(backend.path)}>
                 <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
-                  <h1 className="signal-sr-only">{PLACE_NAMES[place]}</h1>
+                  <h1 className="signal-sr-only">{simulating ? 'Simulate' : PLACE_NAMES[place]}</h1>
                   <Suspense fallback={<Skeleton label={`Reading ${PLACE_NAMES[place]}`} variant={PLACE_SKELETONS[place]} />}>
                   {place === 'runner' ? (
                     <BackendOnly backend={backend} show={(path) => <Suspense fallback={<Skeleton label="Reading Requests" variant="list" />}><RequestsScreen backend={path} /></Suspense>} />
@@ -537,7 +540,15 @@ function SignalWindow() {
                       )}
                     />
                   ) : place === 'settings' ? (
-                    <SettingsPage backend={backend} onOpen={open} onRemoved={() => { dispatch({ type: 'forget', backend: backend.path }); }} request={settingsRequest ?? undefined} />
+                    <SettingsPage
+                      key={`${backend.path}:${simulating ? 'simulate' : 'settings'}`}
+                      backend={backend}
+                      onOpen={open}
+                      onRemoved={() => { dispatch({ type: 'forget', backend: backend.path }); }}
+                      request={settingsRequest ?? undefined}
+                      {...(simulating ? { only: 'simulate' as const } : {})}
+                      onSimulate={() => { select('simulate'); }}
+                    />
                   ) : (
                     <ContentPlace
                       key={contentTable?.backend === backend.path ? `${backend.path}:${contentTable.name}` : backend.path}
