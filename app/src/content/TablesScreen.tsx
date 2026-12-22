@@ -11,6 +11,7 @@ import { emptySelection, type SelectionState } from '../components/useSelection'
 import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useRole, Write } from '../hooks/team';
+import { useUnsaved } from '../hooks/unsaved';
 import { useLossFlow } from '../hooks/useLossFlow';
 import { errorMessage } from '../lib/errors';
 import { parseCsv, rowsFromImport, toCsv } from '../lib/rows';
@@ -63,6 +64,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const { addToast } = useToast();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [changed, setChanged] = useState<readonly string[]>([]);
+  useUnsaved(changed.length > 0);
   const [leaving, setLeaving] = useState<{ target: Target; then?: () => void } | null>(null);
   const [view, setView] = useState<TableView>('records');
   const switched = useRef(false);

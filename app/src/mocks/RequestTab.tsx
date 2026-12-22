@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
+import { useKeptDraft } from '../hooks/useKeptDraft';
 import { useRequestRules } from './useRequestRules';
 import {
   collectionRows,
@@ -84,7 +85,8 @@ export function RequestTab({
 }) {
   const api = useApi();
   const { addToast } = useToast();
-  const [edits, setEdits] = useState<Edits>({});
+  const [kept, setEdits] = useKeptDraft<Edits>(`request:${backend}:${endpoint.id}`);
+  const edits = kept ?? {};
   const nextKey = useRef(0);
   const describes = endpoint.type === 'static';
   const editable = canWrite && describes;
@@ -116,7 +118,7 @@ export function RequestTab({
       ),
     onSuccess: async () => {
       await onSaved();
-      setEdits({});
+      setEdits(null);
       addToast({ message: `Saved the request of ${route}.` });
     },
   });
@@ -128,7 +130,9 @@ export function RequestTab({
     setHeaders(headers.map((item) => (item.key === row.key ? { ...item, ...patch } : item)));
   };
   const addHeader = () => {
-    nextKey.current += 1;
+    // Kept edits can already hold a `new1` from before this screen opened again.
+    do nextKey.current += 1;
+    while (headers.some((row) => row.key === `new${String(nextKey.current)}`));
     setHeaders([...headers, { key: `new${String(nextKey.current)}`, name: '', example: '', required: false }]);
   };
 
@@ -296,7 +300,7 @@ export function RequestTab({
           {exampleError ? <p className="mocks-error" role="alert">The example body is not valid JSON.</p> : null}
           {save.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(save.error)}</p>}
           <span className="mocks-muted">Unsaved changes</span>
-          <button type="button" disabled={save.isPending} onClick={() => { setEdits({}); save.reset(); }}>
+          <button type="button" disabled={save.isPending} onClick={() => { setEdits(null); save.reset(); }}>
             Discard
           </button>
           <button type="button" className="primary" disabled={save.isPending || problem !== null || exampleError} onClick={() => { save.mutate(); }}>

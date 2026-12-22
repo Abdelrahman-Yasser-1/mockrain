@@ -9,6 +9,7 @@ import { matchesShortcut } from '../commands/useShortcuts';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
+import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { clientName, connectedFor, lineRoute, liveAddress, messageText, messageValue, type EndpointKind, type MessageFormat } from './kinds';
 
@@ -184,7 +185,7 @@ function OnConnect({ backend, endpoint, canWrite, onSaved }: { backend: string; 
   const api = useApi();
   const { addToast } = useToast();
   const saved = messageText(endpoint.type === 'websocket' ? endpoint.onConnect : undefined);
-  const [draft, setDraft] = useState<{ text: string; format: MessageFormat } | null>(null);
+  const [draft, setDraft] = useKeptDraft<{ text: string; format: MessageFormat }>(`connect:${backend}:${endpoint.id}`);
   const shown = draft ?? saved;
   const made = shown.text.trim() === '' ? ({ ok: true, value: undefined } as const) : messageValue(shown.text, shown.format);
   const dirty = draft !== null && (draft.text !== saved.text || (draft.format !== saved.format && draft.text.trim() !== ''));

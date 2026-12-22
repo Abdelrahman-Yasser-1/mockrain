@@ -27,6 +27,8 @@ import { simulationOf } from './simulate';
 
 import './settings.css';
 import { Skeleton } from '../ui/Skeleton';
+import { mergeDraft } from '../hooks/draftMerge';
+import { useKeptDraft } from '../hooks/useKeptDraft';
 
 export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
 
@@ -84,7 +86,8 @@ export function SettingsPage({
   const certs = useQuery({ queryKey: keys.admin(backend.path, 'certs'), queryFn: () => api.certInfo(backend.path) });
   const [current, setCurrent] = useState<SectionId>(only ?? 'server');
   const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set([only ?? 'server']));
-  const [draft, setDraft] = useState<SettingsForm | null>(null);
+  /** `base` is what the edits started from. Simulate keeps its own draft, so neither place saves the other's edits. */
+  const [draft, setDraft] = useKeptDraft<{ base: SettingsForm; edited: SettingsForm }>(`${only ?? 'settings'}:${backend.path}`);
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
@@ -100,7 +103,7 @@ export function SettingsPage({
         );
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
-  const form = draft ?? base;
+  const form = draft === null || base === null ? base : mergeDraft(draft.base, draft.edited, base);
   const changes = base === null || form === null ? [] : changesOf(base, form);
   const problems = form === null ? {} : problemsOf(form);
   const valid = Object.keys(problems).length === 0;
@@ -109,13 +112,13 @@ export function SettingsPage({
   const responseChanges = base === null || form === null ? [] : responsesChanges(base.responses, form.responses);
 
   const update = (change: (value: SettingsForm) => SettingsForm) => {
-    if (form === null) return;
+    if (base === null || form === null) return;
     setSaved(null);
-    setDraft(change(form));
+    setDraft({ base, edited: change(form) });
   };
   const save = useMutation({
     mutationFn: async () => {
-      if (data === undefined || form === null) return;
+      if (data === undefined || form === null) return false;
       const responses = responseChanges.length > 0 ? responsesValue(form.responses) : null;
       let next = data;
       if (changes.length > responseChanges.length) {
@@ -132,9 +135,11 @@ export function SettingsPage({
         await api.stopBackend(backend.path);
         await api.startBackend(backend.path, null);
       }
+      // Returned, because this component has drawn again without the draft by the time onSuccess runs.
+      return restart;
     },
-    onSuccess: () => {
-      setSaved(restart ? `Saved. ${backend.name} restarted with the new settings.` : 'Saved. The app sees it on its next request.');
+    onSuccess: (restarted) => {
+      setSaved(restarted ? `Saved. ${backend.name} restarted with the new settings.` : 'Saved. The app sees it on its next request.');
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: keys.backends });
