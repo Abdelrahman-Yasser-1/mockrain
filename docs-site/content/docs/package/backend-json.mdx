@@ -24,21 +24,23 @@ edit it.
 Validate one in code with `parseBackend`, or against its JSON Schema:
 
 ```ts
+import { readFileSync } from 'node:fs';
 import { parseBackend, backendJsonSchema } from 'mockrain';
 
-const backend = parseBackend(JSON.parse(text)); // throws DefinitionError on a bad definition
+parseBackend(JSON.parse(readFileSync('./api/backend.json', 'utf8'))); // throws DefinitionError on a bad definition
+const schema = backendJsonSchema(); // the JSON Schema, for other tools
 ```
 
-The app writes a JSON Schema for editor completion and validation; point your editor at it with a `$schema` key
-in `backend.json`.
+The package also ships the schema as a file. For completion and validation in your editor, set `$schema` in
+`backend.json` to its path, such as `../node_modules/mockrain/schemas/backend.schema.json`.
 
 ## The data
 
 Running a backend keeps its rows in `.data` (SQLite). In test mode the kit gives each run a clean copy, so tests
-never see each other's writes. To ship seed data with the folder, export a [snapshot](/docs/guide/reference-cli-test)
-and commit it.
+never see each other's writes. To ship starting data with the folder, put rows in a collection's `seed` list in
+`backend.json`.
 
 ## Keep it in version control
 
-Commit the folder (the `backend.json`, and a snapshot if you seed data) so the app and the package — and your
-teammates and CI — all run the same backend. See [One folder, both tools](/docs/package/app-and-package).
+Commit `backend.json` and any `handlers/`, and leave `.data` out: it holds this computer's rows, logs and
+certificates. The app, the package, your teammates and CI then all run the same backend. See [One folder, both tools](/docs/package/app-and-package).

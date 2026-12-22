@@ -11,19 +11,24 @@ here is typed; `import { Engine } from 'mockrain'` carries its own types.
 ```ts
 import { startBackend } from 'mockrain';
 
-const backend = await startBackend('./api', { port: 0 }); // 0 picks a free port
+// A folder made with `mockrain create api --preset crud-starter`. Port 0 picks a free one.
+const backend = await startBackend('./api', { port: 0, https: false });
 const base = `${backend.scheme}://127.0.0.1:${backend.port}`;
 console.log(base); // the base URL to call
 
-const res = await fetch(`${base}/products`);
+const res = await fetch(`${base}/tasks`);
 console.log(res.status);
 
 await backend.stop();
 ```
 
 `startBackend(dir, options?)` returns a `RunningBackend`. Build the base URL from its `scheme` and `port`; it also
-exposes the `engine`, the admin listener, and `stop()`. Common options: `port` (`0` for a free one), `host`
-(defaults to `0.0.0.0` so phones on the LAN can reach it), `https`, and `testMode` for fast, repeatable answers.
+exposes the `engine`, the admin listener, and `stop()`. Common options: `port` (`0` for a free one), `host`,
+`https`, and `testMode` for fast, repeatable answers.
+
+Without `host`, the backend's `listenOnNetwork` setting decides: `false` answers this computer only, `true` also
+answers phones on the same network. The example turns HTTPS off because Node's `fetch` rejects a local certificate it
+does not trust.
 
 ## Create or open a folder
 
@@ -38,10 +43,12 @@ console.log(presets); // the presets create can use
 ## Validate a definition
 
 ```ts
+import { readFileSync } from 'node:fs';
 import { parseBackend, DefinitionError } from 'mockrain';
 
 try {
-  const backend = parseBackend(JSON.parse(text));
+  const backend = parseBackend(JSON.parse(readFileSync('./api/backend.json', 'utf8')));
+  console.log(backend.name);
 } catch (error) {
   if (error instanceof DefinitionError) console.error(error.message);
 }

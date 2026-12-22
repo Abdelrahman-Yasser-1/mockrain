@@ -10,8 +10,7 @@ a backend where it is easiest, and run it wherever you need it.
 
 1. **Build it in the app.** Create a backend, add collections and endpoints, and shape the responses on the
    [Endpoints](/docs/guide/endpoints) screen while you watch your app hit it.
-2. **Commit the folder.** The `backend.json` (and a snapshot, if you seed data) goes in the repository next to
-   your app.
+2. **Commit the folder.** `backend.json` goes in the repository next to your app, without its `.data` folder.
 3. **Run it from the package in CI.** Point the [test kit](/docs/package/test-kit) at the folder, or start it from
    the [CLI](/docs/package/cli), so the same responses drive your tests without the app open.
 4. **Back to the app.** When a test needs a case the backend does not cover yet, open the folder in the app, add
@@ -25,8 +24,8 @@ const backend = setupMockrainBackend({ source: './api' }); // the folder you bui
 ```
 
 ```bash
-# The same folder in a CI job, no app needed.
-mockrain serve ./api --test-mode &
+# The same folder in a CI job, no app needed. Smoke is a request collection saved in the app.
+mockrain serve ./api --test-mode --http &
 mockrain run ./api Smoke --junit report.xml
 ```
 
@@ -38,5 +37,5 @@ as you commit the folder.
 
 ## Sharing beyond your repo
 
-To hand a backend to someone without the repository, publish a [share link](/docs/guide/reference-settings-responses)
-from the app, or pass a backend URL to the test kit's `source`. The kit downloads and caches it.
+To let someone call your backend without the repository, open a share link from the app's Share screen. To run tests
+against a backend on a team server, pass its URL to the test kit's `source`: the kit downloads and caches it.
