@@ -48,6 +48,12 @@ jobs:
       - run: yarn install --immutable
       - name: Install the design fonts
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-jetbrains-mono
+      - name: Cache the Playwright browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: playwright-${{ runner.os }}-
       - name: Install Chromium for Playwright
         run: yarn workspace mockrain-app exec playwright install --with-deps chromium
       - name: Build the web dashboard

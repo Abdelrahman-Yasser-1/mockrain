@@ -6,16 +6,20 @@ name: Team server image
 # until the team server ships.
 on:
   pull_request:
-    paths:
+    paths: &image-paths
+      # The image copies engine, app and guide and builds the dashboard, so most of the tree affects it. Only docs and
+      # the other workflows never do, so they skip the Docker build, smoke test and Trivy scan.
       - '**'
+      - '!docs/**'
+      - '!.github/workflows/ci.yml'
+      - '!.github/workflows/app.yml'
+      - '!.github/workflows/design-check.yml'
+      - '!.github/workflows/screenshots.yml'
       - '.dockerignore'
       - '.github/workflows/team-server-image.yml'
   push:
     branches: [main]
-    paths:
-      - '**'
-      - '.dockerignore'
-      - '.github/workflows/team-server-image.yml'
+    paths: *image-paths
   workflow_dispatch:
 
 concurrency:
