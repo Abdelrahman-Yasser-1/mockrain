@@ -264,6 +264,15 @@ const setupTokenOf = (hash: string): string | null => {
  */
 export function WebGate({ session, children }: { session: WebSession | null; children: ReactNode }) {
   const queryClient = useQueryClient();
+  /**
+   * Drops the signed-out (or signing-in) account's state so the next account on this page inherits none of it: the
+   * window's query cache (backends, records, tokens) and the in-memory drafts. The dashboard unmounts while this shows
+   * the sign-in, so no observer is left to re-read a late reply into the cache.
+   */
+  const forgetAccount = (): void => {
+    queryClient.clear();
+    clearDrafts(queryClient);
+  };
   const [phase, setPhase] = useState<Phase>(session === null ? 'signedIn' : 'checking');
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<'code' | 'password'>('code');
@@ -283,6 +292,8 @@ export function WebGate({ session, children }: { session: WebSession | null; chi
         if (!cancelled) setPhase('signedOut');
       });
     const off = session.onExpired(() => {
+      // Same as forgetAccount(); inlined so the effect's deps stay just the stable session and client.
+      queryClient.clear();
       clearDrafts(queryClient);
       setNotice(session.mode?.() === 'password' ? 'Your session ended. Sign in again.' : 'Your session ended. Sign in again with a login code.');
       setPhase('signedOut');
@@ -296,8 +307,8 @@ export function WebGate({ session, children }: { session: WebSession | null; chi
   if (session === null || phase === 'signedIn') return <>{children}</>;
   if (phase === 'checking') return <p className="muted centered">Connecting to the server…</p>;
   const signedIn = () => {
-    // A different account may be signing in on the same page: drop the last one's unsaved drafts.
-    clearDrafts(queryClient);
+    // A different account may be signing in on the same page: drop the last one's cached data and drafts.
+    forgetAccount();
     setNotice(null);
     setPhase('signedIn');
   };
