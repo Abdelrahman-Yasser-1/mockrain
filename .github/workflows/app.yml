@@ -1,4 +1,4 @@
-name: Local Backend app
+name: Mockrain app
 
 # The Mockrain desktop app (Tauri 2). It runs on macOS only and only when the app or its engine change, so the main CI stays
 # fast. The engine is bundled as a Node single executable (SEA) and the app is built into an unsigned .dmg, uploaded as an artifact. Apple silicon only: a
@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   app:
-    name: Local Backend app (tests, engine, dmg)
+    name: Mockrain app (tests, engine)
     # macos-latest is Apple silicon (arm64).
     runs-on: macos-latest
     timeout-minutes: 60
