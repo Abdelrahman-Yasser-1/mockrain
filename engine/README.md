@@ -1061,6 +1061,11 @@ const logoPath = createRequire(import.meta.url).resolve('mockrain/logo.svg'); //
 ## Published build
 
 `yarn build` writes `dist/` with `tsdown`, minified: the shipped JavaScript is mangled and whitespace-stripped,
-a mild deterrent against casual reading and patching. The package's public exports and its `.d.ts` types are
-unchanged, so nothing about using the package changes. The source stays public and MIT; any JavaScript that runs
-can still be reverse engineered. `yarn smoke:dist` checks the built CLI boots and the test kit loads.
+a mild deterrent against casual reading and patching. The public export names and the `.d.ts` types are kept, so
+nothing about using the package changes: `import { Engine } from 'mockrain'` and `mockrain/test` both carry their
+types (`dist/index.d.mts`, `dist/test.d.*ts`). The source stays public and MIT; any JavaScript that runs can still
+be reverse engineered. `yarn smoke:dist` checks the built CLI boots and the test kit loads.
+
+Publish with **`yarn npm publish`** (from `engine/`), not `npm publish`: Yarn applies `publishConfig.exports`, which
+points `.` and `./test` at `dist/`. `npm publish` ignores it and would ship the development `exports` that point at
+`src/`.
