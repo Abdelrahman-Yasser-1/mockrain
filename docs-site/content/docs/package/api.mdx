@@ -1,0 +1,49 @@
+---
+title: Programmatic API
+description: Start and drive a backend from Node — the same engine the app and the CLI run.
+---
+
+Import from `mockrain` to start a backend, create or open a folder, or drive the engine in process. Everything
+here is typed; `import { Engine } from 'mockrain'` carries its own types.
+
+## Start a backend
+
+```ts
+import { startBackend } from 'mockrain';
+
+const backend = await startBackend('./api', { port: 0 }); // 0 picks a free port
+console.log(backend.url); // the base URL to call
+
+const res = await fetch(`${backend.url}/products`);
+console.log(res.status);
+
+await backend.stop();
+```
+
+`startBackend(dir, options?)` returns a `RunningBackend` with its `url`, the `engine`, and `stop()`. Common
+options: `port` (`0` for a free one), `host`, `https`, and `testMode` for fast, repeatable answers.
+
+## Create or open a folder
+
+```ts
+import { createBackend, openBackend, presets } from 'mockrain';
+
+createBackend('./api', { name: 'api', preset: 'crud-starter' }); // writes api/backend.json
+const folder = openBackend('./api'); // reads and validates it
+console.log(presets); // the presets create can use
+```
+
+## Validate a definition
+
+```ts
+import { parseBackend, DefinitionError } from 'mockrain';
+
+try {
+  const backend = parseBackend(JSON.parse(text));
+} catch (error) {
+  if (error instanceof DefinitionError) console.error(error.message);
+}
+```
+
+For tests, reach for the higher-level [test kit](/docs/package/test-kit) instead: it starts a backend, isolates
+each run, and adds helpers for scenarios, data, time and request checks.

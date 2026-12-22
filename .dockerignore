@@ -13,6 +13,8 @@
 engine/dashboard
 app/src-tauri
 docs
+docs-site/*
+!docs-site/package.json
 **/.env
 **/.env.*
 **/*.log

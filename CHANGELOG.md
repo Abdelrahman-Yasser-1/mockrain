@@ -4,7 +4,10 @@
 
 - New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
 - The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
-  casual reading and patching; the source stays public and MIT.
+  casual reading and patching; the source stays public and MIT. Its main entry (`import { Engine } from 'mockrain'`)
+  now carries types too, and the logo ships as `mockrain/logo.svg`.
+- New documentation site (`docs-site/`, Fumadocs): the app's guide and a package reference, with search and
+  per-framework quick starts. Built and tested in CI on `docs-site/**` and `guide/**` changes.
 - Added **What's new** and **About** to the foot of the sidebar, the palette and the Help menu.
 - The sidebar's backend card switches backends, a button beside the logo keeps only the icons, and Simulate opens
   with ⌘9 (Ctrl+9).

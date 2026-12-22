@@ -16,6 +16,9 @@ COPY package.json .yarnrc.yml yarn.lock ./
 COPY engine engine
 COPY app app
 COPY guide guide
+# The docs site is not built in the image, but its manifest must be present so `yarn workspaces focus` can resolve
+# the workspace graph against the lockfile. `focus` installs only the engine and app, so its deps are never fetched.
+COPY docs-site/package.json docs-site/package.json
 COPY tsconfig.base.json prettier.config.mjs ./
 # Only the engine, the dashboard app and what they depend on.
 RUN yarn workspaces focus mockrain mockrain-app

@@ -17,6 +17,10 @@ const skipped = new Set([
   'gen',
   '.git',
   '.kit-stage',
+  '.next',
+  '.source',
+  'out',
+  '.vercel',
 ]);
 const assets = new Set([
   '.md',

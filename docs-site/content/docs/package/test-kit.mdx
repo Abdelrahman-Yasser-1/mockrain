@@ -1,0 +1,55 @@
+---
+title: Test kit
+description: Start a Mockrain backend inside a Jest or Vitest run and check the requests your code makes.
+---
+
+`mockrain/test` starts a backend in the test process, on `127.0.0.1` and a free port, and gives each run a clean
+copy of the data. Point your code at `backend.url` and assert against real responses.
+
+```ts
+import { setupMockrainBackend } from 'mockrain/test';
+
+const backend = setupMockrainBackend({ source: './backend' });
+
+test('lists products', async () => {
+  const res = await fetch(`${backend.url}/products`);
+  expect(res.status).toBe(200);
+});
+```
+
+## Jest and Vitest
+
+Under **Jest**, the kit wires `beforeAll`/`afterAll` itself, so the example above just works. Under **Vitest**,
+start and stop it yourself:
+
+```ts
+import { beforeAll, afterAll } from 'vitest';
+
+const backend = setupMockrainBackend({ source: './backend' });
+beforeAll(() => backend.start());
+afterAll(() => backend.stop());
+```
+
+## Where the backend comes from
+
+`source` is a folder, or a share link or URL to a published backend. It falls back to the `MOCKRAIN_BACKEND`
+environment variable, then `./backend`. A downloaded backend is cached under `node_modules/.cache`.
+
+## Drive it in a test
+
+The backend object has helpers that reset between runs:
+
+```ts
+backend.scenario('getProduct', 'notFound'); // switch an endpoint to a scenario
+backend.data.insert('products', { name: 'Pen', price: 2 }); // seed a row
+backend.time.set('2026-01-01T00:00:00Z'); // freeze the clock
+backend.expectRequest({ method: 'POST', url: '/orders' }); // assert the app sent a request
+```
+
+- `scenario(endpointId, name)` / `clearScenarios()` — switch an endpoint's response (the id and scenario name
+  from the app, e.g. `getProduct`, `notFound`).
+- `data.insert|list|get|remove(collection, …)` — read and write rows directly.
+- `time.set|reset` — control the clock in test mode.
+- `requests()` — the requests the backend answered, redacted. `expectRequest(…)` and `checkRequests([…])` assert
+  against them and fail with the closest misses; `waitForRequest(…)` waits for one the app sends later.
+- `reset()` — clear the recorded requests, scenarios and captured webhooks between runs.

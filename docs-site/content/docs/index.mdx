@@ -1,0 +1,23 @@
+---
+title: Mockrain
+description: Fake backends with saved responses, for any app or framework — as a desktop app and as a package you add to a project.
+---
+
+Mockrain runs a local backend that answers your app's requests with saved responses, so you can build and test
+against data you control. It comes two ways, over the same backend folder:
+
+- **The app** — a desktop app (the app window) to create backends, edit endpoints and responses, watch the
+  traffic your app sends, and switch scenarios to show an error or an empty state. Its built-in guide is the
+  [App guide](/docs/guide) section here.
+- **The package** — [`mockrain`](/docs/package/install), a command and a library you add to a project to start the
+  same backend from a script, a CLI, or a Jest or Vitest test.
+
+A backend is a folder with a `backend.json` (and its data). The app and the package read the same folder, so a
+backend you build in the app runs unchanged from the package in CI, and back again.
+
+## Start here
+
+- Add the package to a project and run a backend: [Install](/docs/package/install).
+- Test against a backend from Jest or Vitest: [Test kit](/docs/package/test-kit).
+- Use one folder with both the app and the package: [One folder, both tools](/docs/package/app-and-package).
+- Learn the app, screen by screen: [App guide](/docs/guide).
