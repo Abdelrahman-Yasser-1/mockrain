@@ -9,11 +9,12 @@ Guide for every contributor, human or AI agent, working on this repository.
 ## Commands
 | Command | Purpose |
 | --- | --- |
-| `yarn install` | Install the engine and the app |
+| `yarn install` | Install every workspace |
 | `yarn check` | Branding, boundary and admin API checks |
-| `yarn lint` / `yarn typecheck` / `yarn test` | Both workspaces |
+| `yarn lint` / `yarn typecheck` / `yarn test` | The engine, the app and the docs site |
 | `yarn brand:apply` | Regenerate branding after editing `brand.json` |
 | `yarn workspace mockrain-app tauri dev` | Run the desktop app |
+| `yarn workspace mockrain-docs dev` | Run the docs site |
 
 ## Golden rules
 1. Check library APIs for the pinned version. Never from memory.
