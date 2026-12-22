@@ -27,6 +27,7 @@ import {
   emptyCondition,
   emptyHeader,
   itemProblem,
+  mergeResponses,
   itemStatus,
   moveItem,
   needsValue,
@@ -51,6 +52,7 @@ import {
 import { statusTone } from './routes';
 import { buildRequest, draftFor } from './tryIt';
 import { Skeleton } from '../ui/Skeleton';
+import { useKeptDraft } from '../hooks/useKeptDraft';
 
 /** How a route's own scenarios answer (M20). Sequential starts again after the last one, and on restart or Reset rotation. */
 const ROTATION_MODES: readonly { id: Rotation; name: string; about: string }[] = [
@@ -531,7 +533,9 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const { addToast } = useToast();
   const groupName = useId();
   const saved = useMemo(() => draftOf(endpoint), [endpoint]);
-  const [edits, setEdits] = useState<ResponsesDraft | null>(null);
+  /** `base` is what the edits started from, so a scenario added to the route elsewhere is not lost on Save (T17.S8). */
+  const [kept, setKept] = useKeptDraft<{ base: ResponsesDraft; edited: ResponsesDraft }>(`responses:${backend}:${endpoint.id}`);
+  const edits = useMemo(() => (kept === null ? null : mergeResponses(kept.base, kept.edited, saved)), [kept, saved]);
   const [selected, setSelected] = useState(NORMAL);
   const [menu, setMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);
   const [chipMenu, setChipMenu] = useState<{ key: string; items: MenuItem[]; position: MenuPosition; trigger: HTMLElement } | null>(null);
@@ -560,7 +564,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   });
 
   const update = (change: (draft: ResponsesDraft) => ResponsesDraft) => {
-    setEdits((existing) => change(existing ?? saved));
+    setKept((existing) => ({ base: saved, edited: change(existing === null ? saved : mergeResponses(existing.base, existing.edited, saved)) }));
   };
   const setItems = (change: (items: ScenarioItem[]) => ScenarioItem[]) => {
     update((value) => ({ ...value, items: change(value.items) }));
@@ -599,7 +603,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
     onSuccess: async (_reply, { value, activate }) => {
       await onSaved();
       const chosen = value.items.find((item) => item.key === selected);
-      setEdits(null);
+      setKept(null);
       setSelected(chosen === undefined ? NORMAL : savedKey(chosen.name.trim()));
       addToast({
         message: activate === null ? `Saved the responses of ${route}.` : `Saved the responses of ${route}. Your app now gets ${activate} from it.`,
@@ -647,12 +651,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
       undo: {
         label: 'Undo',
         onClick: () => {
-          setEdits((existing) => {
-            const base = existing ?? saved;
-            const items = [...base.items];
-            items.splice(Math.min(index, items.length), 0, item);
-            return { ...base, items };
-          });
+          setItems((items) => [...items.slice(0, index), item, ...items.slice(index)]);
           setSelected(item.key);
         },
       },
@@ -904,7 +903,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
           )}
           {save.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(save.error)}</p>}
           <span className="mocks-muted">Unsaved changes</span>
-          <button type="button" disabled={save.isPending} onClick={() => { setEdits(null); save.reset(); }}>
+          <button type="button" disabled={save.isPending} onClick={() => { setKept(null); save.reset(); }}>
             Discard
           </button>
           {activatable === null ? null : (

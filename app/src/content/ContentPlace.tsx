@@ -6,6 +6,7 @@ import { GuideContext } from '../guide/context';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { atLeast } from '../api/team';
 import { useRole, Write } from '../hooks/team';
+import { useLeave } from '../hooks/unsaved';
 import { ErrorNote } from '../ui/bits';
 import { ContentEntries } from './ContentEntries';
 import { MediaScreen } from './MediaScreen';
@@ -70,6 +71,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
   const refresh = useRefresh(backend.path);
   const showGuide = useContext(GuideContext);
   const canWrite = atLeast(useRole(), 'editor');
+  const leave = useLeave();
   const [chosen, setChosen] = useState<Part | null>(initialTable === undefined ? null : { kind: 'table', name: initialTable });
   const [adding, setAdding] = useState(false);
   const tables = collections.data ?? [];
@@ -77,6 +79,12 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
   const fallback: Part | null = firstTable === undefined ? null : { kind: 'table', name: firstTable.name };
   const current = chosen === null || (chosen.kind === 'table' && !tables.some((table) => table.name === chosen.name)) ? fallback : chosen;
   const table = current?.kind === 'table' ? tables.find((item) => item.name === current.name) : undefined;
+
+  /** Another section closes this one's open record or entry, so the window asks first when that has unsaved changes. */
+  const choose = (part: Part) => {
+    if (current !== null && same(part, current)) return;
+    leave(() => { setChosen(part); });
+  };
 
   let body: React.ReactNode;
   if (collections.isError) body = <ErrorNote error={collections.error} />;
@@ -98,7 +106,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
 
   return (
     <div className="content-place">
-      <Sections tables={tables} current={current} onChoose={setChosen} onNewTable={() => { setAdding(true); }} />
+      <Sections tables={tables} current={current} onChoose={choose} onNewTable={() => { setAdding(true); }} />
       <div className="content-main">{body}</div>
       {adding ? (
         <NewTableDialog
@@ -106,7 +114,7 @@ function RunningContent({ backend, initialTable }: Readonly<{ backend: BackendSt
           onClose={() => { setAdding(false); }}
           onCreated={(name) => {
             setAdding(false);
-            setChosen({ kind: 'table', name });
+            choose({ kind: 'table', name });
             void refresh();
           }}
         />

@@ -95,9 +95,10 @@ export function makeApi(overrides: Partial<Api> = {}): Api {
 
 export function renderWithApi(ui: ReactElement, api: Api) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <ApiProvider api={api}>{ui}</ApiProvider>
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }

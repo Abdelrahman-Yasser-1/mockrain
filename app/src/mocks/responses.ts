@@ -1,3 +1,4 @@
+import { mergeDraft, mergeItems } from '../hooks/draftMerge';
 import type { CollectionDef, EndpointDef, LatencyDef, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
 
@@ -137,6 +138,12 @@ export function draftOf(endpoint: EndpointDef): ResponsesDraft {
         : null,
   };
 }
+
+/** Unsaved edits over the route as it is saved now: scenario by scenario, then the route's own fields. */
+export const mergeResponses = (base: ResponsesDraft, edited: ResponsesDraft, saved: ResponsesDraft): ResponsesDraft => ({
+  ...mergeDraft(base, edited, saved),
+  items: mergeItems(base.items, edited.items, saved.items),
+});
 
 const conditionsKey = (rows: readonly ConditionRow[]) => rows.map((row) => [row.part, row.name, row.test, needsValue(row.test) ? row.value : '']);
 const headersKey = (rows: readonly KeyValueRow[]) => rows.map((row) => [row.key, row.value]);

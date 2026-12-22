@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { WEB_CAPABILITIES } from '../api/client';
@@ -389,5 +390,70 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'simulate', seq: 1 }} />, api);
     expect(screen.getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
     expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
+  });
+});
+
+describe('Settings drafts that wait (T17.S8)', () => {
+  /** One window whose page can be swapped, over a definition that other places can change. */
+  function open() {
+    let current: Record<string, unknown> = { ...definition, latency: { minMs: 400, maxMs: 400 } };
+    const puts: Record<string, unknown>[] = [];
+    const api = makeApi({
+      admin: adminRoutes({
+        'GET /definition': () => current,
+        'PUT /definition': (request) => ((current = JSON.parse(request.body ?? '{}') as Record<string, unknown>), puts.push(current), current),
+        'GET /stats': () => ({}),
+        'GET /oauth': () => ({ enabled: false, provider: 'google', clients: [], endpoints: { issuer: '', authorizationEndpoint: '', tokenEndpoint: '', userinfoEndpoint: '', jwksUri: '', discovery: '' } }),
+      }),
+    });
+    function Places() {
+      const [place, setPlace] = useState('settings');
+      return (
+        <RoleProvider role="owner">
+          {['settings', 'simulate', 'elsewhere'].map((name) => <button key={name} type="button" onClick={() => { setPlace(name); }}>{`go ${name}`}</button>)}
+          {place === 'elsewhere' ? null : <SettingsPage key={place} backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} {...(place === 'simulate' ? { only: 'simulate' as const } : {})} />}
+        </RoleProvider>
+      );
+    }
+    const { queryClient } = renderWithApi(<Places />, api);
+    return {
+      puts,
+      go: (name: string) => userEvent.click(screen.getByRole('button', { name: `go ${name}` })),
+      changeElsewhere: async (change: (value: Record<string, unknown>) => Record<string, unknown>) => {
+        current = change(current);
+        await act(() => queryClient.invalidateQueries());
+      },
+    };
+  }
+
+  it('S8-AC-11: saving a waiting change keeps what was saved elsewhere since', async () => {
+    const { puts, go, changeElsewhere } = open();
+    const cache = await screen.findByLabelText('Preflight cache');
+    await userEvent.clear(cache);
+    await userEvent.type(cache, '900');
+    await go('elsewhere');
+    await changeElsewhere((value) => ({ ...Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'latency')), publicAccess: 'key' }));
+    await go('settings');
+    expect(await screen.findByLabelText('Preflight cache')).toHaveValue('900');
+    await waitFor(() => { expect(bar()).toHaveTextContent('1 unsaved change'); });
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
+    await waitFor(() => { expect(puts).toHaveLength(1); });
+    expect(puts[0]).toMatchObject({ publicAccess: 'key', cors: { maxAge: 900 } });
+    expect(puts[0]).not.toHaveProperty('latency');
+  });
+
+  it('S8-AC-12: Simulate neither shows nor saves a change that waits in Settings', async () => {
+    const { go } = open();
+    const port = await screen.findByLabelText('Port');
+    await userEvent.clear(port);
+    await userEvent.type(port, '9000');
+    expect(bar()).toHaveTextContent('port');
+    await go('simulate');
+    expect(await screen.findByRole('region', { name: 'Simulate' })).toBeInTheDocument();
+    await screen.findAllByRole('radio');
+    expect(bar()).toBeNull();
+    await go('settings');
+    expect(await screen.findByLabelText('Port')).toHaveValue('9000');
+    expect(bar()).toHaveTextContent('port');
   });
 });

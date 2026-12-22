@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -74,7 +74,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
     }),
     tryIt: vi.fn(() => Promise.resolve({ ...reply({ error: 'conflict' }, 409), ms: 14 })),
   });
-  renderWithApi(
+  const { queryClient } = renderWithApi(
     <ToastProvider label="Notices" dismissLabel="Dismiss">
       <RoleProvider role={role}>
         <MocksScreen backend={RUNNING} />
@@ -82,7 +82,12 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
     </ToastProvider>,
     api,
   );
-  return { puts, picks, resets, drafts, api };
+  /** Another place saves the route, as Save as mock in Requests does. */
+  const changeElsewhere = async (id: string, change: (endpoint: EndpointDef) => EndpointDef) => {
+    current = { ...current, endpoints: (current.endpoints ?? []).map((endpoint) => (endpoint.id === id ? change(endpoint) : endpoint)) };
+    await act(() => queryClient.invalidateQueries());
+  };
+  return { puts, picks, resets, drafts, api, changeElsewhere };
 }
 
 const openResponses = async (route?: RegExp) => {
@@ -424,5 +429,20 @@ describe('Mocks route Responses', () => {
     expect(screen.getByRole('textbox', { name: 'Scenario name' })).toHaveAttribute('readonly');
     expect(screen.getByText('The normal response, the body set under Normal, with its own status and headers. Only the delay changes.')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Unsaved response changes' })).toBeNull();
+  });
+
+  it('S8-AC-11: saving waiting edits keeps a scenario added to the route elsewhere since', async () => {
+    const { puts, changeElsewhere } = setup();
+    const list = await openResponses();
+    await userEvent.click(within(list).getByRole('option', { name: /^card_declined/ }));
+    await userEvent.clear(screen.getByLabelText('Delay in ms'));
+    await userEvent.type(screen.getByLabelText('Delay in ms'), '77');
+    await userEvent.click(screen.getByRole('tab', { name: 'Request' }));
+    await changeElsewhere('post.checkout', (endpoint) => ({ ...endpoint, scenarios: { ...endpoint.scenarios, from_traffic: { status: 418 } } }));
+    const again = await openResponses();
+    await waitFor(() => { expect(within(again).getByRole('option', { name: /^from_traffic/ })).toBeInTheDocument(); });
+    await userEvent.click(within(saveBar()).getByRole('button', { name: 'Save' }));
+    await waitFor(() => { expect(puts).toHaveLength(1); });
+    expect(puts[0]?.scenarios).toMatchObject({ card_declined: { delayMs: 77 }, from_traffic: { status: 418 } });
   });
 });

@@ -1,0 +1,38 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { expect, it } from 'vitest';
+
+import { useKeptDraft } from './useKeptDraft';
+
+function windowOf() {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (key: string) => renderHook(({ name }) => useKeptDraft<{ port: string }>(name), { wrapper, initialProps: { name: key } });
+}
+
+it('S8-AC-10: keeps unsaved edits after the screen closes, until they are cleared', () => {
+  const open = windowOf();
+  const first = open('settings:/work/shop');
+  expect(first.result.current[0]).toBeNull();
+  act(() => { first.result.current[1]({ port: '1' }); });
+  act(() => { first.result.current[1]((edits) => ({ port: `${edits?.port ?? ''}2` })); });
+  first.unmount();
+  const again = open('settings:/work/shop');
+  expect(again.result.current[0]).toEqual({ port: '12' });
+  act(() => { again.result.current[1](null); });
+  again.unmount();
+  expect(open('settings:/work/shop').result.current[0]).toBeNull();
+});
+
+it('S8-AC-10: keeps each backend and each window apart, and follows its key', () => {
+  const open = windowOf();
+  const shop = open('settings:/work/shop');
+  act(() => { shop.result.current[1]({ port: '1' }); });
+  expect(open('settings:/work/blog').result.current[0]).toBeNull();
+  expect(windowOf()('settings:/work/shop').result.current[0]).toBeNull();
+  shop.rerender({ name: 'settings:/work/blog' });
+  expect(shop.result.current[0]).toBeNull();
+  shop.rerender({ name: 'settings:/work/shop' });
+  expect(shop.result.current[0]).toEqual({ port: '1' });
+});

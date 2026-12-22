@@ -10,6 +10,7 @@ import { GuideContext } from '../guide/context';
 import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useRole, Write } from '../hooks/team';
+import { useUnsaved } from '../hooks/unsaved';
 import { useLossFlow } from '../hooks/useLossFlow';
 import { labelOf, whenText } from '../lib/content';
 import { ContentTypeDialog } from '../tabs/ContentTypeDialog';
@@ -148,6 +149,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
+  useUnsaved(dirty);
   const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
   const [typeDialog, setTypeDialog] = useState<'new' | 'edit' | null>(null);
   const [dropping, setDropping] = useState(false);
