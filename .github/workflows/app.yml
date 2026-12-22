@@ -69,6 +69,8 @@ jobs:
         run: |
           yarn workspace mockrain test
           yarn workspace mockrain build
+          # The published build is minified; check it still boots and the test kit loads.
+          yarn workspace mockrain smoke:dist
       - name: Bundle the engine as a single executable and smoke test it
         run: |
           yarn workspace mockrain build:dashboard
