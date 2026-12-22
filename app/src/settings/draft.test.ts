@@ -49,6 +49,18 @@ describe('the Settings draft (T17.D4)', () => {
     expect(problemsOf({ ...base, cors: { ...base.cors, origins: [] } }).origins).toMatch(/at least one origin/);
   });
 
+  it('S8-AC-1: takes the any-port origins every preset starts with, so Settings can be saved', () => {
+    const base = formFrom(definition);
+    const cors = { ...base.cors, on: true, any: false, origins: ['http://localhost:*', 'http://127.0.0.1:*'] };
+    expect(problemsOf({ ...base, cors }).origins).toBeUndefined();
+    for (const bad of ['http://*:3000', '*://localhost', 'http://localhost:*/shop', 'http://*'])
+      expect(problemsOf({ ...base, cors: { ...cors, origins: [bad] } }).origins, bad).toMatch(/is not an origin/);
+    expect(checkOrigin(cors, 'http://localhost:3000')).toMatchObject({ pass: true });
+    expect(checkOrigin(cors, 'http://localhost')).toMatchObject({ pass: true });
+    expect(checkOrigin(cors, 'https://localhost:3000')).toMatchObject({ pass: false });
+    expect(checkOrigin(cors, 'http://localhost.evil.dev:3000')).toMatchObject({ pass: false });
+  });
+
   it('AC-D4-5: checks an origin the way the engine matches it', () => {
     const cors = formFrom(definition).cors;
     expect(checkOrigin(cors, 'http://localhost:5173/')).toMatchObject({ pass: true });

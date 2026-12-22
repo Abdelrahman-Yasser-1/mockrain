@@ -46,7 +46,15 @@ export interface SettingsForm {
 
 const MB = 1024 * 1024;
 /** The same rule the engine applies to an origin: a scheme and a host, no path. */
-export const ORIGIN = /^https?:\/\/[A-Za-z0-9.[\]:-]+$/;
+/** The engine's own rule (`CORS_ORIGIN` in its schema): an origin, or one that ends in `:*` for any port. */
+export const ORIGIN = /^https?:\/\/[A-Za-z0-9.[\]:-]+(?::\*)?$/;
+/** Matches the way the engine's `originMatches` does: exactly, or on any port when the rule ends in `:*`. */
+function originMatches(rule: string, origin: string): boolean {
+  if (rule === origin) return true;
+  if (!rule.endsWith(':*')) return false;
+  const { protocol, hostname } = new URL(origin);
+  return `${protocol}//${hostname}` === rule.slice(0, -2);
+}
 
 export const whole = (text: string, min: number, max: number): number | null =>
   /^\d{1,7}$/.test(text.trim()) && Number(text) >= min && Number(text) <= max ? Number(text) : null;
@@ -160,7 +168,7 @@ export function checkOrigin(cors: CorsForm, typed: string): CorsCheck {
   }
   if (!cors.on) return { pass: false, text: `Blocked. CORS is off, so a browser refuses calls from ${origin}.` };
   if (cors.any) return { pass: true, text: `Allowed. Every origin may call this backend${cors.credentials ? '' : ', without cookies'}.` };
-  return cors.origins.some((item) => item.trim() === origin)
+  return cors.origins.some((item) => originMatches(item.trim(), origin))
     ? { pass: true, text: `Allowed. ${origin} is in the list.` }
-    : { pass: false, text: `Blocked. ${origin} is not in the list. Origins must match exactly, port included.` };
+    : { pass: false, text: `Blocked. ${origin} is not in the list. Origins must match exactly, port included, unless the one in the list ends in :*.` };
 }
