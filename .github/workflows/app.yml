@@ -84,9 +84,14 @@ jobs:
           cargo fmt --check
           cargo test
           cargo clippy --all-targets -- -D warnings
+      # The release build and .dmg run on main and on manual dispatch, not on every pull request: `cargo test` above
+      # already compiles the Rust in debug, so a pull request still catches build breaks without the slower release
+      # compile. Trigger this workflow by hand (workflow_dispatch) to get a .dmg for a pull request.
       - name: Build the app and the .dmg (unsigned)
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: yarn workspace mockrain-app tauri build --bundles app,dmg
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         # Artifacts are a convenience; a full storage quota must not fail the check.
         continue-on-error: true
         with:
