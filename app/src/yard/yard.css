@@ -134,6 +134,11 @@
   font-size: 15px;
   font-weight: 700;
 }
+/* The state shape keeps its own colour in the title bar. */
+.signal-title .signal-state span {
+  color: inherit;
+  font-size: inherit;
+}
 .signal-title span {
   font-size: 11px;
   color: var(--md-dim);

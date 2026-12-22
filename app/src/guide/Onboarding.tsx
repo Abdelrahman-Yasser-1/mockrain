@@ -143,7 +143,7 @@ export function Onboarding({
         <fieldset className="guide-onboarding-choices">
           <legend>What does your app use? It picks the snippet in Connect and the CORS check for web apps.</legend>
           {FRAMEWORK_CHOICES.map((choice) => (
-            <label key={choice.id}>
+            <label key={choice.id} className="check">
               <Radio
                 name={`${id}-framework`}
                 checked={framework === choice.id}

@@ -593,6 +593,17 @@ shop.contentTypes = [
   },
 ];
 writeFileSync(shopFile, `${JSON.stringify(shop, null, 2)}\n`);
+// Saved requests, so Requests shows its collection list and not only the empty state.
+const collection = join(backends, 'shop', 'requests', 'Shop API');
+mkdirSync(collection, { recursive: true });
+for (const [name, method, path] of [
+  ['1 List products', 'GET', '/products?limit=10'],
+  ['2 Create a product', 'POST', '/products'],
+])
+  writeFileSync(
+    join(collection, `${name}.json`),
+    `${JSON.stringify({ method, url: `{{baseUrl}}${path}`, headers: [] }, null, 2)}\n`,
+  );
 
 const web = await startWeb(backends);
 const browser = await chromium.launch();

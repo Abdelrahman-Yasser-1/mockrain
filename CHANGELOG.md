@@ -21,6 +21,9 @@
   left Simulate.
 - Fixed: the palette and the menus still said Home, Mocks and Content; the title bar showed Mac shortcuts on Windows
   and Linux; Workspace cards in one row were not level.
+- Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
+  which one is on; the title bar's dot is green while the backend runs; the choices in Set up and the checkbox in
+  a parameter row are drawn as they should be.
 - Moved to its own repository, with its history.
 - Removed the names left from the original template project: the npm packages are now `mockrain` and `mockrain-app`, and the data folder
   (`~/.mockrain`), environment variables (`MOCKRAIN_*`), headers (`x-mockrain-*`), cookies, API key prefix (`mkr_`),
