@@ -8,6 +8,6 @@ import { defineConfig } from 'tsdown';
 const shared = { platform: 'node' as const, target: 'node24', clean: false, minify: true, deps: { alwaysBundle: [], onlyBundle: false as const } };
 
 export default defineConfig([
-  { ...shared, entry: { cli: 'src/cli.ts', index: 'src/index.ts' }, format: 'esm', dts: false },
+  { ...shared, entry: { cli: 'src/cli.ts', index: 'src/index.ts' }, format: 'esm', dts: true },
   { ...shared, entry: { test: 'src/test-kit/index.ts' }, format: ['esm', 'cjs'], dts: true },
 ]);
