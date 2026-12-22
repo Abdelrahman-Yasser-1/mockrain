@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +10,9 @@ import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/f
 
 import { App } from './App';
 import { WebGate } from './WebGate';
+
+/** WebGate reads the window's query client (to drop drafts on a session change), so tests mount it under one. */
+const renderGate = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 const webApi = (overrides: Parameters<typeof makeApi>[0] = {}) =>
   makeApi({ capabilities: WEB_CAPABILITIES, ...overrides });
@@ -90,7 +95,7 @@ function session(overrides: Partial<WebSession> = {}): WebSession & { expire: ()
 
 describe('the sign-in (AC-LP-1)', () => {
   it('shows the dashboard at once in the desktop shell', () => {
-    render(
+    renderGate(
       <WebGate session={null}>
         <p>dashboard</p>
       </WebGate>,
@@ -100,7 +105,7 @@ describe('the sign-in (AC-LP-1)', () => {
 
   it('asks for the code, sends it in the body, and shows the dashboard after it is accepted', async () => {
     const login = vi.fn(() => Promise.resolve());
-    render(
+    renderGate(
       <WebGate session={session({ login })}>
         <p>dashboard</p>
       </WebGate>,
@@ -113,7 +118,7 @@ describe('the sign-in (AC-LP-1)', () => {
   });
 
   it('shows the server message for a wrong or used code', async () => {
-    render(
+    renderGate(
       <WebGate
         session={session({
           login: () => Promise.reject(new Error('That code is wrong, used or expired.')),
@@ -130,7 +135,7 @@ describe('the sign-in (AC-LP-1)', () => {
 
   it('goes straight in when the browser already has a session, and comes back to the sign-in when it ends', async () => {
     const live = session({ check: () => Promise.resolve(true) });
-    render(
+    renderGate(
       <WebGate session={live}>
         <p>dashboard</p>
       </WebGate>,

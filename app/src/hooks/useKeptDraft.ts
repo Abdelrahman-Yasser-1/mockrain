@@ -14,6 +14,18 @@ function storeOf(client: QueryClient): Store {
 }
 
 /**
+ * Drops every kept draft for this window (T17.S8). The window's query client is a singleton, so a draft can hold a
+ * token, a password or a request body past a sign-out: WebGate calls this when a session ends and when a new one
+ * begins, so one account's unsaved work never reaches the next.
+ */
+export function clearDrafts(client: QueryClient): void {
+  const store = stores.get(client);
+  if (store === undefined || store.values.size === 0) return;
+  store.values.clear();
+  for (const listener of store.listeners) listener();
+}
+
+/**
  * `useState` for unsaved edits (T17.S8): the value outlives the screen, so opening another tab, route or place and
  * coming back finds the edits, still marked unsaved. `null` means no edits, and forgets the draft. `key` names what is
  * edited and must include the backend.

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
+import { mergeDraft } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 import { useRequestRules } from './useRequestRules';
 import {
@@ -61,6 +62,13 @@ interface Edits {
   example?: string;
 }
 
+/** The request fields this tab edits, as a whole, to merge a kept draft against the route saved now. */
+interface Full {
+  signIn: boolean;
+  headers: HeaderRow[];
+  example: string;
+}
+
 const sameHeaders = (a: readonly HeaderRow[], b: readonly HeaderRow[]): boolean =>
   JSON.stringify(a.map((row) => [row.name.trim(), row.example, row.required])) === JSON.stringify(b.map((row) => [row.name.trim(), row.example, row.required]));
 
@@ -85,16 +93,29 @@ export function RequestTab({
 }) {
   const api = useApi();
   const { addToast } = useToast();
-  const [kept, setEdits] = useKeptDraft<Edits>(`request:${backend}:${endpoint.id}`);
-  const edits = kept ?? {};
+  /** `base` is what the edits started from, so a sign-in or header change saved elsewhere since is not overwritten. */
+  const [kept, setKept] = useKeptDraft<{ base: Full; edits: Edits }>(`request:${backend}:${endpoint.id}`);
   const nextKey = useRef(0);
   const describes = endpoint.type === 'static';
   const editable = canWrite && describes;
   const savedHeaders = headerRows(endpoint);
   const savedExample = exampleText(endpoint);
-  const signIn = edits.signIn ?? endpoint.auth === 'bearer';
-  const headers = edits.headers ?? savedHeaders;
-  const example = edits.example ?? savedExample;
+  const current: Full = { signIn: endpoint.auth === 'bearer', headers: savedHeaders, example: savedExample };
+  const effective: Full =
+    kept === null
+      ? current
+      : mergeDraft<Full>(
+          kept.base,
+          { signIn: kept.edits.signIn ?? kept.base.signIn, headers: kept.edits.headers ?? kept.base.headers, example: kept.edits.example ?? kept.base.example },
+          current,
+        );
+  const signIn = effective.signIn;
+  const headers = effective.headers;
+  const example = effective.example;
+  /** Records one field's edit, keeping the base the first edit froze, so the merge can tell a real change apart. */
+  const edit = (patch: Edits): void => {
+    setKept((existing) => ({ base: existing?.base ?? current, edits: { ...(existing?.edits ?? {}), ...patch } }));
+  };
   const parsed = parseExample(example);
   const exampleError = parsed !== undefined && 'error' in parsed;
   const problem = headerProblem(headers, signIn);
@@ -106,6 +127,10 @@ export function RequestTab({
     exampleError ||
     JSON.stringify(exampleValue) !== JSON.stringify(savedValue);
   const route = `${endpoint.method} ${endpoint.path}`;
+  useEffect(() => {
+    // Drop the draft once the edits no longer differ from the route as it is saved, so nothing lingers.
+    if (kept !== null && !dirty) setKept(null);
+  });
 
   const save = useMutation({
     mutationFn: () =>
@@ -118,13 +143,13 @@ export function RequestTab({
       ),
     onSuccess: async () => {
       await onSaved();
-      setEdits(null);
+      setKept(null);
       addToast({ message: `Saved the request of ${route}.` });
     },
   });
 
   const setHeaders = (rows: HeaderRow[]) => {
-    setEdits((current) => ({ ...current, headers: rows }));
+    edit({ headers: rows });
   };
   const change = (row: HeaderRow, patch: Partial<HeaderRow>) => {
     setHeaders(headers.map((item) => (item.key === row.key ? { ...item, ...patch } : item)));
@@ -219,7 +244,7 @@ export function RequestTab({
         ) : null}
 
         <div className="mocks-signin">
-          <RouteSwitch on={signIn} label="Needs sign-in" {...(canWrite ? { onChange: (on: boolean) => { setEdits((current) => ({ ...current, signIn: on })); } } : {})} />
+          <RouteSwitch on={signIn} label="Needs sign-in" {...(canWrite ? { onChange: (on: boolean) => { edit({ signIn: on }); } } : {})} />
           <span aria-hidden="true">Needs sign-in</span>
           <span className="mocks-muted">adds a required Authorization header</span>
         </div>
@@ -257,7 +282,7 @@ export function RequestTab({
             <JsonEditor
               label="Example body"
               value={example}
-              onChange={(value) => { setEdits((current) => ({ ...current, example: value })); }}
+              onChange={(value) => { edit({ example: value }); }}
               schema={endpoint.request?.body}
               saved={savedExample}
               height={150}
@@ -299,8 +324,11 @@ export function RequestTab({
           {problem === null ? null : <p className="mocks-error" role="alert">{problem}</p>}
           {exampleError ? <p className="mocks-error" role="alert">The example body is not valid JSON.</p> : null}
           {save.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(save.error)}</p>}
+          {signIn === (endpoint.auth === 'bearer') ? null : (
+            <p className="mocks-muted">Sign-in becomes {signIn ? 'required' : 'not required'}.</p>
+          )}
           <span className="mocks-muted">Unsaved changes</span>
-          <button type="button" disabled={save.isPending} onClick={() => { setEdits(null); save.reset(); }}>
+          <button type="button" disabled={save.isPending} onClick={() => { setKept(null); save.reset(); }}>
             Discard
           </button>
           <button type="button" className="primary" disabled={save.isPending || problem !== null || exampleError} onClick={() => { save.mutate(); }}>

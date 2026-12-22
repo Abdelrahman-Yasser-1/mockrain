@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 
-import { useKeptDraft } from './useKeptDraft';
+import { clearDrafts, useKeptDraft } from './useKeptDraft';
 
 function windowOf() {
   const client = new QueryClient();
@@ -35,4 +35,16 @@ it('S8-AC-10: keeps each backend and each window apart, and follows its key', ()
   expect(shop.result.current[0]).toBeNull();
   shop.rerender({ name: 'settings:/work/shop' });
   expect(shop.result.current[0]).toEqual({ port: '1' });
+});
+
+it('S8-AC-10: clearDrafts drops the kept drafts for a window, so one account leaves nothing to the next', () => {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const a = renderHook(() => useKeptDraft<{ token: string }>('request:/work/shop:ep'), { wrapper });
+  const b = renderHook(() => useKeptDraft<{ secret: string }>('settings:/work/shop'), { wrapper });
+  act(() => { a.result.current[1]({ token: 'abc' }); b.result.current[1]({ secret: 'pw' }); });
+  expect(a.result.current[0]).toEqual({ token: 'abc' });
+  act(() => { clearDrafts(client); });
+  expect(a.result.current[0]).toBeNull();
+  expect(b.result.current[0]).toBeNull();
 });

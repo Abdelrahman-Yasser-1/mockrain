@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +11,9 @@ import { makeApi, renderWithApi } from '../test/fakeApi';
 
 import { Profile } from './Profile';
 import { WebGate } from './WebGate';
+
+/** WebGate reads the window's query client (to drop drafts on a session change), so tests mount it under one. */
+const renderGate = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 const account = (over: Partial<Me['account']> = {}): Me['account'] => ({ id: 1, email: 'me@example.com', name: 'Me', owner: false, disabled: false, totp: false, recoveryCodesLeft: 0, invitePending: false, createdAt: '2026-01-01T00:00:00Z', lastLoginAt: null, ...over });
 const member = (id: number, role: MemberRole, over: Partial<Member> = {}): Member => ({ ...account({ id, email: `p${String(id)}@example.com`, name: `Person ${String(id)}` }), role, ...over });
@@ -109,7 +114,7 @@ describe('team server: signing in (AC-LP-2)', () => {
 
   it('AC-LP-2 asks for email and password, then for the authenticator code when the server says so', async () => {
     const loginPassword = vi.fn().mockResolvedValueOnce('totp').mockResolvedValueOnce('signedIn');
-    render(
+    renderGate(
       <WebGate session={session({ loginPassword })}>
         <p>inside</p>
       </WebGate>,
@@ -128,7 +133,7 @@ describe('team server: signing in (AC-LP-2)', () => {
     const token = 'S'.repeat(43);
     window.location.hash = `#setup=${token}`;
     const setup = vi.fn(() => Promise.resolve());
-    render(
+    renderGate(
       <WebGate session={session({ setup })}>
         <p>inside</p>
       </WebGate>,
@@ -150,7 +155,7 @@ describe('team server: signing in (AC-LP-2)', () => {
   });
 
   it('AC-LP-2 keeps the one-time code form for the local web mode', async () => {
-    render(
+    renderGate(
       <WebGate session={session({ mode: () => 'code' })}>
         <p>inside</p>
       </WebGate>,

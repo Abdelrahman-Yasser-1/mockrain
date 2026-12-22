@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -55,7 +55,7 @@ function setup({ role = 'owner', data = definition }: { role?: Role; data?: Defi
       },
     }),
   });
-  renderWithApi(
+  const { queryClient } = renderWithApi(
     <ToastProvider label="Notices" dismissLabel="Dismiss">
       <RoleProvider role={role}>
         <MocksScreen backend={RUNNING} onOpenTable={onOpenTable} />
@@ -63,7 +63,12 @@ function setup({ role = 'owner', data = definition }: { role?: Role; data?: Defi
     </ToastProvider>,
     api,
   );
-  return { puts, onOpenTable };
+  /** Another place (Save as mock, or another window) saves the same route, then the tab reads it again. */
+  const changeEndpoint = async (id: string, change: (endpoint: EndpointDef) => EndpointDef) => {
+    current = { ...current, endpoints: (current.endpoints ?? []).map((endpoint) => (endpoint.id === id ? change(endpoint) : endpoint)) };
+    await act(() => queryClient.invalidateQueries());
+  };
+  return { puts, onOpenTable, changeEndpoint };
 }
 
 const views = () => within(screen.getByRole('tablist', { name: 'Route views' }).parentElement ?? document.body).getAllByRole('tab').map((tab) => tab.textContent);
@@ -123,6 +128,22 @@ describe('Mocks route detail', () => {
       expect(screen.queryByRole('group', { name: 'Unsaved request changes' })).toBeNull();
     });
     expect(screen.getByRole('textbox', { name: 'Header 2 name' })).toHaveValue('x-tenant');
+  });
+
+  it('S8-AC-11: a stale sign-in edit never overwrites an auth change saved elsewhere since', async () => {
+    const { puts, changeEndpoint } = setup();
+    // Toggle Needs sign-in on then off (back to where it started) while a header edit keeps the draft open.
+    await userEvent.click(await screen.findByRole('switch', { name: 'Needs sign-in' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Needs sign-in' }));
+    await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Header 2 name' }), 'x-keep');
+    // Meanwhile the route is changed elsewhere to require a bearer token.
+    await changeEndpoint('post.cart.items', (endpoint) => ({ ...endpoint, auth: 'bearer' }));
+    await waitFor(() => { expect(screen.getByRole('switch', { name: 'Needs sign-in' })).toHaveAttribute('aria-checked', 'true'); });
+    await userEvent.click(within(screen.getByRole('group', { name: 'Unsaved request changes' })).getByRole('button', { name: 'Save' }));
+    await waitFor(() => { expect(puts).toHaveLength(1); });
+    // The saved route keeps the sign-in requirement the other change added; the stale "off" did not win.
+    expect(JSON.parse(puts[0]?.body ?? '{}')).toMatchObject({ auth: 'bearer' });
   });
 
   it('AC-D1-11: Needs sign-in adds a locked, required Authorization header and saves auth bearer; Discard drops edits', async () => {
