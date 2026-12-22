@@ -217,6 +217,10 @@
 }
 .mocks-head-tools .mocks-add {
   margin-left: 0;
+  /* The place's main action, in the accent like the design's New route (T17.S8). */
+  border-radius: var(--md-r1);
+  background: var(--md-live);
+  color: var(--md-on-live);
 }
 .mocks-routes-head .mocks-more {
   min-height: var(--md-controlSm);

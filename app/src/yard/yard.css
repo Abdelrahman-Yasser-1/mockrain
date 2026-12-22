@@ -22,7 +22,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--md-ink);
+  background: var(--md-panel);
 }
 .signal-page {
   flex: 1;
@@ -121,7 +121,7 @@
   padding: 0 12px 0 10px;
   border-bottom: 1px solid var(--md-line);
   flex: none;
-  background: var(--md-ink);
+  background: var(--md-panel);
 }
 .signal-title {
   display: grid;
@@ -149,9 +149,9 @@
   min-width: 120px;
   width: 210px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--md-input);
+  border: 1px solid var(--md-line);
+  border-radius: 8px;
+  background: var(--md-elev);
   color: var(--md-dim);
   box-shadow: none;
 }
@@ -466,6 +466,8 @@
 }
 .yard-window > .yard-titlebar {
   grid-area: title;
+  /* Fills its row: the shared 52px bar left a strip of the sidebar's tone under it. */
+  height: auto;
 }
 .yard-window > .yard-rail {
   grid-area: rail;
@@ -566,9 +568,19 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   border-radius: 8px;
 }
 .yard-brand-name {
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  /* The logo's wordmark is lower case; elsewhere the name keeps its capital. */
+  text-transform: lowercase;
+}
+.signal-window .yard-rail-compact {
+  margin-left: auto;
+  min-height: 28px;
+  padding: 0 6px;
+}
+.yard-rail-compact .signal-icon {
+  color: inherit;
 }
 .yard-project {
   display: flex;
@@ -579,6 +591,29 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   background: var(--md-panel);
   border: 1px solid var(--md-line);
   border-radius: 12px;
+}
+/* The card is the switcher when there is a backend to switch to (T17.S8): the button fills it. */
+.yard-project:has(> .yard-project-switch) {
+  padding: 0;
+}
+.signal-window .yard-project-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  text-align: left;
+}
+.signal-window .yard-project-switch:hover,
+.signal-window .yard-project-switch[aria-expanded='true'] {
+  background: var(--md-elev2);
+}
+.yard-project-switch .yard-switch-caret {
+  margin-left: auto;
 }
 .yard-project-text {
   display: grid;
@@ -683,6 +718,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   .yard-brand {
     padding: 2px 0 10px;
   }
+  .yard-window .yard-rail-compact,
   .yard-brand-name,
   .yard-project,
   .yard-rail-label,
@@ -719,7 +755,11 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
     padding-top: 40px;
   }
   .yard-window[data-rail='compact'] .yard-brand {
+    flex-direction: column;
     padding: 2px 0 10px;
+  }
+  .yard-window[data-rail='compact'] .yard-rail-compact {
+    margin: 0;
   }
   .yard-window[data-rail='compact'] .yard-brand-name,
   .yard-window[data-rail='compact'] .yard-project,
@@ -794,7 +834,9 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 .yard-card {
   position: relative;
-  display: grid;
+  /* A column, so cards of one row keep their names level and their buttons at the foot. */
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--md-line);
@@ -864,6 +906,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   color: var(--md-healthy);
 }
 .yard-card-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1243,11 +1286,12 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 
 /*
- * Agents and Share open like the other pages (T17.S6): the Studio 2 page title, then one quiet line on what the
+ * Agents, Share, What's new and About open like the other pages (T17.S6, S8): the Studio 2 page title, then one quiet line on what the
  * place is for.
  */
 .agents-screen > h1,
-.share-screen > h1 {
+.share-screen > h1,
+.info-screen > h1 {
   margin: 0 0 var(--md-s3);
   font-size: var(--md-fs-page);
   font-weight: var(--md-fw-semibold);
@@ -1255,8 +1299,85 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   line-height: var(--md-lh-tight);
 }
 .agents-screen > h1 + p,
-.share-screen > h1 + p {
+.share-screen > h1 + p,
+.info-screen > h1 + p {
   margin: 0 0 var(--md-s8);
   color: var(--md-dim);
 }
 
+
+/* What's new and About (T17.S8). */
+.info-screen {
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 24px 28px;
+}
+.info-release {
+  padding: var(--md-s8) 0;
+  border-top: 1px solid var(--md-line);
+}
+.info-release > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--md-s2) var(--md-s6);
+}
+.info-release h2,
+.about-head h2 {
+  font-size: var(--md-fs-title);
+}
+.info-release time {
+  color: var(--md-dim);
+}
+.info-release > p {
+  margin: var(--md-s2) 0 var(--md-s7);
+  color: var(--md-dim);
+}
+.info-release .guide-whats-new {
+  gap: var(--md-s8);
+}
+.info-release .guide-whats-new span {
+  max-width: 68ch;
+}
+.info-release .guide-whats-new .link {
+  justify-self: start;
+}
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s8);
+  margin: var(--md-s8) 0;
+}
+.about-head img {
+  flex: none;
+  border-radius: 16px;
+}
+.about-head p {
+  margin: var(--md-s2) 0 0;
+  color: var(--md-dim);
+}
+.about-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0 0 var(--md-s8);
+  border-top: 1px solid var(--md-line);
+}
+.about-facts > :is(dt, dd) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s2) var(--md-s5);
+  min-height: 42px;
+  margin: 0;
+  border-bottom: 1px solid var(--md-line);
+}
+.about-facts dt {
+  padding-right: var(--md-s10);
+  color: var(--md-dim);
+}
+.about-facts code {
+  overflow-wrap: anywhere;
+}
+.about-facts a {
+  color: var(--md-live);
+}

@@ -30,7 +30,7 @@
   --md-on-live: #191e33;
   --md-control-border: #6b7290;
   --md-ui: 'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif;
-  --md-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --md-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
   --md-fs-xs: 11px;
   --md-fs-sm: 12px;
@@ -113,7 +113,7 @@
   --md-on-live: #ffffff;
   --md-control-border: #838aa0;
   --md-ui: 'Inter', -apple-system, 'Segoe UI', 'Cantarell', 'Ubuntu', sans-serif;
-  --md-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --md-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
   --md-fs-xs: 11px;
   --md-fs-sm: 12px;

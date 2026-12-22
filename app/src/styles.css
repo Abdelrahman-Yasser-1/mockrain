@@ -968,7 +968,7 @@ fieldset.plain-fieldset legend {
   position: relative;
   overflow-x: auto;
   background:
-    linear-gradient(to left, var(--md-ink) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--md-panel) 40%, transparent) right / 32px 100% no-repeat local,
     linear-gradient(to left, color-mix(in srgb, var(--md-chalk) 14%, transparent), transparent) right / 16px 100% no-repeat scroll;
 }
 /* Zero specificity, so a table's own header and row backgrounds still win. */
@@ -976,5 +976,5 @@ fieldset.plain-fieldset legend {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--md-ink);
+  background: var(--md-panel);
 }

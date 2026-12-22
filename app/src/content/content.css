@@ -125,7 +125,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--md-ink);
+  background: var(--md-panel);
 }
 .content-legacy {
   flex: 1;
@@ -325,7 +325,7 @@
     z-index: 1;
     width: auto;
     border-left: 0;
-    background: var(--md-ink);
+    background: var(--md-panel);
   }
 }
 
@@ -489,6 +489,7 @@
 }
 .content-record-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s4);
   padding: var(--md-s5) var(--md-s7);
