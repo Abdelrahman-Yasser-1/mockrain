@@ -73,6 +73,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/ws": "8.18.2",
     "busboy": "1.6.0",
     "graphql": "17.1.0",
     "pino": "10.4.0",
@@ -84,7 +85,6 @@
   "devDependencies": {
     "@types/busboy": "1.5.5",
     "@types/node": "24.19.2",
-    "@types/ws": "8.18.2",
     "axios": "1.20.0",
     "jest": "30.5.2",
     "tsdown": "0.23.2",
