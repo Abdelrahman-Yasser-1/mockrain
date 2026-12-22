@@ -1,0 +1,1963 @@
+{
+  "threshold": 0.1,
+  "tolerance": 8,
+  "failed": 234,
+  "shots": [
+    {
+      "name": "about-1180-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "about-1180-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "about-1280-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "about-1280-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "about-800-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "about-800-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "agents-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 19148,
+      "total": 896800,
+      "percent": 2.1351
+    },
+    {
+      "name": "agents-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 697683,
+      "total": 896800,
+      "percent": 77.7969
+    },
+    {
+      "name": "agents-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 19348,
+      "total": 1024000,
+      "percent": 1.8895
+    },
+    {
+      "name": "agents-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 815336,
+      "total": 1024000,
+      "percent": 79.6227
+    },
+    {
+      "name": "agents-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11740,
+      "total": 480000,
+      "percent": 2.4458
+    },
+    {
+      "name": "agents-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 423334,
+      "total": 480000,
+      "percent": 88.1946
+    },
+    {
+      "name": "connect-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 15561,
+      "total": 896800,
+      "percent": 1.7352
+    },
+    {
+      "name": "connect-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 8814,
+      "total": 896800,
+      "percent": 0.9828
+    },
+    {
+      "name": "connect-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 15663,
+      "total": 1024000,
+      "percent": 1.5296
+    },
+    {
+      "name": "connect-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 8995,
+      "total": 1024000,
+      "percent": 0.8784
+    },
+    {
+      "name": "connect-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 5992,
+      "total": 480000,
+      "percent": 1.2483
+    },
+    {
+      "name": "connect-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 4333,
+      "total": 480000,
+      "percent": 0.9027
+    },
+    {
+      "name": "content-entries-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-entries-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 481389,
+      "total": 896800,
+      "percent": 53.6785
+    },
+    {
+      "name": "content-entries-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-entries-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 584215,
+      "total": 1024000,
+      "percent": 57.0522
+    },
+    {
+      "name": "content-entries-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-entries-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 333910,
+      "total": 480000,
+      "percent": 69.5646
+    },
+    {
+      "name": "content-entry-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-entry-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 367915,
+      "total": 896800,
+      "percent": 41.0253
+    },
+    {
+      "name": "content-entry-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-entry-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 326538,
+      "total": 1024000,
+      "percent": 31.8885
+    },
+    {
+      "name": "content-entry-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-entry-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 258448,
+      "total": 480000,
+      "percent": 53.8433
+    },
+    {
+      "name": "content-entry-arabic-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-entry-arabic-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 328895,
+      "total": 896800,
+      "percent": 36.6743
+    },
+    {
+      "name": "content-entry-arabic-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-entry-arabic-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 326106,
+      "total": 1024000,
+      "percent": 31.8463
+    },
+    {
+      "name": "content-entry-arabic-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-entry-arabic-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 259367,
+      "total": 480000,
+      "percent": 54.0348
+    },
+    {
+      "name": "content-entry-nine-locales-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-entry-nine-locales-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 354584,
+      "total": 896800,
+      "percent": 39.5388
+    },
+    {
+      "name": "content-entry-nine-locales-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-entry-nine-locales-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 326053,
+      "total": 1024000,
+      "percent": 31.8411
+    },
+    {
+      "name": "content-entry-nine-locales-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-entry-nine-locales-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 259173,
+      "total": 480000,
+      "percent": 53.9944
+    },
+    {
+      "name": "content-fields-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-fields-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 477482,
+      "total": 896800,
+      "percent": 53.2429
+    },
+    {
+      "name": "content-fields-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-fields-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 583144,
+      "total": 1024000,
+      "percent": 56.9477
+    },
+    {
+      "name": "content-fields-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-fields-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 330930,
+      "total": 480000,
+      "percent": 68.9438
+    },
+    {
+      "name": "content-media-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-media-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 515658,
+      "total": 896800,
+      "percent": 57.4998
+    },
+    {
+      "name": "content-media-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-media-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 620574,
+      "total": 1024000,
+      "percent": 60.6029
+    },
+    {
+      "name": "content-media-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-media-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 368414,
+      "total": 480000,
+      "percent": 76.7529
+    },
+    {
+      "name": "content-record-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-record-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 435413,
+      "total": 896800,
+      "percent": 48.5519
+    },
+    {
+      "name": "content-record-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-record-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 396558,
+      "total": 1024000,
+      "percent": 38.7264
+    },
+    {
+      "name": "content-record-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-record-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 283154,
+      "total": 480000,
+      "percent": 58.9904
+    },
+    {
+      "name": "content-tables-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-tables-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 485029,
+      "total": 896800,
+      "percent": 54.0844
+    },
+    {
+      "name": "content-tables-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-tables-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 587703,
+      "total": 1024000,
+      "percent": 57.3929
+    },
+    {
+      "name": "content-tables-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-tables-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 337370,
+      "total": 480000,
+      "percent": 70.2854
+    },
+    {
+      "name": "content-types-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-types-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 486955,
+      "total": 896800,
+      "percent": 54.2992
+    },
+    {
+      "name": "content-types-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-types-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 593080,
+      "total": 1024000,
+      "percent": 57.918
+    },
+    {
+      "name": "content-types-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-types-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 351056,
+      "total": 480000,
+      "percent": 73.1367
+    },
+    {
+      "name": "content-users-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18756,
+      "total": 896800,
+      "percent": 2.0914
+    },
+    {
+      "name": "content-users-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 512302,
+      "total": 896800,
+      "percent": 57.1256
+    },
+    {
+      "name": "content-users-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18956,
+      "total": 1024000,
+      "percent": 1.8512
+    },
+    {
+      "name": "content-users-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 626774,
+      "total": 1024000,
+      "percent": 61.2084
+    },
+    {
+      "name": "content-users-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11350,
+      "total": 480000,
+      "percent": 2.3646
+    },
+    {
+      "name": "content-users-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 365432,
+      "total": 480000,
+      "percent": 76.1317
+    },
+    {
+      "name": "home-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 20742,
+      "total": 896800,
+      "percent": 2.3129
+    },
+    {
+      "name": "home-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 252667,
+      "total": 896800,
+      "percent": 28.1743
+    },
+    {
+      "name": "home-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 25570,
+      "total": 1024000,
+      "percent": 2.4971
+    },
+    {
+      "name": "home-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 469969,
+      "total": 1024000,
+      "percent": 45.8954
+    },
+    {
+      "name": "home-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 13334,
+      "total": 480000,
+      "percent": 2.7779
+    },
+    {
+      "name": "home-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 149670,
+      "total": 480000,
+      "percent": 31.1812
+    },
+    {
+      "name": "mocks-add-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-add-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 319610,
+      "total": 896800,
+      "percent": 35.6389
+    },
+    {
+      "name": "mocks-add-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-add-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 394445,
+      "total": 1024000,
+      "percent": 38.52
+    },
+    {
+      "name": "mocks-add-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-add-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 151573,
+      "total": 480000,
+      "percent": 31.5777
+    },
+    {
+      "name": "mocks-capture-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-capture-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 469482,
+      "total": 896800,
+      "percent": 52.3508
+    },
+    {
+      "name": "mocks-capture-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-capture-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 571186,
+      "total": 1024000,
+      "percent": 55.7799
+    },
+    {
+      "name": "mocks-capture-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-capture-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 264327,
+      "total": 480000,
+      "percent": 55.0681
+    },
+    {
+      "name": "mocks-checks-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-checks-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 410733,
+      "total": 896800,
+      "percent": 45.7998
+    },
+    {
+      "name": "mocks-checks-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-checks-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 503913,
+      "total": 1024000,
+      "percent": 49.2103
+    },
+    {
+      "name": "mocks-checks-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-checks-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 219223,
+      "total": 480000,
+      "percent": 45.6715
+    },
+    {
+      "name": "mocks-empty-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18553,
+      "total": 896800,
+      "percent": 2.0688
+    },
+    {
+      "name": "mocks-empty-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 511021,
+      "total": 896800,
+      "percent": 56.9827
+    },
+    {
+      "name": "mocks-empty-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18753,
+      "total": 1024000,
+      "percent": 1.8313
+    },
+    {
+      "name": "mocks-empty-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 617901,
+      "total": 1024000,
+      "percent": 60.3419
+    },
+    {
+      "name": "mocks-empty-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11147,
+      "total": 480000,
+      "percent": 2.3223
+    },
+    {
+      "name": "mocks-empty-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 297130,
+      "total": 480000,
+      "percent": 61.9021
+    },
+    {
+      "name": "mocks-graphql-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-graphql-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 413699,
+      "total": 896800,
+      "percent": 46.1306
+    },
+    {
+      "name": "mocks-graphql-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-graphql-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 496821,
+      "total": 1024000,
+      "percent": 48.5177
+    },
+    {
+      "name": "mocks-graphql-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-graphql-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 288537,
+      "total": 480000,
+      "percent": 60.1119
+    },
+    {
+      "name": "mocks-import-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-import-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 484108,
+      "total": 896800,
+      "percent": 53.9817
+    },
+    {
+      "name": "mocks-import-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-import-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 590980,
+      "total": 1024000,
+      "percent": 57.7129
+    },
+    {
+      "name": "mocks-import-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-import-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 251312,
+      "total": 480000,
+      "percent": 52.3567
+    },
+    {
+      "name": "mocks-request-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-request-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 485314,
+      "total": 896800,
+      "percent": 54.1162
+    },
+    {
+      "name": "mocks-request-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-request-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 590729,
+      "total": 1024000,
+      "percent": 57.6884
+    },
+    {
+      "name": "mocks-request-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-request-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 267149,
+      "total": 480000,
+      "percent": 55.656
+    },
+    {
+      "name": "mocks-responses-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-responses-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 484380,
+      "total": 896800,
+      "percent": 54.012
+    },
+    {
+      "name": "mocks-responses-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-responses-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 591262,
+      "total": 1024000,
+      "percent": 57.7404
+    },
+    {
+      "name": "mocks-responses-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-responses-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 270513,
+      "total": 480000,
+      "percent": 56.3569
+    },
+    {
+      "name": "mocks-sse-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-sse-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 458135,
+      "total": 896800,
+      "percent": 51.0855
+    },
+    {
+      "name": "mocks-sse-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-sse-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 556015,
+      "total": 1024000,
+      "percent": 54.2983
+    },
+    {
+      "name": "mocks-sse-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-sse-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 233692,
+      "total": 480000,
+      "percent": 48.6858
+    },
+    {
+      "name": "mocks-stopped-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18052,
+      "total": 896800,
+      "percent": 2.0129
+    },
+    {
+      "name": "mocks-stopped-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 662776,
+      "total": 896800,
+      "percent": 73.9045
+    },
+    {
+      "name": "mocks-stopped-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18252,
+      "total": 1024000,
+      "percent": 1.7824
+    },
+    {
+      "name": "mocks-stopped-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 775536,
+      "total": 1024000,
+      "percent": 75.7359
+    },
+    {
+      "name": "mocks-stopped-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10646,
+      "total": 480000,
+      "percent": 2.2179
+    },
+    {
+      "name": "mocks-stopped-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 398548,
+      "total": 480000,
+      "percent": 83.0308
+    },
+    {
+      "name": "mocks-try-it-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-try-it-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 464512,
+      "total": 896800,
+      "percent": 51.7966
+    },
+    {
+      "name": "mocks-try-it-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-try-it-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 568232,
+      "total": 1024000,
+      "percent": 55.4914
+    },
+    {
+      "name": "mocks-try-it-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-try-it-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 255298,
+      "total": 480000,
+      "percent": 53.1871
+    },
+    {
+      "name": "mocks-websocket-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18499,
+      "total": 896800,
+      "percent": 2.0628
+    },
+    {
+      "name": "mocks-websocket-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 436894,
+      "total": 896800,
+      "percent": 48.717
+    },
+    {
+      "name": "mocks-websocket-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18699,
+      "total": 1024000,
+      "percent": 1.8261
+    },
+    {
+      "name": "mocks-websocket-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 534774,
+      "total": 1024000,
+      "percent": 52.224
+    },
+    {
+      "name": "mocks-websocket-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11093,
+      "total": 480000,
+      "percent": 2.311
+    },
+    {
+      "name": "mocks-websocket-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 223434,
+      "total": 480000,
+      "percent": 46.5487
+    },
+    {
+      "name": "requests-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18147,
+      "total": 896800,
+      "percent": 2.0235
+    },
+    {
+      "name": "requests-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 476710,
+      "total": 896800,
+      "percent": 53.1568
+    },
+    {
+      "name": "requests-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18347,
+      "total": 1024000,
+      "percent": 1.7917
+    },
+    {
+      "name": "requests-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 583690,
+      "total": 1024000,
+      "percent": 57.001
+    },
+    {
+      "name": "requests-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10741,
+      "total": 480000,
+      "percent": 2.2377
+    },
+    {
+      "name": "requests-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 358187,
+      "total": 480000,
+      "percent": 74.6223
+    },
+    {
+      "name": "settings-backup-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18077,
+      "total": 896800,
+      "percent": 2.0157
+    },
+    {
+      "name": "settings-backup-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 516796,
+      "total": 896800,
+      "percent": 57.6267
+    },
+    {
+      "name": "settings-backup-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18277,
+      "total": 1024000,
+      "percent": 1.7849
+    },
+    {
+      "name": "settings-backup-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 625550,
+      "total": 1024000,
+      "percent": 61.0889
+    },
+    {
+      "name": "settings-backup-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10671,
+      "total": 480000,
+      "percent": 2.2231
+    },
+    {
+      "name": "settings-backup-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 365464,
+      "total": 480000,
+      "percent": 76.1383
+    },
+    {
+      "name": "settings-push-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18077,
+      "total": 896800,
+      "percent": 2.0157
+    },
+    {
+      "name": "settings-push-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 475781,
+      "total": 896800,
+      "percent": 53.0532
+    },
+    {
+      "name": "settings-push-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18277,
+      "total": 1024000,
+      "percent": 1.7849
+    },
+    {
+      "name": "settings-push-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 573164,
+      "total": 1024000,
+      "percent": 55.973
+    },
+    {
+      "name": "settings-push-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10671,
+      "total": 480000,
+      "percent": 2.2231
+    },
+    {
+      "name": "settings-push-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 347607,
+      "total": 480000,
+      "percent": 72.4181
+    },
+    {
+      "name": "settings-responses-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18077,
+      "total": 896800,
+      "percent": 2.0157
+    },
+    {
+      "name": "settings-responses-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 507886,
+      "total": 896800,
+      "percent": 56.6331
+    },
+    {
+      "name": "settings-responses-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18277,
+      "total": 1024000,
+      "percent": 1.7849
+    },
+    {
+      "name": "settings-responses-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 614507,
+      "total": 1024000,
+      "percent": 60.0104
+    },
+    {
+      "name": "settings-responses-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10671,
+      "total": 480000,
+      "percent": 2.2231
+    },
+    {
+      "name": "settings-responses-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 360481,
+      "total": 480000,
+      "percent": 75.1002
+    },
+    {
+      "name": "settings-server-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18077,
+      "total": 896800,
+      "percent": 2.0157
+    },
+    {
+      "name": "settings-server-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 517605,
+      "total": 896800,
+      "percent": 57.7169
+    },
+    {
+      "name": "settings-server-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 19838,
+      "total": 1024000,
+      "percent": 1.9373
+    },
+    {
+      "name": "settings-server-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 600413,
+      "total": 1024000,
+      "percent": 58.6341
+    },
+    {
+      "name": "settings-server-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10671,
+      "total": 480000,
+      "percent": 2.2231
+    },
+    {
+      "name": "settings-server-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 375389,
+      "total": 480000,
+      "percent": 78.206
+    },
+    {
+      "name": "settings-sign-in-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18077,
+      "total": 896800,
+      "percent": 2.0157
+    },
+    {
+      "name": "settings-sign-in-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 489973,
+      "total": 896800,
+      "percent": 54.6357
+    },
+    {
+      "name": "settings-sign-in-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18277,
+      "total": 1024000,
+      "percent": 1.7849
+    },
+    {
+      "name": "settings-sign-in-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 591798,
+      "total": 1024000,
+      "percent": 57.7928
+    },
+    {
+      "name": "settings-sign-in-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10671,
+      "total": 480000,
+      "percent": 2.2231
+    },
+    {
+      "name": "settings-sign-in-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 358822,
+      "total": 480000,
+      "percent": 74.7546
+    },
+    {
+      "name": "settings-simulate-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18072,
+      "total": 896800,
+      "percent": 2.0152
+    },
+    {
+      "name": "settings-simulate-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 651238,
+      "total": 896800,
+      "percent": 72.618
+    },
+    {
+      "name": "settings-simulate-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18272,
+      "total": 1024000,
+      "percent": 1.7844
+    },
+    {
+      "name": "settings-simulate-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 768859,
+      "total": 1024000,
+      "percent": 75.0839
+    },
+    {
+      "name": "settings-simulate-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10666,
+      "total": 480000,
+      "percent": 2.2221
+    },
+    {
+      "name": "settings-simulate-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 393781,
+      "total": 480000,
+      "percent": 82.0377
+    },
+    {
+      "name": "settings-tests-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 25349,
+      "total": 896800,
+      "percent": 2.8266
+    },
+    {
+      "name": "settings-tests-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 504102,
+      "total": 896800,
+      "percent": 56.2112
+    },
+    {
+      "name": "settings-tests-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 21020,
+      "total": 1024000,
+      "percent": 2.0527
+    },
+    {
+      "name": "settings-tests-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 609804,
+      "total": 1024000,
+      "percent": 59.5512
+    },
+    {
+      "name": "settings-tests-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 13414,
+      "total": 480000,
+      "percent": 2.7946
+    },
+    {
+      "name": "settings-tests-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 348234,
+      "total": 480000,
+      "percent": 72.5487
+    },
+    {
+      "name": "share-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18992,
+      "total": 896800,
+      "percent": 2.1178
+    },
+    {
+      "name": "share-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 580621,
+      "total": 896800,
+      "percent": 64.7436
+    },
+    {
+      "name": "share-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 19192,
+      "total": 1024000,
+      "percent": 1.8742
+    },
+    {
+      "name": "share-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 698266,
+      "total": 1024000,
+      "percent": 68.19
+    },
+    {
+      "name": "share-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 11584,
+      "total": 480000,
+      "percent": 2.4133
+    },
+    {
+      "name": "share-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 318478,
+      "total": 480000,
+      "percent": 66.3496
+    },
+    {
+      "name": "share-dialog-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 15561,
+      "total": 896800,
+      "percent": 1.7352
+    },
+    {
+      "name": "share-dialog-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 8814,
+      "total": 896800,
+      "percent": 0.9828
+    },
+    {
+      "name": "share-dialog-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 16423,
+      "total": 1024000,
+      "percent": 1.6038
+    },
+    {
+      "name": "share-dialog-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10509,
+      "total": 1024000,
+      "percent": 1.0263
+    },
+    {
+      "name": "share-dialog-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 5992,
+      "total": 480000,
+      "percent": 1.2483
+    },
+    {
+      "name": "share-dialog-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 4333,
+      "total": 480000,
+      "percent": 0.9027
+    },
+    {
+      "name": "traffic-detail-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 17838,
+      "total": 896800,
+      "percent": 1.9891
+    },
+    {
+      "name": "traffic-detail-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 354956,
+      "total": 896800,
+      "percent": 39.5803
+    },
+    {
+      "name": "traffic-detail-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18038,
+      "total": 1024000,
+      "percent": 1.7615
+    },
+    {
+      "name": "traffic-detail-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 431210,
+      "total": 1024000,
+      "percent": 42.1104
+    },
+    {
+      "name": "traffic-detail-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10432,
+      "total": 480000,
+      "percent": 2.1733
+    },
+    {
+      "name": "traffic-detail-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 253295,
+      "total": 480000,
+      "percent": 52.7698
+    },
+    {
+      "name": "traffic-live-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 17838,
+      "total": 896800,
+      "percent": 1.9891
+    },
+    {
+      "name": "traffic-live-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 449445,
+      "total": 896800,
+      "percent": 50.1165
+    },
+    {
+      "name": "traffic-live-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18038,
+      "total": 1024000,
+      "percent": 1.7615
+    },
+    {
+      "name": "traffic-live-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 551680,
+      "total": 1024000,
+      "percent": 53.875
+    },
+    {
+      "name": "traffic-live-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10432,
+      "total": 480000,
+      "percent": 2.1733
+    },
+    {
+      "name": "traffic-live-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 266421,
+      "total": 480000,
+      "percent": 55.5044
+    },
+    {
+      "name": "traffic-log-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 17838,
+      "total": 896800,
+      "percent": 1.9891
+    },
+    {
+      "name": "traffic-log-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 564118,
+      "total": 896800,
+      "percent": 62.9034
+    },
+    {
+      "name": "traffic-log-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18038,
+      "total": 1024000,
+      "percent": 1.7615
+    },
+    {
+      "name": "traffic-log-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 671966,
+      "total": 1024000,
+      "percent": 65.6217
+    },
+    {
+      "name": "traffic-log-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10432,
+      "total": 480000,
+      "percent": 2.1733
+    },
+    {
+      "name": "traffic-log-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 381799,
+      "total": 480000,
+      "percent": 79.5415
+    },
+    {
+      "name": "traffic-send-1180-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 17838,
+      "total": 896800,
+      "percent": 1.9891
+    },
+    {
+      "name": "traffic-send-1180-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 576282,
+      "total": 896800,
+      "percent": 64.2598
+    },
+    {
+      "name": "traffic-send-1280-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 18038,
+      "total": 1024000,
+      "percent": 1.7615
+    },
+    {
+      "name": "traffic-send-1280-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 687070,
+      "total": 1024000,
+      "percent": 67.0967
+    },
+    {
+      "name": "traffic-send-800-dark.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 10432,
+      "total": 480000,
+      "percent": 2.1733
+    },
+    {
+      "name": "traffic-send-800-light.png",
+      "status": "failed",
+      "sameSize": true,
+      "differing": 393520,
+      "total": 480000,
+      "percent": 81.9833
+    },
+    {
+      "name": "whats-new-1180-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "whats-new-1180-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "whats-new-1280-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "whats-new-1280-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "whats-new-800-dark.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    },
+    {
+      "name": "whats-new-800-light.png",
+      "status": "new",
+      "differing": null,
+      "total": null,
+      "percent": null
+    }
+  ]
+}
