@@ -647,9 +647,9 @@
       "name": "home-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 2,
       "total": 1024000,
-      "percent": 0
+      "percent": 0.0002
     },
     {
       "name": "home-1280-light.png",
@@ -1175,9 +1175,9 @@
       "name": "mocks-try-it-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 1,
       "total": 1024000,
-      "percent": 0
+      "percent": 0.0001
     },
     {
       "name": "mocks-try-it-1280-light.png",
