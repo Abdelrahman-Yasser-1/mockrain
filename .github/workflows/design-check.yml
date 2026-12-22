@@ -28,7 +28,7 @@ on:
         default: false
 
 concurrency:
-  group: local-backend-design-check-${{ github.ref }}
+  group: mockrain-design-check-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

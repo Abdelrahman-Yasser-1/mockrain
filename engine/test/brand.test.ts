@@ -100,8 +100,8 @@ describe('T17.B0 branding infrastructure', () => {
   });
 
   it('AC-3: pins the frozen logger name and rejects changes before writing', () => {
-    expect(LEGACY.loggerName).toBe('local-backend');
-    expect(json(root, 'brand.json').legacy).toMatchObject({ loggerName: 'local-backend' });
+    expect(LEGACY.loggerName).toBe('mockrain');
+    expect(json(root, 'brand.json').legacy).toMatchObject({ loggerName: 'mockrain' });
     const dir = fixture();
     edit(dir, (brand) => { brand.legacy!.loggerName = 'changed-logger'; });
     const result = run(dir, '--apply', '--brand', 'dummy.json');
@@ -144,6 +144,8 @@ describe('T17.B0 branding infrastructure', () => {
     ['app/config.json', '{"crate":"local-backend-app"}'],
     ['app/other.toml', 'name = "local_backend_app_lib"'],
     ['engine/src/short.ts', 'export const title = "Mockyard";'],
+    ['engine/src/key.ts', 'export const key = "mockyard.tips.seen";'],
+    ['engine/src/url.ts', 'export const url = "https://mockyard.dev/problems";'],
   ])('AC-6: rejects retired names in new source/config file %s', (file, content) => {
     const dir = fixture();
     expect(run(dir, '--apply').status).toBe(0);

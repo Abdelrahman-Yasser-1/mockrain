@@ -11,9 +11,6 @@ nothing leaves your machine.
 - **Connect a device:** addresses for simulators, emulators and phones, QR pairing and certificate trust.
 - **Import and export:** OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR and cURL.
 
-Mockrain was called Mockyard before its first release. A few saved settings still use `mockyard` keys, and the
-`mockyard` command still works.
-
 ## Repository
 
 | Path | What |
@@ -23,6 +20,7 @@ Mockrain was called Mockyard before its first release. A few saved settings stil
 | `guide/` | The in-app guide, as Markdown |
 | `docker/` | The team server image and its Compose files |
 | `scripts/` | Branding, boundary and admin API checks |
+| `docs-site/` | The documentation site for the app and the package |
 | `docs/` | The spec, reviews and decisions |
 
 ## Develop

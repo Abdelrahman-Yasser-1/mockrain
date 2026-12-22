@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: &docs-paths
       - 'docs-site/**'
-      # The guide pages are the Mockyard section's content, so a guide change rebuilds the site.
+      # The guide pages are the App guide section's content, so a guide change rebuilds the site.
       - 'guide/**'
       - '.github/workflows/docs-site.yml'
       - '.github/actions/setup-yarn/**'

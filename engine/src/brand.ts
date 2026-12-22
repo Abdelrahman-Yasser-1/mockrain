@@ -30,9 +30,7 @@ export const BRAND = {
     "cargoPackage": "mockrain-app",
     "cargoLib": "mockrain_app_lib",
     "cliBin": "mockrain",
-    "cliBinAliases": [
-      "mockyard"
-    ],
+    "cliBinAliases": [],
     "cliUsageName": "mockrain-engine",
     "keywords": [
       "mock-api",
@@ -55,7 +53,7 @@ export const BRAND = {
   "ci": {
     "workflowName": "Mockrain app",
     "dmgArtifactName": "mockrain-dmg",
-    "commitScope": "local-backend"
+    "commitScope": "mockrain"
   }
 } as const;
 
@@ -78,5 +76,5 @@ export const LEGACY = {
     "importPath": "mockrain/test"
   },
   "mmkvKey": "app.backend-url",
-  "loggerName": "local-backend"
+  "loggerName": "mockrain"
 } as const;

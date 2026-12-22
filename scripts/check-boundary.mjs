@@ -140,7 +140,7 @@ function check(root) {
 try {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 2 || args[0] !== '--root'))
-    throw new Error('usage: check-boundary.mjs [--root <local-backend-dir>]');
+    throw new Error('usage: check-boundary.mjs [--root <repo-dir>]');
   const root = realpathSync(
     resolve(args[1] ?? join(dirname(fileURLToPath(import.meta.url)), '..')),
   );
