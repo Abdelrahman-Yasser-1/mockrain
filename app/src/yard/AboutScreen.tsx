@@ -1,6 +1,6 @@
 import { version } from '../../package.json';
 import { useApi } from '../api/context';
-import mark from '../assets/brand-mark.png';
+import mark from '../assets/brand-mark.svg';
 import { BRAND } from '../brand';
 import { currentPlatform } from '../commands/registry';
 import { CopyButton } from '../ui/CopyButton';

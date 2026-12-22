@@ -1047,3 +1047,13 @@ yarn workspace mockrain build   # dist/cli.mjs
 `http://127.0.0.1:<port>/login` and serves the dashboard on `127.0.0.1` only. Backends live in `--backends-dir`
 (default `~/.mockrain/backends`), each on its own public port. `yarn build:dashboard` builds the web
 dashboard into `dashboard/` (it is shipped in the package and embedded in the single executable).
+
+## Logo
+
+The package ships the Mockrain mark as an SVG. Import it as a URL in a bundler, or resolve its path in Node:
+
+```js
+import logo from 'mockrain/logo.svg'; // bundler: a URL to the SVG
+import { createRequire } from 'node:module';
+const logoPath = createRequire(import.meta.url).resolve('mockrain/logo.svg'); // Node: a file path
+```

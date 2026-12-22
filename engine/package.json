@@ -24,12 +24,14 @@
   "files": [
     "dist",
     "dashboard",
+    "assets",
     "schemas",
     "README.md"
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./test": "./src/test-kit/index.ts"
+    "./test": "./src/test-kit/index.ts",
+    "./logo.svg": "./assets/mockrain-mark.svg"
   },
   "publishConfig": {
     "access": "public",
@@ -46,7 +48,8 @@
           "types": "./dist/test.d.cts",
           "default": "./dist/test.cjs"
         }
-      }
+      },
+      "./logo.svg": "./assets/mockrain-mark.svg"
     }
   },
   "engines": {
