@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import type { WebSession } from '../api/client';
 import { BRAND } from '../brand';
+import { clearDrafts } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 
@@ -261,6 +263,7 @@ const setupTokenOf = (hash: string): string | null => {
  * expired, or the server restarted) the sign-in comes back. Pass `session = null` for the desktop shell.
  */
 export function WebGate({ session, children }: { session: WebSession | null; children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [phase, setPhase] = useState<Phase>(session === null ? 'signedIn' : 'checking');
   const [notice, setNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<'code' | 'password'>('code');
@@ -280,6 +283,7 @@ export function WebGate({ session, children }: { session: WebSession | null; chi
         if (!cancelled) setPhase('signedOut');
       });
     const off = session.onExpired(() => {
+      clearDrafts(queryClient);
       setNotice(session.mode?.() === 'password' ? 'Your session ended. Sign in again.' : 'Your session ended. Sign in again with a login code.');
       setPhase('signedOut');
     });
@@ -287,11 +291,13 @@ export function WebGate({ session, children }: { session: WebSession | null; chi
       cancelled = true;
       off();
     };
-  }, [session]);
+  }, [session, queryClient]);
 
   if (session === null || phase === 'signedIn') return <>{children}</>;
   if (phase === 'checking') return <p className="muted centered">Connecting to the server…</p>;
   const signedIn = () => {
+    // A different account may be signing in on the same page: drop the last one's unsaved drafts.
+    clearDrafts(queryClient);
     setNotice(null);
     setPhase('signedIn');
   };
