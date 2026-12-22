@@ -47,18 +47,33 @@ jobs:
             exit 1
           }
 
-  packages:
-    name: Packages (checks, lint, typecheck, tests)
+  checks:
+    name: Checks (branding, boundary, admin API)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-yarn
       - run: yarn install --immutable
-      - name: Branding, boundary and admin API checks
-        run: yarn check
-      - run: yarn lint
-      - run: yarn typecheck
-      - run: yarn test
+      - run: yarn check
+
+  verify:
+    # The engine and the app lint, typecheck and test on separate runners at the same time, so the long test suites
+    # (engine and app) no longer wait for each other.
+    name: Verify ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: engine, workspace: mockrain }
+          - { name: app, workspace: mockrain-app }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn install --immutable
+      - run: yarn workspace ${{ matrix.workspace }} lint
+      - run: yarn workspace ${{ matrix.workspace }} typecheck
+      - run: yarn workspace ${{ matrix.workspace }} test
 
   commitlint:
     name: Commit messages
@@ -91,5 +106,11 @@ jobs:
           tar -xzf gitleaks.tar.gz -C /usr/local/bin gitleaks
           rm gitleaks.tar.gz
           gitleaks version
-      - name: Scan full history
-        run: gitleaks git --redact --no-banner -v
+      - name: Scan (PR range on pull requests, full history on push)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            gitleaks git --redact --no-banner -v \
+              --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            gitleaks git --redact --no-banner -v
+          fi
