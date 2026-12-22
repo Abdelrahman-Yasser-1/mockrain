@@ -1,0 +1,11 @@
+{
+  "title": "Package",
+  "pages": [
+    "install",
+    "cli",
+    "api",
+    "test-kit",
+    "backend-json",
+    "app-and-package"
+  ]
+}

@@ -1,0 +1,35 @@
+name: Docs site
+
+on:
+  pull_request:
+    paths: &docs-paths
+      - 'docs-site/**'
+      # The guide pages are the Mockyard section's content, so a guide change rebuilds the site.
+      - 'guide/**'
+      - '.github/workflows/docs-site.yml'
+      - '.github/actions/setup-yarn/**'
+  push:
+    branches: [main]
+    paths: *docs-paths
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: docs-site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Typecheck, lint, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn install --immutable
+      - run: yarn workspace mockrain-docs typecheck
+      - run: yarn workspace mockrain-docs lint
+      - run: yarn workspace mockrain-docs test
+      - run: yarn workspace mockrain-docs build

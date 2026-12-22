@@ -12,6 +12,8 @@ on:
       # workflows never change the app or engine, so they skip this slow macOS build too.
       - '!guide/**'
       - '!docs/**'
+      - '!docs-site/**'
+      - '!.github/workflows/docs-site.yml'
       - '!.github/workflows/ci.yml'
       - '!.github/workflows/design-check.yml'
       - '!.github/workflows/screenshots.yml'

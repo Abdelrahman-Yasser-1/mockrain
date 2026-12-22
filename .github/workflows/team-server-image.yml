@@ -11,6 +11,8 @@ on:
       # the other workflows never do, so they skip the Docker build, smoke test and Trivy scan.
       - '**'
       - '!docs/**'
+      - '!docs-site/**'
+      - '!.github/workflows/docs-site.yml'
       - '!.github/workflows/ci.yml'
       - '!.github/workflows/app.yml'
       - '!.github/workflows/design-check.yml'

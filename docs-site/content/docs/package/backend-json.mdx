@@ -1,0 +1,44 @@
+---
+title: The backend folder
+description: What a backend folder holds — backend.json and its data — and how the app and the package share it.
+---
+
+A backend is a folder. The app and the package both read it, so it is the one thing you build, commit and share.
+
+<FileTree>
+  <Folder name="api" defaultOpen>
+    <File name="backend.json" />
+    <Folder name=".data">
+      <File name="db.sqlite" />
+    </Folder>
+  </Folder>
+</FileTree>
+
+## backend.json
+
+`backend.json` is the definition: the backend's name and port, its collections (a name and typed fields, which
+become REST endpoints), any custom endpoints and their responses, scenarios, and settings. `mockrain create`
+writes one from a preset; the app's [Endpoints](/docs/guide/endpoints) and [Data](/docs/guide/data) screens
+edit it.
+
+Validate one in code with `parseBackend`, or against its JSON Schema:
+
+```ts
+import { parseBackend, backendJsonSchema } from 'mockrain';
+
+const backend = parseBackend(JSON.parse(text)); // throws DefinitionError on a bad definition
+```
+
+The app writes a JSON Schema for editor completion and validation; point your editor at it with a `$schema` key
+in `backend.json`.
+
+## The data
+
+Running a backend keeps its rows in `.data` (SQLite). In test mode the kit gives each run a clean copy, so tests
+never see each other's writes. To ship seed data with the folder, export a [snapshot](/docs/guide/reference-cli-test)
+and commit it.
+
+## Keep it in version control
+
+Commit the folder (the `backend.json`, and a snapshot if you seed data) so the app and the package — and your
+teammates and CI — all run the same backend. See [One folder, both tools](/docs/package/app-and-package).

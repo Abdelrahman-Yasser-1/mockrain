@@ -1,0 +1,40 @@
+---
+title: Install
+description: Add mockrain to a project as a dev or a normal dependency, or run it without installing.
+---
+
+`mockrain` is a Node package (Node 24.3 or newer). It is the same engine the app runs, with a command
+(`mockrain`, and `mockyard` as an alias) and a library you can import.
+
+## Add it to a project
+
+Most projects want it as a dev dependency — it builds and tests the app, it does not ship in it:
+
+<CommandTabs yarn="add -D mockrain" npm="npm install -D mockrain" />
+
+Add it as a normal dependency instead when your app starts the backend at runtime (a demo server, an offline mode):
+
+<CommandTabs yarn="add mockrain" npm="npm install mockrain" />
+
+## Run it without installing
+
+To try the command once, run it straight from the registry:
+
+<CommandTabs yarn="dlx mockrain create api --preset crud-starter" npm="npx mockrain create api --preset crud-starter" />
+
+## What you can import
+
+```ts
+import { startBackend, createBackend, openBackend, Engine } from 'mockrain';
+import { setupMockrainBackend } from 'mockrain/test';
+import logo from 'mockrain/logo.svg'; // the Mockrain mark, the same file the app uses
+```
+
+- `mockrain` — the [programmatic API](/docs/package/api): start a backend, create or open a folder, drive the engine.
+- `mockrain/test` — the [Jest and Vitest test kit](/docs/package/test-kit).
+- `mockrain/logo.svg` — the brand mark as an SVG, so a project that depends on the package can show the same logo.
+
+## Next
+
+- Run a backend from the command line: [CLI](/docs/package/cli).
+- Start a backend from code: [Programmatic API](/docs/package/api).

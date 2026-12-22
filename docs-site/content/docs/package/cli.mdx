@@ -1,0 +1,49 @@
+---
+title: CLI
+description: The mockrain command — create, serve, import, export, run and check a backend from a terminal or CI.
+---
+
+`mockrain <command> <dir>` works on a backend folder. `mockyard` is the same command under another name.
+Run `mockrain --help` for the full list; the common commands are below.
+
+## Create and serve
+
+```bash
+# Create a backend folder from a preset, then start it.
+mockrain create api --preset crud-starter
+mockrain serve api --test-mode
+```
+
+`create` writes `api/backend.json`. The presets are `empty`, `crud-starter`, `products`, `mobile-app` and
+`shop-demo`. `serve` starts the HTTP backend; `--test-mode` gives fast, repeatable answers for CI.
+
+## Import and export
+
+```bash
+# Build a backend from an API description or a collection.
+mockrain import api --from openapi.yaml
+# Write the backend back out as OpenAPI or a Postman collection.
+mockrain export api --to openapi --out api.yaml
+```
+
+`import` reads OpenAPI 3.x or Swagger 2.0, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR
+file or cURL commands. `export` writes OpenAPI or a Postman collection (to stdout without `--out`).
+
+## Check and run in CI
+
+```bash
+# Fail (exit 1) when the backend and an OpenAPI file disagree.
+mockrain check api --openapi api.yaml
+# Send a saved collection's requests in order; fail on the first that does not pass.
+mockrain run api Smoke --junit report.xml
+```
+
+These exit non-zero on a difference or a failed request, so a CI job fails with them. See the guide's
+[CLI for tests](/docs/guide/reference-cli-test) for the full flag list.
+
+## Types for your app
+
+```bash
+# Write TypeScript types for an app that calls the backend.
+mockrain types api --out api.d.ts
+```

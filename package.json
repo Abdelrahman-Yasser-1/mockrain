@@ -9,7 +9,8 @@
   },
   "workspaces": [
     "engine",
-    "app"
+    "app",
+    "docs-site"
   ],
   "scripts": {
     "brand:check": "node scripts/brand.mjs --check",
