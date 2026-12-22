@@ -329,9 +329,9 @@
       "name": "content-entry-nine-locales-800-light.png",
       "status": "failed",
       "sameSize": true,
-      "differing": 258599,
+      "differing": 258602,
       "total": 480000,
-      "percent": 53.8748
+      "percent": 53.8754
     },
     {
       "name": "content-fields-1180-dark.png",
