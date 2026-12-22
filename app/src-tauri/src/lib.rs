@@ -79,7 +79,7 @@ pub fn run() {
                 // The paths stay on this side; the UI only learns how many files arrived.
                 let handle = window.app_handle();
                 handle.state::<state::AppState>().set_dropped(paths.clone());
-                let _ = handle.emit("lb://dropped", paths.len());
+                let _ = handle.emit("mockrain://dropped", paths.len());
             }
             // Closing the window keeps the app (and its tray item) running; Quit stops everything.
             if let WindowEvent::CloseRequested { api, .. } = event {

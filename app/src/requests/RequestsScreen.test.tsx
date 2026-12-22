@@ -1468,7 +1468,7 @@ describe('Response views', () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(separator).toHaveAttribute('aria-orientation', 'horizontal');
-    expect(window.localStorage.getItem('mockyard.requests.layout.v1')).toBe('below');
+    expect(window.localStorage.getItem('mockrain.requests.layout.v1')).toBe('below');
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), {
       key: '¬',
       code: 'KeyL',
@@ -1476,7 +1476,7 @@ describe('Response views', () => {
       ctrlKey: true,
     });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(window.localStorage.getItem('mockyard.requests.layout.v1')).toBe('beside');
+    expect(window.localStorage.getItem('mockrain.requests.layout.v1')).toBe('beside');
   });
 
   it('searches the body and counts the matches', async () => {

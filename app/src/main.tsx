@@ -6,6 +6,7 @@ import type { Backend } from './api/client';
 import { ApiProvider } from './api/context';
 import { browserDeps, createWebTransport } from './api/web';
 import { withUsage } from './guide/usage';
+import { moveRenamedSettings } from './lib/renamedStorage';
 import { App } from './shell/App';
 import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
@@ -13,6 +14,8 @@ import './design/tokens.css';
 import './ui/base.css';
 import './styles.css';
 import './yard/yard.css';
+
+moveRenamedSettings();
 
 // Pick the window chrome before the first render, following the transport selection's build mode.
 applyChrome(

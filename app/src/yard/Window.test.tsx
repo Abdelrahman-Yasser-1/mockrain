@@ -370,16 +370,16 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
   expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Home' })).toBeInTheDocument();
 });
 it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
-  localStorage.setItem('mockyard.tours.seen', '["responses"]');
+  localStorage.setItem('mockrain.tours.seen', '["responses"]');
   renderWithApi(<Window />, makeApi());
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   await userEvent.type(screen.getByRole('combobox'), '>Hide tips');
   await userEvent.click(screen.getByRole('option', { name: 'Hide tips' }));
-  expect(localStorage.getItem('mockyard.tips.enabled')).toBe('false');
+  expect(localStorage.getItem('mockrain.tips.enabled')).toBe('false');
   await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   await userEvent.type(screen.getByRole('combobox'), '>Reset tips');
   await userEvent.click(screen.getByRole('option', { name: 'Reset tips and tours' }));
-  expect(localStorage.getItem('mockyard.tours.seen')).toBeNull();
+  expect(localStorage.getItem('mockrain.tours.seen')).toBeNull();
 });
 it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside it', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
@@ -402,7 +402,7 @@ it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', a
   expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
   await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('dialog', { name: 'Routes' })).toBeNull();
-  expect(localStorage.getItem('mockyard.tours.seen')).toBe('["mocks"]');
+  expect(localStorage.getItem('mockrain.tours.seen')).toBe('["mocks"]');
 });
 it('AC-6 uses Connect as the screen while connecting and returns help focus to Connect', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
@@ -640,12 +640,12 @@ it("S8-AC-5: What's new and About open from the sidebar and the palette, and Abo
   expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
 });
 it("S8-AC-6: opening on What's new after an update shows the place without the dialog, and marks it seen", async () => {
-  localStorage.setItem('mockyard.whatsnew.seen', '');
+  localStorage.setItem('mockrain.whatsnew.seen', '');
   saveSignalState(signalReducer(initialSignalState(), { type: 'area', area: 'whats-new' }));
   renderWithApi(<Window />, makeApi());
   expect(await screen.findByRole('heading', { level: 1, name: "What's new" })).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(localStorage.getItem('mockyard.whatsnew.seen')).toBe(RELEASES[0]?.version);
+  expect(localStorage.getItem('mockrain.whatsnew.seen')).toBe(RELEASES[0]?.version);
 });
 
 it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar and from the Content column', async () => {

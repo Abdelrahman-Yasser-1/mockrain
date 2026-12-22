@@ -67,7 +67,7 @@ describe('server log', () => {
     expect(loadLevelFilter('/work/blog', storage)).toBe('error');
     saveLevelFilter('/work/shop', 'all', storage);
     expect(loadLevelFilter('/work/shop', storage)).toBe('all');
-    storage.setItem('mockyard.traffic.logLevel.v1', 'not json');
+    storage.setItem('mockrain.traffic.logLevel.v1', 'not json');
     expect(loadLevelFilter('/work/blog', storage)).toBe('all');
     expect(loadLevelFilter('/work/blog', null)).toBe('all');
   });

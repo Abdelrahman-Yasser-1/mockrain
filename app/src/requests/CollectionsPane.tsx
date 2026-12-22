@@ -45,7 +45,7 @@ const matches = (summary: RunnerRequestSummary, filter: string): boolean => {
 };
 
 /** The drag data of a saved request being moved to another folder. */
-const DRAG_TYPE = 'application/x-mockyard-request';
+const DRAG_TYPE = 'application/x-mockrain-request';
 
 function countOf(folder: RunnerFolder): number {
   return folder.requests.length + folder.folders.reduce((sum, child) => sum + countOf(child), 0);

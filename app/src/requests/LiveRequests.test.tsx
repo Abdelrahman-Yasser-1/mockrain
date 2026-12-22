@@ -182,7 +182,7 @@ describe('Live requests', () => {
   });
 
   it('writes a live request only in the languages with a realtime client', async () => {
-    window.localStorage.setItem('mockyard.requests.codeTarget.v1', 'python');
+    window.localStorage.setItem('mockrain.requests.codeTarget.v1', 'python');
     const { calls } = setup({
       'POST /runner/code': (request) => {
         const { target } = json(request) as { target: string };

@@ -169,9 +169,9 @@ describe('tabs', () => {
     saveDrafts('/work/shop', { tabs: [tab], active: tab.id }, port);
     expect(loadDrafts('/work/shop', port)).toEqual({ tabs: [tab], active: tab.id });
     expect(loadDrafts('/work/other', port)).toEqual({ tabs: [], active: null });
-    store.set('mockyard.requests.v1:/work/bad', '{"tabs":[{"id":1}],"active":"x"}');
+    store.set('mockrain.requests.v1:/work/bad', '{"tabs":[{"id":1}],"active":"x"}');
     expect(loadDrafts('/work/bad', port)).toEqual({ tabs: [], active: null });
-    store.set('mockyard.requests.v1:/work/broken', 'not json');
+    store.set('mockrain.requests.v1:/work/broken', 'not json');
     expect(loadDrafts('/work/broken', port)).toEqual({ tabs: [], active: null });
   });
 });

@@ -36,7 +36,7 @@ it('AC-10: J5 moves with the keyboard, lights the part on screen and gives focus
   expect(screen.getByRole('dialog', { name: 'Connect an agent' })).toBeInTheDocument();
   fireEvent.keyDown(screen.getByRole('button', { name: 'Next' }), { key: 'Escape' });
   expect(onEnd).toHaveBeenCalledTimes(1);
-  expect(localStorage.getItem('mockyard.tours.seen')).toBe('["agents"]');
+  expect(localStorage.getItem('mockrain.tours.seen')).toBe('["agents"]');
   view.unmount();
   expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
 });

@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { GuideScreen } from './parser';
 import './guide.css';
 type Tips = Readonly<{ enabled: boolean; dismissed: readonly string[] }>;
-const DISMISSED = 'mockyard.tips.dismissed';
-const ENABLED = 'mockyard.tips.enabled';
-const EVENT = 'mockyard.tips.changed';
+const DISMISSED = 'mockrain.tips.dismissed';
+const ENABLED = 'mockrain.tips.enabled';
+const EVENT = 'mockrain.tips.changed';
 /** Tips shown in an earlier session: each screen's tip shows on its first visit only (T17.M16). */
-const SEEN = 'mockyard.tips.seen';
+const SEEN = 'mockrain.tips.seen';
 /** Tips first shown in this session, which keep showing until the app opens again. */
 const shownThisSession = new Set<string>();
 function readSeen(): string[] {
@@ -23,7 +23,7 @@ function markSeen(id: string) {
   } catch { /* Without storage the tip shows again next time, which is harmless. */ }
 }
 /** Tours a user has finished or left (J5). Reset clears them with the tips. */
-export const TOURS_SEEN = 'mockyard.tours.seen';
+export const TOURS_SEEN = 'mockrain.tours.seen';
 function readTips(): Tips {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(DISMISSED) ?? '[]');

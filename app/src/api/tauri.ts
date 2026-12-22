@@ -53,10 +53,10 @@ export function createTauriTransport({ invoke, listen }: TauriDeps): Backend {
     downloadMedia: (path, id) => invoke('download_media', { path, id }),
     subscribeRequests: (path) => invoke('subscribe_requests', { path }),
     unsubscribeRequests: (path) => invoke('unsubscribe_requests', { path }),
-    onRequest: (handler) => listen<RequestEvent>('lb://request', (event) => { handler(event.payload); }),
-    onEventsState: (handler) => listen<EventsState>('lb://events-state', (event) => { handler(event.payload); }),
-    onUpload: (handler) => listen<UploadProgress>('lb://upload', (event) => { handler(event.payload); }),
-    onDropped: (handler) => listen<number>('lb://dropped', (event) => { handler(event.payload); }),
+    onRequest: (handler) => listen<RequestEvent>('mockrain://request', (event) => { handler(event.payload); }),
+    onEventsState: (handler) => listen<EventsState>('mockrain://events-state', (event) => { handler(event.payload); }),
+    onUpload: (handler) => listen<UploadProgress>('mockrain://upload', (event) => { handler(event.payload); }),
+    onDropped: (handler) => listen<number>('mockrain://dropped', (event) => { handler(event.payload); }),
   };
 }
 

@@ -31,7 +31,7 @@ export const LIVE_CODE_TARGETS: readonly { id: CodeTarget; label: string }[] = [
   { id: 'dart', label: 'Dart' },
 ];
 
-const TARGET_KEY = 'mockyard.requests.codeTarget.v1';
+const TARGET_KEY = 'mockrain.requests.codeTarget.v1';
 
 /** The language picked last, kept for the user rather than per request. */
 export function loadCodeTarget(): CodeTarget {

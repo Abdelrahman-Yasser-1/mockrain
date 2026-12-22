@@ -265,9 +265,9 @@ export function shortUrl(url: string): string {
   return rest === '' ? url : rest;
 }
 
-const DRAFTS_KEY = 'mockyard.requests.v1:';
-const LAYOUT_KEY = 'mockyard.requests.layout.v1';
-const ENVIRONMENT_KEY = 'mockyard.requests.environment.v1:';
+const DRAFTS_KEY = 'mockrain.requests.v1:';
+const LAYOUT_KEY = 'mockrain.requests.layout.v1';
+const ENVIRONMENT_KEY = 'mockrain.requests.environment.v1:';
 
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
 const storage = (port?: StoragePort): StoragePort | undefined => {

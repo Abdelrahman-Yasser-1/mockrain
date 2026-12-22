@@ -67,12 +67,12 @@ Place `<Tip id="stable-feature-tip" screen="endpoints">One accurate sentence.</T
 near the relevant content. Use a stable, unique id; changing it shows the tip again.
 C6 contains exactly two tips: Home selection and Endpoints actions.
 
-Dismissals use `mockyard.tips.dismissed` (a JSON list of ids). The
-`mockyard.tips.enabled` preference defaults to on. Storage reads and writes are
+Dismissals use `mockrain.tips.dismissed` (a JSON list of ids). The
+`mockrain.tips.enabled` preference defaults to on. Storage reads and writes are
 caught; controls still work in the current window when storage is blocked.
 The guide's footer has Show tips (a toggle) and Reset tips and tours, and the
 Help menu and palette have the same two commands (Hide tips or Show tips, and
-Reset tips and tours). Reset clears dismissals and `mockyard.tours.seen`, and
+Reset tips and tours). Reset clears dismissals and `mockrain.tours.seen`, and
 keeps the enabled preference. Updates reach mounted tips
 immediately and storage events keep other windows in sync.
 
@@ -86,7 +86,7 @@ is not built yet have `built: false` and stay off Home. The phase that builds
 the screen sets it to true.
 
 Items tick from real use, never from clicks on the list. `usage.ts` keeps the
-flags in `mockyard.usage` on this computer only (nothing is sent anywhere).
+flags in `mockrain.usage` on this computer only (nothing is sent anywhere).
 `withUsage(api)`, applied once in `main.tsx`, records a flag when an admin call
 that uses the feature succeeds (for example `PUT /scenarios/:id` for Switch a
 scenario, `GET /openapi` for Export OpenAPI). Connect your app counts the first
@@ -104,7 +104,7 @@ first paint. Steps point at the screens' own labels (for example
 `[aria-label="URL"]`), so a tour needs no change to the screen; a step whose
 part is not on screen shows its card in the middle. Tours start only from Show
 me on Get started or in the Guide panel, never by themselves (J2's first run
-will offer one once). Finished or left tours go into `mockyard.tours.seen`.
+will offer one once). Finished or left tours go into `mockrain.tours.seen`.
 The Share tour waits for the Share screen.
 
 ## Did you know and What's new
@@ -121,7 +121,7 @@ an entry (K4 writes 1.0's). The What's new place at the sidebar's foot
 (`WhatsNewScreen.tsx`, T17.S8) lists every release and marks them seen. After an
 update a dialog also shows the new ones, once per version, unless that place is
 already open. Learn more opens an item's guide page. A first launch shows no
-dialog and stores the newest version in `mockyard.whatsnew.seen`, so only later
+dialog and stores the newest version in `mockrain.whatsnew.seen`, so only later
 updates show it. The
 shortcuts sheet (⌘/) is `yard/ShortcutsSheet.tsx`. Both Did you know and What's
 new load as their own chunks to keep the first paint small.
@@ -134,7 +134,7 @@ framework, HTTPS on your devices, Connect your app (the snippet, a QR for a
 phone, and the first request named when it arrives) and Next steps, which offers
 the Mocks tour once. It opens by itself only on a first run (no saved state and
 no backends) and stays, at the step it was left on, until Finish or Skip. Set up
-in Home's header brings it back. State is `mockyard.onboarding` on this computer;
+in Home's header brings it back. State is `mockrain.onboarding` on this computer;
 the framework picked there is the first snippet Connect shows. The card loads as
 its own chunk.
 
@@ -145,7 +145,7 @@ The engine preset `shop-demo` (T17.J3) makes the sample; its definition is
 `engine/src/demo-requests.ts`. The app side is `demo.ts` and `DemoCard.tsx`.
 "Try the Shop API demo" on an empty Home, or Shop API demo in New backend, makes
 it; the one-click path also starts it and saves the "Fresh demo" snapshot.
-Backends made as the demo are kept in `mockyard.demo.paths`, and Home shows the
+Backends made as the demo are kept in `mockrain.demo.paths`, and Home shows the
 demo card for the first one in the list. Each entry in `DEMO_ITEMS` names its
 guide page (a test checks it exists) and, where it has one, the place it opens.
 Reset demo restores "Fresh demo"; the engine saves the state before it as an

@@ -41,7 +41,7 @@ export const RELEASES: readonly Release[] = [
     ],
   },
 ];
-export const WHATS_NEW_SEEN = 'mockyard.whatsnew.seen';
+export const WHATS_NEW_SEEN = 'mockrain.whatsnew.seen';
 
 /**
  * The releases to show after an update, once per version. A first launch shows nothing and remembers the newest

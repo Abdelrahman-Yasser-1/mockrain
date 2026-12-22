@@ -10,7 +10,7 @@ export const DEMO_SNAPSHOT = 'Fresh demo';
 /** The web folder of a demo made from Home. */
 export const DEMO_WEB_FOLDER = 'shop-api-demo';
 
-const KEY = 'mockyard.demo.paths';
+const KEY = 'mockrain.demo.paths';
 
 /** Backends this app created from the demo preset, kept on this computer. */
 export function demoPaths(): ReadonlySet<string> {
