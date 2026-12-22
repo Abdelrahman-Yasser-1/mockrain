@@ -1097,7 +1097,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
         // Choosing a request or folder in the open narrow list folds it away again.
         if (!listOpen) return;
         const target = event.target as HTMLElement;
-        if (target.closest('.runner-collections :is(.runner-tree button:not(.runner-chevron-button), button[aria-label="New request"])') !== null) setListOpen(false);
+        if (target.closest('.runner-collections :is(.runner-saved button:not(.runner-chevron-button), button[aria-label="New request"])') !== null) setListOpen(false);
       }}
     >
       <button

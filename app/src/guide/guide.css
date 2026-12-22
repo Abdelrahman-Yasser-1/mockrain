@@ -68,5 +68,6 @@
 .guide-onboarding-head h2 { margin: 0; font-size: var(--md-fs-md); }
 .guide-onboarding-head > button { margin-left: auto; }
 .guide-onboarding-choices { display: grid; gap: var(--md-s2); border: 0; padding: 0; margin: var(--md-s3) 0; }
+.guide-onboarding-choices legend { padding: 0; margin-bottom: var(--md-s2); }
 .guide-onboarding-qr { display: flex; align-items: center; gap: var(--md-s3); margin: var(--md-s3) 0; }
 .guide-onboarding-win { font-weight: 600; }

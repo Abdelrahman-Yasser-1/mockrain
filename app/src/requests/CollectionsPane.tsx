@@ -237,7 +237,7 @@ export function CollectionsPane(props: CollectionsPaneProps) {
           No saved requests yet. Send one, then Save to keep it as a file in this backend's folder.
         </p>
       ) : (
-        <ul className="runner-tree">
+        <ul className="runner-saved">
           {tree.collections.map((collection) => (
             <Folder
               key={collection.path}

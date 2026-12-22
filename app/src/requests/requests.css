@@ -92,6 +92,14 @@
   width: auto;
   padding: var(--md-s2) var(--md-s4);
   border-radius: var(--md-r1);
+  color: var(--md-dim);
+}
+.runner-collections .runner-switch button[aria-checked='true'] {
+  color: var(--md-chalk);
+  background: var(--md-elev2);
+}
+.runner-collections .runner-collections-head > button {
+  width: auto;
 }
 .runner-toolbar {
   display: flex;
