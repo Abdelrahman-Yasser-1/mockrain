@@ -1,8 +1,8 @@
 # Dr. Unslopovich's diagnosis
 
 Verdict: A tidy workshop where about nineteen of the controls are signs for rooms not built yet, and the one bench that works (send a request, read the answer) sits below the fold.
-Stack: Mockyard (apps/local-backend/app), React 19 + Vite, Tauri 2 desktop; same UI served as the web dashboard. Commit 2237c05f, branch ws17/c-shell.
-Reviewed: login, Home, project workbench (Overview, Endpoints + Try it + Edit endpoint dialog, Data, Content, Media, Users, Traffic, Inbox, Settings, Requests placeholder, footer drawers), light and dark, 1280x800 and 800x700. Running web dashboard (`mockyard web`) in Playwright/Chromium, not the Tauri window.
+Stack: Mockrain (apps/local-backend/app), React 19 + Vite, Tauri 2 desktop; same UI served as the web dashboard. Commit 2237c05f, branch ws17/c-shell.
+Reviewed: login, Home, project workbench (Overview, Endpoints + Try it + Edit endpoint dialog, Data, Content, Media, Users, Traffic, Inbox, Settings, Requests placeholder, footer drawers), light and dark, 1280x800 and 800x700. Running web dashboard (`mockrain web`) in Playwright/Chromium, not the Tauri window.
 Score: 15/24 Admitted  Task path 2 · Truth 2 · Native fit ~3 · States ~2 · Access ~3 · Specificity 3
 Performance: Not profiled. Static lead (suspected): the dashboard ships a 606 kB main JS chunk plus Monaco workers (vite chunk warning). Lazy-loading Monaco would keep it off the first paint.
 
@@ -11,7 +11,7 @@ Score reasons: Task path 2 (Try it response below the fold, preview tabs pile up
 ## Noticeable
 - tabs/Endpoints.tsx (Try it) Clicking Try fills a form below the table, but Send and the response sit below the fold at 800px tall. The core loop (pick an endpoint, send it, read the answer) needs scrolling and loses the table. -> Scroll Try it into view with the response visible. Better, show request and response side by side next to the list until Requests (phase E) lands.
 - studio/projectStore.ts:81-93 `visit()` appends every newly visited section as another preview (italic) tab and never replaces the previous preview, so the strip fills fast (it reached 10 tabs in this session; some were restored state). No test covers replacement. The README says single click makes a preview tab, and VS Code and Postman users expect only one. -> On `section`, replace the existing non-permanent preview tab instead of appending; add a reducer test.
-- Overview + Settings "No certificate in .data/certs ... Create one with `mockyard-engine certs <dir>`" asks a desktop user to run a CLI command, while Settings shows "Use HTTPS" ticked and the backend serves plain HTTP on 8443. -> Add a "Create certificate" button there, and mark the checkbox state as "HTTPS (falling back to HTTP: no certificate)".
+- Overview + Settings "No certificate in .data/certs ... Create one with `mockrain-engine certs <dir>`" asks a desktop user to run a CLI command, while Settings shows "Use HTTPS" ticked and the backend serves plain HTTP on 8443. -> Add a "Create certificate" button there, and mark the checkbox state as "HTTPS (falling back to HTTP: no certificate)".
 - studio/Workbench.tsx:56-66 The Environment select always has exactly one option (the current value). It looks like a control and does nothing. -> Render it as plain text until environments exist. (Removal is under Ask first.)
 - styles.css:41-46 A legacy global `h3 { text-transform: uppercase; letter-spacing }` puts every empty-state title in tracked caps ("ADD A DEVICE", "NO RUNNING PROJECTS", "VAULT"). The Studio design doesn't do this. -> Remove uppercase/tracking from the legacy h3 rule.
 - tabs/Logs.tsx (Traffic, Engine log) The engine log prints raw pino JSON (`{"level":30,"time":1796111745009,...}`) on one line that runs past the panel. -> Columns for time, level and msg, with the raw line one click away.

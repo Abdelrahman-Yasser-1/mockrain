@@ -1,4 +1,4 @@
-# Mockyard usability check: results, round N (T17.J9)
+# Mockrain usability check: results, round N (T17.J9)
 
 Copy this file to `results-YYYY-MM-DD.md` for each round and fill it in from the session notes, using P1 to P5 instead of names. The script is [`script.md`](./script.md).
 

@@ -1,9 +1,9 @@
 ---
-title: "ADR-018: Mockyard and the standalone boundary"
+title: "ADR-018: The product name and the standalone boundary"
 description: "Display branding, compatibility and the Local Backend repository move"
 ---
 
-- **Status:** accepted · 2026-11-29
+- **Status:** accepted · 2026-11-29. The product was renamed **Mockrain** on 2026-12-19 (T17.K0).
 
 ## Context
 
@@ -11,7 +11,7 @@ The Local Backend app is becoming a standalone, framework-agnostic tool for back
 
 ## Decision
 
-Use **Mockyard** as the working name. `apps/local-backend/brand.json` owns display branding; the brand script generates TypeScript and Rust constants and patches metadata that cannot import them. Source consumers use those constants. The `retired` names guard rejects old display names outside explicit compatibility exemptions; generated-output checks detect drift.
+Use **Mockyard** as the working name (now Mockrain). `brand.json` owns display branding; the brand script generates TypeScript and Rust constants and patches metadata that cannot import them. Source consumers use those constants. The `retired` names guard rejects old display names outside explicit compatibility exemptions; generated-output checks detect drift.
 
 Freeze wire contracts, npm package names, Docker and CI names, the bundle identifier and the data folder until the final-name gate **T17.K0**. That gate confirms the name and plans identifier migrations. Cryptographic labels and snapshot identifiers remain compatibility contracts and must never be derived from branding.
 
