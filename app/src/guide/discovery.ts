@@ -19,9 +19,28 @@ export function pickSuggestion(used: ReadonlySet<UsageFlag>, dismissed: readonly
   return SUGGESTIONS.find((item) => built.has(item.flag) && !used.has(item.flag) && !dismissed.includes(suggestionId(item.flag))) ?? null;
 }
 
-/** What changed in a version, newest first (A8). K4 writes 1.0's entry; each release adds one. */
-export type Release = Readonly<{ version: string; items: readonly Readonly<{ title: string; text: string; page?: string }>[] }>;
-export const RELEASES: readonly Release[] = [];
+/**
+ * What changed, newest first (A8). `version` names the release and marks it as seen; until K4 writes 1.0's entry the
+ * releases have a name and a date instead of a number. Only list what has shipped.
+ */
+export type ReleaseItem = Readonly<{ title: string; text: string; page?: string }>;
+export type Release = Readonly<{ version: string; date?: string; summary?: string; items: readonly ReleaseItem[] }>;
+export const RELEASES: readonly Release[] = [
+  {
+    version: 'Studio 2',
+    date: '2026-12-22',
+    summary: 'A new look, and quicker ways to see how your app handles a bad response.',
+    items: [
+      { title: 'Switch a response in one click', text: 'Active response sits above every route. Pick Not found, Rate limited, Server error or one of your own scenarios, and your app gets it on its next request. Undo puts it back.', page: 'endpoints' },
+      { title: 'Test a response before you save it', text: 'Test response sends the scenario you are editing and shows its status, time and body. Your app keeps getting the saved one.', page: 'endpoints' },
+      { title: 'Find a route faster', text: 'Filter the list by words, method or last status. Each row shows the response your app gets and its delay.', page: 'endpoints' },
+      { title: 'Simulate has its own place', text: 'Slow networks, failures, offline and test mode are together in the sidebar, out of Settings.', page: 'settings' },
+      { title: 'A sidebar that fits your window', text: 'It names every place and switches backends. Drag its edge to resize it, or keep only the icons.', page: 'home' },
+      { title: 'Unsaved edits wait for you', text: 'Settings and a route\'s Request and Responses keep what you typed while you look at another place. Closing the app still drops it.', page: 'settings' },
+      { title: 'Settings save again on new backends', text: 'Allowed origins such as http://localhost:* were marked as wrong, which blocked Save in every section. They now work, and Check an origin understands them.', page: 'settings' },
+    ],
+  },
+];
 export const WHATS_NEW_SEEN = 'mockyard.whatsnew.seen';
 
 /**

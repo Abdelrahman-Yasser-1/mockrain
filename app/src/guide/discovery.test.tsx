@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DidYouKnow } from './DidYouKnow';
-import { pickSuggestion, releasesToShow, WHATS_NEW_SEEN, type Release } from './discovery';
+import { pickSuggestion, RELEASES, releasesToShow, WHATS_NEW_SEEN, type Release } from './discovery';
+import { guidePages } from './index';
 import { WhatsNew } from './WhatsNew';
+import { WhatsNewScreen } from './WhatsNewScreen';
 
 afterEach(() => { localStorage.clear(); });
 const releases: Release[] = [
@@ -58,4 +60,19 @@ it('AC-9: J6 shows What\'s new once per version and links to the guide page', ()
   second.unmount();
   render(<WhatsNew releases={releases} onGuide={onGuide} />);
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it("S8-AC-9: the What's new place lists every release with its date, links to the guide and marks them seen", () => {
+  const onGuide = vi.fn();
+  render(<WhatsNewScreen releases={[{ version: '1.1', date: '2026-12-22', items: releases[0]?.items ?? [] }, ...releases]} onGuide={onGuide} />);
+  expect(screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'))).toEqual(['1.1', '1.0.4', '1.0.3']);
+  expect(screen.getByText('December 22, 2026')).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Learn more: Scenarios match the request' })[0] as HTMLElement);
+  expect(onGuide).toHaveBeenCalledWith('scenario-conditions');
+  expect(localStorage.getItem(WHATS_NEW_SEEN)).toBe('1.1');
+});
+
+it('S8-AC-9: every shipped note links to a guide page that exists', () => {
+  const pages = new Set(guidePages().map((page) => page.id));
+  for (const item of RELEASES.flatMap((release) => release.items)) if (item.page !== undefined) expect(pages, item.title).toContain(item.page);
 });
