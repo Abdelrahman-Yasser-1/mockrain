@@ -731,6 +731,16 @@ home; this phase changes how screens look and are laid out, not what the engine 
     One fix came out of it: in-text links (help links, Open Settings, Add a target) were plain text, and now show in
     the accent colour, underlined; a table cell that opens its row still reads as its text. Each S PR took the
     baselines again, so they are current. Known and left as is: below 900 px the Settings sections scroll sideways.
+- [ ] **T17.S8** Finish Studio 2: the gaps left between the app and `designs/7-studio-2.html`, What's new and About as
+  places, and a check of the main flows in a real browser.
+  - Part done (2026-12-22): What's new and About sit at the sidebar's foot; the backend card switches backends; pages
+    use the panel tone as their canvas; New backend and New route use the accent; the palette, menus and sidebar share
+    their names; Simulate has ⌘9. The flow check found and fixed Settings refusing the presets' own `:*` origins,
+    unsaved edits lost on leaving a screen (Settings, routes and the welcome message keep them and merge with what was
+    saved since; records and entries ask first), and Settings links that did nothing inside Simulate.
+  - Until K4 sets a version, About says "Development build" and the release notes carry a name and a date.
+  - Left: new design baselines from CI. Not built, for the owner to decide: the design's pinned routes and the counts
+    beside Routes and Traffic. Routes keeps its list beside the route (owner's choice, S3b).
 
 ### Phase K: production readiness (`ws17/k-release`)
 - [x] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `MOCKRAIN_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `mkr_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.

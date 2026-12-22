@@ -12,14 +12,15 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 
 | Id                       | Title                      | macOS                       | Windows and Linux          |
 | ------------------------ | -------------------------- | --------------------------- | -------------------------- |
-| `go:home`                | Home                       | ⌘1                          | Ctrl+1                     |
+| `go:home`                | Workspace                  | ⌘1                          | Ctrl+1                     |
 | `go:runner`              | Requests                   | ⌘2                          | Ctrl+2                     |
-| `go:mocks`               | Mocks                      | ⌘3                          | Ctrl+3                     |
-| `go:content`             | Content                    | ⌘4                          | Ctrl+4                     |
+| `go:mocks`               | Routes                     | ⌘3                          | Ctrl+3                     |
+| `go:content`             | Data and content           | ⌘4                          | Ctrl+4                     |
 | `go:agents`              | Agents                     | ⌘5                          | Ctrl+5                     |
 | `go:share`               | Share                      | ⌘6                          | Ctrl+6                     |
 | `go:traffic`             | Traffic                    | ⌘7                          | Ctrl+7                     |
 | `go:settings`            | Settings                   | ⌘8; Backend menu: ⌘,        | Ctrl+8; Backend menu: Ctrl+, |
+| `go:simulate`            | Simulate                   | ⌘9                          | Ctrl+9                     |
 | `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         | Ctrl+B                     |
 | `view:compact-rail`      | Show sidebar icons only    | ⌘B                          | Ctrl+Shift+B               |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
@@ -39,12 +40,13 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 | `app:appearance:dark`    | Dark                       | —                           | —                          |
 | `open:{path}`            | Open {name}                | —                           | —                          |
 | `docs`                   | Documentation              | —                           | —                          |
+| `app:whats-new`          | What's new                 | —                           | —                          |
+| `app:about`              | About Mockrain             | — (app menu)                | — (end of Help)            |
 
 Native roles are not in the palette; the OS gives them their keys.
 
 | Role                | macOS                          | Windows                  | Linux                    |
 | ------------------- | ------------------------------ | ------------------------ | ------------------------ |
-| `native.about`      | About Mockyard, app menu       | About Mockyard, end of Help | About Mockyard, end of Help |
 | `native.hide`       | Hide Mockyard (⌘H), app menu   | —                        | —                        |
 | `native.quit`       | Quit Mockyard (⌘Q), app menu   | Exit, end of File        | Quit (Ctrl+Q), end of File |
 | `native.undo`/`redo`| Undo, Redo (⌘Z, ⇧⌘Z)           | —                        | —                        |
@@ -52,7 +54,7 @@ Native roles are not in the palette; the OS gives them their keys.
 | `native.minimize`   | Minimize (⌘M)                  | Minimize                 | —                        |
 | `native.maximize`   | Zoom                           | Maximize                 | —                        |
 
-⌘1 to ⌘6 follow the rail from top to bottom (T17.M15). Import and Export are absent until Endpoints exposes command actions. The Help
+⌘1 to ⌘8 kept their keys when Studio 2 reordered the sidebar (T17.S2); Simulate has ⌘9 (T17.S8). Import and Export are absent until Endpoints exposes command actions. The Help
 menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
 Home, sidebar visibility, Search, Appearance and backend destinations are always

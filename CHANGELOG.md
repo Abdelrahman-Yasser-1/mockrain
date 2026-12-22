@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Added **What's new** and **About** to the foot of the sidebar, the palette and the Help menu.
+- The sidebar's backend card switches backends, a button beside the logo keeps only the icons, and Simulate opens
+  with ⌘9 (Ctrl+9).
+- Pages have the Studio 2 white canvas (the lighter tone in dark mode), and New backend and New route use the accent.
+- Fixed: Settings could not be saved on a backend whose allowed origins use any port (`http://localhost:*`), which
+  every new backend except Mobile app starts with. Check an origin understands them too.
+- Fixed: leaving Settings, or a route's Request or Responses, dropped unsaved edits without asking. They now wait
+  until you save, discard or close the app, and saving them keeps whatever was saved elsewhere since. A record or an
+  entry with unsaved changes asks before you leave it for another place.
+- Fixed: ⌘8, Change port and other links to Settings did nothing while Simulate was open, and switching the backend
+  left Simulate.
+- Fixed: the palette and the menus still said Home, Mocks and Content; the title bar showed Mac shortcuts on Windows
+  and Linux; Workspace cards in one row were not level.
 - Moved to its own repository, with its history.
 - Removed the names left from the original template project: the npm packages are now `mockrain` and `mockrain-app`, and the data folder
   (`~/.mockrain`), environment variables (`MOCKRAIN_*`), headers (`x-mockrain-*`), cookies, API key prefix (`mkr_`),

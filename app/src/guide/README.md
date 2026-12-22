@@ -117,9 +117,12 @@ other suggestion appears until the app opens again. Hide tips hides it, and
 Reset tips and tours brings dismissed suggestions back.
 
 What's new reads `RELEASES` in `discovery.ts`, newest first; each release adds
-an entry (K4 writes 1.0's). It shows once per version in a dialog, with Learn
-more opening an item's guide page. A first launch shows nothing and stores the
-newest version in `mockyard.whatsnew.seen`, so only later updates show it. The
+an entry (K4 writes 1.0's). The What's new place at the sidebar's foot
+(`WhatsNewScreen.tsx`, T17.S8) lists every release and marks them seen. After an
+update a dialog also shows the new ones, once per version, unless that place is
+already open. Learn more opens an item's guide page. A first launch shows no
+dialog and stores the newest version in `mockyard.whatsnew.seen`, so only later
+updates show it. The
 shortcuts sheet (⌘/) is `yard/ShortcutsSheet.tsx`. Both Did you know and What's
 new load as their own chunks to keep the first paint small.
 
