@@ -1,5 +1,6 @@
 
 import type { BackendStatus } from '../api/types';
+import { currentPlatform, shortcutLabel, SHORTCUTS } from '../commands/registry';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { backendSubtitle } from './BackendState';
 import { BackendSwitcher } from './BackendSwitcher';
@@ -49,6 +50,11 @@ export function Toolbar({
   onTheme?: () => void;
 }>) {
   const engine = useEngineActions();
+  const platform = currentPlatform();
+  const keysFor = (id: string): string => {
+    const shortcut = SHORTCUTS[platform][id];
+    return shortcut === undefined ? '' : shortcutLabel(shortcut, platform);
+  };
   return (
     <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
       {sidebarVisible !== undefined && (
@@ -60,7 +66,7 @@ export function Toolbar({
           aria-controls="signal-backends"
           aria-expanded={sidebarVisible}
           aria-label="Show or hide the sidebar"
-          title="Sidebar (⌃⌘S)"
+          title={`Sidebar (${keysFor('view:toggle-sidebar')})`}
         >
           <Icon name="sidebar" />
         </button>
@@ -86,7 +92,7 @@ export function Toolbar({
       <button type="button" className="signal-search" aria-label="Search" onClick={onSearch}>
         <Icon name="search" />
         <span>Quick open</span>
-        <kbd>⌘K</kbd>
+        <kbd>{keysFor('app:search')}</kbd>
       </button>
       {backend ? (
         <>
@@ -109,7 +115,8 @@ export function Toolbar({
       ) : (
         canCreate && (
           <>
-            <button type="button" onClick={onCreate}>
+            {/* The Workspace's main action; elsewhere it is one of two quiet ones. */}
+            <button type="button" className={area === undefined ? 'primary' : undefined} onClick={onCreate}>
               New backend
             </button>
             <button type="button" onClick={onOpenFolder}>
@@ -129,7 +136,7 @@ export function Toolbar({
           <Icon name="theme" />
         </button>
       )}
-      <button type="button" className="signal-quiet" aria-label="Help for this screen" title="Help (⌘?)" onClick={onHelp}>?</button>
+      <button type="button" className="signal-quiet" aria-label="Help for this screen" title={`Help (${keysFor('app:help')})`} onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}
     </header>
   );

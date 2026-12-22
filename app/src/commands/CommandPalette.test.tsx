@@ -16,10 +16,10 @@ describe('command palette', () => {
     await userEvent.type(input, 'shop');
     expect(screen.getByRole('option', { name: 'Open shop' })).toBeInTheDocument();
     await userEvent.clear(input);
-    await userEvent.type(input, 'mocks');
-    expect(screen.getByRole('option', { name: /Mocks/ })).toBeInTheDocument();
+    await userEvent.type(input, 'routes');
+    expect(screen.getByRole('option', { name: /Routes/ })).toBeInTheDocument();
     view.rerender(<CommandPalette {...props} mode="commands" />);
-    expect(screen.getByRole('option', { name: /Mocks/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Routes/ })).toBeInTheDocument();
   });
   it('AC-2 supports ranking, active descendants, arrow navigation, disabled reasons and Enter', () => {
     const run = vi.fn();

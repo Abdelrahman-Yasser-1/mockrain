@@ -27,6 +27,9 @@ describe('Signal commands', () => {
         'go:settings',
         'go:agents',
         'go:share',
+        'go:simulate',
+        'app:about',
+        'app:whats-new',
         'view:toggle-sidebar',
         'view:compact-rail',
         'requests:environment',
@@ -48,7 +51,6 @@ describe('Signal commands', () => {
         'app:appearance:dark',
         'open:/work/shop',
         ...[
-          'about',
           'hide',
           'quit',
           'undo',
@@ -98,6 +100,7 @@ describe('Signal commands', () => {
       'backend:share',
       'backend:copy-address',
       'backend:show-in-finder',
+      'go:simulate',
       'go:settings',
     ]);
     expect(
@@ -118,6 +121,13 @@ describe('Signal commands', () => {
     expect(palette).toEqual(expect.arrayContaining(['go:agents', 'go:share']));
     await executeCommand(commands, 'go:agents', { ...context, hasProject: false });
     expect(actions.area).toHaveBeenCalledWith('agents');
+  });
+  it('S8-AC-7: the palette and the menus name the places as the sidebar does', () => {
+    const commands = createRegistry(makeActions(), projects, context);
+    const title = (id: string) => commands.find((c) => c.id === id)?.title;
+    expect(['go:home', 'go:mocks', 'go:runner', 'go:traffic', 'go:content', 'go:simulate', 'go:agents', 'go:share', 'go:settings'].map(title)).toEqual(
+      RAIL.map((item) => item.label),
+    );
   });
   it('AC-M23: UX-15 ⌘E is the Environment menu command, in the View menu, the palette and the shortcuts, and only with Requests', async () => {
     const actions = makeActions();
@@ -246,8 +256,8 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     const group = (model: MenuModel, id: string) => model.find((e) => e.id === id);
     const mac = menu('macos');
     expect(titles(mac)).toEqual(['Mockrain', 'File', 'Edit', 'View', 'Backend', 'Window', 'Help']);
+    expect(group(mac, 'app')?.children?.[0]).toMatchObject({ id: 'app:about', title: 'About Mockrain', enabled: true });
     expect(roles(mac)).toEqual([
-      'about',
       'hide',
       'quit',
       'undo',
@@ -266,7 +276,7 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
         role: 'quit',
         title: platform === 'windows' ? 'Exit' : 'Quit',
       });
-      expect(group(model, 'Help')?.children?.at(-1)).toMatchObject({ role: 'about' });
+      expect(group(model, 'Help')?.children?.at(-1)).toMatchObject({ id: 'app:about' });
       expect(group(model, 'Edit')?.children?.map((e) => e.role)).toEqual([
         'cut',
         'copy',
