@@ -297,9 +297,9 @@
       "name": "content-entry-nine-locales-1180-light.png",
       "status": "failed",
       "sameSize": true,
-      "differing": 354012,
+      "differing": 354011,
       "total": 896800,
-      "percent": 39.475
+      "percent": 39.4749
     },
     {
       "name": "content-entry-nine-locales-1280-dark.png",
