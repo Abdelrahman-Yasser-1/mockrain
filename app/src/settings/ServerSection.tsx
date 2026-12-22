@@ -82,7 +82,7 @@ function CorsRows({ form, problems, update }: { form: SettingsForm; problems: Pr
   };
   return (
     <>
-      <SettingRow label="Allowed origins" help="A page's origin is its scheme, host and port, such as http://localhost:5173. It must match exactly.">
+      <SettingRow label="Allowed origins" help="A page's origin is its scheme, host and port, such as http://localhost:5173. It must match exactly; end it in :* to allow any port.">
         <label className="settings-inline">
           <Checkbox checked={cors.any} onChange={(event) => { update((f) => ({ ...f, cors: { ...f.cors, any: event.target.checked } })); }} />
           Every origin
@@ -138,7 +138,7 @@ function CorsCheckRow({ form }: { form: SettingsForm }) {
       >
         <input id="settings-cors-check" className="settings-origin" placeholder="https://app.example.com" value={typed} aria-describedby="settings-cors-check-help" onChange={(event) => { setTyped(event.target.value); setResult(null); }} />
         <button type="submit">Check</button>
-        <Hint text="A browser sends the page's origin with each call to another origin, and refuses the response unless the backend allows that origin. Origins match exactly: http://localhost:3000 and http://localhost:5173 are different." />
+        <Hint text="A browser sends the page's origin with each call to another origin, and refuses the response unless the backend allows that origin. Origins match exactly, so http://localhost:3000 and http://localhost:5173 are different; http://localhost:* allows both." />
       </form>
       {result === null ? null : (
         <p className={result.pass ? 'settings-note pass' : 'settings-note fail'} role="status">
