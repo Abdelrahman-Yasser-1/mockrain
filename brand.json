@@ -31,7 +31,7 @@
     "cargoLib": "mockrain_app_lib",
     "cliBin": "mockrain",
     "cliBinAliases": [],
-    "cliUsageName": "mockrain-engine",
+    "cliUsageName": "mockrain",
     "keywords": [
       "mock-api",
       "mock-server",
