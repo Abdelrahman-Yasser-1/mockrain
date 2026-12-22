@@ -1057,3 +1057,10 @@ import logo from 'mockrain/logo.svg'; // bundler: a URL to the SVG
 import { createRequire } from 'node:module';
 const logoPath = createRequire(import.meta.url).resolve('mockrain/logo.svg'); // Node: a file path
 ```
+
+## Published build
+
+`yarn build` writes `dist/` with `tsdown`, minified: the shipped JavaScript is mangled and whitespace-stripped,
+a mild deterrent against casual reading and patching. The package's public exports and its `.d.ts` types are
+unchanged, so nothing about using the package changes. The source stays public and MIT; any JavaScript that runs
+can still be reverse engineered. `yarn smoke:dist` checks the built CLI boots and the test kit loads.
