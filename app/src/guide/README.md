@@ -161,7 +161,7 @@ the Guide panel following the screen, Help search and palette navigation. T17.C6
 
 Each `recipe-*.md` page has a screenshot taken from the web build by
 `scripts/guide-shots.mjs` (run as `yarn screenshots --guide <dir>`), so it stays
-current. Add an entry to `RECIPE_SHOTS` when you add a recipe. The Local Backend
+current. Add an entry to `RECIPE_SHOTS` when you add a recipe. The Mockrain
 screenshots workflow takes them on each pull request that changes a recipe, and
 keeps them in its artifact under `guide/`. The app itself does not show them; the
 docs site built from `guide/` does.

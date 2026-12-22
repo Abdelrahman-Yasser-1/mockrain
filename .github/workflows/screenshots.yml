@@ -1,4 +1,4 @@
-name: Local Backend screenshots
+name: Mockrain screenshots
 
 # Dark and light screenshots of the app's main screens, posted on every pull request that changes the app's UI.
 # `app/scripts/screenshots.mjs` takes them from the web build (the same React UI the desktop app shows)
@@ -95,7 +95,7 @@ jobs:
             echo '<!-- app-screenshots -->'
             echo '### App screenshots, dark and light'
             echo
-            echo "From commit ${HEAD_SHA:0:7}, taken by the Local Backend screenshots workflow from the web build with a sample backend."
+            echo "From commit ${HEAD_SHA:0:7}, taken by the Mockrain screenshots workflow from the web build with a sample backend."
             echo
             echo '| Screen | Dark | Light |'
             echo '| --- | --- | --- |'

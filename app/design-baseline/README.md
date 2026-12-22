@@ -10,7 +10,7 @@ Baselines must come from the workflow: Linux Chromium with the `fonts-inter` and
 
 To make or refresh them:
 
-1. In GitHub, open Actions, then "Local Backend design check" (the workflow in `design-check.yml`), then "Run workflow". Pick the branch and turn on `update-baseline`.
+1. In GitHub, open Actions, then "Mockrain design check" (the workflow in `design-check.yml`), then "Run workflow". Pick the branch and turn on `update-baseline`.
 2. When the run ends, download the `design-baseline` artifact. It holds only the PNG files. When the artifact storage
    is full, take them from `design-run-<run id>/` on the `screenshots` branch instead.
 3. Replace the PNG files in this folder with them and commit, in the same pull request as the design change.
