@@ -135,6 +135,8 @@ const VISITS = [
     steps: [{ role: 'button', name: 'Connect', exact: true }],
     probe: { role: 'dialog' },
   },
+  { id: 'whats-new', screens: 'A8', place: "What's new", probe: { role: 'heading', name: "What's new", level: 1 } },
+  { id: 'about', screens: 'S8', place: 'About', probe: { role: 'heading', name: 'About', level: 1 } },
   { id: 'share', screens: 'I2', place: 'Share', probe: { role: 'heading', name: 'Share', level: 1 } },
   {
     id: 'mocks-request',
@@ -393,7 +395,7 @@ async function open(page, visit) {
   const backend = visit.backend ?? 'Shop';
   await goHome(page);
   if (visit.place === 'Home') return;
-  if (visit.place === 'Agents' || visit.place === 'Share') {
+  if (['Agents', 'Share', "What's new", 'About'].includes(visit.place)) {
     await rail(page, visit.place).click({ timeout: STEP_TIMEOUT });
     return;
   }
