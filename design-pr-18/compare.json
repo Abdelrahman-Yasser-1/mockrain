@@ -647,9 +647,9 @@
       "name": "home-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 2,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.0002
+      "percent": 0
     },
     {
       "name": "home-1280-light.png",
@@ -1175,9 +1175,9 @@
       "name": "mocks-try-it-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 1,
+      "differing": 0,
       "total": 1024000,
-      "percent": 0.0001
+      "percent": 0
     },
     {
       "name": "mocks-try-it-1280-light.png",
@@ -1735,33 +1735,33 @@
       "name": "traffic-detail-1180-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 51,
       "total": 896800,
-      "percent": 0
+      "percent": 0.0057
     },
     {
       "name": "traffic-detail-1180-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 51,
       "total": 896800,
-      "percent": 0
+      "percent": 0.0057
     },
     {
       "name": "traffic-detail-1280-dark.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 51,
       "total": 1024000,
-      "percent": 0
+      "percent": 0.005
     },
     {
       "name": "traffic-detail-1280-light.png",
       "status": "passed",
       "sameSize": true,
-      "differing": 0,
+      "differing": 51,
       "total": 1024000,
-      "percent": 0
+      "percent": 0.005
     },
     {
       "name": "traffic-detail-800-dark.png",
