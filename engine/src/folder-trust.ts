@@ -9,7 +9,7 @@ export const userDataHome = (): string => join(homedir(), LEGACY.homeDir);
 export const UNTRUSTED_DETAIL = `Please trust the folder in ${BRAND.product.name} before running or writing its handlers.`;
 
 export function untrustedFolder(): Reply {
-  return problemReply(503, { title: 'Folder not trusted', detail: UNTRUSTED_DETAIL, extra: { type: 'https://mockyard.dev/problems/untrusted-folder' } });
+  return problemReply(503, { title: 'Folder not trusted', detail: UNTRUSTED_DETAIL, extra: { type: 'urn:mockrain:problems/untrusted-folder' } });
 }
 
 /** Trust is machine-local, outside the backend, and follows the folder's real path. */

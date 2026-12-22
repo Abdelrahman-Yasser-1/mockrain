@@ -1,9 +1,9 @@
-# Local backend engine
+# Mockrain engine
 
-The engine behind the local backend app (WS15 Phase Y). It serves a **backend folder** as a real API: a
+The engine behind the Mockrain app, and the `mockrain` npm package. It serves a **backend folder** as a real API: a
 `backend.json` definition, a SQLite database (`node:sqlite`, no native addon), HTTPS, a request log and
-generated OpenAPI docs. There is no UI here; the desktop app (Y4) spawns `serve` and talks to its admin port.
-The full user guide arrives in Y6.
+generated OpenAPI docs. There is no UI here; the desktop app spawns `serve` and talks to its admin port.
+The user guide is in [`guide/`](../guide).
 
 ```
 my-backend/
@@ -33,7 +33,7 @@ targets, not arbitrary JSON/TOML/YAML. Apply never updates the allowlist.
 `legacy` is independently pinned in `brand.schema.json` until T17.K0. Never
 derive the HKDF label or snapshot kind from branding. An intentional migration
 requires `--allow-legacy-change` and a reviewed snapshot update. For isolated
-runs, pass `--root <local-backend-dir>` and `--brand <file>` (relative to that
+runs, pass `--root <repo-dir>` and `--brand <file>` (relative to that
 root, or absolute). Apply writes only changed files.
 
 ## Commands
@@ -82,7 +82,7 @@ rewrites it, a test keeps it in sync).
   - `handler`: `file` (`handlers/<name>.js`), `timeoutMs` (default 5000, at most 30000). See "Handlers" below.
   - `sse`, `websocket`, `graphql`: server-sent events, WebSocket (echo or rules) and GraphQL with subscriptions over
     graphql-transport-ws. They listen to the data change events (`products.created`, ...) of the backend. See
-    "Live data: SSE, WebSocket and GraphQL" in the user guide (`docs/content/docs/backend/local-backend.mdx`).
+    "Live data: SSE, WebSocket and GraphQL" in the user guide (`guide/requests-live.md`).
 - Paths starting with `/__` are reserved for the engine (`/__health`, `/__docs`).
 
 List queries: `limit`/`skip` or `page`/`pageSize`, `sort=field` / `-field` (also `sortBy`+`order`), equality
@@ -738,7 +738,7 @@ environments/
   `baseUrl` is this backend's address (`/b/<id>` on a team server). A secret variable's value is never written to the
   project or sent back (`hasValue` says whether one is stored); it is kept in `.data/secrets.json`, and a secret sent
   without a value keeps the one it has. On a Mac with `MOCKRAIN_SECRETS=keychain` (the desktop app sets it) the values are
-  kept in the login keychain instead, one item per environment under the service `mockyard.request-runner`, and
+  kept in the login keychain instead, one item per environment under the service `mockrain.request-runner`, and
   `GET /runner/environments` answers `secretsIn: "keychain"`. Values kept in the file before move there on the next
   save. Set the same variable when you run `mockrain run` on that Mac, so the CLI reads them too.
 - **The token after login:** on a local engine, a send that reaches this backend's own `login` or `refresh` endpoint

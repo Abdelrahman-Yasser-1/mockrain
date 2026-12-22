@@ -390,7 +390,7 @@
           "importPath": "mockrain/test"
         },
         "mmkvKey": "app.backend-url",
-        "loggerName": "local-backend"
+        "loggerName": "mockrain"
       }
     },
     "retired": {

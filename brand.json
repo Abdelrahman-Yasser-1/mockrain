@@ -30,9 +30,7 @@
     "cargoPackage": "mockrain-app",
     "cargoLib": "mockrain_app_lib",
     "cliBin": "mockrain",
-    "cliBinAliases": [
-      "mockyard"
-    ],
+    "cliBinAliases": [],
     "cliUsageName": "mockrain-engine",
     "keywords": [
       "mock-api",
@@ -55,7 +53,7 @@
   "ci": {
     "workflowName": "Mockrain app",
     "dmgArtifactName": "mockrain-dmg",
-    "commitScope": "local-backend"
+    "commitScope": "mockrain"
   },
   "legacy": {
     "_comment": "Renamed to Mockrain in T17.K0 (2026-12-19). HKDF label and snapshot kind must never be derived from the brand. Changes require --allow-legacy-change and a reviewed update to the pinned schema snapshot.",
@@ -76,13 +74,14 @@
       "importPath": "mockrain/test"
     },
     "mmkvKey": "app.backend-url",
-    "loggerName": "local-backend"
+    "loggerName": "mockrain"
   },
   "retired": [
     "local-backend-engine",
     "local_backend_app_lib",
     "local-backend-app",
     "Mockyard",
+    "mockyard",
     "mockyard-engine",
     "mockyard-app",
     "mockyard_app_lib"

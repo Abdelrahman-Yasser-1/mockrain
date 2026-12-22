@@ -71,7 +71,9 @@ function outputs(root, brand) {
     value.name = pkg.engine;
     value.description = `${p.name}: ${p.tagline}`;
     value.keywords = pkg.keywords;
-    value.bin = Object.fromEntries([pkg.cliBin, ...pkg.cliBinAliases].map((name) => [name, 'dist/cli.mjs']));
+    // Yarn rewrites a single command named after the package to the short form, so write that form too.
+    value.bin = pkg.cliBin === pkg.engine && pkg.cliBinAliases.length === 0 ? 'dist/cli.mjs'
+      : Object.fromEntries([pkg.cliBin, ...pkg.cliBinAliases].map((name) => [name, 'dist/cli.mjs']));
     value.repository = { ...value.repository, type: 'git', url: pkg.repositoryUrl, directory: pkg.engineDirectory };
   });
   patchJson('app/package.json', (value) => {
@@ -199,8 +201,9 @@ export function findRetired(root, brand, brandFile = 'brand.json') {
   // Longest first: a scoped package/home path must be removed before a shorter retired slug.
   const frozen = [...strings(brand.legacy), brand.packages.engine, brand.packages.app]
     .sort((a, b) => b.length - a.length);
-  // Short words are case-sensitive so a product short name does not match a frozen lowercase service.
-  const patterns = brand.retired.map((name) => new RegExp(name.includes('-') || name.includes('_')
+  // A lowercase single word is an identifier: it is retired everywhere, also inside keys, URLs and longer names.
+  // Other short words are case-sensitive so a product short name does not match a frozen lowercase service.
+  const patterns = brand.retired.map((name) => /^[a-z0-9]+$/.test(name) ? new RegExp(escape(name), 'i') : new RegExp(name.includes('-') || name.includes('_')
     ? `(?<![\\w@-])${escape(name)}(?![a-z0-9])`
     : `(?<![\\w@./-])${escape(name)}(?![\\w@./-])`, name.includes(' ') || name.includes('-') || name.includes('_') ? 'i' : ''));
   const matches = [];
@@ -242,7 +245,7 @@ function main(args) {
       command = arg.replace('--', '');
     } else throw new Error(`unknown option ${arg}`);
   }
-  if (!command) throw new Error('usage: brand.mjs --apply|--check [--root <local-backend-dir>] [--brand <file>] [--allow-legacy-change]');
+  if (!command) throw new Error('usage: brand.mjs --apply|--check [--root <repo-dir>] [--brand <file>] [--allow-legacy-change]');
   const brand = json(resolve(root, brandFile ?? 'brand.json'));
   validate(brand, json(join(base, 'brand.schema.json')), 'brand', allowLegacyChange);
   if (brand.packages.cliBinAliases.includes(brand.packages.cliBin)) throw new Error('packages.cliBinAliases duplicates cliBin');

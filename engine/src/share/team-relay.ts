@@ -9,7 +9,7 @@ import { looksLikeTeamToken } from '../team-tokens.ts';
 import { ShareError, type ProviderStatus, type ShareProvider, type ShareTunnel } from './provider.ts';
 
 export interface TeamRelaySettings {
-  /** The team server's address, for example `https://mockyard.example.com`. */
+  /** The team server's address, for example `https://mockrain.example.com`. */
   server: string;
   /** The sharing person's own team token (`mkt_...`). Kept in memory for the share's life only. */
   token: string;

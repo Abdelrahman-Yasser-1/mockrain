@@ -28,7 +28,7 @@ on:
 # Runs on main always finish, so they save the Rust and Yarn caches that pull requests restore. A new push to a
 # pull request still cancels its older run.
 concurrency:
-  group: local-backend-${{ github.ref }}
+  group: mockrain-app-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

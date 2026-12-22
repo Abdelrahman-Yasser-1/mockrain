@@ -17,10 +17,7 @@
     "directory": "engine"
   },
   "type": "module",
-  "bin": {
-    "mockrain": "dist/cli.mjs",
-    "mockyard": "dist/cli.mjs"
-  },
+  "bin": "dist/cli.mjs",
   "files": [
     "dist",
     "dashboard",

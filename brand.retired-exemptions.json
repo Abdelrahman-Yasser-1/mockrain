@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "file": "app/src/lib/renamedStorage.ts",
+    "literal": "'mockyard.'",
+    "reason": "Reads settings saved before the rename, to move them to the current prefix."
+  }
+]
