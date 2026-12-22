@@ -26,7 +26,7 @@ it('AC-12: keeps the step and framework, and ignores what it does not know', () 
   saveOnboarding({ step: 2, framework: 'flutter' });
   expect(readOnboarding()).toEqual({ step: 2, done: false, framework: 'flutter' });
   expect(preferredFramework()).toBe('flutter');
-  localStorage.setItem('mockyard.onboarding', JSON.stringify({ step: 40, framework: 'cobol' }));
+  localStorage.setItem('mockrain.onboarding', JSON.stringify({ step: 40, framework: 'cobol' }));
   expect(readOnboarding()).toEqual({ step: 4, done: false, framework: null });
 });
 

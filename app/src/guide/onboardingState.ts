@@ -9,8 +9,8 @@ import type { Framework } from '../lib/snippets';
 export type OnboardingState = Readonly<{ step: number; done: boolean; framework: Framework | null }>;
 export const ONBOARDING_STEPS = ['Welcome', 'Your framework', 'HTTPS', 'Connect your app', 'Next steps'] as const;
 
-const KEY = 'mockyard.onboarding';
-const EVENT = 'mockyard.onboarding.changed';
+const KEY = 'mockrain.onboarding';
+const EVENT = 'mockrain.onboarding.changed';
 
 /** The choices on the framework step, each with the snippet it picks. Web defaults to Vite, other to curl. */
 export const FRAMEWORK_CHOICES: readonly { id: Framework; label: string }[] = [

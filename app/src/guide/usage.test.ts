@@ -27,7 +27,7 @@ it('AC-8: J4 records only calls that succeeded, and keeps flags on this computer
   expect(readUsage().has('switch-scenario')).toBe(false);
   await api.admin('/b', put('/scenarios/x', {}));
   expect([...readUsage()]).toEqual(['switch-scenario']);
-  expect(localStorage.getItem('mockyard.usage')).toBe('["switch-scenario"]');
+  expect(localStorage.getItem('mockrain.usage')).toBe('["switch-scenario"]');
 });
 
 it('AC-8: J4 counts a request as "connect your app" only when the app did not send it itself', async () => {
@@ -52,5 +52,5 @@ it('AC-8: J4 counts a request as "connect your app" only when the app did not se
   expect(readUsage().has('connect-app')).toBe(true);
   expect(seen).toHaveBeenCalledTimes(4);
   markUsed('connect-app');
-  expect(JSON.parse(localStorage.getItem('mockyard.usage') ?? '[]')).toEqual(['send-request', 'connect-app']);
+  expect(JSON.parse(localStorage.getItem('mockrain.usage') ?? '[]')).toEqual(['send-request', 'connect-app']);
 });

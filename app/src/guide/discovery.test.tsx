@@ -32,7 +32,7 @@ it('AC-9: J6 shows one Did you know with Show me, and Dismiss hides it for good'
 });
 
 it('AC-9: J6 hides Did you know while tips are off', () => {
-  localStorage.setItem('mockyard.tips.enabled', 'false');
+  localStorage.setItem('mockrain.tips.enabled', 'false');
   render(<DidYouKnow used={new Set()} onShowMe={vi.fn()} />);
   expect(screen.queryByRole('complementary', { name: 'Did you know' })).toBeNull();
 });

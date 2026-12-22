@@ -111,7 +111,7 @@ export function logSummary(lines: readonly LogLine[]): string {
   ].join(' · ');
 }
 
-const LEVEL_KEY = 'mockyard.traffic.logLevel.v1';
+const LEVEL_KEY = 'mockrain.traffic.logLevel.v1';
 
 /** The level filter picked last for this backend, so a "warnings only" view comes back. */
 export function loadLevelFilter(backend: string, storage: Pick<Storage, 'getItem'> | null = safeStorage()): LevelFilter {

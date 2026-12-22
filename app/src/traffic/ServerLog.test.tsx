@@ -97,7 +97,7 @@ describe('ServerLog', () => {
   });
 
   it('AC-D3-25: another backend starts with every level', async () => {
-    window.localStorage.setItem('mockyard.traffic.logLevel.v1', JSON.stringify({ '/work/shop': 'error' }));
+    window.localStorage.setItem('mockrain.traffic.logLevel.v1', JSON.stringify({ '/work/shop': 'error' }));
     setup(LINES, { ...RUNNING, path: '/work/blog', name: 'blog' });
     await screen.findByText('request failed');
     expect(level('All')).toHaveAttribute('aria-pressed', 'true');

@@ -89,9 +89,9 @@ describe('loadCodeTarget', () => {
   it('starts on cURL and ignores a language it does not know', () => {
     window.localStorage.clear();
     expect(loadCodeTarget()).toBe('curl');
-    window.localStorage.setItem('mockyard.requests.codeTarget.v1', 'cobol');
+    window.localStorage.setItem('mockrain.requests.codeTarget.v1', 'cobol');
     expect(loadCodeTarget()).toBe('curl');
-    window.localStorage.setItem('mockyard.requests.codeTarget.v1', 'swift');
+    window.localStorage.setItem('mockrain.requests.codeTarget.v1', 'swift');
     expect(loadCodeTarget()).toBe('swift');
   });
 });

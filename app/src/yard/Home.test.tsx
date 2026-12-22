@@ -133,7 +133,7 @@ it('AC-10 shares a running backend from its menu and shows the open link on its 
   expect(within(summary).getByRole('button', { name: 'Stop sharing shop' })).toBeInTheDocument();
 });
 it('AC-8: J4 groups Get started by level, ticks items from real use and leaves unbuilt features off', async () => {
-  localStorage.setItem('mockyard.usage', JSON.stringify(['send-request', 'mcp']));
+  localStorage.setItem('mockrain.usage', JSON.stringify(['send-request', 'mcp']));
   const callbacks = props();
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
   const basics = await screen.findByRole('list', { name: 'Basics' });
@@ -148,17 +148,17 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(screen.queryByText('Run the collection')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show me: Send a request' }));
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
-  localStorage.removeItem('mockyard.usage');
+  localStorage.removeItem('mockrain.usage');
 });
 it('AC-9: J6 shows one Did you know on Home for a feature not tried yet, once Get started\'s Basics are done', async () => {
-  localStorage.setItem('mockyard.usage', JSON.stringify(['connect-app', 'trust-https', 'switch-scenario', 'send-request']));
+  localStorage.setItem('mockrain.usage', JSON.stringify(['connect-app', 'trust-https', 'switch-scenario', 'send-request']));
   const callbacks = props();
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
   const banner = await screen.findByRole('complementary', { name: 'Did you know' });
   fireEvent.click(within(banner).getByRole('button', { name: 'Show me' }));
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
   expect(screen.queryByRole('heading', { name: 'Get started' })).toBeNull();
-  localStorage.removeItem('mockyard.usage');
+  localStorage.removeItem('mockrain.usage');
 });
 it('AC-11: J3 makes the Shop API demo from the empty list and opens it', async () => {
   localStorage.clear();
@@ -186,7 +186,8 @@ it('AC-11: J3 shows the demo card for a backend made as the demo', async () => {
 it('AC-12: J2 opens setup on a first run, and Set up brings it back after Skip', async () => {
   localStorage.clear();
   renderWithApi(<Home {...props()} />, makeApi());
-  fireEvent.click(await screen.findByRole('button', { name: 'Skip setup' }));
+  // Setup is a lazy chunk: its first import can take over a second on a busy machine.
+  fireEvent.click(await screen.findByRole('button', { name: 'Skip setup' }, { timeout: 4000 }));
   expect(screen.queryByText(/Step 1 of 5/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Set up' }));
   expect(await screen.findByText('Step 1 of 5: Welcome')).toBeInTheDocument();

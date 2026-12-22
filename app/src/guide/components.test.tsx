@@ -34,13 +34,13 @@ it('AC-6: dismissals survive remount, preferences update all tips and reset rest
   fireEvent.click(screen.getByRole('button', { name: 'Reset tips' }));
   expect(screen.getByText('Home tip')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Toggle tips' }));
-  expect(localStorage.getItem('mockyard.tips.enabled')).toBe('false');
+  expect(localStorage.getItem('mockrain.tips.enabled')).toBe('false');
   expect(screen.queryByText('Home tip')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Toggle tips' }));
   expect(screen.getByText('Home tip')).toBeInTheDocument();
 });
 it('AC-6: unavailable or malformed storage keeps help usable', () => {
-  localStorage.setItem('mockyard.tips.dismissed', '{}');
+  localStorage.setItem('mockrain.tips.dismissed', '{}');
   const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
   const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
   render(<Tips />);
@@ -66,9 +66,9 @@ it('AC-6: a help popover remains keyboard reachable inside a form dialog', async
   expect(screen.getByRole('dialog', { name: 'Help' })).toHaveFocus();
 });
 it('AC-M16: a tip shows on the first visit only: a tip seen in an earlier session stays hidden', () => {
-  localStorage.setItem('mockyard.tips.seen', JSON.stringify(['earlier-tip']));
+  localStorage.setItem('mockrain.tips.seen', JSON.stringify(['earlier-tip']));
   render(<><Tip id="earlier-tip" screen="home">Earlier tip</Tip><Tip id="new-tip" screen="home">New tip</Tip></>);
   expect(screen.queryByText('Earlier tip')).toBeNull();
   expect(screen.getByText('New tip')).toBeInTheDocument();
-  expect(JSON.parse(localStorage.getItem('mockyard.tips.seen') ?? '[]')).toEqual(['earlier-tip', 'new-tip']);
+  expect(JSON.parse(localStorage.getItem('mockrain.tips.seen') ?? '[]')).toEqual(['earlier-tip', 'new-tip']);
 });

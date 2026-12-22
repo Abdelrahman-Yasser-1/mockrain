@@ -20,7 +20,7 @@ export type SignalState = Readonly<{
   recentBackends: readonly string[];
   lastPlace: Readonly<Record<string, Place>>;
 }>;
-export const SIGNAL_STORAGE_KEY = 'mockyard.signal.v2';
+export const SIGNAL_STORAGE_KEY = 'mockrain.signal.v2';
 // Kept here so C10 can remove Studio without losing the migration.
 const STUDIO_KEY = 'studio.ui.v1';
 const STUDIO_HOME = 'studio://home';

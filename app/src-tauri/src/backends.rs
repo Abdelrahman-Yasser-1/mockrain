@@ -786,7 +786,7 @@ async fn upload_files(app: &AppHandle, ready: &Ready, paths: Vec<PathBuf>) -> Up
         let progress_name = name.clone();
         let progress = move |sent: u64, total: u64| {
             let _ = progress_app.emit(
-                "lb://upload",
+                "mockrain://upload",
                 serde_json::json!({ "name": progress_name, "sent": sent, "total": total, "index": index, "count": count }),
             );
         };
@@ -1013,7 +1013,7 @@ async fn stream_once(
         ));
     }
     let _ = app.emit(
-        "lb://events-state",
+        "mockrain://events-state",
         serde_json::json!({ "backend": key, "connected": true }),
     );
     let mut parser = SseParser::default();
@@ -1027,7 +1027,7 @@ async fn stream_once(
             }
             if let Ok(entry) = serde_json::from_str::<serde_json::Value>(&message.data) {
                 let _ = app.emit(
-                    "lb://request",
+                    "mockrain://request",
                     serde_json::json!({ "backend": key, "entry": entry }),
                 );
             }
@@ -1044,7 +1044,7 @@ fn stop_streams(state: &AppState, dir: &Path) {
     }
 }
 
-/// Streams the engine's request log to the UI as `lb://request` events until `unsubscribe_requests`.
+/// Streams the engine's request log to the UI as `mockrain://request` events until `unsubscribe_requests`.
 #[tauri::command]
 pub fn subscribe_requests(app: AppHandle, state: State<'_, AppState>, path: String) -> Res<()> {
     let dir = state.known_backend(&path)?;
@@ -1066,7 +1066,7 @@ pub fn subscribe_requests(app: AppHandle, state: State<'_, AppState>, path: Stri
                 let _ = stream_once(&handle, &task_key, ready, &mut last_id).await;
             }
             let _ = handle.emit(
-                "lb://events-state",
+                "mockrain://events-state",
                 serde_json::json!({ "backend": task_key, "connected": false }),
             );
             tokio::time::sleep(Duration::from_secs(2)).await;

@@ -1,4 +1,4 @@
-const KEY = 'mockyard.share.team-server';
+const KEY = 'mockrain.share.team-server';
 
 /** The team server this person shares through, kept on this computer. Only its address: the token is never saved. */
 export function readTeamServer(): string | null {

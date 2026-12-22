@@ -47,8 +47,8 @@ Native roles are not in the palette; the OS gives them their keys.
 
 | Role                | macOS                          | Windows                  | Linux                    |
 | ------------------- | ------------------------------ | ------------------------ | ------------------------ |
-| `native.hide`       | Hide Mockyard (⌘H), app menu   | —                        | —                        |
-| `native.quit`       | Quit Mockyard (⌘Q), app menu   | Exit, end of File        | Quit (Ctrl+Q), end of File |
+| `native.hide`       | Hide Mockrain (⌘H), app menu   | —                        | —                        |
+| `native.quit`       | Quit Mockrain (⌘Q), app menu   | Exit, end of File        | Quit (Ctrl+Q), end of File |
 | `native.undo`/`redo`| Undo, Redo (⌘Z, ⇧⌘Z)           | —                        | —                        |
 | `native.cut` … `selectAll` | Cut, Copy, Paste, Select all | the same            | the same                 |
 | `native.minimize`   | Minimize (⌘M)                  | Minimize                 | —                        |
@@ -72,7 +72,7 @@ the local scheme/port or the team server's public origin. Failures reach the
 shell's toasts. Standard Edit, Window and app operations use native Tauri roles and stay
 outside the palette, preserving operating-system editing behavior.
 
-`menu.ts` builds Mockyard, File, Edit, View, Backend, Window and Help, omitting
+`menu.ts` builds Mockrain, File, Edit, View, Backend, Window and Help, omitting
 empty groups. Appearance is a View submenu; all non-role ids also appear in the
 palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
 menu alias in the registry. Once native accelerators are installed, the keyboard
@@ -90,7 +90,7 @@ repeats yield to their owner.
 `createRegistry` builds the menu for the platform in the context, and the menu and the
 palette list the same command ids on every platform (`registry.test.ts` checks all three).
 
-- **macOS:** the menu bar has the Mockyard app menu (About, Hide, Quit), then File, Edit,
+- **macOS:** the menu bar has the Mockrain app menu (About, Hide, Quit), then File, Edit,
   View, Backend, Window and Help.
 - **Windows:** the window's menu bar has no app menu. Exit closes File and About closes Help.
   Edit has Cut, Copy, Paste and Select all; Undo and Redo stay with the text field, because
@@ -108,7 +108,7 @@ are all saved once chosen, and System follows the OS.
 
 The Rust tray shows a disabled fleet count and every backend's state and port,
 with Start/Stop on its row. Starting rows cannot be toggled. Stop all, Open
-Mockyard and Quit follow. The tray is the same menu on all three: the macOS menu bar
+Mockrain and Quit follow. The tray is the same menu on all three: the macOS menu bar
 extra, the Windows notification area and the Linux status area (where a click always
 opens the menu). Its last item says Exit on Windows and Quit elsewhere. The existing toggle events and three-second refresh
 remain; per-backend Copy address is omitted from the tray, while the palette and

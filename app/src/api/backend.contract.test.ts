@@ -40,7 +40,7 @@ function tauriHarness(): Harness {
   return {
     backend,
     deliver: (path, entry) => {
-      for (const handler of listeners.get('lb://request') ?? []) handler({ payload: { backend: path, entry } });
+      for (const handler of listeners.get('mockrain://request') ?? []) handler({ payload: { backend: path, entry } });
     },
     saved: () => saved,
   };

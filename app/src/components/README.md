@@ -113,11 +113,11 @@ No product text, state persistence, native shell or old UI is wired here.
 
 Proposed cumulative commits, with matching tests and docs in each:
 
-1. `feat(mockyard): add accessible controlled context menus` — ContextMenu and
+1. `feat(app): add accessible controlled context menus` — ContextMenu and
    context-menu.css, including its tests and the menu documentation.
-2. `feat(mockyard): add list selection and persistent row actions` — useSelection,
+2. `feat(app): add list selection and persistent row actions` — useSelection,
    ListRow, SelectionBar and selection.css, their tests and selection docs.
-3. `feat(mockyard): add controlled project and editor tabs` — Tabs, tabs.css,
+3. `feat(app): add controlled project and editor tabs` — Tabs, tabs.css,
    their tests, public index and tab docs.
 
 Menu precedes lists so the ListRow integration test imports an existing module;
