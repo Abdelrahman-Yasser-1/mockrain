@@ -1,9 +1,9 @@
 import { BRAND } from '../brand';
+import { AREA_NAMES, PLACE_NAMES } from '../yard/places';
 import type { Area, Place } from '../yard/signalStore';
 
 export type MenuGroup = 'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Window' | 'Help';
 export type NativeRole =
-  | 'about'
   | 'hide'
   | 'quit'
   | 'undo'
@@ -67,7 +67,9 @@ export type CommandActions = Readonly<{
   stopAll: () => void;
   activate: (path: string) => void;
   place: (place: Place) => void;
-  /** Opens a workspace place on the rail: Agents or Share. */
+  /** Opens the backend's Simulate place (T17.S5). */
+  simulate: () => void;
+  /** Opens a place that belongs to no backend: Agents, Share, What's new or About. */
   area: (area: Area) => void;
   toggleSidebar: () => void;
   /** Keeps only the sidebar's icons, or shows its names again (T17.S2b). */
@@ -114,7 +116,7 @@ export function currentPlatform(): Platform {
 const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'backend:new': { key: 'n' },
   'backend:open-folder': { key: 'o' },
-  // ⌘1 to ⌘6 follow the rail, top to bottom (T17.M15); Traffic and Settings, which open from a backend, come after.
+  // ⌘1 to ⌘8 kept their keys when Studio 2 reordered the sidebar (T17.S2); Simulate took the free ⌘9 (T17.S8).
   'go:home': { key: '1' },
   'go:runner': { key: '2' },
   'go:mocks': { key: '3' },
@@ -125,6 +127,7 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'requests:environment': { key: 'e' },
   'go:traffic': { key: '7' },
   'go:settings': { key: '8' },
+  'go:simulate': { key: '9' },
   'app:search': { key: 'k' },
   'backend:start-stop': { key: 's', shift: true },
   'app:help': { key: '/', shift: true },
@@ -216,7 +219,7 @@ export function createRegistry(
   const placeCommand = (place: 'mocks' | 'runner' | 'content' | 'traffic'): Command =>
     command(
       `go:${place}`,
-      { mocks: 'Mocks', runner: 'Requests', content: 'Content', traffic: 'Traffic' }[place],
+      PLACE_NAMES[place],
       'View',
       () => {
         actions.place(place);
@@ -226,7 +229,10 @@ export function createRegistry(
     );
   const running = (c: CommandContext) => manageable(c) && c.running;
   const name = context.name || 'backend';
-  const about = native('about', `About ${BRAND.product.name}`, mac ? 'app' : 'Help');
+  // An ordinary command, not the native role, so it opens the About screen in the web build too (T17.S8).
+  const about = command('app:about', `About ${BRAND.product.name}`, mac ? 'app' : 'Help', () => {
+    actions.area('about');
+  });
   const quit = native(
     'quit',
     { macos: `Quit ${BRAND.product.name}`, windows: 'Exit', linux: 'Quit' }[platform],
@@ -261,10 +267,10 @@ export function createRegistry(
         'Edit',
       ),
     ),
-    command('go:home', 'Home', 'View', actions.home),
+    command('go:home', 'Workspace', 'View', actions.home),
     ...(['runner', 'mocks', 'content'] as const).map((place) => placeCommand(place)),
     ...(['agents', 'share'] as const).map((area) =>
-      command(`go:${area}`, { agents: 'Agents', share: 'Share' }[area], 'View', () => {
+      command(`go:${area}`, AREA_NAMES[area], 'View', () => {
         actions.area(area);
       }),
     ),
@@ -326,6 +332,14 @@ export function createRegistry(
       'Open a backend in the desktop app',
     ),
     command(
+      'go:simulate',
+      'Simulate',
+      'Backend',
+      actions.simulate,
+      (c) => c.hasProject && c.availablePlaces.includes('settings'),
+      'Open a backend first',
+    ),
+    command(
       'go:settings',
       'Settings',
       'Backend',
@@ -366,6 +380,9 @@ export function createRegistry(
     ),
     command('app:help', 'Help for this screen', 'Help', actions.help),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
+    command('app:whats-new', AREA_NAMES['whats-new'], 'Help', () => {
+      actions.area('whats-new');
+    }),
     ...(actions.tips
       ? [command('app:tips', context.tipsEnabled === false ? 'Show tips' : 'Hide tips', 'Help', actions.tips)]
       : []),

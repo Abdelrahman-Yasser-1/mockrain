@@ -31,7 +31,7 @@ export function holdsHidden(value: unknown): boolean {
 const MATCHED: Record<MatchedBy, string> = {
   header: 'the scenario header',
   then: 'the scenario before it',
-  forced: 'the scenario picked in Mocks',
+  forced: 'the scenario picked in Routes',
   when: 'a when-condition',
   rotation: 'Rotation (sequential/random)',
   normal: 'the default response',

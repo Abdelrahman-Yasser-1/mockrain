@@ -20,11 +20,8 @@ export const PLACE_GUIDE: Record<Place, GuideScreen> = {
 export const AREA_NAMES: Record<Area, string> = {
   agents: 'Agents',
   share: 'Share',
-};
-/** What each area will hold, said plainly, for the page shown until its phase is built. */
-export const AREA_ABOUT: Record<Area, string> = {
-  agents: 'Let coding agents read a running backend and change it over MCP, with every batch of changes one click to undo.',
-  share: 'Give someone outside your network a link to a running backend, and stop it at any time.',
+  'whats-new': "What's new",
+  about: 'About',
 };
 /**
  * The Studio 2 sidebar (T17.S2), in the design's order: Workspace, the Develop group, then Agents, Share and Settings.
@@ -41,7 +38,12 @@ export const RAIL = [
   { id: 'share', label: 'Share', icon: 'share' },
   { id: 'settings', label: 'Settings', icon: 'gear' },
 ] as const;
-export type RailId = (typeof RAIL)[number]['id'];
+/** The places at the sidebar's foot, under Quick guide (T17.S8). */
+export const RAIL_FOOT = [
+  { id: 'whats-new', label: AREA_NAMES['whats-new'], icon: 'bell' },
+  { id: 'about', label: AREA_NAMES.about, icon: 'info' },
+] as const;
+export type RailId = (typeof RAIL | typeof RAIL_FOOT)[number]['id'];
 /** Local modes supply owner; team modes supply the membership role. Changing settings needs admin, as the engine's routes do. */
 export function canEditSettings(role: Role): boolean {
   return atLeast(role, 'admin');

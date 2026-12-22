@@ -6,7 +6,7 @@ import { tourById, tourFor, type TourDef } from '../guide/tours';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
-import { lazy, Suspense, useEffect, useReducer, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useState, type CSSProperties } from 'react';
 import { useRailLayout } from './railLayout';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
@@ -21,6 +21,7 @@ import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { RoleProvider, useMe } from '../hooks/team';
+import { LeavingContext } from '../hooks/unsaved';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
@@ -41,14 +42,12 @@ import { Toolbar } from './Toolbar';
 import { UsePort } from './UsePort';
 import { TrustNotice } from './TrustNotice';
 import {
-  AREA_ABOUT,
-  AREA_NAMES,
   canEditSettings,
   PLACE_GUIDE,
   PLACE_NAMES,
   type RailId,
 } from './places';
-import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place } from './signalStore';
+import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place, type SignalAction } from './signalStore';
 import { Skeleton } from '../ui/Skeleton';
 
 /** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
@@ -63,6 +62,8 @@ const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module)
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
 const Tour = lazy(() => import('../guide/Tour').then((module) => ({ default: module.Tour })));
+const WhatsNewScreen = lazy(() => import('../guide/WhatsNewScreen').then((module) => ({ default: module.WhatsNewScreen })));
+const AboutScreen = lazy(() => import('./AboutScreen').then((module) => ({ default: module.AboutScreen })));
 const WhatsNew = lazy(() => import('../guide/WhatsNew').then((module) => ({ default: module.WhatsNew })));
 
 export function Window() {
@@ -80,7 +81,30 @@ function SignalWindow() {
   const engine = useEngineActions();
   const { addToast } = useToast();
   const theme = useAppearance();
-  const [state, dispatch] = useReducer(signalReducer, undefined, () => loadSignalState());
+  const [state, move] = useReducer(signalReducer, undefined, () => loadSignalState());
+  const [editors] = useState(() => new Set<object>());
+  const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
+  /** Runs a step that closes the current screen, asking first when a record or an entry in it is not saved (T17.S8). */
+  const leave = useCallback(
+    (then: () => void) => {
+      if (editors.size > 0) setLeaving({ then });
+      else then();
+    },
+    [editors],
+  );
+  const leavingContext = useMemo(() => ({ editors, leave }), [editors, leave]);
+  const dispatch = (action: SignalAction) => {
+    const next = signalReducer(state, action).route;
+    const now = state.route;
+    const stays =
+      next.kind === now.kind &&
+      (next.kind !== 'place' || (now.kind === 'place' && next.place === now.place && next.backend === now.backend));
+    if (stays) move(action);
+    else
+      leave(() => {
+        move(action);
+      });
+  };
   const rail = useRailLayout();
   const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
@@ -108,6 +132,13 @@ function SignalWindow() {
   const list = backends.data ?? [];
   const route = state.route;
   const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
+  /** The Simulate place: the backend's Settings page showing only Simulate (T17.S5). */
+  const simulating =
+    backend !== undefined &&
+    route.kind === 'place' &&
+    route.place === 'settings' &&
+    settingsRequest?.section === 'simulate' &&
+    settingsRequest.backend === backend.path;
   const canCreate = api.team === null || me.data?.account.owner === true;
   if (settingsRequest !== null && !(route.kind === 'place' && route.place === 'settings' && route.backend === settingsRequest.backend)) setSettingsRequest(null);
   const roleFor = (path: string): Role =>
@@ -143,20 +174,36 @@ function SignalWindow() {
     };
   }, []);
   const open = (path: string, place?: Place) => {
+    // Simulate is the Settings page with one section, so asking for Settings has to leave it (T17.S8).
+    if (place === 'settings' && settingsRequest?.section === 'simulate') setSettingsRequest(null);
     dispatch({ type: 'open', backend: path, place });
   };
-  /** Every place but Workspace, Agents and Share belongs to a backend: the open one, else the last one used, else the first. */
+  /** Another place of the backend the window is in. */
+  const goPlace = (place: Place) => {
+    if (route.kind === 'place') open(route.backend, place);
+  };
+  const openSimulate = (path: string) => {
+    leave(() => {
+      move({ type: 'open', backend: path, place: 'settings' });
+      setSettingsRequest({ backend: path, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
+    });
+  };
+  /** Opens another backend in the same place, Simulate included (UX-1). */
+  const switchTo = (path: string) => {
+    if (simulating) openSimulate(path);
+    else open(path, route.kind === 'place' ? route.place : undefined);
+  };
+  /** Every place but Workspace and the areas belongs to a backend: the open one, else the last one used, else the first. */
   const select = (id: RailId) => {
     setContentTable(null);
     if (id === 'home') {
       dispatch({ type: 'home' });
       return;
     }
-    if (id === 'agents' || id === 'share') {
+    if (id === 'agents' || id === 'share' || id === 'whats-new' || id === 'about') {
       dispatch({ type: 'area', area: id });
       return;
     }
-    const place: Place = id === 'requests' ? 'runner' : id === 'simulate' ? 'settings' : id;
     const target =
       backend?.path ??
       state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
@@ -165,11 +212,9 @@ function SignalWindow() {
       dispatch({ type: 'home' });
       return;
     }
-    dispatch({ type: 'open', backend: target, place });
     // Simulate is its own place (T17.S5): the Settings page shows only its Simulate section, under its own title.
-    if (id === 'simulate') setSettingsRequest({ backend: target, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
-    else if (id === 'settings' && settingsRequest?.section === 'simulate')
-      setSettingsRequest({ backend: target, section: 'server', seq: settingsRequest.seq + 1 });
+    if (id === 'simulate') openSimulate(target);
+    else open(target, id === 'requests' ? 'runner' : id);
   };
   const opened = (value: BackendStatus) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
@@ -297,11 +342,10 @@ function SignalWindow() {
         });
       },
       // ⌘K's Open <backend> switches like the title bar crumb: it keeps the place you are in (UX-1).
-      activate: (path) => {
-        open(path, route.kind === 'place' ? route.place : undefined);
-      },
-      place: (place) => {
-        dispatch({ type: 'place', place });
+      activate: switchTo,
+      place: goPlace,
+      simulate: () => {
+        if (backend) openSimulate(backend.path);
       },
       area: (area) => {
         dispatch({ type: 'area', area });
@@ -309,8 +353,10 @@ function SignalWindow() {
       toggleSidebar: toggle,
       toggleRail: rail.toggle,
       environment: () => {
-        dispatch({ type: 'place', place: 'runner' });
-        requestEnvironmentMenu();
+        leave(() => {
+          move({ type: 'place', place: 'runner' });
+          requestEnvironmentMenu();
+        });
       },
       theme: theme.setTheme,
       search: () => {
@@ -339,8 +385,6 @@ function SignalWindow() {
   useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
   const place =
     route.kind === 'place' && backend ? route.place : 'mocks';
-  /** The Simulate place: the backend's Settings page showing only Simulate (T17.S5). */
-  const simulating = place === 'settings' && settingsRequest?.section === 'simulate' && settingsRequest.backend === backend?.path;
   const railCurrent: RailId | null =
     route.kind === 'home'
       ? 'home'
@@ -373,6 +417,7 @@ function SignalWindow() {
   }
   return (
     <GuideContext value={showGuide}>
+    <LeavingContext value={leavingContext}>
     <div className="signal-app">
       <div
         className="signal-window yard-window"
@@ -385,9 +430,7 @@ function SignalWindow() {
           sidebarVisible={route.kind === 'home' ? sidebarVisible : undefined}
           backend={backend}
           backends={list}
-          onSwitch={(path) => {
-            open(path, route.kind === 'place' ? route.place : undefined);
-          }}
+          onSwitch={switchTo}
           place={route.kind === 'place' ? place : undefined}
           {...(simulating ? { placeName: 'Simulate' } : {})}
           area={route.kind === 'area' ? route.area : undefined}
@@ -415,6 +458,9 @@ function SignalWindow() {
           onSelect={select}
           backend={backend}
           backends={list}
+          onSwitch={switchTo}
+          compact={rail.compact}
+          onCompact={rail.toggle}
           onGuide={toggleGuide}
           {...(rail.compact ? {} : { width: rail.width, onResize: rail.setWidth })}
         />
@@ -438,8 +484,7 @@ function SignalWindow() {
               backend={backend}
               canManage={canManage(backend.path)}
               onOpen={() => {
-                dispatch({ type: 'place', place: 'settings' });
-                setSettingsRequest({ backend: backend.path, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
+                openSimulate(backend.path);
               }}
             />
           )}
@@ -474,7 +519,7 @@ function SignalWindow() {
                     <button
                       type="button"
                       onClick={() => {
-                        dispatch({ type: 'place', place: 'settings' });
+                        goPlace('settings');
                       }}
                     >
                       Change port
@@ -494,11 +539,17 @@ function SignalWindow() {
             ) : route.kind === 'area' && route.area === 'share' ? (
               <ShareScreen />
             ) : route.kind === 'area' ? (
-              <div className="signal-empty yard-area">
-                <h1>{AREA_NAMES[route.area]}</h1>
-                <p>{AREA_ABOUT[route.area]}</p>
-                <p className="signal-muted">This place isn't built yet. A later part of the plan adds it.</p>
-              </div>
+              <Suspense fallback={<Skeleton label="Reading the page" variant="list" rows={3} />}>
+                {route.area === 'whats-new' ? (
+                  <WhatsNewScreen onGuide={showGuide} />
+                ) : (
+                  <AboutScreen
+                    onWhatsNew={() => { dispatch({ type: 'area', area: 'whats-new' }); }}
+                    onGuide={toggleGuide}
+                    onShortcuts={() => { setShortcuts(true); }}
+                  />
+                )}
+              </Suspense>
             ) : route.kind === 'home' ? (
               <Home
                 onOpen={open}
@@ -544,7 +595,7 @@ function SignalWindow() {
                       show={() => (
                         <TrafficScreen
                           backend={backend}
-                          onSettings={canEditSettings(roleFor(backend.path)) ? () => { dispatch({ type: 'place', place: 'settings' }); } : undefined}
+                          onSettings={canEditSettings(roleFor(backend.path)) ? () => { goPlace('settings'); } : undefined}
                           onOpenRequests={() => { dispatch({ type: 'place', place: 'runner' }); }}
                         />
                       )}
@@ -634,7 +685,8 @@ function SignalWindow() {
           />
         )}
         {shortcuts && <ShortcutsSheet commands={commands} onClose={() => { setShortcuts(false); }} />}
-        <Suspense fallback={null}><WhatsNew onGuide={showGuide} /></Suspense>
+        {/* The What's new place shows the same notes, so the dialog stays out of its way. */}
+        {!(route.kind === 'area' && route.area === 'whats-new') && <Suspense fallback={null}><WhatsNew onGuide={showGuide} /></Suspense>}
         {tour && <Suspense fallback={null}><Tour key={tour.id} tour={tour} onEnd={() => { setTour(null); }} /></Suspense>}
         {palette && (
           <CommandPalette
@@ -710,8 +762,24 @@ function SignalWindow() {
             void remove();
           }}
         />
+        <ConfirmDialog
+          open={leaving !== null}
+          title="Leave without saving?"
+          description="What you typed here is not saved."
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
+          danger
+          onCancel={() => {
+            setLeaving(null);
+          }}
+          onConfirm={() => {
+            setLeaving(null);
+            leaving?.then();
+          }}
+        />
       </div>
     </div>
+    </LeavingContext>
     </GuideContext>
   );
 }

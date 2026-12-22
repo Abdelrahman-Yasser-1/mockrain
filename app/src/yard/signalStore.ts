@@ -5,8 +5,8 @@
  */
 export const PLACES = ['mocks', 'content', 'runner', 'traffic', 'settings'] as const;
 export type Place = (typeof PLACES)[number];
-/** Rail places that belong to no single backend. */
-export const AREAS = ['agents', 'share'] as const;
+/** Sidebar places that belong to no single backend. What's new and About sit at its foot (T17.S8). */
+export const AREAS = ['agents', 'share', 'whats-new', 'about'] as const;
 export type Area = (typeof AREAS)[number];
 export type Route =
   | { kind: 'home' }

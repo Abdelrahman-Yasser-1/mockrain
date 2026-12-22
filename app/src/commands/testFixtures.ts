@@ -21,6 +21,7 @@ export function makeActions(): CommandActions {
     create: vi.fn(),
     open: vi.fn(),
     home: vi.fn(),
+    simulate: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
     restart: vi.fn(),

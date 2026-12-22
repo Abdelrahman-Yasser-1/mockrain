@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
+import { RELEASES } from '../guide/discovery';
 import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
 import { AREAS, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
@@ -220,7 +221,8 @@ it('AC-5 exposes ordered landmarks and removes a closed sidebar from keyboard na
 it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, S2)', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const rail = screen.getByRole('navigation', { name: 'Places' });
-  expect(within(rail).getAllByRole('button').map((b) => b.textContent)).toEqual([
+  await within(rail).findByRole('button', { name: 'Choose a backend' });
+  expect(within(rail).getAllByRole('button').slice(2).map((b) => b.textContent)).toEqual([
     'Workspace',
     'Routes',
     'Requests',
@@ -231,6 +233,8 @@ it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, 
     'Share',
     'Settings',
     'Quick guide',
+    "What's new",
+    'About',
   ]);
   expect(within(rail).getByRole('presentation')).toHaveAttribute('alt', '');
   expect(within(rail).getByText('Mockrain')).toBeInTheDocument();
@@ -286,6 +290,25 @@ it('S5: Simulate is its own place, and Settings goes back to its first section',
   fireEvent.click(within(rail).getByRole('button', { name: 'Settings' }));
   expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Settings');
   expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+});
+
+it('S8-AC-2: every way into Settings leaves Simulate, and switching backend keeps Simulate', async () => {
+  document.documentElement.dataset.os = 'macos';
+  const other = { ...STOPPED, path: '/work/blog', name: 'blog' };
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, other]) }));
+  await screen.findByRole('listitem', { name: 'shop' });
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const title = () => screen.getByRole('heading', { level: 1 });
+  fireEvent.click(within(rail).getByRole('button', { name: 'Simulate' }));
+  expect(title()).toHaveTextContent('Simulate');
+  fireEvent.keyDown(document, { key: '8', metaKey: true });
+  expect(title()).toHaveTextContent('Settings');
+  fireEvent.keyDown(document, { key: '9', metaKey: true });
+  expect(title()).toHaveTextContent('Simulate');
+  await userEvent.click(screen.getByRole('button', { name: 'Switch backend: shop' }));
+  await userEvent.click(await screen.findByRole('option', { name: /^blog/ }));
+  expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+  expect(title()).toHaveTextContent('Simulate');
 });
 
 it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one click away', async () => {
@@ -429,6 +452,8 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
     ['runner', 'Requests'],
     ['agents', 'Agents'],
     ['share', 'Share'],
+    ['whats-new', "What's new"],
+    ['about', 'About'],
   ] as const;
 
   it.each(
@@ -576,4 +601,78 @@ it('AC-M23: UX-11 the sidebar shortcut folds the Mocks routes column away and ba
   expect(screen.getByRole('heading', { level: 2, name: 'Routes' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Hide routes' }));
   expect(screen.queryByRole('heading', { level: 2, name: 'Routes' })).toBeNull();
+});
+
+it('S8-AC-3: the sidebar card opens a backend from the Workspace, then switches it', async () => {
+  const other = { ...STOPPED, path: '/work/blog', name: 'blog' };
+  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, other]) }));
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  await userEvent.click(await within(rail).findByRole('button', { name: 'Choose a backend' }));
+  expect(await screen.findByRole('option', { name: /^shop/ })).toHaveFocus();
+  await userEvent.keyboard('{ArrowDown}{Enter}');
+  const card = await within(rail).findByRole('button', { name: 'blog, Stopped. Change backend' });
+  await userEvent.click(card);
+  await userEvent.click(await screen.findByRole('option', { name: /^shop/ }));
+  expect(await within(rail).findByRole('button', { name: 'shop, Stopped. Change backend' })).toBeInTheDocument();
+});
+it('S8-AC-4: the sidebar button keeps only the icons, and brings the names back', async () => {
+  localStorage.removeItem('mockrain.rail');
+  renderWithApi(<Window />, makeApi());
+  await userEvent.click(screen.getByRole('button', { name: 'Show the sidebar icons only' }));
+  expect(document.querySelector('.signal-window')).toHaveAttribute('data-rail', 'compact');
+  await userEvent.click(screen.getByRole('button', { name: 'Show the sidebar names' }));
+  expect(document.querySelector('.signal-window')).toHaveAttribute('data-rail', 'full');
+});
+it("S8-AC-5: What's new and About open from the sidebar and the palette, and About leads to the other two", async () => {
+  renderWithApi(<Window />, makeApi());
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  await userEvent.click(within(rail).getByRole('button', { name: 'About' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+  expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('About');
+  await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Keyboard shortcuts' }));
+  expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: "What's new" }));
+  expect(await screen.findByRole('heading', { level: 1, name: "What's new" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await userEvent.type(screen.getByRole('combobox'), '>About');
+  await userEvent.click(screen.getByRole('option', { name: 'About Mockrain' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+});
+it("S8-AC-6: opening on What's new after an update shows the place without the dialog, and marks it seen", async () => {
+  localStorage.setItem('mockyard.whatsnew.seen', '');
+  saveSignalState(signalReducer(initialSignalState(), { type: 'area', area: 'whats-new' }));
+  renderWithApi(<Window />, makeApi());
+  expect(await screen.findByRole('heading', { level: 1, name: "What's new" })).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(localStorage.getItem('mockyard.whatsnew.seen')).toBe(RELEASES[0]?.version);
+});
+
+it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar and from the Content column', async () => {
+  const collection = { name: 'products', fields: [{ name: 'title', type: 'string' }] };
+  renderWithApi(
+    <Window />,
+    makeApi({
+      listBackends: () => Promise.resolve([RUNNING]),
+      admin: adminRoutes({
+        'GET /collections': () => [collection],
+        'GET /definition': () => ({ name: 'shop', port: 8556, endpoints: [], collections: [collection] }),
+        'GET /data/:collection': () => ({ rows: [], total: 0, skip: 0, limit: 50 }),
+      }),
+    }),
+  );
+  const rail = screen.getByRole('navigation', { name: 'Places' });
+  await within(rail).findByRole('button', { name: 'Choose a backend' });
+  await userEvent.click(within(rail).getByRole('button', { name: 'Data and content' }));
+  await userEvent.click((await screen.findAllByRole('button', { name: 'New record' }))[0] as HTMLElement);
+  const title = () => screen.findByRole('textbox', { name: /^title/i });
+  await userEvent.type(await title(), 'Lamp');
+  await userEvent.click(within(rail).getByRole('button', { name: 'Traffic' }));
+  await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Keep editing' }));
+  expect(await title()).toHaveValue('Lamp');
+  await userEvent.click(screen.getByRole('button', { name: 'Media' }));
+  await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Discard changes' }));
+  expect(screen.queryByRole('textbox', { name: /^title/i })).toBeNull();
+  await userEvent.click(within(rail).getByRole('button', { name: 'About' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
 });

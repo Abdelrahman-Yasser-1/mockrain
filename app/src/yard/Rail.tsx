@@ -3,9 +3,11 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import type { BackendStatus } from '../api/types';
 import mark from '../assets/brand-mark.png';
 import { BRAND } from '../brand';
+import { currentPlatform, shortcutLabel, SHORTCUTS } from '../commands/registry';
 import { backendPort, BackendState, STATE_WORD } from './BackendState';
+import { BackendSwitcher } from './BackendSwitcher';
 import { Icon } from './Icon';
-import { RAIL, type RailId } from './places';
+import { RAIL, RAIL_FOOT, type RailId } from './places';
 import { RAIL_DEFAULT, RAIL_MAX, RAIL_MIN } from './railLayout';
 
 export type RailProps = Readonly<{
@@ -15,6 +17,11 @@ export type RailProps = Readonly<{
   backend?: BackendStatus;
   /** Every backend, for the card's count on the Workspace. */
   backends?: readonly BackendStatus[];
+  /** Opens another backend from the card. */
+  onSwitch?: (path: string) => void;
+  /** Whether only the icons show, and how to change it (T17.S2b). */
+  compact?: boolean;
+  onCompact?: () => void;
   onGuide?: () => void;
   account?: Readonly<{ label: string; initials: string; onOpen: () => void }>;
   /** The sidebar's width in px and how to change it, for the handle on its edge (T17.S2b). */
@@ -23,14 +30,16 @@ export type RailProps = Readonly<{
 }>;
 
 type Item = (typeof RAIL)[number];
+type FootItem = (typeof RAIL_FOOT)[number];
 const groupOf = (item: Item): string | undefined => ('group' in item ? item.group : undefined);
 
 /**
  * The Studio 2 sidebar (T17.S2): the product's mark and name, a card for the backend in use, Workspace, the Develop
- * group, then Agents, Share and Settings, with Quick guide and the account at its foot. Below 1020 px it keeps only
+ * group, then Agents, Share and Settings, with Quick guide, What's new, About and
+ * the account at its foot. Below 1020 px it keeps only
  * the icons. Arrow keys move focus between places.
  */
-export function Rail({ current, onSelect, backend, backends = [], onGuide, account, width, onResize }: RailProps) {
+export function Rail({ current, onSelect, backend, backends = [], onSwitch, compact = false, onCompact, onGuide, account, width, onResize }: RailProps) {
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -48,29 +57,64 @@ export function Rail({ current, onSelect, backend, backends = [], onGuide, accou
     if (last && last.label === groupOf(item)) last.items.push(item);
     else groups.push({ label: groupOf(item), items: [item] });
   }
+  const platform = currentPlatform();
+  const summary = backend ? (
+    <>
+      <BackendState state={backend.state} />
+      <span className="yard-project-text">
+        <strong>{backend.name}</strong>
+        <small>
+          {STATE_WORD[backend.state]}
+          {port === null ? '' : ` · :${String(port)}`}
+        </small>
+      </span>
+    </>
+  ) : (
+    <span className="yard-project-text">
+      <strong>{backends.length === 1 ? '1 backend' : `${String(backends.length)} backends`}</strong>
+      <small>{`${String(running)} running`}</small>
+    </span>
+  );
+  const button = (item: Item | FootItem) => (
+    <button
+      key={item.id}
+      type="button"
+      className="yard-rail-item"
+      aria-current={current === item.id ? 'page' : undefined}
+      title={item.label}
+      onClick={() => {
+        onSelect(item.id);
+      }}
+      onKeyDown={keyDown}
+    >
+      <Icon name={item.icon} />
+      <span>{item.label}</span>
+    </button>
+  );
   return (
     <nav className="yard-rail" aria-label="Places">
       <div className="yard-brand">
         <img src={mark} alt="" width={30} height={30} />
         <span className="yard-brand-name">{BRAND.product.shortName}</span>
+        {onCompact && (
+          <button
+            type="button"
+            className="signal-quiet yard-rail-compact"
+            aria-label={compact ? 'Show the sidebar names' : 'Show the sidebar icons only'}
+            title={`${compact ? 'Show names' : 'Icons only'} (${shortcutLabel(SHORTCUTS[platform]['view:compact-rail'] ?? { key: 'b' }, platform)})`}
+            onClick={onCompact}
+          >
+            <Icon name="sidebar" />
+          </button>
+        )}
       </div>
       <div className="yard-project" role="group" aria-label="Backend in use">
-        {backend ? (
-          <>
-            <BackendState state={backend.state} />
-            <span className="yard-project-text">
-              <strong>{backend.name}</strong>
-              <small>
-                {STATE_WORD[backend.state]}
-                {port === null ? '' : ` · :${String(port)}`}
-              </small>
-            </span>
-          </>
+        {onSwitch && backends.length > 0 ? (
+          <BackendSwitcher variant="card" backend={backend} backends={backends} onSwitch={onSwitch}>
+            {summary}
+          </BackendSwitcher>
         ) : (
-          <span className="yard-project-text">
-            <strong>{backends.length === 1 ? '1 backend' : `${String(backends.length)} backends`}</strong>
-            <small>{`${String(running)} running`}</small>
-          </span>
+          summary
         )}
       </div>
       {groups.map((group) => (
@@ -80,31 +124,17 @@ export function Rail({ current, onSelect, backend, backends = [], onGuide, accou
               {group.label}
             </div>
           )}
-          {group.items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="yard-rail-item"
-              aria-current={current === item.id ? 'page' : undefined}
-              title={item.label}
-              onClick={() => {
-                onSelect(item.id);
-              }}
-              onKeyDown={keyDown}
-            >
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </button>
-          ))}
+          {group.items.map(button)}
         </div>
       ))}
       <div className="yard-rail-foot">
         {onGuide && (
           <button type="button" className="yard-rail-guide" title="Quick guide" onClick={onGuide}>
-            <Icon name="info" />
+            <Icon name="book" />
             <span>Quick guide</span>
           </button>
         )}
+        {RAIL_FOOT.map(button)}
         {account && (
           <button
             type="button"
