@@ -12,16 +12,18 @@ here is typed; `import { Engine } from 'mockrain'` carries its own types.
 import { startBackend } from 'mockrain';
 
 const backend = await startBackend('./api', { port: 0 }); // 0 picks a free port
-console.log(backend.url); // the base URL to call
+const base = `${backend.scheme}://127.0.0.1:${backend.port}`;
+console.log(base); // the base URL to call
 
-const res = await fetch(`${backend.url}/products`);
+const res = await fetch(`${base}/products`);
 console.log(res.status);
 
 await backend.stop();
 ```
 
-`startBackend(dir, options?)` returns a `RunningBackend` with its `url`, the `engine`, and `stop()`. Common
-options: `port` (`0` for a free one), `host`, `https`, and `testMode` for fast, repeatable answers.
+`startBackend(dir, options?)` returns a `RunningBackend`. Build the base URL from its `scheme` and `port`; it also
+exposes the `engine`, the admin listener, and `stop()`. Common options: `port` (`0` for a free one), `host`
+(defaults to `0.0.0.0` so phones on the LAN can reach it), `https`, and `testMode` for fast, repeatable answers.
 
 ## Create or open a folder
 
