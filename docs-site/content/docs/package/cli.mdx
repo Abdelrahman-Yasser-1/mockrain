@@ -33,7 +33,7 @@ file or cURL commands. `export` writes OpenAPI or a Postman collection (to stdou
 ```bash
 # Fail (exit 1) when the backend and an OpenAPI file disagree.
 mockrain check api --openapi api.yaml
-# Send a saved collection's requests in order; fail on the first that does not pass.
+# Send the requests of a collection saved in the app (here, Smoke) in order. The backend must be running.
 mockrain run api Smoke --junit report.xml
 ```
 
