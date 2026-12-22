@@ -1,7 +1,7 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 
 import type { BackendStatus } from '../api/types';
-import mark from '../assets/brand-mark.png';
+import mark from '../assets/brand-mark.svg';
 import { BRAND } from '../brand';
 import { currentPlatform, shortcutLabel, SHORTCUTS } from '../commands/registry';
 import { backendPort, BackendState, STATE_WORD } from './BackendState';
