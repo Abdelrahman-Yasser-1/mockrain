@@ -47,6 +47,20 @@ describe('registry keyboard handling', () => {
     document.removeEventListener('keydown', local);
     cleanup();
   });
+  it.each(['macos', 'windows'] as const)('W3a: %s: Control and Tab move between tabs, also when the menu owns its keys', (platform) => {
+    const local = { ...context, platform, desktop: true, openTabs: 2 };
+    const list = createRegistry(makeActions(), projects, local);
+    const run = vi.fn();
+    const cleanup = installShortcuts(list, run, menuCommandIds(buildMenu(list, local)), platform);
+    fireEvent.keyDown(document, { key: 'Tab' });
+    fireEvent.keyDown(document, { key: 'Tab', metaKey: true });
+    expect(run).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(document, { key: 'Tab', ctrlKey: true })).toBe(false);
+    expect(run).toHaveBeenLastCalledWith('tab:next');
+    fireEvent.keyDown(document, { key: 'Tab', ctrlKey: true, shiftKey: true });
+    expect(run).toHaveBeenLastCalledWith('tab:previous');
+    cleanup();
+  });
   it('W2: F1 opens Help by itself, also when the native menu owns the other key, and never with ⌘ or Ctrl', () => {
     const run = vi.fn();
     const cleanup = installShortcuts(commands, run, menuCommandIds(buildMenu(commands, context)), 'macos');

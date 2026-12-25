@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState, type Clipboar
 
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
+import { shortcutLabel } from '../commands/registry';
 import type { BackendStatus, Definition, EndpointDef, Scenarios, Stats } from '../api/types';
 import type { RoutesView } from '../yard/signalStore';
 import { ContextMenu, type MenuItem, type MenuPosition } from '../components/ContextMenu';
@@ -80,10 +81,10 @@ export function MocksScreen({
   const stats = useAdminQuery<Stats>(path, '/stats', { refetchInterval: 3000 });
   const [own, setOwn] = useState<RoutesView>();
   const keptView: KeptView = kept ?? { value: own, change: setOwn };
-  const open = useRouteTabs(path, definition.data, keptView);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const open = useRouteTabs(path, definition.data, keptView, panel === null ? undefined : () => { setPanel(null); });
   const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [panel, setPanel] = useState<Panel | null>(null);
   /** Counts the Sends from the menu: each one mounts a fresh Try it. */
   const [sends, setSends] = useState(0);
   /** The route a Send from the menu is waiting to send, until its Try it has sent it. */
@@ -251,7 +252,7 @@ export function MocksScreen({
               dirty: open.changed(endpoint.id),
             }))}
             activeId={selected?.id ?? null}
-            labels={LABELS}
+            labels={api.capabilities.mode === 'desktop' ? { ...LABELS, closeShortcut: shortcutLabel({ key: 'w' }) } : LABELS}
             onActivate={openTab}
             onClose={open.close}
             onReorder={open.order}

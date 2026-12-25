@@ -12,7 +12,7 @@ export function matchesShortcut(
     event.key.toLowerCase() === shortcut.key.toLowerCase() ||
     (shortcut.key === '/' && event.code === 'Slash') ||
     (shortcut.alt && event.code === `Key${shortcut.key.toUpperCase()}`);
-  const [wanted, other] = platform === 'macos' ? [event.metaKey, event.ctrlKey] : [event.ctrlKey, event.metaKey];
+  const [wanted, other] = platform === 'macos' && !shortcut.ctrl ? [event.metaKey, event.ctrlKey] : [event.ctrlKey, event.metaKey];
   const modifier = wanted === !shortcut.plain && !other;
   return (
     modifier &&

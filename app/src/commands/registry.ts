@@ -14,8 +14,11 @@ export type NativeRole =
   | 'selectAll'
   | 'minimize'
   | 'maximize';
-/** A key with ⌘ on macOS and Ctrl on Windows and Linux, or on its own when it is `plain`. */
-export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean; plain?: boolean }>;
+/**
+ * A key with ⌘ on macOS and Ctrl on Windows and Linux, on its own when it is `plain`, or with the Control key on every
+ * platform when it has `ctrl`. The window handles a `ctrl` key itself: it is not in the native menu.
+ */
+export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean; plain?: boolean; ctrl?: boolean }>;
 /** The operating system a shortcut and menu are built for. The web build uses the browser's OS. */
 export type Platform = 'macos' | 'windows' | 'linux';
 export type CommandContext = Readonly<{
@@ -40,6 +43,8 @@ export type CommandContext = Readonly<{
   canOpenPlaces: boolean;
   /** Whether Routes of a running backend is open, where ⌘B shows or hides the list. */
   onRoutes?: boolean;
+  /** How many tabs the page has open, in Routes and in Requests (T17.W3a). */
+  openTabs?: number;
 }>;
 export type Command = Readonly<{
   id: string;
@@ -78,6 +83,11 @@ export type CommandActions = Readonly<{
   activate: (path: string) => void;
   /** Shows or hides the list of routes beside the open one. */
   toggleRoutes: () => void;
+  /** Closes the active tab of Routes or Requests. */
+  closeTab: () => void;
+  stepTab: (by: 1 | -1) => void;
+  /** The desktop app's window. The app goes on in the menu bar or the tray. */
+  closeWindow: () => void | Promise<void>;
   /** Opens Requests, then its Environment menu (UX-15). */
   environment: () => void;
   theme: (value: 'light' | 'dark' | 'system') => void;
@@ -135,7 +145,13 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'app:help': { key: '/', shift: true },
   'app:shortcuts': { key: '/' },
   'view:toggle-routes': { key: 'b' },
+  'tab:close': { key: 'w' },
+  'window:close': { key: 'w', shift: true },
+  'tab:next': { key: 'Tab', ctrl: true },
+  'tab:previous': { key: 'Tab', ctrl: true, shift: true },
 };
+/** A browser needs these keys for its own tabs, so only the desktop app has them. */
+const DESKTOP_KEYS: ReadonlySet<string> = new Set(['tab:close', 'window:close', 'tab:next', 'tab:previous']);
 export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortcut>>>> = {
   macos: SHARED_SHORTCUTS,
   windows: SHARED_SHORTCUTS,
@@ -154,13 +170,16 @@ export function revealTitle(platform: Platform = currentPlatform()): string {
 }
 
 export function shortcutLabel(shortcut: Shortcut, platform: Platform = currentPlatform()): string {
-  const key = shortcut.key === 'Enter' ? '↵' : shortcut.key.toUpperCase();
+  const key = shortcut.key === 'Enter' ? '↵' : shortcut.key === 'Tab' ? 'Tab' : shortcut.key.toUpperCase();
   if (shortcut.plain) return key;
+  if (shortcut.ctrl && platform === 'macos') return `⌃${shortcut.shift ? '⇧' : ''}${key}`;
   return platform === 'macos'
     ? `${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}⌘${key}`
     : `Ctrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${key}`;
 }
-export function accelerator(shortcut: Shortcut): string {
+/** The key as the native menu writes it, or undefined for one the window handles itself. */
+export function accelerator(shortcut: Shortcut): string | undefined {
+  if (shortcut.ctrl) return undefined;
   return `CmdOrCtrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${shortcut.key}`;
 }
 export function disabledReason(command: Command, context: CommandContext): string | undefined {
@@ -211,7 +230,7 @@ export function createRegistry(
     menu,
     run,
     when,
-    shortcut: keys[id],
+    shortcut: context.desktop || !DESKTOP_KEYS.has(id) ? keys[id] : undefined,
     ...(ALSO[id] ? { also: ALSO[id] } : {}),
     disabledReason: reason,
   });
@@ -259,6 +278,8 @@ export function createRegistry(
       (c) => c.desktop || c.canCreate,
       'Only the owner can create backends',
     ),
+    command('tab:close', 'Close tab', 'File', actions.closeTab, (c) => (c.openTabs ?? 0) > 0, 'Open a route or a request first'),
+    ...(context.desktop ? [command('window:close', 'Close window', 'File', actions.closeWindow)] : []),
     ...(mac ? [] : [quit]),
     ...editRoles.map((role) =>
       native(
@@ -284,6 +305,8 @@ export function createRegistry(
       (c) => c.onRoutes === true,
       'Open Routes of a running backend first',
     ),
+    command('tab:next', 'Next tab', 'View', () => { actions.stepTab(1); }, (c) => (c.openTabs ?? 0) > 1, 'Open a second tab first'),
+    command('tab:previous', 'Previous tab', 'View', () => { actions.stepTab(-1); }, (c) => (c.openTabs ?? 0) > 1, 'Open a second tab first'),
     command('app:search', 'Search and actions', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
       ...command(

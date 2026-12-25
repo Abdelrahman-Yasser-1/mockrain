@@ -34,6 +34,9 @@ describe('Signal commands', () => {
         'app:whats-new',
         'view:toggle-routes',
         'requests:environment',
+        'tab:close',
+        'tab:next',
+        'tab:previous',
         'backend:start-stop',
         'backend:restart',
         'backend:change-port',
@@ -279,7 +282,7 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     expect(new Set(palette).size).toBe(palette.length);
   });
   it.each(platforms)('%s: every shortcut comes from the platform map and is unique', (platform) => {
-    const commands = createRegistry(makeActions(), projects, { ...context, platform });
+    const commands = createRegistry(makeActions(), projects, { ...context, platform, desktop: true });
     const bound = commands.filter((c) => c.shortcut);
     expect(Object.fromEntries(bound.map((c) => [c.id, c.shortcut]))).toEqual(SHORTCUTS[platform]);
     const keys = bound.map((c) => JSON.stringify(c.shortcut));
@@ -302,6 +305,39 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     expect(label('macos', 'view:toggle-routes')).toBe('⌘B');
     expect(label('windows', 'view:toggle-routes')).toBe('Ctrl+B');
     expect(label('linux', 'view:toggle-routes')).toBe('Ctrl+B');
+  });
+  it('W3a: the desktop app closes a tab with ⌘W and its window with ⇧⌘W; a browser keeps both keys', () => {
+    const make = (desktop: boolean, platform: Platform = 'macos', openTabs = 2) => {
+      const local = { ...context, platform, desktop, openTabs };
+      const commands = createRegistry(makeActions(), projects, local);
+      return { local, commands, find: (id: string) => commands.find((c) => c.id === id) };
+    };
+    const label = (id: string, platform: Platform) => {
+      const shortcut = make(true, platform).find(id)?.shortcut;
+      return shortcut && shortcutLabel(shortcut, platform);
+    };
+    const ids = ['tab:close', 'window:close', 'tab:next', 'tab:previous'];
+    expect(ids.map((id) => label(id, 'macos'))).toEqual(['⌘W', '⇧⌘W', '⌃Tab', '⌃⇧Tab']);
+    expect(ids.map((id) => label(id, 'windows'))).toEqual(['Ctrl+W', 'Ctrl+Shift+W', 'Ctrl+Tab', 'Ctrl+Shift+Tab']);
+    expect(ids.map((id) => make(false).find(id)?.shortcut)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(make(false).find('window:close')).toBeUndefined();
+    const { commands, local } = make(true);
+    const file = buildMenu(commands, local).find((entry) => entry.id === 'File')?.children ?? [];
+    expect(file.slice(-2).map((entry) => [entry.id, entry.accelerator])).toEqual([['tab:close', 'CmdOrCtrl+w'], ['window:close', 'CmdOrCtrl+Shift+w']]);
+    // The window handles ⌃Tab itself, so the menu must not own it.
+    expect(menuCommandIds(buildMenu(commands, local)).has('tab:next')).toBe(false);
+  });
+  it('W3a: the tab commands need a tab, and the others need two', () => {
+    const why = (openTabs: number, id: string) => {
+      const local = { ...context, desktop: true, openTabs };
+      const command = createRegistry(makeActions(), projects, local).find((c) => c.id === id);
+      return command && disabledReason(command, local);
+    };
+    expect(why(0, 'tab:close')).toBe('Open a route or a request first');
+    expect(why(1, 'tab:close')).toBeUndefined();
+    expect(why(1, 'tab:next')).toBe('Open a second tab first');
+    expect(why(2, 'tab:previous')).toBeUndefined();
+    expect(why(0, 'window:close')).toBeUndefined();
   });
   it('builds the native menu each platform can show', () => {
     const menu = (platform: Platform) => {

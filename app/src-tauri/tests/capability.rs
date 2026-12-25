@@ -30,6 +30,12 @@ fn ac_m17_a_double_click_on_the_title_bar_may_toggle_maximize() {
 }
 
 #[test]
+fn w3a_the_close_window_command_may_close_the_window() {
+    // Close window (⇧⌘W) calls `getCurrentWindow().close()`, which is not in Tauri's default permissions.
+    assert!(permissions().iter().any(|p| p == "core:window:allow-close"));
+}
+
+#[test]
 fn ac_m17_the_title_bar_does_not_ask_for_full_screen() {
     // Zoom keeps the window in its Space; `set_fullscreen` would move it to a new one.
     assert!(!permissions().iter().any(|p| p.contains("fullscreen")));

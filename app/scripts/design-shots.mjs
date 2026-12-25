@@ -127,7 +127,7 @@ const manyTabs = [
   route(/^GET \/app-config\b/),
   route(/^POST \/graphql/),
   route(/^POST \/products,/),
-  { role: 'switch', name: 'Needs sign-in' },
+  { role: 'switch', name: 'Needs sign-in', exact: true },
 ];
 const VISITS = [
   { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
@@ -418,6 +418,11 @@ async function start(page, backend) {
 /** Opens the visit's backend and place from Home, so each visit starts from the same screen. */
 async function open(page, visit) {
   const backend = visit.backend ?? 'Shop';
+  if (visit.place === 'Routes') {
+    // Open tabs and unsaved edits stay from one visit to the next, so Routes starts without them (T17.W3a).
+    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v4'); });
+    await page.reload();
+  }
   await goHome(page);
   if (visit.place === 'Home') return;
   if (['Agents', 'Share', "What's new", 'About'].includes(visit.place)) {

@@ -35,6 +35,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SplitPane } from '../components/SplitPane';
 import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { keys, useAdminQuery } from '../hooks/lb';
+import { tabBeside, useTabCommands } from '../hooks/tabCommands';
 import { useRole } from '../hooks/team';
 import { SIDE_BY_SIDE, useWidth } from '../ui/useWidth';
 import { errorMessage } from '../lib/errors';
@@ -845,6 +846,19 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
     if (unsaved.length === 0) close(ids);
     else setClosing(ids);
   };
+
+  /** The tabs show, and nothing asks about them, so ⌘W and ⌃Tab can act on them. */
+  const tabsShow = !managing && run === null && folderOn === null && !viewing && closing === null;
+  useTabCommands(tabsShow ? drafts.tabs.length : 0, {
+    close: () => {
+      if (tab !== undefined && tab.pinned !== true) askClose([tab.id]);
+    },
+    step: (by) => {
+      const next = tabBeside(drafts.tabs.map((item) => item.id), drafts.active, by);
+      if (next === null) return;
+      setDrafts((previous) => ({ ...previous, active: next }));
+    },
+  });
 
   const keyDown = (event: KeyboardEvent) => {
     if (

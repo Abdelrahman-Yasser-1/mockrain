@@ -20,6 +20,7 @@ import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { useMe } from '../hooks/team';
+import { createOpenTabs, OpenTabsContext, useOpenTabCount } from '../hooks/tabCommands';
 import { LeavingContext } from '../hooks/unsaved';
 import { NARROW, useMedia } from '../hooks/useMedia';
 import type { RoutesPane } from '../mocks/MocksScreen';
@@ -77,6 +78,9 @@ function SignalWindow() {
   /** In a narrow window there is no room beside the route, so the tree opens over the page, and starts closed. */
   const narrow = useMedia(NARROW);
   const [routesOver, setRoutesOver] = useState(false);
+  /** The tabs of Routes or Requests, whichever shows, for ⌘W and ⌃Tab. */
+  const [pageTabs] = useState(createOpenTabs);
+  const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -187,6 +191,7 @@ function SignalWindow() {
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
     canOpenPlaces: nav.target !== undefined,
     onRoutes,
+    openTabs,
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
     busy: engine.isPending,
@@ -250,6 +255,9 @@ function SignalWindow() {
       // ⌘K's Open <backend> switches like the name in the header: it keeps the place you are in (UX-1).
       activate: nav.switchTo,
       toggleRoutes,
+      closeTab: pageTabs.run.close,
+      stepTab: pageTabs.run.step,
+      closeWindow: () => api.closeWindow?.(),
       environment: () => {
         nav.go('runner', requestEnvironmentMenu);
       },
@@ -302,6 +310,7 @@ function SignalWindow() {
   return (
     <GuideContext value={showGuide}>
     <LeavingContext value={nav.leavingContext}>
+    <OpenTabsContext value={pageTabs}>
     <div className="signal-app">
       <div className="signal-window yard-window" data-guide={guideOpen}>
         <Header
@@ -532,6 +541,7 @@ function SignalWindow() {
         />
       </div>
     </div>
+    </OpenTabsContext>
     </LeavingContext>
     </GuideContext>
   );

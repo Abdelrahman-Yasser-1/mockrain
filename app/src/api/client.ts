@@ -72,6 +72,8 @@ export interface Backend {
   /** Desktop shell menu bridge; absent in web mode and non-native test adapters. */
   setMenu?: (model: MenuModel) => Promise<void>;
   onMenuCommand?: (handler: (id: string) => void) => Promise<() => void>;
+  /** Closes the desktop app's window; absent in web mode. The app goes on in the menu bar or the tray. */
+  closeWindow?: () => Promise<void>;
   capabilities: Capabilities;
   /** `null` in the desktop shell. */
   session: WebSession | null;
