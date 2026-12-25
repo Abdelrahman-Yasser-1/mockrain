@@ -98,7 +98,7 @@ export function SettingsPage({
           (section) =>
             (section.id !== 'team' || (team && canEdit)) &&
             (section.id !== 'trust' || role === 'owner') &&
-            // Simulate has its own place in the sidebar when the window can open it.
+            // Simulate has its own place in the bar when the window can open it.
             (section.id !== 'simulate' || onSimulate === undefined),
         );
   const data = running ? definition.data : undefined;

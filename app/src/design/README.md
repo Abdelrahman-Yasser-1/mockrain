@@ -6,7 +6,7 @@ The tests compare both files with `docs/specs/backend-app-v2/designs/8-familiar-
 
 ## Choose a colour
 
-- Use `panel` for the canvas, dialog or card and `ink` for the sidebar, tree, tab strip and table headings.
+- Use `panel` for the canvas, dialog or card and `ink` for the bar of places, the status bar, a tree, tab strip and table headings.
 - Use `chalk` for text and `dim` or `faint` for hints. Keep `ghost` for decoration.
 - Use `live` on `live-dim` for hover and selection. Give each status a word or number.
   Use `healthy`, `failed`, `warn`, `machine` or `mock` on its matching tint.
