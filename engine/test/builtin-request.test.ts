@@ -84,6 +84,53 @@ describe('AC-M8: body schemas and examples for built-in endpoints', () => {
     expect(missing.status).toBe(404);
   });
 
+  it('N7: the example of each account action works as it is, or says what to fill in', async () => {
+    const bearer = { type: 'auth', auth: 'bearer' } as const;
+    const { backend, url } = await serve({
+      ...definition,
+      endpoints: [
+        ...(definition.endpoints ?? []),
+        { id: 'download', type: 'download', method: 'GET', path: '/media/:id' },
+        { id: 'photo', ...bearer, action: 'photo', method: 'PUT', path: '/me/photo' },
+        { id: 'profile', ...bearer, action: 'updateMe', method: 'PATCH', path: '/me' },
+        { id: 'password', ...bearer, action: 'updateMe', method: 'POST', path: '/me/change-password' },
+        { id: 'reset', type: 'auth', action: 'resetPassword', method: 'POST', path: '/reset' },
+        { id: 'close', ...bearer, action: 'deleteMe', method: 'POST', path: '/me/close' },
+        { id: 'logout', type: 'auth', action: 'logout', method: 'POST', path: '/logout' },
+        { id: 'logoutAll', ...bearer, action: 'logout', method: 'POST', path: '/logout-all' },
+      ],
+    });
+    const example = async (id: string): Promise<unknown> => (await rules(backend, id)).example;
+    let token = '';
+    const send = async (method: string, path: string, body: unknown): Promise<Record<string, unknown>> => {
+      const sent = await fetch(url + path, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+      expect(sent.status, path).toBe(200);
+      return json(sent);
+    };
+    const signIn = async (password: string): Promise<void> => void (token = String((await send('POST', '/auth/login', { username: 'emilys', password })).accessToken));
+    await signIn('emilyspass');
+    expect((await send('PUT', '/me/photo', await example('photo'))).image).toContain('/media/');
+    expect(await send('PATCH', '/me', await example('profile'))).toMatchObject({ firstName: 'Ada' });
+    expect(await example('password')).toEqual({ currentPassword: 'emilyspass', password: 'Newpass123!' });
+    await send('POST', '/auth/forgot-password', await example('forgot'));
+    expect(await send('POST', '/reset', await example('reset'))).toEqual({ success: true });
+    await signIn('Newpass123!');
+    await send('POST', '/logout-all', await example('logoutAll'));
+    expect(await example('logout')).toEqual({ refreshToken: 'the refreshToken from the login response' });
+    await backend.engine.resetToSeed();
+    await signIn('emilyspass');
+    expect(await send('POST', '/me/close', await example('close'))).toEqual({ success: true });
+  });
+
+  it('N7: the rules of an account action name every field it takes', async () => {
+    const { backend } = await serve({ ...definition, endpoints: [...(definition.endpoints ?? []), { id: 'me.edit', type: 'auth', auth: 'bearer', action: 'updateMe', method: 'PATCH', path: '/auth/me' }] });
+    const fields = async (id: string): Promise<string[]> => Object.keys(((await rules(backend, id)).body as { properties: object }).properties).sort();
+    const profile = ['email', 'firstName', 'gender', 'image', 'lastName'];
+    expect(await fields('register')).toEqual([...profile, 'password', 'username']);
+    expect(await fields('usersAdd')).toEqual([...profile, 'password', 'username']);
+    expect(await fields('me.edit')).toEqual(['currentPassword', ...profile, 'password', 'username']);
+  });
+
   it('AC-M8: a backend without seed users shows a made-up login', () => {
     const document = buildOpenApi(parseBackend({ name: 'x', endpoints: [{ id: 'login', type: 'auth', action: 'login', method: 'POST', path: '/auth/login' }] })) as { paths: Record<string, { post: { requestBody: { content: Record<string, { example: unknown }> } } }> };
     expect(document.paths['/auth/login']?.post.requestBody.content['application/json']?.example).toEqual({ username: 'username', password: '<password>' });

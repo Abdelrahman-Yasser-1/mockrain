@@ -13,7 +13,13 @@ export interface BuiltinRequest {
 }
 
 const str: JsonObject = { type: 'string' };
+/** The profile fields that every route for a user takes. */
+const profile: JsonObject = { email: str, firstName: str, lastName: str, gender: str, image: str };
+/** The smallest PNG there is: one pixel. */
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 const obj = (properties: JsonObject, required: string[]): JsonObject => ({ type: 'object', properties, required });
+
+const REFRESH_TOKEN = 'the refreshToken from the login response';
 
 /** The first seed user, or the made-up login a backend without seed users shows. */
 function loginOf(definition: Pick<Backend, 'auth'>): { username: string; password: string; email: string } {
@@ -37,15 +43,20 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
         case 'login':
           return { body: obj({ username: str, password: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['username', 'password']), bodyRequired: true, example: { username: login.username, password } };
         case 'refresh':
-          return { body: obj({ refreshToken: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['refreshToken']), bodyRequired: true, example: { refreshToken: 'the refreshToken from the login answer' } };
+          return { body: obj({ refreshToken: str, expiresInMins: { type: 'integer', exclusiveMinimum: 0 } }, ['refreshToken']), bodyRequired: true, example: { refreshToken: REFRESH_TOKEN } };
         case 'register':
-          return { body: obj({ username: str, password: str, email: str, firstName: str, lastName: str }, ['username', 'password']), bodyRequired: true, example: { username: 'newuser', password: 'newpass123', email: 'newuser@example.com' } };
+          return { body: obj({ username: str, password: str, ...profile }, ['username', 'password']), bodyRequired: true, example: { username: 'newuser', password: 'newpass123', email: 'newuser@example.com' } };
         case 'updateMe':
-          return { body: obj({ firstName: str, lastName: str, email: str, currentPassword: str, password: str }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
+          return {
+            body: obj({ username: str, ...profile, currentPassword: str, password: str }, []),
+            bodyRequired: false,
+            // One action edits the profile and changes the password. The path tells which of the two this route is for.
+            example: /password/i.test(endpoint.path) ? { currentPassword: password, password: 'Newpass123!' } : { firstName: 'Ada', lastName: 'Rivera' },
+          };
         case 'deleteMe':
-          return { body: obj({ password: str }, ['password']), bodyRequired: true, example: { password: '<password>' } };
+          return { body: obj({ password: str }, ['password']), bodyRequired: true, example: { password } };
         case 'photo':
-          return { body: obj({ data: { type: ['string', 'null'], description: 'Base64 PNG, JPEG or WebP. Send null to remove it.' } }, ['data']), bodyRequired: true, example: { data: null } };
+          return { body: obj({ data: { type: ['string', 'null'], description: 'Base64 PNG, JPEG or WebP. Send null to remove it.' } }, ['data']), bodyRequired: true, example: { data: PIXEL } };
         case 'resetPassword':
           return { body: obj({ email: str, code: str, password: str }, ['email', 'code', 'password']), bodyRequired: true, example: { email: login.email, code: otpCode, password: 'Newpass123!' } };
         case 'forgotPassword':
@@ -55,7 +66,7 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
         case 'otpResend':
           return { body: obj({ target: str, purpose: str }, ['target']), bodyRequired: true, example: { target: login.email } };
         case 'logout':
-          return { body: obj({ refreshToken: str }, []), bodyRequired: false, example: {} };
+          return { body: obj({ refreshToken: str }, []), bodyRequired: false, example: endpoint.auth === 'bearer' ? {} : { refreshToken: REFRESH_TOKEN } };
         case 'me':
           return undefined;
       }
@@ -63,8 +74,8 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
     case 'users':
       if (endpoint.action === 'get') return undefined;
       return endpoint.action === 'add'
-        ? { body: obj({ username: str, email: str, firstName: str, lastName: str }, ['username']), bodyRequired: true, example: { username: 'addeduser', email: 'addeduser@example.com', firstName: 'Added', lastName: 'User' } }
-        : { body: obj({ username: str, email: str, firstName: str, lastName: str }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
+        ? { body: obj({ username: str, password: str, ...profile }, ['username']), bodyRequired: true, example: { username: 'addeduser', email: 'addeduser@example.com', firstName: 'Added', lastName: 'User' } }
+        : { body: obj({ username: str, ...profile }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
     case 'graphql':
       return { body: obj({ query: str, variables: { type: 'object', additionalProperties: true }, operationName: str }, ['query']), bodyRequired: true, example: { query: '{ __typename }' } };
     default:
