@@ -51,7 +51,7 @@ describe('W3a-AC-1: the drafts of one route saved together', () => {
 });
 
 describe('W3a: a route saved again after the edits began', () => {
-  it.each([
+  it.each<[string, EndpointDef, RouteDrafts, boolean]>([
     ['no draft', route, none, false],
     ['the same route', route, { ...none, form: form({ path: '/o' }), request: request({ signIn: true }), responses: responses('202') }, false],
     ['a field of the draft', { ...route, auth: 'bearer' }, { ...none, request: request({ example: '1' }) }, true],

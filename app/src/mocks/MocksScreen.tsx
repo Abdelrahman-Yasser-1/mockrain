@@ -18,8 +18,8 @@ import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
 import { curlFor, endpointUrl, linkedSpec } from './routes';
-import { factsOf, factsText } from './folders';
-import { RouteTree, TREE_WIDTH } from './RouteTree';
+import { factsOf, factsText, TREE_WIDTH } from './folders';
+import { RouteTree } from './RouteTree';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
 

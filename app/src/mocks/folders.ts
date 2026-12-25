@@ -2,6 +2,9 @@ import type { EndpointDef, EndpointStat } from '../api/types';
 import { delayText, normalStatus } from './responses';
 import { BUILT_IN_RESPONSES, statFor, statusTone } from './routes';
 
+/** The width of the tree in pixels: the design's, and how far it goes (T17.W3a). */
+export const TREE_WIDTH = { usual: 234, min: 170, max: 345 } as const;
+
 export type RouteFolder = Readonly<{ id: string; name: string; routes: readonly EndpointDef[] }>;
 
 /** For a route whose path names nothing: `/`, `*`, or only params. It is the last folder. */
