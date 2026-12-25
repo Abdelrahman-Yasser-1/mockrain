@@ -4,9 +4,16 @@
 
 ### App
 
-- Added **What's new** and **About** to the foot of the sidebar, the palette and the Help menu.
-- The sidebar's backend card switches backends, a button beside the logo keeps only the icons, and Simulate opens
-  with ⌘9 (Ctrl+9).
+- A new window. A narrow bar at the left holds Routes, History, Traffic, Simulate, Data, Content and Requests, with
+  More (Workspace, Settings, Agents, Share, What's new, About) and Help at its foot. Data and Content are two places
+  now, and History has a place of its own.
+- The header names the backend. Its name opens the list of all backends, New backend, Open folder and Import. The state
+  beside it starts, stops and restarts the backend, changes its port and copies its base URL.
+- What is simulated shows in the header in place of the amber bar, with Open Simulate and Turn off.
+- New status bar: the calls since the backend started, the delay, your unsaved drafts and Help.
+- The places have new keys: ⌘1 to ⌘7 in the bar's order, ⌘0 for the Workspace and ⌘, for Settings (Ctrl on Windows and
+  Linux). ⌘B shows and hides the routes.
+- In the web dashboard, Profile and Sign out moved from the foot of the page to your initials in the header.
 - The app has a ribbon logo, new light and dark colours and the system font. Main actions have white text on violet.
   A visible ring shows which control has keyboard focus.
 - Fixed: Settings could not be saved on a backend whose allowed origins use any port (`http://localhost:*`), which
@@ -14,13 +21,14 @@
 - Fixed: leaving Settings, or a route's Request or Responses, dropped unsaved edits without asking. They now wait
   until you save, discard or close the app, and saving them keeps whatever was saved elsewhere since. A record or an
   entry with unsaved changes asks before you leave it for another place.
-- Fixed: ⌘8, Change port and other links to Settings did nothing while Simulate was open, and switching the backend
-  left Simulate.
-- Fixed: the palette and the menus still said Home, Mocks and Content; the title bar showed Mac shortcuts on Windows
+- Fixed: switching the backend while Requests was open wrote the open requests of the first backend over those of the
+  second.
+- Fixed: Change port and other links to Settings did nothing while Simulate was open, and switching the backend left
+  Simulate.
+- Fixed: the palette and the menus still said Home, Mocks and Content; the header showed Mac shortcuts on Windows
   and Linux; Workspace cards in one row were not level.
 - Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
-  which one is on; the title bar's dot is green while the backend runs; the choices in Set up and the checkbox in
-  a parameter row are drawn as they should be.
+  which one is on; the choices in Set up and the checkbox in a parameter row are drawn as they should be.
 
 ### Engine and package
 
