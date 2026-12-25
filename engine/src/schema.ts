@@ -652,6 +652,7 @@ const SeedUser = z.strictObject({
 });
 
 const AuthConfig = z.strictObject({
+  loginFailureStatus: z.union([z.literal(400), z.literal(401)]).optional().meta({ description: 'Status for a wrong username or password. Defaults to 400.' }),
   accessTtlMin: z.number().int().positive().max(525_600).default(30).meta({ description: 'Access token lifetime in minutes.' }),
   maxAccessTtlMin: z.number().int().positive().max(525_600).default(60).meta({ description: 'The longest access token a client can get, even when it asks for more with `expiresInMins`.' }),
   refreshTtlDays: z.number().int().positive().max(3650).default(30).meta({ description: 'Refresh token lifetime in days.' }),

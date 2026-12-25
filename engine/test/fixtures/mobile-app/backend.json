@@ -1,7 +1,7 @@
 {
   "name": "Mobile app",
   "invalidStatus": 422,
-  "auth": {"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"},
+  "auth": {"loginFailureStatus":401,"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"},
     {"username":"ocean","password":"pass1234","email":"ocean@example.test"}]},
   "contentTypes": [{"name":"help","fields":[{"name":"title","type":"string"}],"seed":[{"slug":"start","values":{"en":{"title":"Start"}}}]}],
   "collections": [{"name":"products","fields":[
@@ -19,7 +19,7 @@
   "endpoints": [
     {"id": "auth.login", "type": "auth", "method": "POST", "path": "/auth/login", "auth": "none", "action": "login"},
     {"id": "auth.refresh", "type": "auth", "action": "refresh", "method": "POST", "path": "/auth/refresh"},
-    {"id": "auth.logout", "type": "auth", "action": "logout", "method": "POST", "path": "/auth/logout", "auth": "bearer"},
+    {"id": "auth.logout", "type": "auth", "action": "logout", "method": "POST", "path": "/auth/logout"},
     {"id": "auth.me", "type": "auth", "action": "me", "method": "GET", "path": "/auth/me", "auth": "bearer"},
     {"id": "auth.forgotPassword", "type": "auth", "action": "forgotPassword", "method": "POST", "path": "/auth/forgot-password"},
     {"id": "auth.otpVerify", "type": "auth", "action": "otpVerify", "method": "POST", "path": "/auth/otp/verify"},

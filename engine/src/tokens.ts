@@ -85,15 +85,16 @@ export interface AccessClaims {
   typ: 'access';
   /** The user's `tokenVersion` when the token was made. */
   ver: number;
+  sid?: string;
 }
 
 const encodeJson = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url');
 const sign = (secret: Buffer, input: string): Buffer => createHmac('sha256', secret).update(input).digest();
 
 /** Signs `{ sub, iat, exp, typ: 'access' }` as a compact HS256 JWT. */
-export function signAccessToken(secret: Buffer, subject: string, ttlSeconds: number, nowMs: number, version = 0): string {
+export function signAccessToken(secret: Buffer, subject: string, ttlSeconds: number, nowMs: number, version = 0, sid?: string): string {
   const iat = Math.floor(nowMs / 1000);
-  const claims: AccessClaims = { sub: subject, iat, exp: iat + ttlSeconds, typ: 'access', ver: version };
+  const claims: AccessClaims = { sub: subject, iat, exp: iat + ttlSeconds, typ: 'access', ver: version, ...(sid === undefined ? {} : { sid }) };
   const input = `${encodeJson({ alg: 'HS256', typ: 'JWT' })}.${encodeJson(claims)}`;
   return `${input}.${b64(sign(secret, input))}`;
 }
@@ -131,7 +132,7 @@ export function verifyAccessToken(secret: Buffer, token: string, nowMs: number):
   if (typeof sub !== 'string' || sub === '' || typ !== 'access' || typeof iat !== 'number' || !Number.isFinite(iat) || typeof ver !== 'number' || !Number.isInteger(ver)) return { ok: false, reason: 'claims' };
   if (typeof exp !== 'number' || !Number.isFinite(exp) || exp <= iat) return { ok: false, reason: 'claims' };
   if (exp <= nowMs / 1000) return { ok: false, reason: 'expired' };
-  return { ok: true, claims: { sub, iat, exp, typ: 'access', ver } };
+  return { ok: true, claims: { sub, iat, exp, typ: 'access', ver, ...(typeof payload.sid === 'string' ? { sid: payload.sid } : {}) } };
 }
 
 // ---- the per-backend secret

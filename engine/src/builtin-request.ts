@@ -41,15 +41,16 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
         case 'register':
           return { body: obj({ username: str, password: str, email: str, firstName: str, lastName: str }, ['username', 'password']), bodyRequired: true, example: { username: 'newuser', password: 'newpass123', email: 'newuser@example.com' } };
         case 'updateMe':
-          return { body: obj({ firstName: str, lastName: str, email: str }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
+          return { body: obj({ firstName: str, lastName: str, email: str, currentPassword: str, password: str }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
         case 'forgotPassword':
           return { body: obj({ email: str }, ['email']), bodyRequired: true, example: { email: login.email } };
         case 'otpVerify':
           return { body: obj({ target: str, code: str, purpose: str }, ['target', 'code']), bodyRequired: true, example: { target: login.email, code: otpCode } };
         case 'otpResend':
           return { body: obj({ target: str, purpose: str }, ['target']), bodyRequired: true, example: { target: login.email } };
-        case 'me':
         case 'logout':
+          return { body: obj({ refreshToken: str }, []), bodyRequired: false, example: {} };
+        case 'me':
           return undefined;
       }
       return undefined;
