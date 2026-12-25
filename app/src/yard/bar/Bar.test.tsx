@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -71,4 +73,27 @@ it('W2: Help shows and hides the guide', async () => {
   expect(button('Help')).toHaveAttribute('aria-expanded', 'true');
   await userEvent.click(button('Help'));
   expect(onHelp).toHaveBeenCalledOnce();
+});
+
+// No layout here, so this adds up what the stylesheets say. `scripts/design-shots.mjs` measures it in a browser.
+it('W2-AC-3: in a window of 800 by 600 every button of the bar fits beside the header and the status bar', () => {
+  const css = readFileSync('src/yard/bar/bar.css', 'utf8');
+  const tokens = readFileSync('src/design/tokens.css', 'utf8');
+  const low = css.slice(css.indexOf('(min-width: 741px) and (max-height: 719px)'), css.indexOf('@media (max-width: 740px)'));
+  const px = (text: string, rule: RegExp) => {
+    const value = rule.exec(text)?.[1];
+    if (value === undefined) throw new Error(`No ${rule.source}`);
+    return Number(value);
+  };
+  const nav = open();
+  const buttons = within(nav).getAllByRole('button').length;
+  expect(buttons).toBe(9);
+  const line = px(css, /\[role='separator'\] \{[^}]*height: (\d+)px/) + 2 * px(css, /\[role='separator'\] \{[^}]*margin: (\d+)px/);
+  const needs =
+    2 * px(low, /\.yard-bar \{[^}]*padding-block: (\d+)px/) +
+    buttons * px(low, /> button \{[^}]*min-height: (\d+)px/) +
+    line +
+    buttons * px(low, /\.yard-bar \{[^}]*gap: (\d+)px/);
+  const room = 600 - px(tokens, /--md-titleBar: (\d+)px/) - px(tokens, /--md-statusBar: (\d+)px/);
+  expect(needs).toBeLessThanOrEqual(room);
 });
