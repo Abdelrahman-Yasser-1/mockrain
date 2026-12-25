@@ -62,3 +62,21 @@ describe('N4: the OpenAPI export of the write settings', () => {
     expect(Object.keys(exported(get).op.responses)).toEqual(['200', '404']);
   });
 });
+
+describe('N4: the OpenAPI export of the table actions', () => {
+  it('describes count, values and updateAll', () => {
+    expect(exported(mine({ path: '/unread', method: 'GET', action: 'count', countName: 'unread' }))).toMatchObject({ response: { properties: { unread: { type: 'integer' } }, required: ['unread'] } });
+    expect(exported(open({ path: '/topics', method: 'GET', action: 'values', field: 'topic' })).response).toEqual({ type: 'array', items: { type: 'string' } });
+    const all = exported(open({ path: '/all', method: 'POST', action: 'updateAll', set: { read: true } }));
+    expect(all).toMatchObject({ op: { requestBody: { required: false } }, response: { properties: { updated: { type: 'integer' } }, required: ['updated'] } });
+    expect(all.body).not.toHaveProperty('required');
+    expect(Object.keys(all.op.responses)).toEqual(['200', '400', '409']);
+    expect(exported(open({ path: '/all', method: 'PUT', action: 'updateAll', reply: 'success' })).response).toEqual({ $ref: '#/components/schemas/Success' });
+  });
+
+  it('gives them TypeScript types', () => {
+    const types = generateTypes(parseBackend(alerts([open({ path: '/topics', method: 'GET', action: 'values', field: 'topic' }), open({ path: '/unread', method: 'GET', action: 'count', countName: 'unread' })])));
+    expect(types).toContain('Response = string[];');
+    expect(types).toMatch(/Response \{\n {2}unread: number;/);
+  });
+});

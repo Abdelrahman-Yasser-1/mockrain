@@ -107,6 +107,8 @@ export interface ListQuery {
   skip?: number;
 }
 
+const TEXT_ORDER = new Intl.Collator('en');
+
 const columnDdl = (field: Field): string => `${quoteIdent(field.name)} ${SQL_TYPES[field.type]}`;
 
 function escapeLike(text: string): string {
@@ -457,8 +459,24 @@ export class Store {
     return this.db.prepare(`SELECT 1 AS found FROM ${quoteIdent(collection.name)} WHERE id = ?`).get(id) !== undefined;
   }
 
-  count(collectionName: string): number {
-    return this.countRows(this.collection(collectionName).name);
+  /** How many rows match every filter (all of them without one). */
+  count(collectionName: string, filters: Filter[] = []): number {
+    const collection = this.collection(collectionName);
+    const { where, params } = this.filter(collection, { where: filters });
+    return Number(this.db.prepare(`SELECT COUNT(*) AS n FROM ${quoteIdent(collection.name)}${where}`).get(...params)?.n ?? 0);
+  }
+
+  /** The different values of a field in the matching rows, sorted. Empty ones (`null` and empty text) are left out. */
+  values(collectionName: string, fieldName: string, filters: Filter[] = []): unknown[] {
+    const collection = this.collection(collectionName);
+    const field = this.field(collection, fieldName);
+    const { where, params } = this.filter(collection, { where: filters });
+    const column = quoteIdent(field.name);
+    const raws = this.db.prepare(`SELECT DISTINCT ${column} AS value FROM ${quoteIdent(collection.name)}${where} ORDER BY ${column}`).all(...params);
+    const values = raws.map((raw) => raw.value).filter((value) => value !== null && value !== '');
+    // SQLite sorts text by bytes, which puts "Zoo" before "apple".
+    if (field.type === 'string' || field.type === 'enum') values.sort((a, b) => TEXT_ORDER.compare(String(a), String(b)));
+    return values.map((value) => decodeValue(field, value));
   }
 
   get(collectionName: string, id: number): Row | undefined {
@@ -543,6 +561,17 @@ export class Store {
     const row = this.get(collectionName, id);
     if (row !== undefined) this.notify('updated', collection.name, row);
     return row;
+  }
+
+  /** Writes the given columns of every matching row, all or none, and returns how many rows there were. */
+  updateAll(collectionName: string, filters: Filter[], values: Record<string, unknown>): number {
+    const collection = this.collection(collectionName);
+    const { where, params } = this.filter(collection, { where: filters });
+    return this.transaction(() => {
+      const rows = this.db.prepare(`SELECT id FROM ${quoteIdent(collection.name)}${where} ORDER BY id`).all(...params);
+      for (const row of rows) this.update(collectionName, Number(row.id), values);
+      return rows.length;
+    });
   }
 
   removeOwned(collection: string, field: string, userId: number): void {

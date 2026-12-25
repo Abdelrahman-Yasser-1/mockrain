@@ -141,7 +141,7 @@ function fieldProblems(responses: JsonObject, status: Backend['invalidStatus'], 
 /** The request body of a create or an update. Routes that take only some of the fields (T17.N4) get a schema of their own. */
 function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): JsonObject {
   const json = (schema: Json): JsonObject => ({ 'application/json': { schema } });
-  const partial = endpoint.action !== 'create' && (endpoint.method === 'POST' || endpoint.partial === true);
+  const partial = endpoint.action === 'updateAll' || (endpoint.action === 'update' && (endpoint.method === 'POST' || endpoint.partial === true));
   if (!partial && endpoint.set === undefined) return { required: true, content: json(input) };
   const sent = collection.fields.filter((field) => field.name !== endpoint.ownerField && !Object.hasOwn(endpoint.set ?? {}, field.name));
   const required = partial || endpoint.method === 'PATCH' ? [] : sent.filter((field) => field.required && field.default === undefined).map((field) => field.name);
@@ -166,9 +166,9 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
   let requestBody: JsonObject | undefined;
   let success = 200;
   /** The success response of a write: the row, or `{ success: true }`. */
-  const written = (status: number, description: string): void => {
+  const written = (status: number, description: string, schema: Json = record): void => {
     success = status;
-    responses[String(status)] = endpoint.reply === 'success' ? answer(status, ref('Success')) : { description, content: json(record) };
+    responses[String(status)] = endpoint.reply === 'success' ? answer(status, ref('Success')) : { description, content: json(schema) };
   };
   const byId = (): void => {
     parameters.push(idParam);
@@ -214,6 +214,21 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
       written(endpoint.successStatus ?? 200, STATUS_TEXT[endpoint.successStatus ?? 200] ?? 'OK');
       fieldProblems(responses, status, true);
       break;
+    case 'updateAll':
+      requestBody = crudBody(endpoint, collection, input);
+      written(endpoint.successStatus ?? 200, 'How many rows were changed.', object({ updated: { type: 'integer' } }, ['updated']));
+      fieldProblems(responses, status, true);
+      break;
+    case 'count': {
+      const count = endpoint.countName ?? 'count';
+      responses['200'] = { description: 'How many rows match.', content: json(object({ [count]: { type: 'integer' } }, [count])) };
+      break;
+    }
+    case 'values': {
+      const field = collection.fields.find((candidate) => candidate.name === endpoint.field);
+      responses['200'] = { description: 'The different values, sorted, without the empty ones.', content: json({ type: 'array', items: field === undefined ? {} : baseSchema(field) }) };
+      break;
+    }
     case 'delete':
       byId();
       written(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? 'The deleted record, with `isDeleted: true` and `deletedOn`.' : 'The deleted record.');

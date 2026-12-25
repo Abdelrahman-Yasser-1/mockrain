@@ -202,7 +202,7 @@ export const ScenarioSchema = z
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 export type HttpMethod = (typeof HTTP_METHODS)[number];
 
-export const CRUD_ACTIONS = ['list', 'get', 'create', 'update', 'delete'] as const;
+export const CRUD_ACTIONS = ['list', 'get', 'create', 'update', 'delete', 'values', 'count', 'updateAll'] as const;
 export type CrudAction = (typeof CRUD_ACTIONS)[number];
 export const CRUD_REPLIES = ['row', 'success'] as const;
 
@@ -324,7 +324,12 @@ const CrudEndpoint = z.strictObject({
   ...common,
   type: z.literal('crud'),
   collection: identifier,
-  action: z.enum(CRUD_ACTIONS),
+  action: z.enum(CRUD_ACTIONS).meta({
+    description:
+      '`list`, `get`, `create`, `update` and `delete` work on rows. `values`: the different values of one `field`, sorted, without the empty ones. `count`: how many rows match, as `{ "count": 3 }` or under `countName`. `updateAll`: changes every row that matches, all or none, and responds `{ "updated": 3 }`.',
+  }),
+  field: identifier.optional().meta({ description: 'For `values`: the field whose values are listed.' }),
+  countName: identifier.optional().meta({ description: 'For `count`: the name of the number in the response, for example `unread` for `{ "unread": 3 }`. Defaults to `count`.' }),
   listShape: z.enum(['dummyjson', 'paged']).default('dummyjson').meta({
     description: '`dummyjson`: `{ <collection>: [...], total, skip, limit }`. `paged`: `{ items, total, page, pageSize }`.',
   }),
@@ -347,7 +352,7 @@ const CrudEndpoint = z.strictObject({
   }),
   set: z.record(identifier, z.unknown()).optional().meta({
     description:
-      'Fixed values that a create or update always writes, for example `{ "read": true }`. They win over the same fields of the request, and the request needs no body.',
+      'Fixed values that a create, `update` or `updateAll` always writes, for example `{ "read": true }`. They win over the same fields of the request, and the request needs no body.',
   }),
   partial: z.boolean().optional().meta({
     description: 'For an update by PUT: change and check only the fields the request sends. Without it a PUT replaces the whole row. PATCH and POST are always partial.',
@@ -935,6 +940,9 @@ export const BackendSchema = z
         create: ['POST'],
         update: ['PUT', 'PATCH', 'POST'],
         delete: ['DELETE'],
+        values: ['GET'],
+        count: ['GET'],
+        updateAll: ['POST', 'PUT', 'PATCH'],
       };
       if (!allowed[endpoint.action].includes(endpoint.method)) {
         ctx.addIssue({ code: 'custom', path: at('method'), message: `A crud "${endpoint.action}" endpoint uses ${allowed[endpoint.action].join(', ').replace(/, (?=[A-Z]+$)/, ' or ')}.` });

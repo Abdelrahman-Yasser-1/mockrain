@@ -7,7 +7,7 @@ export interface CrudProblem {
   message: string;
 }
 
-const WRITES: readonly string[] = ['create', 'update'];
+const WRITES: readonly string[] = ['create', 'update', 'updateAll'];
 const REPLIES: readonly string[] = [...WRITES, 'delete'];
 
 /** What is wrong with the row settings of a crud route (T17.N4). Only settings that newer files have are refused here. */
@@ -37,7 +37,7 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
     });
   }
   if (endpoint.set !== undefined) {
-    if (!WRITES.includes(endpoint.action)) add('set', `A "${endpoint.action}" route changes nothing. Use "set" with create or update.`);
+    if (!WRITES.includes(endpoint.action)) add('set', `A "${endpoint.action}" route changes nothing. Use "set" with create, update or updateAll.`);
     checkFixed('set', (field, value) => {
       if (field.name === endpoint.ownerField) return 'ownerField already sets this field to the signed-in user. Remove it here.';
       if (field.unique) return `"${field.name}" is unique, so only one row could hold this value. Use another field.`;
@@ -46,11 +46,23 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
     });
   }
   if (endpoint.partial !== undefined) {
-    if (endpoint.action !== 'update') add('partial', 'Only an update can be partial. Remove "partial".');
+    if (endpoint.action === 'updateAll') add('partial', 'An "updateAll" route always changes only the fields it gets. Remove "partial".');
+    else if (endpoint.action !== 'update') add('partial', 'Only an update can be partial. Remove "partial".');
     else if (!endpoint.partial && endpoint.method !== 'PUT') add('partial', `${endpoint.method} always changes only the fields it gets. Use PUT to replace the whole row, or remove "partial".`);
   }
   if (endpoint.reply !== undefined && !REPLIES.includes(endpoint.action)) {
     add('reply', `A "${endpoint.action}" route has to respond with data. Use "reply" on a route that writes, or remove it.`);
   }
+  if (endpoint.reply === 'row' && endpoint.action === 'updateAll') {
+    add('reply', 'An "updateAll" route has no single row to respond with. Use "success", or remove "reply" to get the number of changed rows.');
+  }
+  if (endpoint.action === 'values') {
+    const field = fields.get(endpoint.field ?? '');
+    if (endpoint.field === undefined) add('field', 'A "values" route needs "field": the field whose values it lists.');
+    else if (field === undefined) add('field', `Collection "${collection.name}" has no field "${endpoint.field}".`);
+    else if (field.type === 'json' || field.type === 'media') add('field', `The values of a ${field.type} field cannot be sorted. Use another field.`);
+    else if (endpoint.hiddenFields.includes(field.name)) add('field', `"${field.name}" is one of the hiddenFields of this route. Show it, or use another field.`);
+  } else if (endpoint.field !== undefined) add('field', 'Only a "values" route reads "field". Remove it, or set action to "values".');
+  if (endpoint.countName !== undefined && endpoint.action !== 'count') add('countName', 'Only a "count" route reads "countName". Remove it, or set action to "count".');
   return problems;
 }
