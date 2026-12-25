@@ -152,4 +152,42 @@ describe('Tabs', () => {
     expect(closed).not.toHaveBeenCalled();
   });
 
+  describe('W3a: a strip of open items', () => {
+    const open: readonly TabItem[] = [
+      { id: 'get', title: '/products', name: 'GET /products', icon: <span>GET</span> },
+      { id: 'post', title: '/products', name: 'POST /products', icon: <span>POST</span>, dirty: true },
+    ];
+    const strip = (more: Partial<Parameters<typeof Tabs>[0]> = {}) => render(<Tabs id="strip" variant="underline" tabs={open} activeId="get" labels={labels}
+      onActivate={vi.fn()} onClose={closed} onReorder={reordered} {...more} />);
+
+    it('names every part of a tab in full, so two tabs with the same title differ', async () => {
+      strip();
+      expect(screen.getByRole('tab', { name: 'GET /products' })).toHaveAttribute('title', 'GET /products');
+      expect(screen.getByRole('button', { name: 'Close POST /products' })).toBeInTheDocument();
+      fireEvent.contextMenu(screen.getByRole('tab', { name: /^POST/ }));
+      expect(screen.getByRole('menu', { name: 'POST /products actions' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+    });
+    it('has no Pin when nothing can be pinned, and no Close others for the only tab', () => {
+      const { unmount } = strip();
+      fireEvent.contextMenu(screen.getByRole('tab', { name: /^GET/ }));
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Close', 'Close others', 'Close all']);
+      unmount();
+      strip({ tabs: open.slice(0, 1) });
+      fireEvent.contextMenu(screen.getByRole('tab', { name: /^GET/ }));
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Close']);
+    });
+    it('closes the focused tab with Delete', () => {
+      closed.mockClear();
+      strip();
+      fireEvent.keyDown(screen.getByRole('tab', { name: /^GET/ }), { key: 'Delete' });
+      expect(closed).toHaveBeenCalledWith(['get']);
+    });
+    it('keeps an action after the tabs, outside the part that scrolls', () => {
+      strip({ action: <button type="button">Open or add</button> });
+      const action = screen.getByRole('button', { name: 'Open or add' });
+      expect(action.closest('.md-tab-scroll')).toBeNull();
+      expect(document.querySelector('.md-tab-scroll')).toHaveAttribute('data-scroll-x');
+    });
+  });
 });
