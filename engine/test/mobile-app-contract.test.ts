@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import type { BackendInput } from '../src/schema.ts';
+import { buildOpenApi } from '../src/openapi.ts';
+import { parseBackend, type BackendInput } from '../src/schema.ts';
 import { json, serve, stopAll } from './helpers.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -41,17 +42,30 @@ beforeAll(async () => {
 });
 afterAll(stopAll);
 
+it('N3: OpenAPI shows account inputs, optional logout credentials and status choices', () => {
+  const spec = buildOpenApi(parseBackend(fixture));
+  const body = (required: string[]) => ({ requestBody: { content: { 'application/json': { schema: { required } } } } });
+  expect(spec.paths).toMatchObject({
+    '/auth/login': { post: { responses: { 401: expect.anything(), 422: expect.anything() } } },
+    '/auth/logout': { post: { requestBody: { required: false }, security: [{}, { bearerAuth: [] }] } },
+    '/auth/reset-password': { post: body(['email', 'code', 'password']) },
+    '/auth/delete-account': { post: body(['password']) },
+    '/auth/me/photo': { put: { ...body(['data']), responses: { 413: expect.anything() } } },
+  });
+  expect(spec.paths).not.toHaveProperty(['/auth/logout', 'post', 'x-graphql']);
+});
+
 const cases: string[] = [];
 function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
     if (/^N4-/.test(outcome)) return it.todo('N1: ' + key);
-    outcome = outcome.replace(/^N3-/, '');
+    const code = outcome.replace(/^N3-/, '');
     it('N1: ' + key, async () => {
-      const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
+      const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && code !== '401', code === '400' ? defaults : configured);
       const data = await json(res);
-      const status = Number(outcome.slice(0, 3));
+      const status = Number(code.slice(0, 3));
       expect(res.status).toBe(status);
       expect(data).toMatchObject(shape ?? { status });
     });
@@ -223,9 +237,15 @@ change('400', { currentPassword: login.password, password: 'x' }, issue('body.pa
 change('422', { currentPassword: 'wrong', password: 'newpass1' }, issue('body.currentPassword'));
 change('200', { currentPassword: login.password, password: 'newpass1' }, tokens);
 
-function pending(name: string, outcomes: string) {
-  for (const outcome of outcomes.split(' ')) route(name)(outcome);
-}
+it('N3-AC-1: the fixed test code needs a request and works once', async () => {
+  const client = await serve(fixture, { port: 8689, testMode: true, adminListener: false });
+  const reset = async () => json(await send(resetPath, resetBody, false, client));
+  expect(await reset()).toEqual({ success: false });
+  await send('POST /auth/forgot-password', { email }, false, client);
+  expect(await reset()).toEqual(success);
+  expect(await reset()).toEqual({ success: false });
+});
+
 const resetPath = 'POST /auth/reset-password';
 route(resetPath)('N3-400', {}, issue('body.email', 400));
 const resetBody = { email, password: 'Pass1234!', code: '123456' };
@@ -267,7 +287,9 @@ for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].
   });
 }
 
-
+function pending(name: string, outcomes: string) {
+  for (const outcome of outcomes.split(' ')) route(name)(outcome);
+}
 pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
 pending('GET /notifications/unread-count', 'N4-200 N4-401');
 pending('POST /notifications/:id/read', 'N4-200 N4-401 N4-404');
