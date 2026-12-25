@@ -5,8 +5,9 @@
   height: 100%;
 }
 .mocks {
-  display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  /* The tree and the backdrop lie over this box in a narrow window. */
+  position: relative;
+  display: flex;
   height: 100%;
   min-height: 0;
   font-size: var(--md-fs-base);
@@ -39,128 +40,12 @@
   color: var(--md-failed);
 }
 
-/* The routes column. */
-.mocks-routes {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--md-ink);
-  border-right: 1px solid var(--md-line);
-}
-.mocks-routes-head {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s4);
-  padding: var(--md-s7) var(--md-s7) var(--md-s5);
-}
-.mocks-routes-head h2 {
-  margin: 0;
-  font-size: var(--md-fs-lg);
-  font-weight: var(--md-fw-semibold);
-}
-.mocks-count,
-.mocks-hits {
-  color: var(--md-faint);
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-}
-.mocks-add {
-  margin-left: auto;
-  min-height: var(--md-controlSm);
-  padding: 0 var(--md-s4);
-  border: 0;
-  background: transparent;
-  color: var(--md-dim);
-  font-size: var(--md-fs-xl);
-}
-.mocks-list {
-  overflow: auto;
-  padding: 0 var(--md-s4) var(--md-s6);
-}
-.mocks-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--md-s4);
-  min-height: var(--md-row);
-  padding: 0 var(--md-s5);
-  border-radius: var(--md-r2);
-  color: var(--md-chalk);
-  cursor: default;
-}
-.mocks-row:hover,
-.mocks-row[aria-selected='true'] {
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-selected);
-}
-.mocks-row:focus-visible {
-  outline: none;
-  box-shadow: var(--md-focus);
-}
 .mocks-path {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--md-mono);
   font-size: var(--md-fs-sm);
-}
-/*
- * Under the path, what the app gets from the route and after how long (T17.S3b): Normal and the usual status in quiet
- * text, or the pinned scenario in its status colour (UX-6), then the delay.
- */
-.mocks-active-line {
-  grid-column: 2 / -1;
-  display: flex;
-  align-items: center;
-  gap: var(--md-s3);
-  min-width: 0;
-  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
-  font: var(--md-fs-xs) var(--md-mono);
-}
-.mocks-active-name {
-  color: var(--md-faint);
-  white-space: nowrap;
-}
-.mocks-active-delay {
-  color: var(--md-faint);
-  white-space: nowrap;
-}
-.mocks-active-delay::before {
-  content: '· ';
-}
-/* "Blocked until trusted" sits on its own line under the path. */
-.mocks-row > .mocks-pin {
-  grid-column: 2 / -1;
-  justify-self: start;
-  max-width: 100%;
-  margin: calc(-1 * var(--md-s2)) 0 var(--md-s2);
-  font: var(--md-fs-xs) var(--md-mono);
-}
-.mocks-pin {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 0 var(--md-s2);
-  border-radius: var(--md-r1);
-}
-.mocks-pin.ok {
-  color: var(--md-healthy);
-  background: var(--md-healthy-dim);
-}
-.mocks-pin.warn {
-  color: var(--md-warn);
-  background: var(--md-warn-dim);
-}
-.mocks-pin.bad {
-  color: var(--md-failed);
-  background: var(--md-failed-dim);
-}
-.mocks-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s3);
 }
 .mocks-status {
   font-family: var(--md-mono);
@@ -180,55 +65,15 @@
   color: var(--md-failed);
   background: var(--md-failed-dim);
 }
-.mocks-routes-empty {
-  padding: var(--md-s10) var(--md-s7);
-  text-align: center;
-}
-.mocks-routes-empty p {
-  margin: 0 0 var(--md-s2);
-  font-size: var(--md-fs-sm);
-}
 
 /* The main column: the place header, then the selected route or the empty state. */
 .mocks-main {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: auto;
-}
-.mocks-spec {
-  margin: calc(-1 * var(--md-s3)) 0 var(--md-s4);
-  padding: 0 var(--md-s7);
-  color: var(--md-faint);
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Import and Export live behind ⋯ beside + in the Routes header (UX-7). */
-.mocks-head-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s2);
-  margin-left: auto;
-}
-.mocks-head-tools .mocks-add {
-  margin-left: 0;
-  /* The place's main action, in the accent like the design's New route (T17.S8). */
-  border-radius: var(--md-r1);
-  background: var(--md-solid);
-  color: var(--md-on-solid);
-}
-.mocks-routes-head .mocks-more {
-  min-height: var(--md-controlSm);
-  padding: 0 var(--md-s4);
-  border-color: transparent;
-  background: transparent;
-}
-.mocks-routes-head .mocks-more .md-menu-caret {
-  display: none;
 }
 .mocks-actions {
   display: flex;
@@ -253,7 +98,10 @@
   font-size: var(--md-fs-xl);
   font-weight: var(--md-fw-semibold);
 }
+/* The title shows the whole path, however long. A row and a tab cut it. */
 .mocks-detail-head h2 .mocks-path {
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: var(--md-fs-xl);
 }
 .mocks-detail-head .mocks-actions {
@@ -954,11 +802,6 @@
 .mocks[data-routes='hidden'] {
   grid-template-columns: minmax(0, 1fr);
 }
-@media (max-width: 1179px) {
-  .mocks {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-}
 @media (max-width: 959px) {
   .mocks-request,
   .mocks-responses,
@@ -1185,15 +1028,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.mocks-routes[hidden] {
-  display: none;
-}
-.mocks-routes-head .mocks-count {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 /* Table settings and the preview open on demand (UX-8). */
 .mocks-disclosure > summary {
   cursor: pointer;
@@ -1201,38 +1035,6 @@
 }
 .mocks-disclosure:not([open]) {
   align-self: start;
-}
-
-/* The routes filter (T17.S3b): words, a method and a kind of last status, under the Routes header. */
-.mocks-filters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--md-s3);
-  padding: 0 var(--md-s7) var(--md-s5);
-}
-.mocks-filters input[type='search'] {
-  grid-column: 1 / -1;
-}
-.mocks-filters select {
-  padding: 0 var(--md-s2);
-  text-overflow: ellipsis;
-}
-.mocks-filters input,
-.mocks-filters select {
-  min-width: 0;
-  min-height: var(--md-controlSm);
-  padding: 0 var(--md-s4);
-  border: 1px solid var(--md-control-border);
-  border-radius: var(--md-r2);
-  background: var(--md-input);
-  color: var(--md-chalk);
-  font: inherit;
-  font-size: var(--md-fs-sm);
-}
-@media (max-width: 1019px) {
-  .mocks-filters select {
-    font-size: var(--md-fs-xs);
-  }
 }
 
 /* Test response (T17.S3b): the button, then the status, time and body the engine sent for the draft. */
@@ -1265,5 +1067,3 @@
   overflow: auto;
 }
 
-
-.mocks-head-tools .mocks-add:hover:not(:disabled) { background: var(--md-solid-hover); }

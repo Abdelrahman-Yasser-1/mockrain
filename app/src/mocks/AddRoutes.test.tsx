@@ -128,7 +128,7 @@ describe('Mocks Add routes (E6)', () => {
     expect(bodyOf(calls.posts[0])).toMatchObject({ id: 'get.ping', type: 'static', method: 'GET', path: '/ping' });
     expect(await screen.findByRole('heading', { level: 2, name: 'GET /ping' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
-    expect(screen.getByRole('option', { name: /^GET \/ping/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('treeitem', { name: /^GET \/ping/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('AC-D1-69: Edit and Duplicate use the same form in place of the route', async () => {
@@ -145,7 +145,7 @@ describe('Mocks Add routes (E6)', () => {
     expect(bodyOf(calls.puts[0])).toMatchObject({ id: 'post.orders', summary: 'Places an order', importedFrom: 'openapi.yaml#createOrder' });
     expect(await screen.findByRole('heading', { level: 2, name: 'POST /orders' })).toBeInTheDocument();
 
-    fireEvent.contextMenu(screen.getByRole('option', { name: /^POST \/orders/ }), { clientX: 5, clientY: 5 });
+    fireEvent.contextMenu(screen.getByRole('treeitem', { name: /^POST \/orders/ }), { clientX: 5, clientY: 5 });
     await userEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
     const copy = screen.getByRole('form', { name: 'Duplicate route' });
     expect(within(copy).getByPlaceholderText('/products/:id')).toHaveValue('/orders-copy');
@@ -231,7 +231,7 @@ describe('Mocks Add routes (E6)', () => {
 
   it('AC-D1-73: pasting a cURL command in Mocks opens Paste cURL, already read; not in a field, and not for a viewer', async () => {
     const { calls } = setup();
-    const row = await screen.findByRole('option', { name: /^POST \/orders/ });
+    const row = await screen.findByRole('treeitem', { name: /^POST \/orders/ });
     fireEvent.paste(row, { clipboardData: { getData: () => "curl -X POST 'https://api.example.com/ping'" } });
     expect(await screen.findByText(summary('1 route from pasted cURL'))).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Paste cURL' })).toBeChecked();
@@ -247,7 +247,7 @@ describe('Mocks Add routes (E6)', () => {
 
   it('AC-D1-74: a viewer pasting a cURL command gets nothing opened', async () => {
     const { calls } = setup({ role: 'viewer' });
-    const row = await screen.findByRole('option', { name: /^POST \/orders/ });
+    const row = await screen.findByRole('treeitem', { name: /^POST \/orders/ });
     fireEvent.paste(row, { clipboardData: { getData: () => 'curl https://api.example.com/ping' } });
     expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
     expect(calls.previews).toHaveLength(0);

@@ -73,7 +73,7 @@ function setup({ role = 'owner', data = definition }: { role?: Role; data?: Defi
 
 const views = () => within(screen.getByRole('tablist', { name: 'Route views' }).parentElement ?? document.body).getAllByRole('tab').map((tab) => tab.textContent);
 const choose = async (name: RegExp) => {
-  await userEvent.click(await screen.findByRole('option', { name }));
+  await userEvent.click(await screen.findByRole('treeitem', { name }));
 };
 
 describe('Mocks route detail', () => {

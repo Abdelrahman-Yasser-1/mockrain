@@ -120,7 +120,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
 }
 
 const choose = async (name: RegExp) => {
-  await userEvent.click(await screen.findByRole('option', { name }));
+  await userEvent.click(await screen.findByRole('treeitem', { name }));
 };
 const views = () => within(screen.getByRole('tablist', { name: 'Route views' }).parentElement ?? document.body).getAllByRole('tab').map((tab) => tab.textContent);
 const body = (request: HttpRequest | undefined): unknown => JSON.parse(request?.body ?? '{}');
@@ -290,7 +290,7 @@ describe('Mocks, other kinds (E7)', () => {
     const { calls } = setup();
     await choose(/^ANY \/hooks\/stripe/);
     expect(views()).toEqual(['Captured', 'Request']);
-    expect(screen.getByText('Capture')).toBeInTheDocument();
+    expect(screen.getByText(/^Capture · /)).toBeInTheDocument();
     expect(await screen.findByText('1 captured request · responds 202')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Capture address' })).toHaveValue('https://localhost:8556/api/hooks/stripe');
     expect(calls.inbox[0]?.path).toBe('/inbox?endpoint=hook.stripe');
@@ -335,7 +335,7 @@ describe('Mocks, other kinds (E7)', () => {
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
     expect(screen.getByText('Opening a captured request needs the editor role, since its body is kept as sent.')).toBeInTheDocument();
     for (const name of [/^ANY \/hooks\/stripe/, /^POST \/graphql/]) {
-      fireEvent.contextMenu(screen.getByRole('option', { name }), { clientX: 10, clientY: 10 });
+      fireEvent.contextMenu(screen.getByRole('treeitem', { name }), { clientX: 10, clientY: 10 });
       expect(screen.queryByRole('menuitem', { name: 'Send' })).toBeNull();
       expect(screen.getByRole('menuitem', { name: 'Copy URL' })).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
