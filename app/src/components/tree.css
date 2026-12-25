@@ -1,0 +1,18 @@
+/* Folders and their items (T17.W3a). A row that is out of sight is not laid out, so hundreds of rows stay quick. */
+.md-tree { min-height: 0; flex: 1; overflow: auto; padding: 0 var(--md-s5) var(--md-s7); scrollbar-width: thin; }
+.md-tree-row {
+  display: flex; align-items: center; gap: var(--md-s4); min-width: 0; min-height: 31px; padding: 0 var(--md-s4);
+  border-radius: var(--md-r1); color: var(--md-chalk); cursor: default; user-select: none;
+  content-visibility: auto; contain-intrinsic-block-size: 31px;
+}
+.md-tree-folder { font-weight: var(--md-fw-semibold); }
+.md-tree-folder:not(:first-child) { margin-top: var(--md-s2); }
+.md-tree-row:hover { background: var(--md-live-dim); }
+.md-tree-item[aria-selected='true'] { background: var(--md-live-dim); color: var(--md-live); font-weight: var(--md-fw-semibold); }
+/* The tree clips what is drawn outside a row, so the ring sits inside it. */
+.md-tree-row:focus-visible { outline: none; box-shadow: var(--md-shadow-focus); }
+.md-tree-chevron, .md-tree-icon { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--md-dim); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.md-tree-icon { width: 16px; height: 16px; }
+.md-tree-folder[aria-expanded='true'] .md-tree-chevron { transform: rotate(90deg); }
+.md-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-tree-count { flex: none; color: var(--md-dim); font-size: var(--md-fs-sm); font-weight: var(--md-fw-regular); }
