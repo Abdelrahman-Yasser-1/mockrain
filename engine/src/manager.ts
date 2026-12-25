@@ -203,6 +203,11 @@ export class Manager {
         for (const key of ['searchFields', 'hiddenFields'] as const) {
           endpoint[key] = endpoint[key]?.map((name) => (name === fieldName ? to : name));
         }
+        if (endpoint.ownerField === fieldName) endpoint.ownerField = to;
+        for (const key of ['where', 'set'] as const) {
+          const values = endpoint[key];
+          if (values !== undefined && Object.hasOwn(values, fieldName)) Object.assign(endpoint, { [key]: Object.fromEntries(Object.entries(values).map(([name, value]) => [name === fieldName ? to : name, value])) });
+        }
       }
       return { hints: { fields: [{ collection: collectionName, from: fieldName, to }] } };
     }, change);
