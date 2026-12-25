@@ -38,6 +38,8 @@
 - `POST /try` sends a request from a route's screen over the admin API, as the web dashboard does.
 - Fixed: the history was lost when its file grew over 4 MB. Now only the oldest entries go.
 - Fixed: a send from a route in the web dashboard never ended when the backend cut the response off (`dropRate`).
+- The npm package now holds its LICENSE. `yarn workspace mockrain check:package` packs it, installs it in empty folders and
+  uses it there, and CI does the same on pull requests. Nothing is published yet.
 
 - Table routes can do more: lists that page with `next` and `before` (`listShape: "cursor"`), the different values of a
   field (`values`), a number of rows (`count`), a change of every matching row (`updateAll`), a PUT that changes only what
