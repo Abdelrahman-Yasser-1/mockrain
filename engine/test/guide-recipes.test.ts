@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { startBackend } from '../src/app.ts';
+import { presetDefinition } from '../src/folder.ts';
+import { notificationRows } from '../src/mobile-app-data.ts';
 import type { BackendInput } from '../src/schema.ts';
 
 import { json, serve, stopAll } from './helpers.ts';
@@ -132,5 +134,32 @@ describe('N7: the examples of the guide do what the page says', () => {
     expect((await fetch(first)).status).toBe(404);
     expect(await put(null)).toBe('');
     expect((await call('PUT /auth/me/photo', { data: 'hello' }, token)).body).toMatchObject({ errors: [{ path: 'body.data' }] });
+  });
+
+  it('the steps work on the Mobile app preset too, with its own person', async () => {
+    const page = (name: string): string => readFileSync(new URL(`../../guide/${name}.md`, import.meta.url), 'utf8');
+    const preset = presetDefinition('guide', 'mobile-app');
+    const person = preset.auth?.seedUsers?.[0];
+    const { url } = await serve(
+      { ...preset, collections: preset.collections?.map((table) => ({ ...table, seed: table.name === 'notifications' ? notificationRows() : [] })) },
+      { adminListener: false },
+    );
+    const call = async (request: string, body?: unknown, token = ''): Promise<Record<string, unknown>> => {
+      const [method = '', path = ''] = request.split(' ');
+      return json(await fetch(url + path, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }));
+    };
+    const token = String((await call('POST /auth/login', { username: person?.username, password: person?.password })).accessToken);
+
+    // Not every notification is unread here, so the page must not name a fixed id.
+    expect(page('recipe-notifications')).not.toMatch(/notifications\/\d+\/read/);
+    const rows = (await call('GET /notifications?limit=20', undefined, token)).notifications as { id: number; read: boolean }[];
+    const before = Number((await call('GET /notifications/unread-count', undefined, token)).unread);
+    await call(`POST /notifications/${String(rows.find((row) => !row.read)?.id)}/read`, undefined, token);
+    expect((await call('GET /notifications/unread-count', undefined, token)).unread).toBe(before - 1);
+
+    // The page names the address of the preset's person, because a code for anyone else never works.
+    expect(page('recipe-reset-password')).toContain(String(person?.email));
+    await call('POST /auth/forgot-password', { email: person?.email });
+    expect(await call('POST /auth/reset-password', { email: person?.email, code: '123456', password: 'newpass1' })).toEqual({ success: true });
   });
 });

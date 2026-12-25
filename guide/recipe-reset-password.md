@@ -19,7 +19,7 @@ The Mobile app preset has these routes. For another backend, add them to `endpoi
 ]
 ```
 
-The person needs an `email`. Then follow the steps of your app:
+Use the `email` of a person in your backend. In the Mobile app preset it is `emily.johnson@x.dummyjson.com`. Then follow the steps of your app:
 
 1. Ask for a code: `POST /auth/forgot-password` with `{"email":"sam@example.com"}`. The response is a success for every address, so nobody learns who has an account.
 2. Set the password: `POST /auth/reset-password` with `{"email":"sam@example.com","code":"123456","password":"newpass1"}`. The response is `{"success":true}`.

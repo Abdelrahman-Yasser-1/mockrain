@@ -23,6 +23,6 @@ Then add these to `endpoints` in `backend.json`:
 
 1. Sign in and call `GET /notifications?limit=20`. The newest come first.
 2. Send `next` from the response as `before` to get the next page. On the last page `next` is `null`.
-3. Call `POST /notifications/3/read`, then `GET /notifications/unread-count`. The number is one lower.
+3. Take the `id` of a row with `"read": false` and call `POST /notifications/<id>/read`. Then call `GET /notifications/unread-count`. The number is one lower.
 
 For every setting, see the Actions of a table route page.
