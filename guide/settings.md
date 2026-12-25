@@ -11,7 +11,7 @@ Settings is one page per backend, with its sections in a list on the left. Team 
 
 Server and HTTPS holds the port, HTTPS, CORS and the certificate. A save bar names your changes. Save writes them together, and restarts when the port or HTTPS changed. Command or Control and S saves; Discard or Escape puts the saved values back. Unsaved changes wait while you're elsewhere. Responses, Simulate and Sign-in and OAuth use the same bar.
 
-Simulate makes the backend slow, failing or offline. While anything is simulated, an amber bar under the title bar of every place says what, with Turn off and Open Simulate.
+Simulate makes the backend slow, failing or offline. While anything is simulated, a yellow label in the header says what. Press it for Turn off and Open Simulate.
 
 Sign-in and OAuth holds the OAuth mock, its clients and addresses, and the token lifetimes. Push and webhooks holds push keys, webhook targets and the capture inbox; keys and targets hold secrets, so each saves at once with its own button.
 

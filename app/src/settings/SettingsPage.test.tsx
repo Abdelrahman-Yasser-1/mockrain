@@ -371,7 +371,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const simulation = await within(simulate).findByRole('switch', { name: 'Simulation' });
     expect(simulation).toBeChecked();
     expect(within(simulate).getByText(/5% server errors \(500\)\./)).toBeInTheDocument();
-    expect(within(simulate).getByRole('button', { name: 'Turn it off here or from the bar on any screen.' })).toBeInTheDocument();
+    expect(within(simulate).getByRole('button', { name: 'Turn it off here or in the header of any place.' })).toBeInTheDocument();
     await userEvent.click(simulation);
     expect(simulation).not.toBeChecked();
     expect(within(simulate).getByLabelText('Server errors')).toHaveValue('0');

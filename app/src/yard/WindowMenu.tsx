@@ -8,6 +8,7 @@ export type WindowMenuProps = Readonly<{
   buttonLabel?: string;
   items: readonly MenuItem[];
   className?: string;
+  id?: string;
   title?: string;
   /** The button of an open page, as More is while one of its pages is open. */
   current?: boolean;
@@ -22,7 +23,7 @@ const under = (button: HTMLElement): MenuPosition => {
 };
 
 /** A button of the header or the bar that opens a menu. A second press closes it, and Escape gives the focus back. */
-export function WindowMenu({ label, buttonLabel, items, className, title, current = false, place = under, children }: WindowMenuProps) {
+export function WindowMenu({ label, buttonLabel, items, className, id, title, current = false, place = under, children }: WindowMenuProps) {
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const [position, setPosition] = useState<MenuPosition | null>(null);
   return (
@@ -30,6 +31,7 @@ export function WindowMenu({ label, buttonLabel, items, className, title, curren
       <button
         ref={setButton}
         type="button"
+        id={id}
         className={className}
         aria-label={buttonLabel ?? label}
         aria-haspopup="menu"
