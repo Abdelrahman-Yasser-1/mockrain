@@ -167,12 +167,10 @@ describe('Tabs', () => {
       await userEvent.keyboard('{Escape}');
     });
     it('brings the whole active tab into view, with its close button', () => {
-      // jsdom has no scrollIntoView of its own.
-      const scroll = vi.fn<(this: Element) => void>();
-      Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scroll });
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
       strip({ activeId: 'post' });
       expect(scroll.mock.contexts.at(-1)).toContainElement(screen.getByRole('button', { name: 'Close POST /products' }));
-      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      scroll.mockRestore();
     });
     it('has no Pin when nothing can be pinned, and no Close others for the only tab', () => {
       const { unmount } = strip();
