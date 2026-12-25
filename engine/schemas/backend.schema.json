@@ -1142,8 +1142,20 @@
                   "get",
                   "create",
                   "update",
-                  "delete"
-                ]
+                  "delete",
+                  "values",
+                  "count",
+                  "updateAll"
+                ],
+                "description": "`list`, `get`, `create`, `update` and `delete` work on rows. `values`: the different values of one `field`, sorted, without the empty ones. `count`: how many rows match, as `{ \"count\": 3 }` or under `countName`. `updateAll`: changes every row that matches, all or none, and responds `{ \"updated\": 3 }`."
+              },
+              "field": {
+                "description": "For `values`: the field whose values are listed.",
+                "type": "string"
+              },
+              "countName": {
+                "description": "For `count`: the name of the number in the response, for example `unread` for `{ \"unread\": 3 }`. Defaults to `count`.",
+                "type": "string"
               },
               "listShape": {
                 "default": "dummyjson",
@@ -1225,7 +1237,7 @@
                 }
               },
               "set": {
-                "description": "Fixed values that a create or update always writes, for example `{ \"read\": true }`. They win over the same fields of the request, and the request needs no body.",
+                "description": "Fixed values that a create, `update` or `updateAll` always writes, for example `{ \"read\": true }`. They win over the same fields of the request, and the request needs no body.",
                 "type": "object",
                 "propertyNames": {
                   "type": "string"

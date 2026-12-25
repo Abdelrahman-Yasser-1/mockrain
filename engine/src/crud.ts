@@ -183,6 +183,18 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
           const row = store.update(collection.name, found.row.id, checked.values);
           return row === undefined ? notFound(params.id) : written(endpoint.successStatus ?? 200, show(row, ctx.origin));
         }
+        case 'updateAll': {
+          const body = readJson(ctx);
+          if (!body.ok) return body.reply;
+          const checked = check(body.value, 'patch', userId);
+          if (checked.issues.length > 0) return invalid(checked.issues);
+          if (Object.keys(checked.values).every((name) => name === owner)) return invalid([{ path: 'body', message: 'Send at least one field to change.' }]);
+          return written(endpoint.successStatus ?? 200, { updated: store.updateAll(collection.name, scope(userId), checked.values) });
+        }
+        case 'count':
+          return jsonReply(200, { [endpoint.countName ?? 'count']: store.count(collection.name, scope(userId)) });
+        case 'values':
+          return jsonReply(200, store.values(collection.name, endpoint.field ?? '', scope(userId)));
         case 'delete': {
           const found = find();
           if ('reply' in found) return found.reply;
