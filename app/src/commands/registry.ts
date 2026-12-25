@@ -117,7 +117,7 @@ export function currentPlatform(): Platform {
 }
 
 /** The command that opens a place or a page. */
-const goId = (id: Destination): string => (id === 'whats-new' || id === 'about' ? `app:${id}` : `go:${id}`);
+export const goId = (id: Destination): string => (id === 'whats-new' || id === 'about' ? `app:${id}` : `go:${id}`);
 /** The per-platform shortcut map (amendment 64, T17.C16): the same keys, with ⌘ on macOS and Ctrl on Windows and Linux. */
 const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   // The places take their keys from the bar and More (T17.W2): ⌘1 to ⌘7 in the bar's order, ⌘0 and ⌘, for two of More.

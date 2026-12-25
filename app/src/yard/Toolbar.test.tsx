@@ -8,7 +8,6 @@ const callbacks = {
   onCreate: vi.fn(),
   onOpenFolder: vi.fn(),
   onSearch: vi.fn(),
-  onHelp: vi.fn(),
   canCreate: true,
   canManage: true,
 };
@@ -36,8 +35,6 @@ it('AC-2 describes Home and opens search', () => {
   expect(screen.getByText('Workspace')).toBeInTheDocument();
   screen.getByRole('button', { name: /Search/ }).click();
   expect(callbacks.onSearch).toHaveBeenCalled();
-  screen.getByRole('button', { name: /Help/ }).click();
-  expect(callbacks.onHelp).toHaveBeenCalledOnce();
 });
 it('W2: the button for the routes says whether they show', () => {
   renderWithApi(<Toolbar {...callbacks} backend={RUNNING} current="mocks" routesShown={false} />, makeApi());

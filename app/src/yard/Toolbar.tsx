@@ -1,4 +1,7 @@
 
+import darkLogo from '../assets/wordmark-dark.svg';
+import lightLogo from '../assets/wordmark-light.svg';
+import { BRAND } from '../brand';
 import type { BackendStatus } from '../api/types';
 import { currentPlatform, shortcutLabel, SHORTCUTS } from '../commands/registry';
 import { useEngineActions } from '../hooks/useEngineActions';
@@ -18,7 +21,6 @@ export function Toolbar({
   onCreate,
   onOpenFolder,
   onSearch,
-  onHelp,
   canCreate,
   canManage,
   tone,
@@ -38,7 +40,6 @@ export function Toolbar({
   onCreate: () => void;
   onOpenFolder: () => void;
   onSearch: () => void;
-  onHelp: () => void;
   canCreate: boolean;
   canManage: boolean;
   /** The tone the window shows, for the theme switch. */
@@ -53,6 +54,7 @@ export function Toolbar({
   };
   return (
     <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
+      <img className="yard-wordmark" src={tone === 'light' ? lightLogo : darkLogo} alt={BRAND.product.shortName} width={120} height={33} />
       {routesShown !== undefined && (
         <button
           type="button"
@@ -132,7 +134,6 @@ export function Toolbar({
           <Icon name="theme" />
         </button>
       )}
-      <button type="button" className="signal-quiet" aria-label="Help for this screen" title={`Help (${keysFor('app:help')})`} onClick={onHelp}>?</button>
       {engine.error && <span role="alert">{engine.error.message}</span>}
     </header>
   );

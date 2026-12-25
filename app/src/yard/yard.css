@@ -387,28 +387,35 @@
   border: 0;
 }
 
-/* The rail runs the full height on the left, the title bar spans the rest, then the place. */
+/* The header spans the window. Under it stand the bar of places and the place, with the status bar at the foot. */
 .yard-window {
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: var(--md-rail) minmax(0, 1fr);
   grid-template-rows: var(--md-titleBar) minmax(0, 1fr);
   grid-template-areas:
-    'rail title'
-    'rail main';
+    'title title'
+    'bar main';
+}
+@media (max-width: 740px) {
+  .yard-window {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'title' 'bar' 'main';
+  }
 }
 .yard-window > .yard-titlebar {
   grid-area: title;
   /* Fills its row: the shared bar left a strip of the sidebar's tone under it. */
   height: auto;
 }
-.yard-window > .yard-rail {
-  grid-area: rail;
+.yard-window > .yard-bar {
+  grid-area: bar;
 }
 .yard-window > .signal-main {
   grid-area: main;
 }
-/* macOS chrome: the traffic lights sit at the sidebar's top left (the window file's trafficLightPosition). */
-html[data-platform='desktop'][data-os='macos'] .yard-rail {
-  padding-top: 40px;
+/* macOS chrome: the traffic lights sit at the header's left end (the window file's trafficLightPosition). */
+html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
+  padding-left: 88px;
 }
 .yard-crumbs {
   display: flex;
@@ -474,183 +481,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 .yard-crumbs .signal-muted {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.yard-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 12px 12px;
-  background: var(--md-ink);
-  border-right: 1px solid var(--md-line);
-  min-height: 0;
-  overflow: auto;
-}
-.yard-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 6px 12px;
-}
-.yard-mark {
-  display: none;
-}
-@media (max-width: 1019px) {
-  .yard-mark {
-    display: block;
-  }
-}
-.yard-project {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 10px;
-  padding: 9px 11px;
-  background: var(--md-panel);
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r4);
-}
-/* The card is the switcher when there is a backend to switch to (T17.S8): the button fills it. */
-.yard-project:has(> .yard-project-switch) {
-  padding: 0;
-}
-.signal-window .yard-project-switch {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  min-width: 0;
-  padding: 9px 11px;
-  border: 0;
-  border-radius: var(--md-r4);
-  background: none;
-  text-align: left;
-}
-.signal-window .yard-project-switch:hover,
-.signal-window .yard-project-switch[aria-expanded='true'] {
-  background: var(--md-elev2);
-}
-.yard-project-switch .yard-switch-caret {
-  margin-left: auto;
-}
-.yard-project-text {
-  display: grid;
-  min-width: 0;
-}
-.yard-project-text strong,
-.yard-project-text small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.yard-project-text strong {
-  font-size: var(--md-fs-base);
-  font-weight: 600;
-}
-.yard-project-text small {
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-}
-.yard-rail-group {
-  display: grid;
-  gap: 2px;
-  padding-bottom: 8px;
-}
-.yard-rail-label {
-  padding: 8px 10px 4px;
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.yard-window .yard-rail-item,
-.yard-window .yard-rail-guide {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: var(--md-controlLg);
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--md-r3);
-  background: none;
-  box-shadow: none;
-  color: var(--md-dim);
-  font-size: var(--md-fs-base);
-  font-weight: 500;
-  text-align: left;
-}
-.yard-window .yard-rail-item span,
-.yard-window .yard-rail-guide span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.yard-window .yard-rail-item .signal-icon,
-.yard-window .yard-rail-guide .signal-icon {
-  flex: none;
-  color: inherit;
-}
-.yard-window .yard-rail-item:hover,
-.yard-window .yard-rail-guide:hover {
-  color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.yard-window .yard-rail-item[aria-current='page'] {
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  font-weight: 600;
-}
-.yard-rail-foot {
-  display: grid;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--md-line);
-}
-.yard-window .yard-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--md-full);
-  padding: 0;
-  font-size: var(--md-fs-xs);
-  font-weight: 600;
-}
-/* Below 1020 px the sidebar keeps its icons, each named by its title and accessible name. */
-@media (max-width: 1019px) {
-  .yard-window {
-    grid-template-columns: var(--md-rail) minmax(0, 1fr);
-  }
-  .yard-rail {
-    align-items: center;
-    padding: 12px 8px;
-  }
-  html[data-platform='desktop'][data-os='macos'] .yard-rail {
-    padding-top: 40px;
-  }
-  .yard-brand {
-    padding: 2px 0 10px;
-  }
-  .yard-brand-name,
-  .yard-project,
-  .yard-rail-label,
-  .yard-window .yard-rail-item span,
-  .yard-window .yard-rail-guide span {
-    display: none;
-  }
-  .yard-rail-group {
-    justify-items: center;
-  }
-  .yard-window .yard-rail-item,
-  .yard-window .yard-rail-guide {
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-  .yard-rail-foot {
-    justify-items: center;
-  }
 }
 .yard-port {
   font: var(--md-fs-xs) var(--md-mono);
