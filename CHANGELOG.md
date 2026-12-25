@@ -24,6 +24,9 @@
 
 ### Engine and package
 
+- Reset passwords, delete accounts and set profile photos with [account actions](guide/reference-builtin-routes.md#account-actions).
+  Public logout accepts a refresh token. Set `auth.loginFailureStatus` to 401 for a wrong username or password.
+
 - Set `invalidStatus` to 422 to use one status for invalid fields and taken values. Without it, the defaults stay 400 and 409.
 - Fixed a taken username returning 500 in Jest. The response now names `body.username`.
 

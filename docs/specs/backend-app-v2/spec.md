@@ -974,13 +974,14 @@ starts after W3c. N8 is last.
   - **Done when** N2-AC-1: the test kit's Jest run gets 409 with `body.username` for a taken name. N2-AC-2: a backend
     with 422 answers it for every kind of route, also for a taken value, and nothing changes without the setting.
   - Done as (2026-12-25): `invalidStatus` accepts 400 or 422 for field errors, including taken values. Omit it for 400 and 409. This keeps login and protocol failures separate so clients can tell them apart. The settings API keeps an omitted value for older clients and resets it on null. OpenAPI and the guide show the setting. SQLite checks use the error code across Jest globals for accounts, collections and content.
-- [ ] **T17.N3** Account actions: `resetPassword`, `deleteMe`, `photo`, and `logout` by refresh token.
+- [x] **T17.N3** Account actions: `resetPassword`, `deleteMe`, `photo`, and `logout` by refresh token.
   - A code can be checked with `otpVerify` first and used by `resetPassword` after. Five wrong tries end it. Asking
     for a code again starts over. In test mode the code stays the fixed one.
   - **Done when** N3-AC-1: after `resetPassword` the old password and the old sessions fail and the new password works.
     N3-AC-2: after `deleteMe` nothing of the person is left in the database or the media folder. N3-AC-3: a photo can
     be set, seen by its address, replaced (the old file is gone) and removed; a file that is not a picture and one
     over the limit are refused.
+  - Done as (2026-12-25): Reuse `updateMe` for password changes. A reset route enables ten-minute codes with five shared tries. Public logout accepts either token so a mobile app can sign out after access expires. Bearer-only logout keeps its old rules. Set `auth.loginFailureStatus` to 401 separately from field errors. Photos use the first public download route and a stored file id so a profile URL cannot delete another user's file.
 - [ ] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `partial`, `where`, `set`, `single`, `reply`, and
   `update` by `POST`.
   - They respect `ownerField`, hidden fields, events and webhooks as the existing actions do, and the schema refuses
