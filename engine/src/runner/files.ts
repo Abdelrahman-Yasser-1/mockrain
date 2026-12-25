@@ -12,7 +12,6 @@ import type {
   RunnerExampleSaved,
   RunnerFolder,
   RunnerFolderSettings,
-  RunnerHistoryEntry,
   RunnerInherited,
   RunnerRequestSummary,
   RunnerSendSettings,
@@ -30,8 +29,6 @@ import { type BodyFiles, parseSendSettings, RunnerSendError } from './send.ts';
 export const REQUESTS_DIR = 'requests';
 /** The folder of environments, inside the backend folder. */
 export const ENVIRONMENTS_DIR = 'environments';
-/** The history of sent requests, in `.data` (local, never in a snapshot). */
-export const HISTORY_FILE = 'runner-history.json';
 /** Values set on this machine only, over an environment's own (T17.E1 local overrides). */
 export const OVERRIDES_FILE = 'runner-overrides.json';
 /** The built-in environment. */
@@ -39,7 +36,6 @@ export const LOCAL_ENVIRONMENT = 'Local';
 /** The variables a sign-in fills in `Local`: `{{token}}` and `{{refreshToken}}`. */
 export const LOCAL_TOKEN_NAMES = ['token', 'refreshToken'] as const;
 
-export const MAX_HISTORY = 200;
 /** The largest file a request sends, as its body or a form field (25 MB). */
 export const MAX_BODY_FILE = 25 * 1024 * 1024;
 const MAX_DEPTH = 8;
@@ -225,14 +221,13 @@ export interface RunnerFilesOptions {
 }
 
 /**
- * Saved requests, environments and the history of the request runner (T17.E1). Requests and environments are plain
- * JSON files in the backend folder, so they can be committed; secret values and the history stay in `.data`.
+ * Saved requests and environments of the request runner (T17.E1): plain JSON files in the backend folder, so they can be
+ * committed. Secret values stay in `.data`, and so does the history of sends (`history.ts`).
  * Every path is checked part by part and no symbolic link is followed, so nothing outside these folders is touched.
  */
 export class RunnerFiles {
   private readonly requestsRoot: string;
   private readonly environmentsRoot: string;
-  private readonly historyPath: string;
   private readonly overridesPath: string;
   private readonly options: RunnerFilesOptions;
   private readonly envSecrets: EnvironmentSecrets;
@@ -242,7 +237,6 @@ export class RunnerFiles {
     this.envSecrets = options.environmentSecrets ?? environmentSecrets(options.secrets);
     this.requestsRoot = join(options.dir, REQUESTS_DIR);
     this.environmentsRoot = join(options.dir, ENVIRONMENTS_DIR);
-    this.historyPath = join(options.dataDir, HISTORY_FILE);
     this.overridesPath = join(options.dataDir, OVERRIDES_FILE);
   }
 
@@ -995,27 +989,5 @@ export class RunnerFiles {
     } catch (error) {
       throw error instanceof KeychainError ? new RunnerSendError(error.message) : error;
     }
-  }
-
-  // ---- history
-
-  history(): RunnerHistoryEntry[] {
-    if (kindOf(this.historyPath) !== 'file') return [];
-    try {
-      const parsed: unknown = JSON.parse(readNoFollow(this.historyPath));
-      return Array.isArray(parsed) ? (parsed as RunnerHistoryEntry[]).slice(0, MAX_HISTORY) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  /** Adds a sent request at the top and keeps the newest 200. */
-  record(entry: RunnerHistoryEntry): void {
-    const list = [entry, ...this.history()].slice(0, MAX_HISTORY);
-    writeFileAtomic(this.historyPath, `${JSON.stringify(list)}\n`);
-  }
-
-  clearHistory(): void {
-    if (kindOf(this.historyPath) === 'file') rmSync(this.historyPath);
   }
 }

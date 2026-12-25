@@ -7,8 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { runnerAuditBody } from '../src/admin-runner.ts';
 import { crudEndpoints } from '../src/folder.ts';
-import { checkName, MAX_HISTORY, RunnerFiles, splitPath } from '../src/runner/files.ts';
-import { SecretStore } from '../src/secrets.ts';
+import { checkName, splitPath } from '../src/runner/files.ts';
 import type { RunnerEnvironment, RunnerHistoryEntry, RunnerTree, SavedRequest } from '../src/shared/admin-api.ts';
 import type { BackendInput } from '../src/schema.ts';
 
@@ -68,16 +67,6 @@ describe('runner files: names and paths', () => {
     expect(splitPath('Todos', 'folder')).toEqual(['Todos']);
     expect(() => splitPath('Todos/../../etc', 'folder')).toThrow();
     expect(() => splitPath('a/b/c/d/e/f/g/h/i', 'folder')).toThrow(/at most 8/);
-  });
-
-  it('keeps the newest 200 history entries', () => {
-    const dir = tempDir();
-    mkdirSync(join(dir, '.data'));
-    const files = new RunnerFiles({ dir, dataDir: join(dir, '.data'), secrets: new SecretStore(join(dir, '.data')), baseUrl: () => '' });
-    for (let index = 0; index < MAX_HISTORY + 5; index += 1) files.record({ at: String(index), request: { method: 'GET', url: `https://x.test/${String(index)}`, headers: [] } });
-    const history = files.history();
-    expect(history).toHaveLength(MAX_HISTORY);
-    expect(history[0]?.at).toBe(String(MAX_HISTORY + 4));
   });
 
   it('hides credentials in the audit copy of a runner body', () => {
