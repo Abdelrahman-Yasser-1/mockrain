@@ -32,16 +32,18 @@ describe('contract check against the template openapi.json (AC-LB-8)', () => {
     expect(report.methodMismatches).toEqual([]);
     expect(report.ok).toBe(true);
     expect(report.counts).toMatchObject({ fileEndpoints: 13, matched: 13 });
-    // Extras are information only: the public content API, the REST path of create, the media routes and the stats handler.
-    expect(report.extra.map((ref) => `${ref.method} ${ref.path}`)).toEqual([
-      'GET /content',
-      'GET /content/announcement',
-      'GET /content/announcement/{idOrSlug}',
-      'GET /media/{id}',
-      'POST /media/upload',
-      'POST /products',
-      'GET /stats/summary',
-    ]);
+    // Extras are information only: the public content API, the media routes, the stats handler, the REST path of create,
+    // and the abilities that came after this file of the template (N7).
+    expect(report.extra.map((ref) => `${ref.method} ${ref.path}`).sort()).toEqual(
+      [
+        'GET /content', 'GET /content/announcement', 'GET /content/announcement/{idOrSlug}', 'GET /content/help', 'GET /content/help/{idOrSlug}',
+        'GET /media/{id}', 'POST /media/upload', 'GET /stats/summary', 'POST /products',
+        'POST /auth/change-password', 'POST /auth/delete-account', 'POST /auth/logout', 'PUT /auth/me/photo', 'POST /auth/reset-password',
+        'GET /notifications', 'DELETE /notifications/{id}', 'POST /notifications/{id}/read', 'POST /notifications/read-all',
+        'GET /notifications/settings', 'PUT /notifications/settings', 'GET /notifications/unread-count',
+        'DELETE /products/{id}', 'PUT /products/{id}', 'GET /products/category-list', 'POST /support/messages',
+      ].sort(),
+    );
     expect(formatReport(report)).toMatch(/^No differences\./);
   });
 

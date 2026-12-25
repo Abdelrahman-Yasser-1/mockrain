@@ -13,15 +13,10 @@ it('AC-M2: presets select network only for mobile and shop', () => {
   for (const preset of PRESETS) expect(presetDefinition('test', preset).listenOnNetwork).toBe(preset === 'mobile-app' || preset === 'shop-demo');
 });
 
-it('AC-M11: presets other than Mobile app require bearer for CRUD writes and restrict CORS', () => {
+it('AC-M11: presets require bearer for CRUD writes, and all but Mobile app restrict CORS', () => {
   for (const preset of PRESETS) {
     const definition = parseBackend(presetDefinition('test', preset));
-    if (preset === 'mobile-app') {
-      expect(definition.cors).toBeUndefined();
-      expect(definition.endpoints.find((e) => e.type === 'crud' && e.method === 'POST')?.auth).toBe('none');
-      continue;
-    }
-    expect(definition.cors?.origins).toEqual(['http://localhost:*', 'http://127.0.0.1:*']);
+    expect(definition.cors?.origins).toEqual(preset === 'mobile-app' ? undefined : ['http://localhost:*', 'http://127.0.0.1:*']);
     for (const endpoint of definition.endpoints.filter((e) => e.type === 'crud' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(e.method))) expect(endpoint.auth).toBe('bearer');
   }
 });

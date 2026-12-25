@@ -6,6 +6,8 @@ the task that made it pass. The fixture selects `"invalidStatus": 422`. Cases ma
 `GET /products/:id` with it set to 400, because an id that is no number responds 404 without the setting. The fixture
 requires sign-in for writes to products, as the server does. The old local route allowed guests.
 
+A new backend from the Mobile app preset passes the same cases (T17.N7): the tests run on both, with the same people and rows.
+
 | Request | Caller and input | Cases | Response |
 | --- | --- | --- | --- |
 | POST /auth/login | public, username, password, optional expiresInMins | 200 N3-401 400 422 429 | User with tokens. Wrong credentials give 401 with loginFailureStatus set to 401, otherwise 400. |

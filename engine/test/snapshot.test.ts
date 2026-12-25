@@ -114,13 +114,13 @@ async function populated(): Promise<{ dir: string; pdf: Uint8Array; mediaId: str
   const dir = join(tempDir(), 'source');
   createBackend(dir, { name: 'Mobile app', preset: 'mobile-app' });
   const { url, backend } = await open(dir);
-  expect((await send(`${url}/products/add`, 'POST', { title: 'Snapshot lamp', price: 12.5 })).status).toBe(201);
+  const login = (await (await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' })).json()) as { accessToken: string; refreshToken: string };
+  expect(login.refreshToken.length).toBeGreaterThan(8);
+  expect((await send(`${url}/products/add`, 'POST', { title: 'Snapshot lamp', price: 12.5 }, login.accessToken)).status).toBe(201);
   const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 255]);
   const form = new FormData();
   form.append('file', new Blob([pdf], { type: 'application/pdf' }), 'doc.pdf');
   const uploaded = (await (await fetch(`${url}/media/upload`, { method: 'POST', body: form })).json()) as { id: string };
-  const login = (await (await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' })).json()) as { refreshToken: string };
-  expect(login.refreshToken.length).toBeGreaterThan(8);
   await backend.stop();
   started.splice(0);
   return { dir, pdf, mediaId: uploaded.id };
@@ -136,7 +136,7 @@ describe('snapshot export and import (AC-LB-9)', () => {
     const result = await importSnapshot(zip, restored);
 
     const manifest = result.manifest;
-    expect(manifest).toMatchObject({ format: 1, backend: 'Mobile app', excluded: ['secrets.json', 'certs/'], counts: { collections: 1, endpoints: 16, users: 1, mediaFiles: 1, handlers: 1, seedFiles: 1, rows: { products: 101 } } });
+    expect(manifest).toMatchObject({ format: 1, backend: 'Mobile app', excluded: ['secrets.json', 'certs/'], counts: { collections: 4, endpoints: 32, users: 1, mediaFiles: 1, handlers: 1, seedFiles: 2, rows: { products: 101 } } });
     expect(manifest.note).toMatch(/new JWT secret/);
     const names = manifest.files.map((file) => file.path);
     expect(names).toEqual(expect.arrayContaining(['backend.json', 'handlers/stats-summary.js', 'seed/products.json', 'data/db.sqlite', `media/${mediaId.slice(0, 2)}/${mediaId}`]));
@@ -205,7 +205,7 @@ describe('import refusals', () => {
     await expect(importSnapshot(zip, link)).rejects.toThrow(/symbolic link/);
     expect(readdirSync(real)).toEqual([]);
     // An empty existing folder is fine.
-    await expect(importSnapshot(zip, tempDir())).resolves.toMatchObject({ files: 5 });
+    await expect(importSnapshot(zip, tempDir())).resolves.toMatchObject({ files: 6 });
   });
 
   const refused = async (items: Item[], pattern: RegExp, limits?: { maxEntries?: number; maxTotalBytes?: number }): Promise<void> => {

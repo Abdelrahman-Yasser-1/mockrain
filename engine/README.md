@@ -375,22 +375,31 @@ webhook and a disabled proxy to dummyjson. It also writes the saved requests `re
 with checks that pass against the backend itself, run in the `Local` environment) and the environments `Staging`
 and `Production`, each with a secret `apiKey`.
 
-**Mobile app** (`src/presets.ts`, preset id `mobile-app`) is the C13 contract of the template app, with the mock data of
-`template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`):
+**Mobile app** (`src/presets.ts`, preset id `mobile-app`) is the C13 contract of the template app, with the products and the
+account of `template/api/endpoints` (a test compares the shapes with `template/api/generated/openapi.json`). It also passes
+every case of `test/mobile-app-contract.test.ts` (T17.N7). It sets `invalidStatus: 422` and `auth.loginFailureStatus: 401`,
+and every write to a table needs a sign-in. Backends made before keep their own `backend.json`:
 
 | Endpoint | Type | Notes |
 |---|---|---|
 | `POST /auth/login`, `/auth/refresh` | `auth` | seeded user `emilys` / `emilyspass` (Emily Johnson, id 1) |
 | `GET /auth/me` | `auth` | `bearer` |
-| `POST /auth/forgot-password`, `/auth/otp/verify`, `/auth/otp/resend` | `auth` | OTP code `123456`, resend wait 60 s |
-| `POST /users/add` | `users` | register |
+| `POST /auth/forgot-password`, `/auth/otp/verify`, `/auth/otp/resend`, `/auth/reset-password` | `auth` | OTP code `123456`, resend wait 60 s |
+| `POST /auth/change-password`, `/auth/delete-account`, `PUT /auth/me/photo` | `auth` | `bearer` |
+| `POST /auth/logout` | `auth` | takes a refresh token, an access token or both |
+| `POST /users/add` | `users` | register and store the user, who can then sign in; a taken name answers 422 |
 | `PUT /users/:id` | `users` | `bearer`, only your own profile (403 otherwise) |
 | `GET /products`, `/products/search`, `/products/:id` | `crud` on `products` | dummyjson list shape, default limit 30, `q` searches `title` |
-| `POST /products/add` | `crud` create | alias of `POST /products`, `unknownFields: "strip"` (the app sends `quantity`, `tags`, ...), every field has the mock's default so `{}` works |
+| `POST /products/add` | `crud` create | `bearer`, alias of `POST /products`, `unknownFields: "strip"` (the app sends `quantity`, `tags`, ...), only `title` is required |
+| `PUT /products/:id`, `DELETE /products/:id`, `GET /products/category-list` | `crud` | `bearer` for the writes; the PUT is `partial`; the categories come from the action `values` |
+| `GET /notifications`, `/notifications/unread-count`, `POST /notifications/:id/read`, `/notifications/read-all`, `DELETE /notifications/:id` | `crud` on `notifications` | `bearer`, own rows only; 36 for the demo user, 5 of them unread, in pages of 30 with `before` |
+| `GET` and `PUT /notifications/settings` | `crud` on `notificationSettings` | `bearer`, one row for each person |
+| `POST /support/messages` | `crud` on `supportMessages` | `bearer`, answers `{ "success": true }` |
 | `GET /app-config` | `static` | see below |
 | `POST /media/upload`, `GET /media/:id` | `upload`, `download` | addition |
 | `GET /stats/summary` | `handler` | addition: `handlers/stats-summary.js` counts products and users with `ctx.db.count` and `ctx.users.count` |
 | `GET /content/announcement` | content | addition: a localized `announcement` type (`title`, `body` Markdown, `image`, `ctaLabel`, `ctaUrl`) with one published entry in English and Arabic, for the WS16 "What's new" screen |
+| `GET /content/help` | content | five help articles in English and Arabic |
 
 The 100 products are `seed/products.json` (`Product N`, price `5 + N`, four categories in turn, the
 `dummyjson.com/image` thumbnails, rating and stock from `N`). A new product gets id 101, like the mock.
