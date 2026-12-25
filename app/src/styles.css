@@ -6,7 +6,7 @@ body {
   margin: 0;
   background: var(--md-ink);
   color: var(--md-chalk);
-  font: 13px/1.45 var(--md-ui);
+  font: var(--md-fs-base)/1.45 var(--md-ui);
 }
 
 h1,
@@ -16,25 +16,25 @@ h3 {
   font-weight: 600;
 }
 h1 {
-  font-size: 16px;
+  font-size: var(--md-fs-xl);
 }
 h2 {
-  font-size: 13px;
+  font-size: var(--md-fs-base);
 }
 h3 {
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
   color: var(--md-dim);
 }
 
 code,
 pre {
   font-family: var(--md-mono);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 code {
   background: var(--md-elev);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--md-s2);
 }
 pre {
   margin: 0;
@@ -47,7 +47,7 @@ label {
   flex-direction: column;
   gap: 2px;
   color: var(--md-dim);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 
 .layout {
@@ -84,7 +84,7 @@ label {
 .project {
   display: flex;
   align-items: center;
-  border-radius: 6px;
+  border-radius: var(--md-r1);
 }
 .project.selected {
   background: var(--md-elev);
@@ -106,10 +106,10 @@ label {
   white-space: nowrap;
 }
 .tag {
-  font-size: 10px;
+  font-size: var(--md-fs-xs);
   color: var(--md-dim);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 0 6px;
 }
 .remove {
@@ -118,7 +118,7 @@ label {
 .dot {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--md-full);
   background: var(--md-dim);
   opacity: 0.5;
   flex: none;
@@ -168,8 +168,9 @@ main {
   padding: 6px 10px;
   color: var(--md-dim);
 }
+.tabs button:hover,
 .tabs button[aria-selected='true'] {
-  color: var(--md-chalk);
+  color: var(--md-live);
   border-bottom-color: var(--md-live);
 }
 .panel {
@@ -183,7 +184,7 @@ main {
 .card {
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -207,7 +208,7 @@ main {
 }
 .segmented {
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 2px 8px;
   margin: 0;
   display: flex;
@@ -269,11 +270,11 @@ main {
 }
 .qr-row figcaption {
   color: var(--md-dim);
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   overflow-wrap: anywhere;
 }
 .qr {
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   border: 1px solid var(--md-line);
 }
 .links {
@@ -285,7 +286,7 @@ main {
 .output {
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 12px;
 }
 .output pre {
@@ -317,7 +318,7 @@ main {
   gap: 6px;
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
 }
 .endpoint.selected {
   border-color: var(--md-live);
@@ -334,7 +335,7 @@ main {
 }
 .endpoint-path {
   font-family: var(--md-mono);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .summary {
   overflow: hidden;
@@ -343,11 +344,11 @@ main {
 }
 .method {
   font-family: var(--md-mono);
-  font-size: 10px;
+  font-size: var(--md-fs-xs);
   font-weight: 700;
   min-width: 44px;
   text-align: center;
-  border-radius: 4px;
+  border-radius: var(--md-s2);
   padding: 1px 4px;
   background: var(--md-elev);
 }
@@ -374,26 +375,29 @@ main {
 }
 .try textarea {
   font-family: var(--md-mono);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
   resize: vertical;
 }
 .response pre {
   max-height: 340px;
   overflow: auto;
   background: var(--md-elev);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px;
 }
 
 .table {
+  overflow: hidden;
+  border-spacing: 0;
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 6px;
-  font-size: 12px;
+  border-radius: var(--md-r2);
+  font-size: var(--md-fs-sm);
 }
 .table th {
+  background: var(--md-ink);
   text-align: left;
   color: var(--md-dim);
   font-weight: 500;
@@ -411,7 +415,8 @@ main {
 }
 .table tbody tr:hover,
 .table tr.selected {
-  background: var(--md-elev);
+  color: var(--md-live);
+  background: var(--md-live-dim);
 }
 button.link {
   background: none;
@@ -436,7 +441,7 @@ button.link.traffic-mono:hover {
 .drawer {
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -446,7 +451,7 @@ button.link.traffic-mono:hover {
 }
 .drawer pre {
   background: var(--md-elev);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px;
   max-height: 200px;
   overflow: auto;
@@ -462,14 +467,14 @@ button.link.traffic-mono:hover {
 }
 .confirm {
   border: 1px solid var(--md-warn);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px 10px;
 }
 
 .logbox {
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 10px;
   height: 52vh;
   overflow: auto;
@@ -491,14 +496,14 @@ label.check {
 }
 .scenario-row {
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .scenario-row legend {
   color: var(--md-dim);
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
 }
 button.bad {
   color: var(--md-failed);
@@ -542,14 +547,14 @@ button.bad {
   width: 14px;
   height: 14px;
   border: 1px solid var(--md-line);
-  border-radius: 50%;
-  font-size: 10px;
+  border-radius: var(--md-full);
+  font-size: var(--md-fs-xs);
   color: var(--md-dim);
   cursor: help;
   text-transform: none;
 }
 button.big {
-  font-size: 15px;
+  font-size: var(--md-fs-lg);
   padding: 10px 28px;
   min-width: 120px;
 }
@@ -564,7 +569,7 @@ button.big {
   gap: 12px;
 }
 .big-number {
-  font-size: 24px;
+  font-size: var(--md-fs-page);
   font-weight: 600;
   margin: 0;
 }
@@ -578,9 +583,10 @@ button.big {
   z-index: 10;
 }
 .modal {
+  box-shadow: var(--md-shadow-modal);
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 10px;
+  border-radius: var(--md-r5);
   padding: 16px;
   width: min(520px, 92vw);
   max-height: 88vh;
@@ -593,11 +599,11 @@ button.big {
   width: min(760px, 94vw);
 }
 .modal h2 {
-  font-size: 15px;
+  font-size: var(--md-fs-title);
 }
 fieldset.step {
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -615,7 +621,7 @@ label.choice {
   overflow-wrap: anywhere;
 }
 .sidebar .empty {
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .sr-only {
   position: absolute;
@@ -627,7 +633,7 @@ label.choice {
 }
 .code-area {
   font-family: var(--md-mono);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
   resize: vertical;
 }
 .actions-cell {
@@ -652,7 +658,7 @@ fieldset.plain-fieldset {
 }
 fieldset.plain-fieldset legend {
   color: var(--md-dim);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
   padding: 0;
   margin-bottom: 4px;
 }
@@ -693,7 +699,7 @@ fieldset.plain-fieldset legend {
   height: 120px;
   object-fit: contain;
   background: var(--md-elev);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
 }
 .thumb.icon {
   display: flex;
@@ -705,7 +711,7 @@ fieldset.plain-fieldset legend {
 }
 .dropzone {
   border: 1px dashed var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 8px;
   text-align: center;
 }
@@ -713,7 +719,7 @@ fieldset.plain-fieldset legend {
   max-height: 220px;
   overflow: auto;
   background: var(--md-elev);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px;
 }
 
@@ -721,8 +727,8 @@ fieldset.plain-fieldset legend {
 .badge {
   display: inline-block;
   padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: var(--md-full);
+  font-size: var(--md-fs-xs);
   font-weight: 600;
   border: 1px solid var(--md-line);
   background: var(--md-elev);
@@ -761,7 +767,7 @@ fieldset.plain-fieldset legend {
 }
 .md-preview {
   background: var(--md-elev);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px 12px;
   max-height: 220px;
   overflow: auto;
@@ -836,13 +842,13 @@ fieldset.plain-fieldset legend {
   flex-basis: 100%;
   margin: 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .schema-tree {
   list-style: none;
   margin: 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .schema-tree.root {
   padding-left: 0;
@@ -859,7 +865,7 @@ fieldset.plain-fieldset legend {
 }
 .req {
   color: var(--md-live);
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
 }
 
 /* JSON editor (Monaco, loaded on demand) and the Form / JSON tabs */
@@ -885,11 +891,11 @@ fieldset.plain-fieldset legend {
 }
 .json-hint {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .json-host {
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   overflow: hidden;
   min-height: 80px;
 }
@@ -899,11 +905,11 @@ fieldset.plain-fieldset legend {
 .mockrain-placeholder {
   color: var(--md-live);
   background: color-mix(in srgb, var(--md-live) 14%, transparent);
-  border-radius: 3px;
+  border-radius: var(--md-s2);
 }
 .json-form {
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 10px;
 }
 .help-popover {
@@ -917,19 +923,19 @@ fieldset.plain-fieldset legend {
   width: min(460px, 80vw);
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   padding: 10px 12px;
   box-shadow: var(--md-shadow-popover);
 }
 .help-popover dt {
   font-family: var(--md-mono);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
   margin-top: 6px;
 }
 .help-popover dd {
   margin: 0 0 0 8px;
   color: var(--md-dim);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .template-card {
   display: flex;
@@ -943,7 +949,7 @@ fieldset.plain-fieldset legend {
   padding: 0;
   max-height: 220px;
   overflow: auto;
-  font-size: 0.85rem;
+  font-size: var(--md-fs-sm);
 }
 .live-log li {
   padding: 2px 0;
