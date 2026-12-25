@@ -12,8 +12,8 @@ Two routes are needed. The first `download` route must be public, so a phone can
 
 ```json
 [
-  { "method": "GET", "path": "/media/:id", "type": "download" },
-  { "method": "PUT", "path": "/auth/me/photo", "type": "auth", "action": "photo", "auth": "bearer" }
+  { "id": "media.download", "method": "GET", "path": "/media/:id", "type": "download" },
+  { "id": "account.photo", "method": "PUT", "path": "/auth/me/photo", "type": "auth", "action": "photo", "auth": "bearer" }
 ]
 ```
 
