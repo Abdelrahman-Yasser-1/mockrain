@@ -97,6 +97,10 @@ or wire TabPanel's `onEdit` to your editor state. Tabs have no preview state
 or double-click promotion.
 Unsaved and running markers have caller-supplied accessible labels.
 
+A tab whose title is not enough gives `name` ("GET /products" for the title "/products"): it is the tab's name, and the
+name in its menu, its close button and the list of all tabs. Leave `onPin` out where nothing can be pinned. `action` is a
+control after the last tab that stays in view when the tabs scroll. Delete closes the focused tab.
+
 Middle-click, close buttons and Ctrl/Meta+W request `onClose(ids)`. The shortcut
 is scoped to this group's tabs and active panel, avoiding duplicate closes in
 project/editor groups. The owner handles unsaved confirmation, removal and the
@@ -106,6 +110,23 @@ Right-click or Shift+F10/ContextMenu activates the target before showing Close,
 Close others, Close all and Pin/Unpin. On overflow, the More button lists every
 tab (including offscreen tabs); choosing one activates, focuses and scrolls it
 into view. Native horizontal scrolling remains available.
+
+## Tree and SidePane
+
+`Tree` shows folders with items (T17.W3a). The caller owns `folders`, `folded` (folder ids) and `selected` (the open
+item), and memoizes the items: a row draws again only when its item is another object. Each item has a `name` with
+everything its row shows, what typing finds (`typed`), an optional `title` for hover, and its `content`. The rows are
+flat and say their level, place and number. Up, Down, Home and End move; Right unfolds or goes into a folder; Left folds
+or goes to the folder; letters find a row ("/o" finds a path, "o" also a folder). `onOpen(id, focus)` has `focus` true
+for Enter, which goes on to what was opened, and false for Space and a click. `onMenu` gets the row for its menu.
+When the focused row goes away, the focus goes to its neighbour.
+
+`SidePane` is a pane with a width in pixels and a `separator`: dragging, the arrow keys (10 px), Home, End, and Enter or
+a double click for `defaultWidth`. `onWidth` is called when a drag ends, not while it moves. With `over` the pane opens
+over the page: a click beside it or Escape calls `onClose`, and the focus goes back to where it was. Its parent needs
+`position: relative`.
+
+No file of this folder imports from a place, the window or the engine's data; `boundary.test.ts` checks it.
 
 ## Styling, validation and commit boundaries
 
@@ -154,7 +175,7 @@ other messages politely. Dismissal returns focus if the toast owned focus.
 
 `ConfirmDialog` is controlled through `open`, `onConfirm` and `onCancel`.
 Supply `title`, `description`, `confirmLabel`, `cancelLabel`, and optionally
-`danger`. It portals to the body, initially focuses Cancel, traps focus,
+`danger`, and `alternative` for a third way on, such as Discard beside Save. It portals to the body, initially focuses Cancel, traps focus,
 cancels on Escape, and restores the opening focus on close. The danger style
 supplements the explicit action label. Backdrop clicks do not confirm/cancel.
 Use a single modal at a time. No window-global command should consume Escape
