@@ -48,62 +48,19 @@ it.each(['stopped', 'error', 'starting'] as const)(
     }
   },
 );
-it.each([
-  ['macos', { key: 's', ctrlKey: true, metaKey: true }],
-  ['windows', { key: 'b', ctrlKey: true }],
-  ['linux', { key: 'b', ctrlKey: true }],
-] as const)('AC-2 toggles the sidebar with the %s shortcut and opens Connect', async (os, keys) => {
-  document.documentElement.dataset.os = os;
+it('AC-2 opens Connect from the title bar', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
   expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-  fireEvent.keyDown(document, keys);
-  expect(document.querySelector('.signal-window')).toHaveAttribute('data-sidebar', 'false');
 });
 
-it.each([
-  ['macos', { key: 'b', metaKey: true }],
-  ['windows', { key: 'b', ctrlKey: true, shiftKey: true }],
-  ['linux', { key: 'b', ctrlKey: true, shiftKey: true }],
-] as const)('T17.S2b: the %s shortcut shows the sidebar icons only, and again shows the names', async (os, keys) => {
-  document.documentElement.dataset.os = os;
-  localStorage.removeItem('mockrain.rail');
+it('W2: the Workspace has its cards and no second list of backends', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  await screen.findByRole('listitem', { name: 'shop' });
-  const win = document.querySelector('.signal-window');
-  expect(win).toHaveAttribute('data-rail', 'full');
-  fireEvent.keyDown(document, keys);
-  expect(win).toHaveAttribute('data-rail', 'compact');
-  expect(screen.queryByRole('separator', { name: 'Sidebar width' })).toBeNull();
-  fireEvent.keyDown(document, keys);
-  expect(win).toHaveAttribute('data-rail', 'full');
-});
-
-it('T17.S2b: the sidebar edge resizes it from 207 to 320 px with the keys, and keeps the width', async () => {
-  localStorage.removeItem('mockrain.rail');
-  const { unmount } = renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  const edge = await screen.findByRole('separator', { name: 'Sidebar width' });
-  expect(edge).toHaveAttribute('aria-valuenow', '236');
-  expect(edge).toHaveAttribute('aria-valuemin', '207');
-  expect(edge).toHaveAttribute('aria-valuemax', '320');
-  fireEvent.keyDown(edge, { key: 'ArrowRight' });
-  expect(edge).toHaveAttribute('aria-valuenow', '244');
-  fireEvent.keyDown(edge, { key: 'End' });
-  expect(edge).toHaveAttribute('aria-valuenow', '320');
-  expect((document.querySelector('.signal-window') as HTMLElement).style.getPropertyValue('--yard-rail')).toBe('320px');
-  fireEvent.keyDown(edge, { key: 'ArrowRight' });
-  expect(edge).toHaveAttribute('aria-valuenow', '320');
-  fireEvent.keyDown(edge, { key: 'Home' });
-  expect(edge).toHaveAttribute('aria-valuenow', '207');
-  fireEvent.keyDown(edge, { key: 'ArrowLeft' });
-  expect(edge).toHaveAttribute('aria-valuenow', '207');
-  unmount();
-  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  expect(await screen.findByRole('separator', { name: 'Sidebar width' })).toHaveAttribute('aria-valuenow', '207');
-  fireEvent.doubleClick(screen.getByRole('separator', { name: 'Sidebar width' }));
-  expect(screen.getByRole('separator', { name: 'Sidebar width' })).toHaveAttribute('aria-valuenow', '236');
+  expect(await screen.findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Backends' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /sidebar/i })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show or hide the routes' })).toBeNull();
 });
 
 it.each(['viewer', 'admin'] as const)(
@@ -194,35 +151,23 @@ it.each([
   },
 );
 
-it('AC-5 exposes ordered landmarks and removes a closed sidebar from keyboard navigation', async () => {
-  const user = userEvent.setup();
+it('AC-5 exposes ordered landmarks', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const toolbar = screen.getByRole('banner');
   const rail = screen.getByRole('navigation', { name: 'Places' });
-  const navigation = screen.getByRole('navigation', { name: 'Backends' });
   const main = screen.getByRole('main');
   expect(toolbar.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(rail.compareDocumentPosition(navigation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(navigation.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(rail.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(within(rail).getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
-  const row = await within(navigation).findByRole('button', { name: 'shop, Stopped' });
-  const toggle = within(toolbar).getByRole('button', { name: 'Show or hide the sidebar' });
-  await user.click(toggle);
-  expect(screen.queryByRole('navigation', { name: 'Backends' })).not.toBeInTheDocument();
-  expect(navigation).toHaveAttribute('hidden');
-  expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument();
-  await user.tab();
-  expect(row).not.toHaveFocus();
-  await user.click(toggle);
-  expect(navigation).not.toHaveAttribute('hidden');
+  expect(await within(main).findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
 });
 
 it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, S2)', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const rail = screen.getByRole('navigation', { name: 'Places' });
   await within(rail).findByRole('button', { name: 'Choose a backend' });
-  expect(within(rail).getAllByRole('button').slice(2).map((b) => b.textContent)).toEqual([
+  expect(within(rail).getAllByRole('button').slice(1).map((b) => b.textContent)).toEqual([
     'Workspace',
     'Routes',
     'Requests',
@@ -238,7 +183,7 @@ it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, 
   ]);
   expect(within(rail).getByRole('img', { name: 'Mockrain' })).toBeInTheDocument();
   expect(await within(rail).findByText('1 backend')).toBeInTheDocument();
-  await screen.findByRole('button', { name: 'shop, Stopped' });
+  await screen.findByRole('listitem', { name: 'shop' });
   fireEvent.click(within(rail).getByRole('button', { name: 'Agents' }));
   expect(within(rail).getByRole('button', { name: 'Agents' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeInTheDocument();
@@ -331,14 +276,6 @@ it.each(['mocks', 'content', 'traffic', 'settings'] as const)(
     );
   },
 );
-
-it('AC-5 moves focus to the sidebar toggle when its shortcut hides a focused row', async () => {
-  document.documentElement.dataset.os = 'macos';
-  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  (await screen.findByRole('button', { name: 'shop, Stopped' })).focus();
-  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
-  expect(screen.getByRole('button', { name: 'Show or hide the sidebar' })).toHaveFocus();
-});
 
 it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the opener', async () => {
   renderWithApi(<Window />, makeApi());
@@ -539,16 +476,8 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
 });
 
-describe('AC-M23: UX-1 the Backends column lives on Home only', () => {
+describe('AC-M23: UX-1 switching the backend from the title bar', () => {
   const OTHER = { ...STOPPED, path: '/work/blog', name: 'blog' };
-  it('shows no Backends column inside a backend, and keeps it on Home', async () => {
-    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
-    renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
-    await screen.findByRole('button', { name: 'Switch backend: shop' });
-    expect(screen.queryByRole('navigation', { name: 'Backends' })).toBeNull();
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Workspace' }));
-    expect(await screen.findByRole('navigation', { name: 'Backends' })).toBeInTheDocument();
-  });
   it('switches backend from the breadcrumb and stays in Content', async () => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
     renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
@@ -578,28 +507,47 @@ it.each(['mocks', 'content', 'runner', 'traffic', 'settings'] as const)('AC-M16:
   expect(document.querySelectorAll('[data-nudge]').length).toBeLessThanOrEqual(1);
 });
 
-it('AC-M23: UX-11 the sidebar shortcut folds the Mocks routes column away and back, and the column never stacks', async () => {
-  document.documentElement.dataset.os = 'macos';
-  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+describe('W2: the routes column', () => {
   const definition = { name: 'shop', collections: [], endpoints: [{ id: 'get.a', type: 'static', method: 'GET', path: '/a', response: { status: 200, body: {} } }] };
-  renderWithApi(
-    <Window />,
-    makeApi({
-      listBackends: () => Promise.resolve([RUNNING]),
-      admin: adminRoutes({
-        'GET /definition': () => definition,
-        'GET /scenarios': () => ({ active: {}, endpoints: [] }),
-        'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+  const openRoutes = async () => {
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+    renderWithApi(
+      <Window />,
+      makeApi({
+        listBackends: () => Promise.resolve([RUNNING]),
+        admin: adminRoutes({
+          'GET /definition': () => definition,
+          'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+          'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+        }),
       }),
-    }),
-  );
-  expect(await screen.findByRole('heading', { level: 2, name: 'Routes' })).toBeInTheDocument();
-  fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
-  expect(screen.queryByRole('heading', { level: 2, name: 'Routes' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Show routes' }));
-  expect(screen.getByRole('heading', { level: 2, name: 'Routes' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Hide routes' }));
-  expect(screen.queryByRole('heading', { level: 2, name: 'Routes' })).toBeNull();
+    );
+    await screen.findByRole('heading', { level: 2, name: 'Routes' });
+  };
+  const column = () => screen.queryByRole('heading', { level: 2, name: 'Routes' });
+  it.each([
+    ['macos', { key: 'b', metaKey: true }],
+    ['windows', { key: 'b', ctrlKey: true }],
+    ['linux', { key: 'b', ctrlKey: true }],
+  ] as const)('the %s shortcut and the title bar button hide it and bring it back', async (os, keys) => {
+    document.documentElement.dataset.os = os;
+    await openRoutes();
+    const toggle = screen.getByRole('button', { name: 'Show or hide the routes' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).toBeInTheDocument();
+    fireEvent.keyDown(document, keys);
+    expect(column()).toBeNull();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(column()).toBeInTheDocument();
+  });
+  it('hiding it with the focus inside puts the focus on the button that brings it back', async () => {
+    document.documentElement.dataset.os = 'macos';
+    await openRoutes();
+    screen.getByRole('option', { name: /GET \/a/ }).focus();
+    fireEvent.keyDown(document, { key: 'b', metaKey: true });
+    expect(screen.getByRole('button', { name: 'Show or hide the routes' })).toHaveFocus();
+  });
 });
 
 it('S8-AC-3: the sidebar card opens a backend from the Workspace, then switches it', async () => {
@@ -613,14 +561,6 @@ it('S8-AC-3: the sidebar card opens a backend from the Workspace, then switches 
   await userEvent.click(card);
   await userEvent.click(await screen.findByRole('option', { name: /^shop/ }));
   expect(await within(rail).findByRole('button', { name: 'shop, Stopped. Change backend' })).toBeInTheDocument();
-});
-it('S8-AC-4: the sidebar button keeps only the icons, and brings the names back', async () => {
-  localStorage.removeItem('mockrain.rail');
-  renderWithApi(<Window />, makeApi());
-  await userEvent.click(screen.getByRole('button', { name: 'Show the sidebar icons only' }));
-  expect(document.querySelector('.signal-window')).toHaveAttribute('data-rail', 'compact');
-  await userEvent.click(screen.getByRole('button', { name: 'Show the sidebar names' }));
-  expect(document.querySelector('.signal-window')).toHaveAttribute('data-rail', 'full');
 });
 it("S8-AC-5: What's new and About open from the sidebar and the palette, and About leads to the other two", async () => {
   renderWithApi(<Window />, makeApi());

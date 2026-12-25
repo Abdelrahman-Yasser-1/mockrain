@@ -14,7 +14,7 @@ export type NativeRole =
   | 'selectAll'
   | 'minimize'
   | 'maximize';
-export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean; control?: boolean }>;
+export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean }>;
 /** The operating system a shortcut and menu are built for. The web build uses the browser's OS. */
 export type Platform = 'macos' | 'windows' | 'linux';
 export type CommandContext = Readonly<{
@@ -36,6 +36,8 @@ export type CommandContext = Readonly<{
   /** Backends on this computer can get a share link; a team server's cannot (T17.I3). */
   canShare?: boolean;
   availablePlaces: readonly Place[];
+  /** Whether Routes of a running backend is open, where ⌘B shows or hides the list. */
+  onRoutes?: boolean;
 }>;
 export type Command = Readonly<{
   id: string;
@@ -71,9 +73,8 @@ export type CommandActions = Readonly<{
   simulate: () => void;
   /** Opens a place that belongs to no backend: Agents, Share, What's new or About. */
   area: (area: Area) => void;
-  toggleSidebar: () => void;
-  /** Keeps only the sidebar's icons, or shows its names again (T17.S2b). */
-  toggleRail: () => void;
+  /** Shows or hides the list of routes beside the open one. */
+  toggleRoutes: () => void;
   /** Opens Requests, then its Environment menu (UX-15). */
   environment: () => void;
   theme: (value: 'light' | 'dark' | 'system') => void;
@@ -109,10 +110,7 @@ export function currentPlatform(): Platform {
     : platformOf(navigator.platform, navigator.userAgent);
 }
 
-/**
- * The per-platform shortcut map (amendment 64, T17.C16). ⌘ on macOS, Ctrl on Windows and Linux. A shortcut that
- * needs both modifiers on macOS (⌃⌘S) has no Ctrl+Ctrl form, so Windows and Linux use the common Ctrl+B instead.
- */
+/** The per-platform shortcut map (amendment 64, T17.C16): the same keys, with ⌘ on macOS and Ctrl on Windows and Linux. */
 const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'backend:new': { key: 'n' },
   'backend:open-folder': { key: 'o' },
@@ -132,12 +130,12 @@ const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
   'backend:start-stop': { key: 's', shift: true },
   'app:help': { key: '/', shift: true },
   'app:shortcuts': { key: '/' },
+  'view:toggle-routes': { key: 'b' },
 };
 export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortcut>>>> = {
-  macos: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 's', control: true }, 'view:compact-rail': { key: 'b' } },
-  // Ctrl+B already shows or hides the Backends list here, so the sidebar's own shortcut adds Shift (T17.S2b).
-  windows: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' }, 'view:compact-rail': { key: 'b', shift: true } },
-  linux: { ...SHARED_SHORTCUTS, 'view:toggle-sidebar': { key: 'b' }, 'view:compact-rail': { key: 'b', shift: true } },
+  macos: SHARED_SHORTCUTS,
+  windows: SHARED_SHORTCUTS,
+  linux: SHARED_SHORTCUTS,
 };
 /** Menu-only aliases: the platform's usual Settings key. */
 const MENU_SHORTCUTS: Readonly<Record<string, Shortcut>> = { 'go:settings': { key: ',' } };
@@ -154,11 +152,11 @@ export function revealTitle(platform: Platform = currentPlatform()): string {
 export function shortcutLabel(shortcut: Shortcut, platform: Platform = currentPlatform()): string {
   const key = shortcut.key === 'Enter' ? '↵' : shortcut.key.toUpperCase();
   return platform === 'macos'
-    ? `${shortcut.control ? '⌃' : ''}${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}⌘${key}`
+    ? `${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}⌘${key}`
     : `Ctrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${key}`;
 }
 export function accelerator(shortcut: Shortcut): string {
-  return `CmdOrCtrl+${shortcut.control ? 'Ctrl+' : ''}${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${shortcut.key}`;
+  return `CmdOrCtrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${shortcut.key}`;
 }
 export function disabledReason(command: Command, context: CommandContext): string | undefined {
   if (command.nativeRole)
@@ -275,8 +273,14 @@ export function createRegistry(
       }),
     ),
     placeCommand('traffic'),
-    command('view:toggle-sidebar', 'Show or hide sidebar', 'View', actions.toggleSidebar),
-    command('view:compact-rail', 'Show sidebar icons only', 'View', actions.toggleRail),
+    command(
+      'view:toggle-routes',
+      'Show or hide routes',
+      'View',
+      actions.toggleRoutes,
+      (c) => c.onRoutes === true,
+      'Open Routes of a running backend first',
+    ),
     command('app:search', 'Search and actions', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
       ...command(

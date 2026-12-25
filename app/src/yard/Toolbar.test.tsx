@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { Toolbar } from './Toolbar';
 const callbacks = {
-  onToggle: vi.fn(),
+  onToggleRoutes: vi.fn(),
   onConnect: vi.fn(),
   onCreate: vi.fn(),
   onOpenFolder: vi.fn(),
@@ -38,6 +38,17 @@ it('AC-2 describes Home and opens search', () => {
   expect(callbacks.onSearch).toHaveBeenCalled();
   screen.getByRole('button', { name: /Help/ }).click();
   expect(callbacks.onHelp).toHaveBeenCalledOnce();
+});
+it('W2: the button for the routes says whether they show', () => {
+  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="mocks" routesShown={false} />, makeApi());
+  const button = screen.getByRole('button', { name: 'Show or hide the routes' });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(button);
+  expect(callbacks.onToggleRoutes).toHaveBeenCalledOnce();
+});
+it('W2: there is no button for the routes away from Routes', () => {
+  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="traffic" />, makeApi());
+  expect(screen.queryByRole('button', { name: 'Show or hide the routes' })).toBeNull();
 });
 it('AC-M23: UX-17 has no Device QR: Connect holds the QR', () => {
   renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="mocks" />, makeApi());
