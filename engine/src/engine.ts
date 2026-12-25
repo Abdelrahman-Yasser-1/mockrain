@@ -339,6 +339,7 @@ export class Engine {
         const collection = collections.get(endpoint.collection);
         if (collection === undefined) throw new Error(`Unknown collection "${endpoint.collection}".`);
         return crudHandler(endpoint, collection, this.store, this.options.now, {
+          checkIds: definition.invalidStatus !== undefined,
           mediaRecord: (id) => this.media.get(id),
           mediaUrl: (id, origin) => this.mediaUrl(id, origin),
         });
