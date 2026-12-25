@@ -1035,6 +1035,16 @@ starts after W3c. N8 is last.
     with a code, deleting an account, a profile photo.
   - **Done when** N7-AC-1: each ability can be made in the app without opening `backend.json`. N7-AC-2: a new backend
     from the preset passes `mobile-app-contract.test.ts` too.
+  - Done as (2026-12-25, descriptions, request rules and MCP; the route form, the preset and the guide pages are open):
+    `mobile-app-export.test.ts` calls every route of the fixture, good and wrong, and holds each request and reply
+    against the export with closed schemas, and against the generated types with `tsc`. It found hidden fields, the owner,
+    `dir`, `sortBy`, profile fields and some statuses wrong, so the export of older files changes too, and only the export.
+    "Request rules" is read as: a wrong body names each field in plain words. Table and account routes check their own
+    body, so they get no `request` setting of their own. The engine makes examples for account routes; the app makes those
+    of table routes from the table. The example of `updateMe` is a password change when its path has "password" in it. An
+    agent could not make a table, so four MCP tools are new, and a dry run now checks the route against its table.
+    `yarn admin-api:check` compares one file, so the abilities are now types in that file, and `tsc` fails when the schema
+    has one that the file lacks.
 - [ ] **T17.N8** Proof with the template (made in the template's repository).
   - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
     suites pass. What had to be worked around there comes back here as a fix.

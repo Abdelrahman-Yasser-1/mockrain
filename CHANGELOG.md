@@ -32,6 +32,18 @@
 
 ### Engine and package
 
+- The OpenAPI export and the TypeScript types describe what every route really sends and takes: without hidden fields and
+  the owner, with `sortBy` and `order`, the marks of a deleted row, `dir` of content, all profile fields of a user, and
+  the replies 400, 403 and 429. A PATCH asks for no field. The responses themselves did not change.
+- Try it's example of a photo, a password change, closing an account and a public logout can be sent as it is or says
+  what to fill in.
+- A wrong body of an account route, or of a static route with request rules, says what to change ("Required.", "Must be a
+  string.") in place of the validator's text.
+- AI agents can make every ability of a route: new MCP tools `create_collection`, `add_collection_field`,
+  `create_content_type` and `set_error_status`. A dry run of `create_endpoint` and `update_endpoint` checks the route
+  against its table, and a refused change names each wrong field.
+- `PUT /settings/responses` takes `loginFailureStatus` too.
+
 - The history of sent requests knows where each one came from: Requests, a route or a draft test. It also has the name of
   the response, and you can remove a single entry (`DELETE /runner/history/:id`) or list and clear one source
   (`?source=route`). The newest 200 of each source stay. Files from before still open.
