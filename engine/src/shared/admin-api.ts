@@ -195,6 +195,38 @@ export interface EndpointRequestRules {
   example?: unknown;
 }
 
+/** What a table route (`type: "crud"`) does. */
+export type TableAction = 'list' | 'get' | 'create' | 'update' | 'delete' | 'values' | 'count' | 'updateAll';
+
+/** What an account route (`type: "auth"`) does. */
+export type AccountAction = 'login' | 'refresh' | 'me' | 'logout' | 'register' | 'updateMe' | 'forgotPassword' | 'deleteMe' | 'photo' | 'resetPassword' | 'otpVerify' | 'otpResend';
+
+/** The settings of a table route that change what it does, as `backend.json` and `/endpoints` hold them. */
+export interface TableRouteSettings {
+  /** For `values`: the field whose different values are listed. */
+  field?: string;
+  /** For `count`: the name of the number in the response. */
+  countName?: string;
+  /** For `list`. `cursor` pages with `next` and `before`. */
+  listShape?: 'dummyjson' | 'paged' | 'cursor';
+  /** Fixed filters: the route sees no other rows. */
+  where?: Record<string, string | number | boolean | null>;
+  /** Fixed values that every write of the route gets. */
+  set?: Record<string, unknown>;
+  /** One row for each signed-in user. */
+  single?: boolean;
+  /** A PUT that changes only the fields it gets. */
+  partial?: boolean;
+  /** `success` responds with `{ "success": true }` in place of the row. */
+  reply?: 'row' | 'success';
+}
+
+/** The statuses in `GET` and `PUT /settings/responses`. In a PUT, one left out keeps its value and null resets it. */
+export interface ErrorStatusSettings {
+  invalidStatus?: 400 | 422 | null;
+  loginFailureStatus?: 400 | 401 | null;
+}
+
 /** `POST /endpoints/:id/rotation/reset`: the endpoint's rotation starts again from its first scenario. */
 export interface RotationReset {
   ok: true;
