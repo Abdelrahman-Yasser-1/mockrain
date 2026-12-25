@@ -32,6 +32,13 @@
 
 ### Engine and package
 
+- The history of sent requests knows where each one came from: Requests, a route or a draft test. It also has the name of
+  the response, and you can remove a single entry (`DELETE /runner/history/:id`) or list and clear one source
+  (`?source=route`). The newest 200 of each source stay. Files from before still open.
+- `POST /try` sends a request from a route's screen over the admin API, as the web dashboard does.
+- Fixed: the history was lost when its file grew over 4 MB. Now only the oldest entries go.
+- Fixed: a send from a route in the web dashboard never ended when the backend cut the response off (`dropRate`).
+
 - Table routes can do more: lists that page with `next` and `before` (`listShape: "cursor"`), the different values of a
   field (`values`), a number of rows (`count`), a change of every matching row (`updateAll`), a PUT that changes only what
   it gets (`partial`), an `update` by POST, fixed filters and values (`where`, `set`), one row for each signed-in user
