@@ -174,6 +174,19 @@
       "title": "Responses",
       "description": "The shared shape of the backend's answers."
     },
+    "invalidStatus": {
+      "description": "Status for invalid fields and taken values. Omit for 400 on invalid fields and 409 on taken values.",
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 400
+        },
+        {
+          "type": "number",
+          "const": 422
+        }
+      ]
+    },
     "responseTemplates": {
       "default": {},
       "type": "object",
@@ -429,7 +442,7 @@
       "description": "A mock OAuth 2.0 / OpenID Connect provider (authorization code with PKCE) that signs in the backend's app users."
     },
     "missingHeaders": {
-      "description": "When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.",
+      "description": "When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond with their names (400 unless invalidStatus is set).",
       "type": "string",
       "enum": [
         "log",
@@ -437,7 +450,7 @@
       ]
     },
     "invalidRequests": {
-      "description": "When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.",
+      "description": "When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond with their names (400 unless invalidStatus is set).",
       "type": "string",
       "enum": [
         "log",
@@ -1660,7 +1673,7 @@
                     "additionalProperties": {}
                   },
                   "bodyRequired": {
-                    "description": "A request without a body is refused with 400.",
+                    "description": "A request without a body is refused with the validation status.",
                     "type": "boolean"
                   },
                   "headers": {
@@ -1691,7 +1704,7 @@
                     }
                   },
                   "missingHeaders": {
-                    "description": "When a required header is missing. `inherit` (the default): the backend's `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.",
+                    "description": "When a required header is missing. `inherit` (the default): the backend's `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond with their names (400 unless invalidStatus is set).",
                     "type": "string",
                     "enum": [
                       "inherit",
@@ -1700,7 +1713,7 @@
                     ]
                   },
                   "invalidRequests": {
-                    "description": "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.",
+                    "description": "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond with their names (400 unless invalidStatus is set).",
                     "type": "string",
                     "enum": [
                       "inherit",
@@ -1714,7 +1727,7 @@
                 },
                 "additionalProperties": false,
                 "title": "RequestSchemas",
-                "description": "What a request must look like. A request that does not match is noted in the request log or answered 400, as `invalidRequests` says."
+                "description": "What a request must look like. A request that does not match is noted in the request log or rejected, as `invalidRequests` says."
               },
               "status": {
                 "default": 200,

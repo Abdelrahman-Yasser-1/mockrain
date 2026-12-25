@@ -5,7 +5,7 @@ import type { Manager, RawDefinition } from './manager.ts';
 /** The keys of `backend.json` each settings page owns. A PUT replaces all of them: a key left out is removed. */
 export const SETTINGS_PAGES = {
   network: ['network', 'latency', 'testMode', 'listenOnNetwork', 'publicAccess'],
-  responses: ['responses', 'responseTemplates'],
+  responses: ['invalidStatus', 'responses', 'responseTemplates'],
   faults: ['faults', 'cors'],
   proxy: ['proxy'],
 } as const;

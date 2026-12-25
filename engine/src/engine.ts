@@ -26,6 +26,7 @@ import { bearerFrom, LiveSocket, protocolsForLog, refuseUpgrade, WebSocketServic
 import { createHandlerRpc } from './handler-host.ts';
 import { HandlerFileError, handlerFailure, HandlerPool, replyFromHandler, resolveHandlerFile, type RunResult } from './handlers.ts';
 import { DATABASE_FILE, readSeedFile, type BackendFolder } from './folder.ts';
+import { problem } from './shared/problem.ts';
 import { jsonReply, loggableBody, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import type { EngineLogger } from './logs.ts';
 import { downloadReply, MediaService, uploadFailure, uploadJson } from './media.ts';
@@ -1105,6 +1106,12 @@ export class Engine {
    */
   private finalize(reply: Reply, endpoint: Endpoint | undefined, values: PlaceholderContext): Reply {
     const definition = this.state.definition;
+    // Only engine field problems use the backend's status. Keep protocol errors and authored responses intact.
+    const status = definition.invalidStatus;
+    if (status !== undefined && reply.problem && (reply.status === 400 || reply.status === 409)
+        && isObject(reply.body) && Array.isArray(reply.body.errors)) {
+      reply = { ...reply, status, body: { ...reply.body, status, title: problem(status).title } };
+    }
     let out = reply;
     if (reply.problem === true) {
       const body = isObject(reply.body) ? reply.body : {};

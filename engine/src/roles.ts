@@ -223,7 +223,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
 export const READ_DEFINITION_ROUTES: ReadonlySet<string> = new Set(['GET /definition', 'GET /test-snapshot']);
 
 /** Fields of `backend.json` that are settings, not content: changing them takes an admin. */
-const SETTINGS_FIELDS = ['publicAccess', 'listenOnNetwork', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
+const SETTINGS_FIELDS = ['publicAccess', 'listenOnNetwork', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'invalidStatus', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;
 const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   publicAccess: 'open',
   listenOnNetwork: true,
@@ -234,6 +234,7 @@ const SETTINGS_DEFAULTS: Record<(typeof SETTINGS_FIELDS)[number], unknown> = {
   network: undefined,
   testMode: false,
   responses: undefined,
+  invalidStatus: undefined,
   responseTemplates: {},
   faults: undefined,
   cors: undefined,

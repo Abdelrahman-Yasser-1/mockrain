@@ -347,7 +347,7 @@ export const RequestSchemas = z
     params: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the path parameters.' }),
     query: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the query string.' }),
     body: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the JSON request body.' }),
-    bodyRequired: z.boolean().optional().meta({ description: 'A request without a body is refused with 400.' }),
+    bodyRequired: z.boolean().optional().meta({ description: 'A request without a body is refused with the validation status.' }),
     headers: z
       .array(
         z.strictObject({
@@ -362,14 +362,14 @@ export const RequestSchemas = z
     missingHeaders: z
       .enum(['inherit', 'log', 'reject'])
       .optional()
-      .meta({ description: 'When a required header is missing. `inherit` (the default): the backend\'s `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
+      .meta({ description: 'When a required header is missing. `inherit` (the default): the backend\'s `missingHeaders`. `log`: respond as usual and note the missing headers in the request log. `reject`: respond with their names (400 unless invalidStatus is set).' }),
     invalidRequests: z
       .enum(['inherit', 'log', 'reject'])
       .optional()
-      .meta({ description: "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names." }),
+      .meta({ description: "When a request does not match `params`, `query` or `body`. `inherit` (the default): the backend's `invalidRequests`. `log`: respond as usual and note the wrong fields in the request log. `reject`: respond with their names (400 unless invalidStatus is set)." }),
     example: z.unknown().optional().meta({ description: 'An example request body, used by Try it.' }),
   })
-  .meta({ title: 'RequestSchemas', description: 'What a request must look like. A request that does not match is noted in the request log or answered 400, as `invalidRequests` says.' });
+  .meta({ title: 'RequestSchemas', description: 'What a request must look like. A request that does not match is noted in the request log or rejected, as `invalidRequests` says.' });
 
 const StaticEndpoint = z.strictObject({
   ...common,
@@ -797,6 +797,9 @@ export const BackendSchema = z
       .meta({ description: 'Delays. A scenario\'s `delayMs` wins over an endpoint\'s `latency`, which wins over this.' }),
     network: NetworkSchema.optional().meta({ description: 'The connection profile of every endpoint that does not set its own.' }),
     responses: ResponsesSchema.optional(),
+    invalidStatus: z.union([z.literal(400), z.literal(422)]).optional().meta({
+      description: 'Status for invalid fields and taken values. Omit for 400 on invalid fields and 409 on taken values.',
+    }),
     responseTemplates: z.record(z.string().regex(TEMPLATE_NAME, 'A template name starts with a letter and holds letters, digits, "-" and "_" (at most 64 characters).'), ResponseTemplateSchema).default({}),
     faults: FaultsSchema.optional().meta({ description: 'Faults of every endpoint that does not set its own.' }),
     cors: CorsSchema.optional(),
@@ -804,11 +807,11 @@ export const BackendSchema = z
     missingHeaders: z
       .enum(['log', 'reject'])
       .optional()
-      .meta({ description: 'When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond 400 with their names.' }),
+      .meta({ description: 'When a request leaves out a header that its endpoint marks `required`, for every endpoint that does not set its own. `log` (the default): respond as usual and note the missing headers in the request log. `reject`: respond with their names (400 unless invalidStatus is set).' }),
     invalidRequests: z
       .enum(['log', 'reject'])
       .optional()
-      .meta({ description: 'When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond 400 with their names.' }),
+      .meta({ description: 'When a request does not match the `request` schemas of its endpoint, for every endpoint that does not set its own. `log` (the default): respond as usual and note the wrong fields in the request log. `reject`: respond with their names (400 unless invalidStatus is set).' }),
     testMode: z.boolean().default(false).meta({ description: 'Zero every delay, throttle and timeout (and fix `{{now}}` and the random values). A request can opt back in with `x-mockrain-test-delays: 1`.' }),
     auth: AuthConfig.default(() => AuthConfig.parse({})),
     media: z.strictObject({ maxBytes: z.number().int().positive().default(104_857_600) }).default({ maxBytes: 104_857_600 }),
