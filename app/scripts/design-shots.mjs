@@ -121,6 +121,14 @@ const products = route(/^GET \/products\b(?!\/)/);
  * More, by its name; Home is the Workspace. `steps` are clicked in order, then `probe` is waited for. Probes take an
  * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`).
  */
+const manyTabs = [
+  route(/^GET \/products\/search/),
+  route(/^GET \/products\/:id/),
+  route(/^GET \/app-config\b/),
+  route(/^POST \/graphql/),
+  route(/^POST \/products,/),
+  { role: 'switch', name: 'Needs sign-in' },
+];
 const VISITS = [
   { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
   {
@@ -211,6 +219,15 @@ const VISITS = [
   },
   // The tree with its filters open. In the narrow window it lies over the page.
   { id: 'mocks-tree', screens: 'E1', place: 'Routes', steps: [{ role: 'button', name: 'More filters', inRoutes: true }], probe: { role: 'dialog', name: 'More filters' } },
+  // Several open routes, one with unsaved edits, and the question before such a tab closes (T17.W3a).
+  { id: 'mocks-tabs', screens: 'E1, E2', place: 'Routes', steps: manyTabs, probe: { role: 'tab', name: 'POST /products, Unsaved edits' } },
+  {
+    id: 'mocks-close-tab',
+    screens: 'E2',
+    place: 'Routes',
+    steps: [...manyTabs, { role: 'button', name: 'Close POST /products' }],
+    probe: { role: 'alertdialog', name: 'Save the changes to POST /products?' },
+  },
   { id: 'mocks-empty', screens: 'E8, X2', backend: 'Empty', place: 'Routes' },
   { id: 'mocks-stopped', screens: 'X3', backend: 'Paused', place: 'Routes' },
   {

@@ -51,7 +51,7 @@ export interface RouteTreeProps {
   width: number;
   onWidth: (width: number) => void;
   hidden: boolean;
-  over: SidePaneProps['over'];
+  over?: SidePaneProps['over'];
   filterRef: RefObject<HTMLInputElement | null>;
   canWrite: boolean;
   onOpen: (id: string, focus: boolean) => void;

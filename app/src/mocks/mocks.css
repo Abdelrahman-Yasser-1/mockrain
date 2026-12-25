@@ -73,7 +73,51 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+}
+/* The tabs stay in place while the page below them scrolls. */
+.mocks-page,
+.mocks-empty,
+.mocks-main > .md-tab-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
+}
+.mocks-main > .md-tabs {
+  flex: none;
+  min-height: 42px;
+  background: var(--md-ink);
+}
+.mocks-main > .md-tabs .md-tab {
+  font-family: var(--md-mono);
+}
+.mocks-tab-add {
+  flex: none;
+  justify-content: center;
+  width: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-dim);
+}
+.mocks-tab-add svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.mocks-tab-add .md-menu-caret {
+  display: none;
+}
+.mocks-behind {
+  margin: var(--md-s6) var(--md-s9) 0;
+  padding: var(--md-s4) var(--md-s6);
+  border: 1px solid var(--md-warn);
+  border-radius: var(--md-r2);
+  font-size: var(--md-fs-sm);
 }
 .mocks-actions {
   display: flex;

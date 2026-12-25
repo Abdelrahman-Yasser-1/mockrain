@@ -331,7 +331,7 @@ describe('Mocks, other kinds (E7)', () => {
     setup({ role: 'viewer' });
     await choose(/^ANY \/hooks\/stripe/);
     expect(await screen.findByRole('table', { name: 'Captured requests' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Open/ })).toBeNull();
+    expect(within(screen.getByRole('table', { name: 'Captured requests' })).queryByRole('button', { name: /^Open/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
     expect(screen.getByText('Opening a captured request needs the editor role, since its body is kept as sent.')).toBeInTheDocument();
     for (const name of [/^ANY \/hooks\/stripe/, /^POST \/graphql/]) {

@@ -82,7 +82,7 @@ describe('Mocks route detail', () => {
     await screen.findByRole('heading', { level: 2, name: 'POST /carts/:cartId/items' });
     expect(views()).toEqual(['Request', 'Responses', 'Try it', 'Checks']);
     expect(screen.getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Close (Request|Responses|Try it|Checks)/ })).toBeNull();
     await choose(/^POST \/items/);
     expect(views()).toEqual(['Request', 'Responses', 'Try it']);
     await choose(/^GET \/live/);
