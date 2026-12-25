@@ -952,16 +952,35 @@ export interface RunnerEnvironmentInput {
   variables: RunnerVariable[];
 }
 
-/** One request sent from a local engine, newest first in `GET /runner/history` (the last 200 are kept). The request is stored as written, before its variables are filled in. */
+/** Where a request was sent from: Requests, a route's own send, or a test of a response that is not saved yet. */
+export type RunnerHistorySource = 'request' | 'route' | 'draft';
+
+/** One request a person sent from the app, on a local engine. A request of Requests is stored as written, before its variables are filled in. */
 export interface RunnerHistoryEntry {
+  id?: string;
   at: string;
+  /** Left out in files from before T17.N5, where every entry is a `request`. */
+  source?: RunnerHistorySource;
   request: RunnerRequest;
+  /** The request's body was too large to keep, so the entry does not have it. */
+  bodyLeftOut?: true;
   environment?: string;
   status?: number;
+  /** The name of the response this backend chose (a scenario). Left out for the route's normal response and for other servers. */
+  response?: string;
   totalMs?: number;
   size?: number;
   /** Why it got no answer, when it got none. */
   error?: string;
+}
+
+/**
+ * `GET /runner/history?source=`: the entries, newest first. The last 200 of each source are kept, at most 4 MB together.
+ * `other` is a source this version does not know, written by a newer one.
+ */
+export interface RunnerHistoryRow extends Omit<RunnerHistoryEntry, 'source'> {
+  id: string;
+  source: RunnerHistorySource | 'other';
 }
 
 /**

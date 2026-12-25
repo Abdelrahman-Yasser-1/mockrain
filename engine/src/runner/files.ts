@@ -113,7 +113,7 @@ const RequestFileSchema = z.strictObject({ ...RunnerRequestSchema.shape, setting
 const VariableFileSchema = z.union([z.strictObject({ name: z.string(), value: z.string() }), z.strictObject({ name: z.string(), secret: z.literal(true) })]);
 
 /** The kind of an entry without following a link: links are never read or written through. */
-function kindOf(path: string): 'file' | 'dir' | 'link' | 'other' | 'none' {
+export function kindOf(path: string): 'file' | 'dir' | 'link' | 'other' | 'none' {
   try {
     const stat = lstatSync(path);
     if (stat.isSymbolicLink()) return 'link';
@@ -127,12 +127,12 @@ function kindOf(path: string): 'file' | 'dir' | 'link' | 'other' | 'none' {
 }
 
 /** Reads a file without following a link, up to a size. */
-function readNoFollow(path: string): string {
+export function readNoFollow(path: string, max = MAX_FILE_BYTES): string {
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const stat = fstatSync(fd);
     if (!stat.isFile()) throw new RunnerSendError('Not a file.');
-    if (stat.size > MAX_FILE_BYTES) throw new RunnerSendError('The file is larger than 4 MB.');
+    if (stat.size > max) throw new RunnerSendError(`The file is larger than ${String(Math.round(max / 1024 / 1024))} MB.`);
     return readFileSync(fd, 'utf8');
   } finally {
     closeSync(fd);
