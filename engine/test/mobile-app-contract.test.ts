@@ -175,8 +175,8 @@ const photoPath = 'PUT /auth/me/photo';
 const photo = route(photoPath, true);
 photo('N3-401', { data: null });
 photo('N3-400', { data: 'data:image/png;base64,R0lGODlh' }, issue('body.data', 400));
-photo('N3-413', { data: Buffer.alloc(65).toString('base64') });
-const png = 'data:image/jpeg;base64,iVBORw0KGgo=';
+photo('N3-413', { data: Buffer.alloc(129).toString('base64') });
+const png = 'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 cases.push(photoPath + ' N3-200', photoPath + ' N3-200-remove');
 it('N3-AC-3: a phone can download each photo until replacement or removal', async () => {
   const { backend, url } = await serve(fixture, { port: 8685, adminListener: false });
@@ -273,7 +273,12 @@ for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].
         await post('otp/resend', otp);
       }
       expect(await check(resetBody.code)).toEqual(success);
-      expect(await reset()).toEqual(success);
+      if (outcome === '200-used') {
+        const results = await Promise.all([reset(), reset()]);
+        expect(results).toEqual(expect.arrayContaining([success, { success: false }]));
+      } else {
+        expect(await reset()).toEqual(success);
+      }
       expect(await reset()).toEqual({ success: false });
       expect(await post('login', login)).toMatchObject({ status: 401 });
       expect(await post('login', { ...login, password: resetBody.password })).toMatchObject(tokens);
@@ -315,4 +320,3 @@ for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/
     }
   });
 }
-
