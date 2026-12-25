@@ -1024,6 +1024,8 @@ starts after W3c. N8 is last.
     because npm does not use `publishConfig.exports` and its package would point at source files that are not in it, so
     the owner publishes the file that the check writes with `--out`. The LICENSE was missing and is now in the package. Two
     thirds of the size is the dashboard's code editor, and it stays: `mockrain web` needs it.
+    The type check reads library files too, with `lib` `dom`, because the types of the MCP SDK name `HeadersInit`: a project
+    without `dom` needs `skipLibCheck: true`, as most have.
 - [ ] **T17.N7** The same abilities in the app and in the docs.
   - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
     OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.

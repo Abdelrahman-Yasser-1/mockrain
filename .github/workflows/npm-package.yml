@@ -12,6 +12,7 @@ on:
       - '!app/design-baseline/**'
       - 'guide/**'
       - 'yarn.lock'
+      - 'tsconfig.base.json'
       - '.github/workflows/npm-package.yml'
       - '.github/actions/setup-yarn/**'
   push:
