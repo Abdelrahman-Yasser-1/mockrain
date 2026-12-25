@@ -142,7 +142,7 @@ function fieldProblems(responses: JsonObject, status: Backend['invalidStatus'], 
 /** The request body of a create or an update. Routes that take only some of the fields (T17.N4) get a schema of their own. */
 function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): JsonObject {
   const json = (schema: Json): JsonObject => ({ 'application/json': { schema } });
-  const partial = endpoint.action === 'updateAll' || (endpoint.action === 'update' && (endpoint.method === 'POST' || endpoint.partial === true));
+  const partial = endpoint.action === 'updateAll' || (endpoint.action === 'update' && (endpoint.method === 'POST' || endpoint.partial === true || endpoint.single === true));
   if (!partial && endpoint.set === undefined) return { required: true, content: json(input) };
   const sent = collection.fields.filter((field) => field.name !== endpoint.ownerField && !Object.hasOwn(endpoint.set ?? {}, field.name));
   const required = partial || endpoint.method === 'PATCH' ? [] : sent.filter((field) => field.required && field.default === undefined).map((field) => field.name);
@@ -157,8 +157,15 @@ function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): 
   };
 }
 
+/** The one row of a `single` route: no id, no owner and no hidden field. */
+function singleSchema(endpoint: CrudEndpoint, collection: Collection): JsonObject {
+  const { output } = collectionSchemas(collection, new Set([...endpoint.hiddenFields, endpoint.ownerField ?? '']));
+  const { id: _id, ...properties } = output.properties as JsonObject;
+  return object(properties, (output.required as string[]).filter((name) => name !== 'id'));
+}
+
 function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: string, status: Backend['invalidStatus']): JsonObject {
-  const record: Json = { $ref: `#/components/schemas/${name}` };
+  const record: Json = endpoint.single === true ? singleSchema(endpoint, collection) : { $ref: `#/components/schemas/${name}` };
   const input: Json = { $ref: `#/components/schemas/${name}Input` };
   const responses: JsonObject = {};
   const parameters: Json[] = [];
@@ -172,6 +179,7 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
     responses[String(status)] = endpoint.reply === 'success' ? answer(status, ref('Success')) : { description, content: json(schema) };
   };
   const byId = (): void => {
+    if (endpoint.single === true) return;
     parameters.push(idParam);
     responses['404'] = problem('No record with that id.');
     if (status !== undefined) responses[String(status)] = problem('The id is not a whole number, 1 or more.');

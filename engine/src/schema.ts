@@ -356,6 +356,10 @@ const CrudEndpoint = z.strictObject({
     description:
       'Fixed values that a create, `update` or `updateAll` always writes, for example `{ "read": true }`. They win over the same fields of the request, and the request needs no body.',
   }),
+  single: z.boolean().optional().meta({
+    description:
+      'For `get` and `update`: one row for each signed-in user, such as settings. Needs `ownerField` and a path without `:id`. The response has no `id` and no owner. Reading gives the defaults of the fields until something is saved, and saving changes only the fields the request sends.',
+  }),
   partial: z.boolean().optional().meta({
     description: 'For an update by PUT: change and check only the fields the request sends. Without it a PUT replaces the whole row. PATCH and POST are always partial.',
   }),
@@ -949,10 +953,11 @@ export const BackendSchema = z
       if (!allowed[endpoint.action].includes(endpoint.method)) {
         ctx.addIssue({ code: 'custom', path: at('method'), message: `A crud "${endpoint.action}" endpoint uses ${allowed[endpoint.action].join(', ').replace(/, (?=[A-Z]+$)/, ' or ')}.` });
       }
-      const needsId = endpoint.action === 'get' || endpoint.action === 'update' || endpoint.action === 'delete';
+      const single = endpoint.single === true;
+      const needsId = !single && (endpoint.action === 'get' || endpoint.action === 'update' || endpoint.action === 'delete');
       for (const path of [endpoint.path, ...(endpoint.aliases ?? [])]) {
         const hasId = path.split('/').includes(':id');
-        if (needsId !== hasId) ctx.addIssue({ code: 'custom', path: at('path'), message: needsId ? 'This action needs an ":id" segment in the path.' : 'This action takes no ":id" segment.' });
+        if (needsId !== hasId) ctx.addIssue({ code: 'custom', path: at('path'), message: needsId ? 'This action needs an ":id" segment in the path.' : single ? 'A "single" route finds the row by the signed-in user. Remove ":id" from the path.' : 'This action takes no ":id" segment.' });
       }
       for (const { path, message } of crudProblems(endpoint, collection)) ctx.addIssue({ code: 'custom', path: ['endpoints', index, ...path], message });
     });

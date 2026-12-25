@@ -28,6 +28,16 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
     }
   };
 
+  if (endpoint.single === true) {
+    if (endpoint.action !== 'get' && endpoint.action !== 'update') add('single', 'Only get and update work with one row for each person. Remove "single", or change the action.');
+    if (endpoint.ownerField === undefined) add('single', 'One row for each person needs "ownerField": the field that holds the id of the signed-in user.');
+    if (endpoint.where !== undefined) add('where', 'A "single" route always uses the row of the signed-in user. Remove "where".');
+    if (endpoint.partial === false) add('partial', 'A "single" route always changes only the fields it gets. Remove "partial".');
+    for (const field of collection.fields) {
+      if (!field.required || field.default !== undefined || field.name === endpoint.ownerField || Object.hasOwn(endpoint.set ?? {}, field.name)) continue;
+      add('single', `"${field.name}" is required and has no default, so a person who saved nothing has no value for it. Give it a default, or make it optional.`);
+    }
+  }
   if (endpoint.where !== undefined) {
     if (endpoint.action === 'create') add('where', 'A new row has nothing to filter. Use "set" to give it fixed values.');
     checkFixed('where', (field, value) => {

@@ -1245,6 +1245,10 @@
                 },
                 "additionalProperties": {}
               },
+              "single": {
+                "description": "For `get` and `update`: one row for each signed-in user, such as settings. Needs `ownerField` and a path without `:id`. The response has no `id` and no owner. Reading gives the defaults of the fields until something is saved, and saving changes only the fields the request sends.",
+                "type": "boolean"
+              },
               "partial": {
                 "description": "For an update by PUT: change and check only the fields the request sends. Without it a PUT replaces the whole row. PATCH and POST are always partial.",
                 "type": "boolean"
