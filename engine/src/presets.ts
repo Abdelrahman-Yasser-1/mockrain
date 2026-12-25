@@ -1,5 +1,6 @@
 import { BRAND } from './brand.ts';
 import { SHOP_DEMO_PRESET, shopDemo } from './demo-preset.ts';
+import { DEMO_PERSON, HELP_ARTICLES, notificationRows, SUPPORT_MESSAGES } from './mobile-app-data.ts';
 import type { BackendInput } from './schema.ts';
 
 /** A starting point for a new backend, as the desktop app lists it. */
@@ -20,7 +21,7 @@ export const presets: readonly PresetInfo[] = [
     id: 'mobile-app',
     name: 'Mobile app',
     description:
-      `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, refresh, profile, users, 100 products, OTP and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
+      `Everything the ${BRAND.product.templateAppName} calls (contract C13): sign-in, codes, profile with a photo, 100 products, notifications, settings, messages to support, help articles in English and Arabic, and app-config, plus media upload, a stats handler and an announcement content type (What's new). Sign in as emilys / emilyspass.`,
   },
   { id: 'products', name: 'Products', description: 'A small products collection with list, search, get and create endpoints.' },
   {
@@ -84,11 +85,18 @@ const NO_WRAP = (endpoints: RawEndpoints): RawEndpoints => endpoints.map((endpoi
 
 function mobileApp(name: string): { definition: BackendInput; files: PresetFile[] } {
   const crud = { type: 'crud' as const, collection: 'products', tags: ['products'] };
+  // Each of these routes sees only the rows of the signed-in person.
+  const own = { type: 'crud' as const, auth: 'bearer' as const, ownerField: 'person' };
+  const notifications = { ...own, collection: 'notifications', tags: ['notifications'] };
+  const settings = { ...own, collection: 'notificationSettings', single: true, path: '/notifications/settings', tags: ['notifications'] };
   const definition: BackendInput = {
     name,
     port: 8443,
     https: true,
+    // The statuses the app expects: 422 for a wrong field or a taken name, 401 for a wrong sign-in.
+    invalidStatus: 422,
     auth: {
+      loginFailureStatus: 401,
       // The same demo account as the mock (public test data, never a real credential).
       seedUsers: [
         {
@@ -137,20 +145,58 @@ function mobileApp(name: string): { definition: BackendInput; files: PresetFile[
           },
         ],
       },
+      {
+        name: 'help',
+        label: 'Help article',
+        localized: true,
+        fields: [
+          { name: 'title', type: 'string', label: 'Title', required: true },
+          { name: 'body', type: 'richText', label: 'Body (Markdown)' },
+        ],
+        seed: HELP_ARTICLES,
+      },
     ],
     collections: [
       {
         name: 'products',
         fields: [
-          { name: 'title', type: 'string', required: true, default: '' },
+          { name: 'title', type: 'string', required: true },
           { name: 'description', type: 'string', required: true, default: '' },
           { name: 'price', type: 'number', required: true, default: 0 },
           { name: 'category', type: 'string', required: true, default: '' },
-          { name: 'thumbnail', type: 'string', required: true, default: String(templateProduct(CATALOG_SIZE + 1).thumbnail) },
+          { name: 'thumbnail', type: 'string', required: true, default: '' },
           { name: 'rating', type: 'number', required: true, default: 0 },
           { name: 'stock', type: 'number', required: true, default: 0 },
         ],
         seed: 'products.json',
+      },
+      // `person` is the id of the user a row belongs to (`ownerField` in the endpoints).
+      {
+        name: 'notifications',
+        fields: [
+          { name: 'person', type: 'number', required: true },
+          { name: 'title', type: 'string', required: true },
+          { name: 'body', type: 'string', required: true, default: '' },
+          { name: 'read', type: 'boolean', required: true, default: false },
+        ],
+        seed: 'notifications.json',
+      },
+      {
+        name: 'notificationSettings',
+        fields: [
+          { name: 'person', type: 'number', required: true, unique: true },
+          { name: 'news', type: 'boolean', required: true, default: true },
+        ],
+        seed: [{ person: DEMO_PERSON, news: true }],
+      },
+      {
+        name: 'supportMessages',
+        fields: [
+          { name: 'person', type: 'number', required: true },
+          { name: 'topic', type: 'string', required: true },
+          { name: 'message', type: 'string', required: true },
+        ],
+        seed: SUPPORT_MESSAGES,
       },
     ],
     // C13 answers are unwrapped: `wrap: "none"` keeps them so even when a backend-wide wrapper is added later.
@@ -161,31 +207,18 @@ function mobileApp(name: string): { definition: BackendInput; files: PresetFile[
       { id: 'auth.forgotPassword', type: 'auth', action: 'forgotPassword', method: 'POST', path: '/auth/forgot-password', summary: 'Send a password reset code', tags: ['auth'] },
       { id: 'auth.otpVerify', type: 'auth', action: 'otpVerify', method: 'POST', path: '/auth/otp/verify', summary: 'Check a one-time code', tags: ['auth'] },
       { id: 'auth.otpResend', type: 'auth', action: 'otpResend', method: 'POST', path: '/auth/otp/resend', summary: 'Send a new one-time code', tags: ['auth'] },
-      // Like the mock (and dummyjson): the user is echoed with dummyjson's id for a new user and nothing is stored, so
-      // registering a name that exists (the demo account) works. Change it to `type: "users", action: "add"` to store users.
-      {
-        id: 'users.add',
-        type: 'static',
-        method: 'POST',
-        path: '/users/add',
-        status: 201,
-        body: {
-          id: 209,
-          username: '{{body.username}}',
-          email: '{{body.email}}',
-          firstName: '{{body.firstName}}',
-          lastName: '{{body.lastName}}',
-          gender: 'female',
-          image: 'https://dummyjson.com/icon/emilys/128',
-        },
-        summary: 'Register a user (echoes it, stores nothing)',
-        tags: ['users'],
-      },
+      { id: 'auth.resetPassword', type: 'auth', action: 'resetPassword', method: 'POST', path: '/auth/reset-password', summary: 'Set a new password with a code', tags: ['auth'] },
+      { id: 'auth.changePassword', type: 'auth', action: 'updateMe', method: 'POST', path: '/auth/change-password', auth: 'bearer', summary: 'Change the password', tags: ['auth'] },
+      { id: 'auth.logout', type: 'auth', action: 'logout', method: 'POST', path: '/auth/logout', summary: 'Sign out', tags: ['auth'] },
+      { id: 'auth.photo', type: 'auth', action: 'photo', method: 'PUT', path: '/auth/me/photo', auth: 'bearer', summary: 'Set or remove the profile photo', tags: ['auth'] },
+      { id: 'auth.deleteMe', type: 'auth', action: 'deleteMe', method: 'POST', path: '/auth/delete-account', auth: 'bearer', summary: 'Delete the account and everything it owns', tags: ['auth'] },
+      { id: 'users.add', type: 'users', action: 'add', method: 'POST', path: '/users/add', summary: 'Register a user', tags: ['users'] },
       { id: 'users.update', type: 'users', action: 'update', method: 'PUT', path: '/users/:id', auth: 'bearer', summary: 'Update a user', tags: ['users'] },
       // `/products/search` is the same list with `q`; it is listed before `/products/:id` (static segments win anyway).
       { ...crud, id: 'products.search', action: 'list', method: 'GET', path: '/products/search', searchFields: ['title'], summary: 'Search products by title' },
       { ...crud, id: 'products.list', action: 'list', method: 'GET', path: '/products', summary: 'List products' },
       { ...crud, id: 'products.get', action: 'get', method: 'GET', path: '/products/:id', summary: 'Get one product' },
+      { ...crud, id: 'products.categories', action: 'values', field: 'category', method: 'GET', path: '/products/category-list', summary: 'List the categories' },
       {
         ...crud,
         id: 'products.create',
@@ -193,9 +226,20 @@ function mobileApp(name: string): { definition: BackendInput; files: PresetFile[
         method: 'POST',
         path: '/products',
         aliases: ['/products/add'],
+        auth: 'bearer',
         unknownFields: 'strip',
         summary: 'Add a product',
       },
+      { ...crud, id: 'products.update', action: 'update', partial: true, method: 'PUT', path: '/products/:id', auth: 'bearer', summary: 'Change the fields that are sent' },
+      { ...crud, id: 'products.delete', action: 'delete', deleteMarkers: false, method: 'DELETE', path: '/products/:id', auth: 'bearer', summary: 'Delete a product' },
+      { ...notifications, id: 'notifications.list', action: 'list', listShape: 'cursor', hiddenFields: ['person'], method: 'GET', path: '/notifications', summary: 'List my notifications, newest first' },
+      { ...notifications, id: 'notifications.unread', action: 'count', countName: 'unread', where: { read: false }, method: 'GET', path: '/notifications/unread-count', summary: 'Count my unread notifications' },
+      { ...notifications, id: 'notifications.read', action: 'update', set: { read: true }, reply: 'success', method: 'POST', path: '/notifications/:id/read', summary: 'Mark one as read' },
+      { ...notifications, id: 'notifications.readAll', action: 'updateAll', where: { read: false }, set: { read: true }, reply: 'success', method: 'POST', path: '/notifications/read-all', summary: 'Mark all as read' },
+      { ...notifications, id: 'notifications.delete', action: 'delete', reply: 'success', method: 'DELETE', path: '/notifications/:id', summary: 'Delete one notification' },
+      { ...settings, id: 'settings.get', action: 'get', method: 'GET', summary: 'My notification settings' },
+      { ...settings, id: 'settings.save', action: 'update', method: 'PUT', summary: 'Save my notification settings' },
+      { ...own, id: 'support.create', collection: 'supportMessages', action: 'create', reply: 'success', method: 'POST', path: '/support/messages', summary: 'Send a message to support', tags: ['support'] },
       // The app configuration is a static body: edit it in the Endpoints tab (or backend.json) to flip maintenance or flags.
       {
         id: 'appConfig.get',
@@ -220,6 +264,7 @@ function mobileApp(name: string): { definition: BackendInput; files: PresetFile[
     definition,
     files: [
       { path: 'seed/products.json', text: `${JSON.stringify(products, null, 2)}\n` },
+      { path: 'seed/notifications.json', text: `${JSON.stringify(notificationRows(), null, 2)}\n` },
       { path: 'handlers/stats-summary.js', text: STATS_HANDLER },
     ],
   };

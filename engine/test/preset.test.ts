@@ -95,6 +95,46 @@ describe('Mobile app preset', () => {
     );
   });
 
+  it('N7: has data for each screen: two pages of notifications, settings, support messages and help in two languages', async () => {
+    const { url } = await open(create());
+    const token = (await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema)).accessToken;
+    const get = async (path: string): Promise<Record<string, unknown>> => json(await send(url + path, 'GET', undefined, token));
+    const first = (await get('/notifications')) as { notifications: { id: number; title: string; body: string; read: boolean }[]; next: number };
+    expect(first.notifications).toHaveLength(30); // the page of an app that sends no limit
+    const last = (await get(`/notifications?before=${String(first.next)}`)) as typeof first;
+    expect(last).toMatchObject({ notifications: expect.arrayContaining([expect.anything()]), next: null });
+    const all = [...first.notifications, ...last.notifications];
+    expect(Object.keys(all[0] ?? {}).sort()).toEqual(['body', 'id', 'read', 'title']);
+    expect(all.every((row) => row.title !== '' && row.body !== '')).toBe(true);
+    // The newest ones are unread, and every older one is read.
+    const unread = Number((await get('/notifications/unread-count')).unread);
+    expect(unread).toBeGreaterThan(0);
+    expect(all.map((row) => row.read)).toEqual(all.map((_, index) => index >= unread));
+    expect(await get('/notifications/settings')).toEqual({ news: true });
+
+    for (const locale of ['en', 'ar']) {
+      const help = (await get(`/content/help?locale=${locale}`)) as { items: { slug: string; dir: string; fallbackFields: string[]; fields: { title: string; body: string } }[] };
+      expect(help.items.length).toBeGreaterThanOrEqual(4);
+      for (const article of help.items) {
+        expect(article).toMatchObject({ dir: locale === 'ar' ? 'rtl' : 'ltr', fallbackFields: [] });
+        expect(/[\u0600-\u06ff]/.test(article.fields.title)).toBe(locale === 'ar');
+        expect(/[\u0600-\u06ff]/.test(article.fields.body)).toBe(locale === 'ar');
+      }
+    }
+  });
+
+  it('N7: sorts, lists the categories, edits and deletes products for a signed-in person', async () => {
+    const { url } = await open(create());
+    const token = (await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema)).accessToken;
+    const sorted = await parse(await send(`${url}/products?sortBy=price&order=desc&category=beauty&limit=2`), ItemsPageSchema);
+    expect(sorted.products.map((product) => product.price)).toEqual([102, 98]);
+    expect(await json(await send(`${url}/products/category-list`))).toEqual(['beauty', 'fragrances', 'furniture', 'groceries']);
+    expect((await send(`${url}/products/1`, 'PUT', { price: 1 })).status).toBe(401);
+    expect(await parse(await send(`${url}/products/1`, 'PUT', { price: 1 }, token), ItemSchema)).toEqual({ ...templateProduct(1), price: 1 });
+    expect(await parse(await send(`${url}/products/1`, 'DELETE', undefined, token), ItemSchema)).toMatchObject({ id: 1 });
+    expect((await send(`${url}/products/1`)).status).toBe(404);
+  });
+
   it('seeds the mock data exactly: emilys and the 100 products', async () => {
     const { url } = await open(create());
     const login = await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass', expiresInMins: 60 }), LoginResponseSchema);
@@ -120,7 +160,7 @@ describe('Mobile app preset', () => {
     expect(en.items[0]?.fields).toMatchObject({ title: `Welcome to ${BRAND.product.templateAppShortName}`, ctaLabel: 'Learn more', image: null });
     expect(String(en.items[0]?.fields.body)).toContain('**local announcement**');
     // Content is not an endpoint of the template contract: it is only extra in the contract check.
-    expect(backend.engine.definition.contentTypes.map((type) => [type.name, type.localized])).toEqual([['announcement', true]]);
+    expect(backend.engine.definition.contentTypes.map((type) => [type.name, type.localized])).toEqual([['announcement', true], ['help', true]]);
   });
 
   it('answers every endpoint in the shape the template parses', async () => {
@@ -128,7 +168,7 @@ describe('Mobile app preset', () => {
     const { url } = await open(dir);
     const login = await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema);
     const token = login.accessToken;
-    expect(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'nope' }).then((r) => r.status)).toBe(400);
+    expect(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'nope' }).then((r) => r.status)).toBe(401);
     await parse(await send(`${url}/auth/refresh`, 'POST', { refreshToken: login.refreshToken }), TokensSchema);
     expect((await send(`${url}/auth/me`, 'GET')).status).toBe(401);
     expect(await parse(await send(`${url}/auth/me`, 'GET', undefined, token), UserSchema)).toMatchObject({ username: 'emilys' });
@@ -137,7 +177,9 @@ describe('Mobile app preset', () => {
     expect(await parse(await send(`${url}/auth/otp/verify`, 'POST', { target: 'a@b.test', code: '000000', purpose: 'register' }), OtpVerifyResponseSchema)).toEqual({ success: false });
     expect(await parse(await send(`${url}/auth/otp/resend`, 'POST', { target: 'a@b.test', purpose: 'register' }), OtpResendResponseSchema)).toEqual({ success: true, retryAfterSec: 60 });
     const added = await parse(await send(`${url}/users/add`, 'POST', { firstName: 'Zed', lastName: 'Z', username: 'zed', email: 'zed@example.test', password: 'zedspass1' }), UserSchema, 201);
-    expect(added).toMatchObject({ id: 209, username: 'zed', firstName: 'Zed' }); // echoed, like the mock: nothing is stored
+    expect(added).toMatchObject({ id: 2, username: 'zed', firstName: 'Zed' });
+    await parse(await send(`${url}/auth/login`, 'POST', { username: 'zed', password: 'zedspass1' }), LoginResponseSchema); // stored, so the new person can sign in
+    expect((await send(`${url}/users/add`, 'POST', { username: 'emilys', password: 'zedspass1' })).status).toBe(422);
     expect((await send(`${url}/users/${login.id}`, 'PUT', { firstName: 'X' })).status).toBe(401);
     expect((await send(`${url}/users/${login.id + 1}`, 'PUT', { firstName: 'X' }, token)).status).toBe(403);
     await parse(await send(`${url}/users/${login.id}`, 'PUT', { firstName: 'Emilia', lastName: 'Johnson', email: 'emilia@example.test' }, token), UserSchema);
@@ -155,30 +197,30 @@ describe('Mobile app preset', () => {
     expect(config.maintenance.enabled).toBe(false);
     expect(config.flags).toEqual({});
     const stats = await json(await send(`${url}/stats/summary`));
-    expect(stats).toEqual({ products: 100, users: 1 });
+    expect(stats).toEqual({ products: 100, users: 2 });
   });
 
   it('adds a product that lists, strips extra fields, and survives an engine restart (AC-LB-1, engine side)', async () => {
     const dir = create();
     let { url, backend } = await open(dir);
+    const login = await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema);
     const created = await parse(
-      await send(`${url}/products/add`, 'POST', { title: 'Lamp', description: 'A lamp', category: 'furniture', price: 12.5, quantity: 3, tags: ['a'], attachment: null, pickupLocation: { latitude: 1, longitude: 2 } }),
+      await send(`${url}/products/add`, 'POST', { title: 'Lamp', description: 'A lamp', category: 'furniture', price: 12.5, quantity: 3, tags: ['a'], attachment: null, pickupLocation: { latitude: 1, longitude: 2 } }, login.accessToken),
       CreatedItemSchema,
       201,
     );
     expect(created).toMatchObject({ id: 101, title: 'Lamp', price: 12.5, rating: 0, stock: 0 });
     expect(created).not.toHaveProperty('quantity');
-    expect(created.thumbnail).toBe(String(templateProduct(101).thumbnail));
+    expect(created.thumbnail).toBe('');
     expect((await parse(await send(`${url}/products?limit=0`), ItemsPageSchema)).total).toBe(101);
     expect((await parse(await send(`${url}/products/search?q=lamp`), ItemsPageSchema)).products[0]?.id).toBe(101);
-    const empty = await parse(await send(`${url}/products/add`, 'POST', {}), CreatedItemSchema, 201); // the mock accepts an empty body too
-    expect(empty.id).toBe(102);
-    const login = await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema);
+    expect((await send(`${url}/products/add`, 'POST', { title: 'Lamp' })).status).toBe(401);
+    expect((await send(`${url}/products/add`, 'POST', {}, login.accessToken)).status).toBe(422);
     await parse(await send(`${url}/users/${login.id}`, 'PUT', { firstName: 'Emilia', lastName: 'Jones', email: 'emilia@example.test' }, login.accessToken), UserSchema);
     await backend.stop();
     started.splice(0);
     ({ url, backend } = await open(dir));
-    expect((await parse(await send(`${url}/products?limit=0`), ItemsPageSchema)).total).toBe(102);
+    expect((await parse(await send(`${url}/products?limit=0`), ItemsPageSchema)).total).toBe(101);
     expect((await parse(await send(`${url}/products/101`), ItemSchema)).title).toBe('Lamp');
     // The database, not the seed, is the truth after a restart: nothing is seeded twice.
     const again = await parse(await send(`${url}/auth/login`, 'POST', { username: 'emilys', password: 'emilyspass' }), LoginResponseSchema);

@@ -14,8 +14,8 @@ questions: [How do I log in as a test user?, How do I add a test account?]
 4. The answer includes the user, `accessToken` and `refreshToken`. Under Tests, extract `accessToken` into a variable named `token`. See Chain requests with variables.
 5. For endpoints marked Needs sign-in, choose Authorization → Bearer and enter `{{token}}`. Your app uses the same login and bearer header. Missing or invalid tokens return 401.
 
-New presets except Mobile app require bearer sign-in for CRUD writes: POST, PUT, PATCH and DELETE. CRUD starter and Products need a login endpoint and app user first. Shop demo's saved collection signs in before Place an order; cart quotes remain open. Existing backends keep their auth settings.
+New presets require bearer sign-in for CRUD writes: POST, PUT, PATCH and DELETE. CRUD starter and Products need a login endpoint and app user first. Shop demo's saved collection signs in before Place an order; cart quotes remain open. Existing backends keep their auth settings.
 
-Login intentionally returns **400 Invalid credentials** for bad usernames or passwords, preserving DummyJSON compatibility. Clients should treat 400 from login as bad credentials and allow another attempt.
+Login returns **400 Invalid credentials** for bad usernames or passwords, as DummyJSON does. With `auth.loginFailureStatus` set to 401 it returns 401. New Mobile app backends do that.
 
 For an HttpOnly cookie instead, change Sign-in mode in Settings.
