@@ -5,6 +5,7 @@ import type { BackendStatus } from '../api/types';
 import { RoleProvider } from '../hooks/team';
 import { Skeleton } from '../ui/Skeleton';
 import { BackendOnly } from './BackendOnly';
+import type { RoutesPane } from '../mocks/MocksScreen';
 import { canEditSettings, NAMES } from './places';
 import type { Place } from './signalStore';
 import type { Navigation } from './useNavigation';
@@ -31,12 +32,13 @@ const LOOK: Readonly<Record<Place, Readonly<{ page: string; skeleton: 'list' | '
 };
 
 /** The open place of a backend. Another backend gets a fresh screen, so nothing of the one before stays in it. */
-export function PlaceView({ backend, place, role, nav, routesHidden }: Readonly<{
+export function PlaceView({ backend, place, role, nav, routes }: Readonly<{
   backend: BackendStatus;
   place: Place;
   role: Role;
   nav: Navigation;
-  routesHidden: boolean;
+  /** Where the tree of routes shows. */
+  routes: RoutesPane;
 }>) {
   const { path } = backend;
   const { request } = nav;
@@ -57,7 +59,7 @@ export function PlaceView({ backend, place, role, nav, routesHidden }: Readonly<
     />
   );
   const screens: Readonly<Record<Place, () => ReactNode>> = {
-    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} routesHidden={routesHidden} onOpenTable={nav.openTable} />} />,
+    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} />} />,
     history: () => <BackendOnly backend={backend} show={() => <HistoryPlace backend={path} onOpen={nav.openRequest} />} />,
     traffic: () => (
       <BackendOnly

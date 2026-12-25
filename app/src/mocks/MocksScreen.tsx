@@ -1,24 +1,25 @@
 import { useMutation } from '@tanstack/react-query';
-import { useCallback, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ClipboardEvent } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { BackendStatus, Definition, EndpointDef, Scenarios, Stats } from '../api/types';
-import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
+import type { RoutesView } from '../yard/signalStore';
+import { ContextMenu, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { EmptyState } from '../components/EmptyState';
 import { useToast } from '../components/Toast';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
-import { useMe, useRole, Write } from '../hooks/team';
+import { useMe, useRole } from '../hooks/team';
 import { useTrust } from '../hooks/trust';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
-import { ExportMenu } from '../tabs/ExportMenu';
 import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
 import { RouteDetail, type DetailTab } from './RouteDetail';
-import { delayText, normalStatus } from './responses';
-import { BUILT_IN_RESPONSES, curlFor, endpointUrl, linkedSpec, statFor, statusTone } from './routes';
+import { curlFor, endpointUrl, linkedSpec } from './routes';
+import { factsOf, factsText } from './folders';
+import { RouteTree, TREE_WIDTH } from './RouteTree';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
 
@@ -26,21 +27,14 @@ import { Skeleton } from '../ui/Skeleton';
 type Panel = { kind: 'add'; tab: AddTab; curl?: string } | { kind: 'edit' | 'copy'; endpoint: EndpointDef };
 type Menu = { endpoint: EndpointDef; position: MenuPosition; returnFocus: HTMLElement };
 
-const methodClass = (method: string): string => `mocks-method ${method.toLowerCase()}`;
-const hitsWord = (count: number): string => `${count.toLocaleString()} ${count === 1 ? 'hit' : 'hits'}`;
+const NOTHING_OPEN: RoutesView = { tabs: [], active: null, folded: [], width: TREE_WIDTH.usual };
 
-/** The kinds of last status the routes filter offers (T17.S3b). */
-type StatusFilter = 'all' | '2xx' | '3xx' | '4xx' | '5xx' | 'none' | 'pinned';
-const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
-  ['all', 'Any status'],
-  ['2xx', '2xx success'],
-  ['3xx', '3xx redirect'],
-  ['4xx', '4xx client error'],
-  ['5xx', '5xx server error'],
-  ['none', 'Not called yet'],
-  ['pinned', 'Pinned response'],
-];
-
+/** Where the tree of routes shows. The window owns it, because its header has the button (T17.W3a). */
+export type RoutesPane = Readonly<{
+  hidden: boolean;
+  /** In a narrow window the tree opens over the page. */
+  over?: Readonly<{ open: boolean; onClose: () => void }>;
+}>;
 /**
  * The Mocks place (E1, E2, E8): the routes of a running backend with their hits and last status, and the selected route
  * beside them, or Add routes (E6) in its place. Pasting a cURL command in Mocks opens Add routes on Paste cURL, already
@@ -49,12 +43,14 @@ const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
 export function MocksScreen({
   backend,
   onOpenTable,
-  routesHidden = false,
+  pane = { hidden: false },
+  view: kept,
 }: {
   backend: BackendStatus;
   onOpenTable?: (collection: string) => void;
-  /** The header's button and ⌘B hide the routes, so the open one gets the whole width (UX-11). */
-  routesHidden?: boolean;
+  pane?: RoutesPane;
+  /** What is open in Routes of this backend, which the window keeps between starts. Alone, the screen keeps it itself. */
+  view?: Readonly<{ value: RoutesView | undefined; change: (update: (view: RoutesView | undefined) => RoutesView) => void }>;
 }) {
   const path = backend.path;
   const api = useApi();
@@ -67,10 +63,12 @@ export function MocksScreen({
   const scenarios = useAdminQuery<Scenarios>(path, '/scenarios');
   const stats = useAdminQuery<Stats>(path, '/stats', { refetchInterval: 3000 });
   const [chosen, setChosen] = useState<string | null>(null);
-  /** The routes filter (T17.S3b): words in the path or method, a method, and a kind of last status. */
-  const [query, setQuery] = useState('');
-  const [methodFilter, setMethodFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [own, setOwn] = useState<RoutesView>();
+  const view = (kept === undefined ? own : kept.value) ?? NOTHING_OPEN;
+  const keep = (part: Partial<RoutesView>) => {
+    (kept?.change ?? setOwn)((current) => ({ ...(current ?? NOTHING_OPEN), ...part }));
+  };
+  const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   /** The view picked; null shows the route's first view (its own view for a GraphQL, live or capture route). */
@@ -82,9 +80,11 @@ export function MocksScreen({
   const sendStarted = useCallback(() => {
     setPendingSend(null);
   }, []);
-  const list = useRef<HTMLDivElement>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const canWrite = atLeast(role, 'editor');
+  const leaveOver = useEffectEvent(() => pane.over?.onClose());
+  // The tree over the page belongs to this visit: coming back to Routes starts without it.
+  useEffect(() => () => { leaveOver(); }, []);
 
   const report = (error: unknown) => {
     addToast({ message: errorMessage(error), tone: 'error' });
@@ -126,44 +126,6 @@ export function MocksScreen({
       ? `${me.data?.publicOrigin ?? window.location.origin}/b/${path}`
       : `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? data.port ?? 8443)}`;
   const urlOf = (endpoint: EndpointDef) => endpointUrl(origin, data, endpoint.path);
-  /** The scenario a route is pinned to with Make live, as the row shows it (UX-6). */
-  const pinOf = (endpoint: EndpointDef): { label: string; tone: string } | null => {
-    const name = scenarios.data?.active[endpoint.id];
-    if (name === undefined) return null;
-    const builtIn = endpoint.scenarios?.[name] === undefined ? BUILT_IN_RESPONSES[name] : undefined;
-    const status = builtIn?.status ?? endpoint.scenarios?.[name]?.status;
-    const label = builtIn?.label ?? name;
-    return { label: status === undefined ? label : `${label} ${String(status)}`, tone: statusTone(status ?? 200) };
-  };
-  /**
-   * What the app gets from a route right now and after how long (T17.S3b): the pinned scenario, or Normal with the
-   * route's usual status, and the scenario's own delay or the route's.
-   */
-  const activeOf = (endpoint: EndpointDef): { label: string; status: number | null; delay: string | null; pinned: boolean } => {
-    const pin = pinOf(endpoint);
-    const name = scenarios.data?.active[endpoint.id];
-    const own = name === undefined ? undefined : endpoint.scenarios?.[name];
-    const routeDelay = delayText(endpoint.latency);
-    if (pin === null) return { label: 'Normal', status: normalStatus(endpoint), delay: routeDelay, pinned: false };
-    const delay = own?.delayMs === undefined ? routeDelay : `${String(own.delayMs)} ms`;
-    return { label: pin.label, status: null, delay, pinned: true };
-  };
-  const pinnedCount = endpoints.filter((endpoint) => scenarios.data?.active[endpoint.id] !== undefined).length;
-  const methods = [...new Set(endpoints.map((endpoint) => endpoint.method))];
-  const words = query.trim().toLowerCase().split(/\s+/).filter((word) => word !== '');
-  const visible = endpoints.filter((endpoint) => {
-    if (methodFilter !== 'all' && endpoint.method !== methodFilter) return false;
-    const text = `${endpoint.method} ${endpoint.path} ${endpoint.summary ?? ''}`.toLowerCase();
-    if (!words.every((word) => text.includes(word))) return false;
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'pinned') return scenarios.data?.active[endpoint.id] !== undefined;
-    const { last } = statFor(stats.data?.endpoints, endpoint.id);
-    if (statusFilter === 'none') return last === null;
-    return last !== null && Math.floor(last / 100) === Number(statusFilter[0]);
-  });
-  const filtered = visible.length !== endpoints.length;
-  const totalHits = endpoints.reduce((sum, endpoint) => sum + statFor(stats.data?.endpoints, endpoint.id).hits, 0);
-
   const copy = (text: string, done: string) => {
     void Promise.resolve()
       .then(() => navigator.clipboard.writeText(text))
@@ -204,34 +166,19 @@ export function MocksScreen({
       { id: 'delete', label: 'Delete', danger: true, disabledReason: blocked, onSelect: () => { removeRoute(endpoint); } },
     ];
   };
-  const openMenu = (endpoint: EndpointDef, element: HTMLElement, position = menuPosition(element)) => {
+  /** Leaves the tree when it lies over the page, once something was chosen in it. */
+  const closeOver = pane.over?.onClose;
+  const openRoute = (id: string, focus: boolean) => {
+    const endpoint = endpoints.find((item) => item.id === id);
+    if (endpoint === undefined) return;
     select(endpoint);
-    setMenu({ endpoint, position, returnFocus: element });
-  };
-  const rowKey = (event: KeyboardEvent<HTMLDivElement>, endpoint: EndpointDef) => {
-    const index = visible.indexOf(endpoint);
-    const move = (target: EndpointDef | undefined) => {
-      if (target === undefined) return;
-      event.preventDefault();
-      select(target);
-      list.current?.querySelector<HTMLElement>(`[data-route="${CSS.escape(target.id)}"]`)?.focus();
-    };
-    if (event.key === 'ArrowDown') move(visible[index + 1]);
-    else if (event.key === 'ArrowUp') move(visible[index - 1]);
-    else if (event.key === 'Home') move(visible[0]);
-    else if (event.key === 'End') move(visible.at(-1));
-    else if (event.key === 'Enter') {
-      event.preventDefault();
-      setChosen(endpoint.id);
-      detailHeading.current?.focus();
-    } else if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
-      event.preventDefault();
-      openMenu(endpoint, event.currentTarget);
-    }
+    if (closeOver !== undefined) closeOver();
+    else if (focus) detailHeading.current?.focus();
   };
 
   const addRoutes = (tab: AddTab) => {
     setPanel({ kind: 'add', tab });
+    closeOver?.();
   };
   const saved = (id: string) => {
     setPanel(null);
@@ -250,137 +197,32 @@ export function MocksScreen({
   };
 
   return (
-    <div className="mocks" data-routes={routesHidden ? 'hidden' : 'shown'} onPaste={onPaste}>
-      <aside className="mocks-routes" id="mocks-routes" aria-labelledby="mocks-routes-title" hidden={routesHidden}>
-        <div className="mocks-routes-head">
-          <h2 id="mocks-routes-title">Routes</h2>
-          {/* The counts the place header used to repeat (UX-7). */}
-          <span className="mocks-count" aria-label={filtered ? `${String(visible.length)} of ${String(endpoints.length)} routes shown` : undefined}>
-            {filtered ? `${String(visible.length)} of ` : ''}
-            {endpoints.length}
-            {endpoints.length === 0 ? '' : ` · ${hitsWord(totalHits)}`}
-            {pinnedCount === 0 ? '' : ` · ${String(pinnedCount)} pinned`}
-          </span>
-          <span className="mocks-head-tools">
-            {endpoints.length === 0 ? null : (
-              <ExportMenu
-                backend={path}
-                name={data.name}
-                label="More route actions"
-                text="⋯"
-                className="mocks-more"
-                before={canWrite ? [{ id: 'import', label: 'Import a file…' }] : []}
-                onBefore={() => { addRoutes('import'); }}
-              />
-            )}
-            <Write>
-              <button type="button" className="mocks-add" aria-label="New route" title="New route" onClick={() => { addRoutes('new'); }}>
-                +
-              </button>
-            </Write>
-          </span>
-        </div>
-        {spec === null ? null : <p className="mocks-spec">{spec} linked</p>}
-        {endpoints.length < 2 ? null : (
-          <div className="mocks-filters" role="search" aria-label="Filter routes">
-            <input
-              type="search"
-              aria-label="Filter routes by path"
-              placeholder="Filter routes"
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); }}
-            />
-            <select aria-label="Method" value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); }}>
-              <option value="all">Any method</option>
-              {methods.map((method) => (
-                <option key={method} value={method}>{method}</option>
-              ))}
-            </select>
-            <select aria-label="Last status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); }}>
-              {STATUS_FILTERS.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-          </div>
-        )}
-        {endpoints.length === 0 ? (
-          <div className="mocks-routes-empty">
-            <p>No routes</p>
-            <p className="mocks-muted">Routes appear here with their hits.</p>
-          </div>
-        ) : (
-          <>
-          {visible.length === 0 ? (
-            <div className="mocks-routes-empty" role="status">
-              <p>No route matches</p>
-              <button
-                type="button"
-                className="ghost"
-                onClick={() => {
-                  setQuery('');
-                  setMethodFilter('all');
-                  setStatusFilter('all');
-                }}
-              >
-                Clear the filter
-              </button>
-            </div>
-          ) : null}
-          <div className="mocks-list" role="listbox" aria-label="Routes" ref={list}>
-            {visible.map((endpoint, index) => {
-              const { hits, last } = statFor(stats.data?.endpoints, endpoint.id);
-              const on = endpoint.id === selected?.id;
-              const focusable = on || (index === 0 && !visible.some((item) => item.id === selected?.id));
-              const pin = pinOf(endpoint);
-              const active = activeOf(endpoint);
-              const blocked = trust.blocked && endpoint.type === 'handler';
-              return (
-                <div
-                  key={endpoint.id}
-                  role="option"
-                  aria-selected={on}
-                  tabIndex={focusable ? 0 : -1}
-                  data-route={endpoint.id}
-                  aria-label={`${endpoint.method} ${endpoint.path}, ${hitsWord(hits)}${last === null ? '' : `, last status ${String(last)}`}${pin === null ? '' : `, pinned ${pin.label}`}${active.delay === null ? '' : `, delay ${active.delay}`}${blocked ? ', blocked until trusted' : ''}`}
-                  className="mocks-row"
-                  onClick={(event) => {
-                    event.currentTarget.focus();
-                    select(endpoint);
-                  }}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    event.currentTarget.focus();
-                    openMenu(endpoint, event.currentTarget, { x: event.clientX, y: event.clientY });
-                  }}
-                  onKeyDown={(event) => {
-                    rowKey(event, endpoint);
-                  }}
-                >
-                  <span className={methodClass(endpoint.method)} aria-hidden="true">{endpoint.method === 'DELETE' ? 'DEL' : endpoint.method}</span>
-                  <span className="mocks-path" aria-hidden="true">{endpoint.path}</span>
-                  <span className="mocks-stat" aria-hidden="true">
-                    {last === null ? null : <span className={`mocks-status ${statusTone(last)}`}>{last}</span>}
-                    <span className="mocks-hits">{hits}</span>
-                  </span>
-                  {blocked ? (
-                    <span className="mocks-pin warn" aria-hidden="true">
-                      Blocked until trusted
-                    </span>
-                  ) : null}
-                  <span className="mocks-active-line" aria-hidden="true">
-                    <span className={pin === null ? 'mocks-active-name' : `mocks-pin ${pin.tone}`}>
-                      {active.label}
-                      {active.status === null ? null : <span className="mocks-active-status"> {active.status}</span>}
-                    </span>
-                    {active.delay === null ? null : <span className="mocks-active-delay">{active.delay}</span>}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          </>
-        )}
-      </aside>
+    <div className="mocks" onPaste={onPaste}>
+      <RouteTree
+        backend={path}
+        name={data.name}
+        spec={spec}
+        endpoints={endpoints}
+        active={scenarios.data?.active}
+        stats={stats.data?.endpoints}
+        blocked={trust.blocked}
+        selected={selected?.id ?? null}
+        folded={view.folded}
+        onFolded={(folded) => { keep({ folded }); }}
+        width={view.width}
+        onWidth={(width) => { keep({ width }); }}
+        hidden={pane.hidden}
+        over={pane.over}
+        filterRef={filter}
+        canWrite={canWrite}
+        onOpen={openRoute}
+        onMenu={(id, position, row) => {
+          const endpoint = endpoints.find((item) => item.id === id);
+          if (endpoint !== undefined) setMenu({ endpoint, position, returnFocus: row });
+        }}
+        onNew={() => { addRoutes('new'); }}
+        onImport={() => { addRoutes('import'); }}
+      />
       <div className="mocks-main">
         {panel !== null && panel.kind === 'add' ? (
           <AddRoutes
@@ -418,6 +260,7 @@ export function MocksScreen({
           <RouteDetail
             backend={path}
             endpoint={selected}
+            facts={factsText(factsOf(selected, scenarios.data?.active, stats.data?.endpoints), trust.blocked && selected.type === 'handler')}
             definition={data}
             scenarios={scenarios.data}
             spec={spec}

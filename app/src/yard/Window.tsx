@@ -21,6 +21,8 @@ import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { useMe } from '../hooks/team';
 import { LeavingContext } from '../hooks/unsaved';
+import { NARROW, useMedia } from '../hooks/useMedia';
+import type { RoutesPane } from '../mocks/MocksScreen';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
@@ -72,6 +74,9 @@ function SignalWindow() {
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
   /** Whether Routes shows only the open route, without the list beside it (UX-11). */
   const [routesHidden, setRoutesHidden] = useState(false);
+  /** In a narrow window there is no room beside the route, so the tree opens over the page, and starts closed. */
+  const narrow = useMedia(NARROW);
+  const [routesOver, setRoutesOver] = useState(false);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -91,7 +96,15 @@ function SignalWindow() {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
   const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
+  const routesPane: RoutesPane = {
+    hidden: routesHidden,
+    ...(narrow ? { over: { open: routesOver, onClose: () => { setRoutesOver(false); } } } : {}),
+  };
   const toggleRoutes = () => {
+    if (narrow) {
+      setRoutesOver(!routesOver);
+      return;
+    }
     // The list takes the focused row with it, so the focus goes to the button that brings it back.
     if (!routesHidden && document.activeElement?.closest('#mocks-routes')) document.getElementById('yard-routes-toggle')?.focus();
     setRoutesHidden(!routesHidden);
@@ -295,7 +308,7 @@ function SignalWindow() {
           backends={list}
           menus={menus}
           tone={theme.tone}
-          {...(onRoutes ? { routesShown: !routesHidden } : {})}
+          {...(onRoutes ? { routesShown: narrow ? routesOver : !routesHidden } : {})}
           {...(me.data
             ? {
                 account: {
@@ -380,7 +393,7 @@ function SignalWindow() {
                 canManage={canManage}
               />
             ) : backend ? (
-              <PlaceView backend={backend} place={route.place} role={roleFor(backend.path)} nav={nav} routesHidden={routesHidden} />
+              <PlaceView backend={backend} place={route.place} role={roleFor(backend.path)} nav={nav} routes={routesPane} />
             ) : (
               <div className="signal-empty">
                 <h1>Backend unavailable</h1>

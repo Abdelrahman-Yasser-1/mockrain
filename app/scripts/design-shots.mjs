@@ -112,7 +112,8 @@ const inTraffic = (name) => ({
   exact: true,
   within: nav('Traffic sections'),
 });
-const route = (name) => ({ role: 'option', name });
+/** A route in the tree. In a narrow window the tree opens over the page first (see `showRoutes`). */
+const route = (name) => ({ role: 'treeitem', name, inRoutes: true });
 const products = route(/^GET \/products\b(?!\/)/);
 
 /**
@@ -172,7 +173,7 @@ const VISITS = [
     screens: 'E6',
     place: 'Routes',
     steps: [
-      { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' } },
+      { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' }, inRoutes: true },
     ],
     probe: { role: 'heading', name: 'Add routes' },
   },
@@ -181,7 +182,7 @@ const VISITS = [
     screens: 'E6',
     place: 'Routes',
     steps: [
-      { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' } },
+      { role: 'button', name: 'New route', within: { role: 'complementary', name: 'Routes' }, inRoutes: true },
       { role: 'radio', name: 'Import a file' },
     ],
     probe: { role: 'button', name: 'Choose a file…' },
@@ -208,6 +209,8 @@ const VISITS = [
     steps: [route(/\/inbox\/stripe/)],
     probe: { role: 'button', name: 'Clear' },
   },
+  // The tree with its filters open. In the narrow window it lies over the page.
+  { id: 'mocks-tree', screens: 'E1', place: 'Routes', steps: [{ role: 'button', name: 'More filters', inRoutes: true }], probe: { role: 'dialog', name: 'More filters' } },
   { id: 'mocks-empty', screens: 'E8, X2', backend: 'Empty', place: 'Routes' },
   { id: 'mocks-stopped', screens: 'X3', backend: 'Paused', place: 'Routes' },
   {
@@ -366,6 +369,13 @@ function locate(page, probe) {
     .first();
 }
 
+/** Up to 940 px wide the tree of routes is closed until the header's button opens it over the page (T17.W3a). */
+async function showRoutes(page) {
+  const toggle = page.getByRole('button', { name: 'Show or hide the routes' });
+  await toggle.waitFor({ timeout: STEP_TIMEOUT });
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click({ timeout: STEP_TIMEOUT });
+}
+
 function card(page, backend) {
   return page.getByRole('listitem', { name: backend, exact: true });
 }
@@ -510,6 +520,7 @@ async function take(page, visit, size, tone) {
         const shows = await locate(page, action).waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false);
         if (!shows) continue;
       }
+      if (action.inRoutes === true) await showRoutes(page);
       await locate(page, action).click({ timeout: STEP_TIMEOUT });
     }
     if (visit.probe !== undefined)

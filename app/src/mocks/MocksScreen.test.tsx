@@ -84,39 +84,43 @@ afterEach(() => {
 describe('Mocks', () => {
   it('AC-D1-1: lists each route with its method, path, hits and last status, and the linked spec', async () => {
     setup();
-    const list = await screen.findByRole('listbox', { name: 'Routes' });
-    const options = within(list).getAllByRole('option');
+    const list = await screen.findByRole('tree', { name: 'Routes' });
+    const options = within(list).getAllByRole('treeitem');
     expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([
+      'Products, 1 route',
       'GET /products, 12 hits, last status 200',
+      'Orders, 1 route',
       'POST /orders, 3 hits, last status 402',
+      'Live, 1 route',
       'GET /live/orders, 0 hits',
     ]);
     expect(await screen.findByText('openapi.yaml linked')).toBeInTheDocument();
-    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toBeInTheDocument();
   });
 
-  it('AC-D1-2: moves the selection with the arrow keys and opens the detail with Enter', async () => {
+  it('AC-D1-2, W3a: the arrow keys move over folders and routes, and Enter opens a route and goes to its title', async () => {
     setup();
-    const first = await screen.findByRole('option', { name: /^GET \/products/ });
+    const first = await screen.findByRole('treeitem', { name: /^GET \/products/ });
     first.focus();
-    await userEvent.keyboard('{ArrowDown}');
-    const second = screen.getByRole('option', { name: /^POST \/orders/ });
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    const second = screen.getByRole('treeitem', { name: /^POST \/orders/ });
+    expect(second).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toBeInTheDocument();
+    await userEvent.keyboard(' ');
     expect(second).toHaveFocus();
     expect(second).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'POST /orders' })).toBeInTheDocument();
-    expect(screen.getByText('Fixed response · Needs sign-in')).toBeInTheDocument();
-    await userEvent.keyboard('{ArrowUp}{End}');
-    expect(screen.getByRole('option', { name: /^GET \/live\/orders/ })).toHaveFocus();
+    expect(screen.getByText(/^Fixed response · Needs sign-in/)).toBeInTheDocument();
+    await userEvent.keyboard('{End}{Enter}');
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /live/orders' })).toHaveFocus();
     expect(screen.queryByRole('region', { name: 'Try it' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Live' })).toHaveAttribute('aria-selected', 'true');
-    await userEvent.keyboard('{Home}{Enter}');
-    expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toHaveFocus();
   });
 
   it('AC-D1-3: the context menu copies the URL and the cURL command, and Send sends the route', async () => {
     const { api } = setup();
-    const row = await screen.findByRole('option', { name: /^POST \/orders/ });
+    const row = await screen.findByRole('treeitem', { name: /^POST \/orders/ });
     row.focus();
     fireEvent.keyDown(row, { key: 'F10', shiftKey: true });
     const menu = screen.getByRole('menu', { name: 'Actions for POST /orders' });
@@ -142,9 +146,16 @@ describe('Mocks', () => {
     expect(await screen.findByLabelText('Response')).toHaveTextContent('201');
   });
 
+  it('W3a: the menu of a route does not open the route', async () => {
+    setup();
+    fireEvent.contextMenu(await screen.findByRole('treeitem', { name: /^POST \/orders/ }), { clientX: 10, clientY: 10 });
+    expect(screen.getByRole('menu', { name: 'Actions for POST /orders' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toBeInTheDocument();
+  });
+
   it('AC-D1-4: leaves Send out for a live route', async () => {
     setup();
-    const row = await screen.findByRole('option', { name: /^GET \/live\/orders/ });
+    const row = await screen.findByRole('treeitem', { name: /^GET \/live\/orders/ });
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
     expect(screen.queryByRole('menuitem', { name: 'Send' })).toBeNull();
     expect(screen.getByRole('menuitem', { name: 'Copy URL' })).toBeInTheDocument();
@@ -152,25 +163,26 @@ describe('Mocks', () => {
 
   it('AC-D1-5: Delete removes the route at once and Undo puts it back', async () => {
     const { calls } = setup();
-    const row = await screen.findByRole('option', { name: /^POST \/orders/ });
+    const row = await screen.findByRole('treeitem', { name: /^POST \/orders/ });
+    await userEvent.click(row);
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     await waitFor(() => {
-      expect(screen.queryByRole('option', { name: /^POST \/orders/ })).toBeNull();
+      expect(screen.queryByRole('treeitem', { name: /^POST \/orders/ })).toBeNull();
     });
     expect(calls.deletes).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 2, name: 'GET /live/orders' })).toBeInTheDocument();
     const notice = await screen.findByText('Deleted POST /orders.');
     await userEvent.click(within(notice.parentElement ?? document.body).getByRole('button', { name: 'Undo' }));
     await waitFor(() => {
-      expect(screen.getByRole('option', { name: /^POST \/orders/ })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('treeitem', { name: /^POST \/orders/ })).toHaveAttribute('aria-selected', 'true');
     });
     expect(JSON.parse(calls.posts[0]?.body ?? '{}')).toMatchObject({ id: 'post.orders', method: 'POST', path: '/orders' });
   });
 
   it('AC-D1-6: a viewer can copy but not duplicate, delete, import or add', async () => {
     setup({ role: 'viewer' });
-    const row = await screen.findByRole('option', { name: /^GET \/products/ });
+    const row = await screen.findByRole('treeitem', { name: /^GET \/products/ });
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('menuitem', { name: 'Duplicate' })).toHaveAttribute('aria-disabled', 'true');
@@ -182,7 +194,7 @@ describe('Mocks', () => {
   it('AC-D1-7: E8 shows the empty state with the import action first', async () => {
     setup({ data: { name: 'payments', endpoints: [] } });
     expect(await screen.findByText('No routes')).toBeInTheDocument();
-    expect(screen.getByText('Routes appear here with their hits.')).toBeInTheDocument();
+    expect(screen.getByText('Routes appear here in folders.')).toBeInTheDocument();
     const empty = screen.getByRole('region', { name: 'Nothing is mocked yet' });
     expect(within(empty).getAllByRole('button').map((button) => button.textContent)).toEqual(['Import a file…', 'New route']);
     expect(screen.queryByText(/linked$/)).toBeNull();
@@ -201,36 +213,41 @@ describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
       ),
     };
     setup({ data: pinned, active: { 'get.products': 'unauthorized' } });
-    const routes = await screen.findByRole('listbox', { name: 'Routes' });
-    const row = await within(routes).findByRole('option', { name: /^GET \/products,.*pinned unauthorized 401/ });
-    expect(row).toHaveTextContent('unauthorized 401');
-    expect(within(row).getByText('unauthorized 401')).toHaveClass('mocks-pin', 'warn');
-    expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('1 pinned');
+    const routes = await screen.findByRole('tree', { name: 'Routes' });
+    const row = await within(routes).findByRole('treeitem', { name: /^GET \/products,.*pinned unauthorized 401/ });
+    expect(row).toHaveTextContent('/products401');
+    expect(within(row).getByText('401')).toHaveClass('mocks-status', 'warn');
+    expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('3 routes · 15 hits · 1 pinned');
   });
 });
 
-describe('T17.S3b: each route row shows its active response and delay', () => {
-  it('shows Normal with the usual status, the pinned scenario with its own delay, and the route delay', async () => {
+describe('W3a: a row marks a response that is not Normal, and its name says the rest', () => {
+  it('shows the status of a pinned scenario, the name of one without a status, and nothing for Normal', async () => {
     const data: Definition = {
       ...definition,
-      endpoints: (definition.endpoints ?? []).map((endpoint) =>
-        endpoint.id === 'get.products'
-          ? { ...endpoint, scenarios: { slow_list: { status: 200, delayMs: 900 } } }
-          : endpoint.id === 'post.orders'
-            ? { ...endpoint, latency: { fixedMs: 250 } }
-            : endpoint,
-      ),
+      endpoints: [
+        ...(definition.endpoints ?? []).map((endpoint) =>
+          endpoint.id === 'get.products'
+            ? { ...endpoint, scenarios: { slow_list: { status: 200, delayMs: 900 } } }
+            : endpoint.id === 'post.orders'
+              ? { ...endpoint, latency: { fixedMs: 250 } }
+              : endpoint,
+        ),
+        { id: 'get.cart', type: 'static', method: 'GET', path: '/cart' },
+      ],
     };
-    setup({ data, active: { 'get.products': 'slow_list' } });
-    const routes = await screen.findByRole('listbox', { name: 'Routes' });
-    const products = within(routes).getByRole('option', { name: /^GET \/products,/ });
+    setup({ data, active: { 'get.products': 'slow_list', 'get.cart': 'slow' } });
+    const routes = await screen.findByRole('tree', { name: 'Routes' });
+    const products = within(routes).getByRole('treeitem', { name: /^GET \/products,/ });
     expect(products).toHaveAccessibleName(/pinned slow_list 200, delay 900 ms$/);
-    expect(products).toHaveTextContent('slow_list 200900 ms');
-    const orders = within(routes).getByRole('option', { name: /^POST \/orders,/ });
+    expect(products).toHaveTextContent('/products200');
+    expect(within(routes).getByRole('treeitem', { name: /^GET \/cart,.*pinned Slow/ })).toHaveTextContent('/cartSlow');
+    const orders = within(routes).getByRole('treeitem', { name: /^POST \/orders,/ });
     expect(orders).toHaveAccessibleName(/delay 250 ms$/);
-    expect(within(orders).getByText('Normal')).toHaveClass('mocks-active-name');
-    expect(orders).toHaveTextContent('Normal 201');
-    expect(orders).toHaveTextContent('250 ms');
+    expect(orders.textContent).toBe('POST/orders');
+    // What the row only says in its name stands beside the open route.
+    await userEvent.click(orders);
+    expect(screen.getByText('Fixed response · Needs sign-in · 3 hits · last status 402 · delay 250 ms')).toBeInTheDocument();
   });
 });
 
@@ -239,22 +256,21 @@ describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', 
     setup();
     const routes = await screen.findByRole('complementary', { name: /Routes/ });
     await waitFor(() => {
-      expect(routes).toHaveTextContent('3 · 15 hits');
+      expect(routes).toHaveTextContent('3 routes · 15 hits');
     });
     expect(screen.queryByText(/since it started/)).toBeNull();
     const heading = screen.getByRole('heading', { level: 2, name: 'GET /products' });
     const head = heading.closest('.mocks-detail-head');
     expect(head).not.toBeNull();
     expect(within(head as HTMLElement).getByRole('tablist')).toBeInTheDocument();
-    expect(within(head as HTMLElement).getByText('Collection')).toBeInTheDocument();
-    expect(head).not.toHaveTextContent(/hits|last status/);
+    expect(within(head as HTMLElement).getByText('Collection · 12 hits · last status 200')).toBeInTheDocument();
   });
 
   it('keeps Import and Export in the Routes header menu', async () => {
     setup();
     const routes = await screen.findByRole('complementary', { name: /Routes/ });
     await userEvent.click(within(routes).getByRole('button', { name: 'More route actions' }));
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Import a file…', 'Export OpenAPI document', 'Export Postman collection', 'Export backend archive (.zip)']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Import a file…', 'Fold all folders', 'Unfold all folders', 'Export OpenAPI document', 'Export Postman collection', 'Export backend archive (.zip)']);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Import a file…' }));
     expect(await screen.findByRole('region', { name: 'Add routes' })).toBeInTheDocument();
   });
@@ -268,55 +284,96 @@ describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', 
   it('AC-M1: a handler route reads "Blocked until trusted" while its folder is not trusted', async () => {
     const handlers: Definition = { ...definition, endpoints: [...(definition.endpoints ?? []), { id: 'get.report', type: 'handler', method: 'GET', path: '/report', file: 'report.ts' }] };
     setup({ data: handlers, trust: { required: true, trusted: false, handlers: 1 } });
-    const row = await screen.findByRole('option', { name: /^GET \/report.*blocked until trusted$/ });
-    expect(within(row).getByText('Blocked until trusted')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /^GET \/products, 12 hits/ })).not.toHaveTextContent('Blocked');
+    const row = await screen.findByRole('treeitem', { name: /^GET \/report.*blocked until trusted$/ });
+    expect(within(row).getByText('Blocked')).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /^GET \/products, 12 hits/ })).not.toHaveTextContent('Blocked');
   });
 
   it('AC-M1: no chip once the folder is trusted', async () => {
     const handlers: Definition = { ...definition, endpoints: [...(definition.endpoints ?? []), { id: 'get.report', type: 'handler', method: 'GET', path: '/report', file: 'report.ts' }] };
     setup({ data: handlers, trust: { required: true, trusted: true, handlers: 1 } });
-    await screen.findByRole('option', { name: /^GET \/report/ });
+    await screen.findByRole('treeitem', { name: /^GET \/report/ });
     await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(screen.queryByText('Blocked until trusted')).toBeNull();
+    expect(screen.queryByText('Blocked')).toBeNull();
   });
 });
 
-describe('T17.S3b: the routes filter', () => {
-  it('narrows the routes by words, method and last status, and shows how many match', async () => {
+describe('T17.S3b, W3a: the routes filter', () => {
+  const words = () => screen.getByRole('searchbox', { name: 'Filter routes' });
+  const names = () => within(screen.getByRole('tree', { name: 'Routes' })).queryAllByRole('treeitem', { name: /^[A-Z]+ \// }).map((item) => item.getAttribute('aria-label'));
+
+  it('narrows the routes by words in the method, path or summary, and shows how many match', async () => {
     setup();
-    const list = await screen.findByRole('listbox', { name: 'Routes' });
-    const names = () => within(list).queryAllByRole('option').map((option) => option.getAttribute('aria-label'));
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter routes by path' }), 'orders');
+    await screen.findByRole('tree', { name: 'Routes' });
+    await userEvent.type(words(), 'orders');
     expect(names()).toEqual(['POST /orders, 3 hits, last status 402', 'GET /live/orders, 0 hits']);
-    expect(screen.getByLabelText('2 of 3 routes shown')).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'GET');
+    expect(screen.getByText('2 of 3 routes')).toBeInTheDocument();
+    await userEvent.type(words(), ' get');
     expect(names()).toEqual(['GET /live/orders, 0 hits']);
-    await userEvent.clear(screen.getByRole('searchbox', { name: 'Filter routes by path' }));
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'all');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Last status' }), '4xx');
+    await userEvent.clear(words());
+    await userEvent.type(words(), 'all prod');
+    expect(names()).toEqual(['GET /products, 12 hits, last status 200']);
+  });
+
+  it('has the other filters behind one button that counts the ones in use', async () => {
+    setup({ active: { 'get.products': 'serverError' } });
+    await screen.findByRole('tree', { name: 'Routes' });
+    await userEvent.click(screen.getByRole('button', { name: 'More filters' }));
+    const more = within(screen.getByRole('dialog', { name: 'More filters' }));
+    await userEvent.selectOptions(more.getByRole('combobox', { name: 'Method' }), 'GET');
+    expect(names()).toEqual(['GET /products, 12 hits, last status 200, pinned Server error 500', 'GET /live/orders, 0 hits']);
+    await userEvent.selectOptions(more.getByRole('combobox', { name: 'Last status' }), 'none');
+    expect(names()).toEqual(['GET /live/orders, 0 hits']);
+    expect(screen.getByRole('button', { name: 'More filters, 2 in use' })).toHaveTextContent('2');
+    await userEvent.selectOptions(more.getByRole('combobox', { name: 'Last status' }), 'all');
+    await userEvent.click(more.getByRole('checkbox', { name: 'Pinned response only' }));
+    expect(names()).toEqual(['GET /products, 12 hits, last status 200, pinned Server error 500']);
+    await userEvent.click(more.getByRole('button', { name: 'Reset filters' }));
+    expect(names()).toHaveLength(3);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: 'More filters' })).toHaveFocus();
+  });
+
+  it('opens a folder with a match without changing what is folded', async () => {
+    setup();
+    await userEvent.click(await screen.findByRole('treeitem', { name: 'Orders, 1 route' }));
+    expect(screen.queryByRole('treeitem', { name: /^POST/ })).toBeNull();
+    await userEvent.type(words(), 'post');
     expect(names()).toEqual(['POST /orders, 3 hits, last status 402']);
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Last status' }), 'none');
-    expect(names()).toEqual(['GET /live/orders, 0 hits']);
+    await userEvent.keyboard('{Escape}');
+    expect(words()).toHaveValue('');
+    expect(screen.getByRole('treeitem', { name: 'Orders, 1 route' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('says when nothing matches and clears the filter in one step', async () => {
     setup();
-    await screen.findByRole('listbox', { name: 'Routes' });
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter routes by path' }), 'nothing-here');
+    await screen.findByRole('tree', { name: 'Routes' });
+    await userEvent.type(words(), 'nothing-here');
     expect(screen.getByText('No route matches')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear the filter' }));
-    expect(screen.getByRole('searchbox', { name: 'Filter routes by path' })).toHaveValue('');
-    expect(within(screen.getByRole('listbox', { name: 'Routes' })).getAllByRole('option')).toHaveLength(3);
+    expect(words()).toHaveValue('');
+    expect(words()).toHaveFocus();
+    expect(names()).toHaveLength(3);
   });
 
-  it('moves with the arrow keys over the matching routes only', async () => {
+  it('goes down from the filter into the tree', async () => {
     setup();
-    await screen.findByRole('listbox', { name: 'Routes' });
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'GET');
-    const first = screen.getByRole('option', { name: /^GET \/products/ });
-    first.focus();
+    await screen.findByRole('tree', { name: 'Routes' });
+    await userEvent.type(words(), 'live');
     await userEvent.keyboard('{ArrowDown}');
-    expect(screen.getByRole('option', { name: /^GET \/live\/orders/ })).toHaveFocus();
+    expect(screen.getByRole('treeitem', { name: 'Live, 1 route' })).toHaveFocus();
+  });
+});
+
+describe('W3a: folding every folder', () => {
+  it('folds and unfolds them from the menu of the tree', async () => {
+    setup();
+    await screen.findByRole('tree', { name: 'Routes' });
+    await userEvent.click(screen.getByRole('button', { name: 'More route actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fold all folders' }));
+    expect(screen.getAllByRole('treeitem')).toHaveLength(3);
+    await userEvent.click(screen.getByRole('button', { name: 'More route actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Unfold all folders' }));
+    expect(screen.getAllByRole('treeitem')).toHaveLength(6);
   });
 });

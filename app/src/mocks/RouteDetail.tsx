@@ -57,6 +57,8 @@ export const tabTitle = (endpoint: EndpointDef, id: DetailTab): string => {
 export interface RouteDetailProps {
   backend: string;
   endpoint: EndpointDef;
+  /** Its calls, the response it is pinned to and its delay, in words. */
+  facts?: readonly string[];
   definition: Definition;
   scenarios: Scenarios | undefined;
   spec: string | null;
@@ -90,6 +92,7 @@ export const describes = (summary: string | undefined): summary is string =>
 export function RouteDetail({
   backend,
   endpoint,
+  facts = [],
   definition,
   scenarios,
   spec,
@@ -123,10 +126,9 @@ export function RouteDetail({
         <h2 id="mocks-detail-title" tabIndex={-1} ref={headingRef}>
           <span className={`mocks-method ${method}`}>{endpoint.method}</span> <span className="mocks-path">{endpoint.path}</span>
         </h2>
-        {/* Only the kind: the hits and the last status are on the route's row already (UX-7). */}
+        {/* The row in the tree has room for the method, the path and a status only (T17.W3a). The rest is here. */}
         <span className="mocks-muted">
-          {kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type]}
-          {endpoint.auth === 'bearer' ? ' · Needs sign-in' : ''}
+          {[kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type], ...(endpoint.auth === 'bearer' ? ['Needs sign-in'] : []), ...facts].join(' · ')}
         </span>
         <div className="mocks-detail-tabs">
           <Tabs

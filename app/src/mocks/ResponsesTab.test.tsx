@@ -91,7 +91,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
 }
 
 const openResponses = async (route?: RegExp) => {
-  if (route !== undefined) await userEvent.click(await screen.findByRole('option', { name: route }));
+  if (route !== undefined) await userEvent.click(await screen.findByRole('treeitem', { name: route }));
   await userEvent.click(await screen.findByRole('tab', { name: 'Responses' }));
   return screen.findByRole('listbox', { name: 'Scenarios' });
 };

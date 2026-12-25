@@ -531,9 +531,64 @@ describe('W2: the routes column', () => {
   it('hiding it with the focus inside puts the focus on the button that brings it back', async () => {
     document.documentElement.dataset.os = 'macos';
     await openRoutes();
-    screen.getByRole('option', { name: /GET \/a/ }).focus();
+    screen.getByRole('treeitem', { name: /GET \/a/ }).focus();
     fireEvent.keyDown(document, { key: 'b', metaKey: true });
     expect(screen.getByRole('button', { name: 'Show or hide the routes' })).toHaveFocus();
+  });
+});
+
+describe('W3a: in a window up to 940 px wide the routes open over the page', () => {
+  const definition = { name: 'shop', endpoints: [{ id: 'get.a', type: 'static', method: 'GET', path: '/a' }, { id: 'get.b', type: 'static', method: 'GET', path: '/b' }] };
+  const openNarrow = async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 940px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
+    renderWithApi(
+      <Window />,
+      makeApi({
+        listBackends: () => Promise.resolve([RUNNING]),
+        admin: adminRoutes({
+          'GET /definition': () => definition,
+          'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+          'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
+        }),
+      }),
+    );
+    await screen.findByRole('heading', { level: 2, name: 'GET /a' });
+  };
+  const tree = () => screen.queryByRole('tree', { name: 'Routes' });
+  const toggle = () => screen.getByRole('button', { name: 'Show or hide the routes' });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('they start closed; the button opens them, and Escape closes them and gives it the focus back', async () => {
+    await openNarrow();
+    expect(tree()).toBeNull();
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle());
+    expect(tree()).toBeInTheDocument();
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('searchbox', { name: 'Filter routes' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(tree()).toBeNull();
+    expect(toggle()).toHaveFocus();
+  });
+  it('opening a route closes them, and the menu of a route does not', async () => {
+    await openNarrow();
+    await userEvent.click(toggle());
+    fireEvent.contextMenu(screen.getByRole('treeitem', { name: /^GET \/b/ }), { clientX: 5, clientY: 5 });
+    await userEvent.keyboard('{Escape}');
+    expect(tree()).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('treeitem', { name: /^GET \/b/ }));
+    expect(tree()).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /b' })).toBeInTheDocument();
+    expect(toggle()).toHaveFocus();
+  });
+  it('leaving Routes closes them', async () => {
+    await openNarrow();
+    await userEvent.click(toggle());
+    await openPlace('History');
+    await openPlace('Routes');
+    await screen.findByRole('heading', { level: 2, name: 'GET /a' });
+    expect(tree()).toBeNull();
   });
 });
 

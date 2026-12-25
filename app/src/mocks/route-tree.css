@@ -1,0 +1,31 @@
+/* The tree of routes (T17.W3a). The pane and the rows are shared: see components/side-pane.css and tree.css. */
+.mocks-routes-head { display: flex; align-items: center; gap: var(--md-s2); min-height: 32px; padding: var(--md-s6) var(--md-s5) var(--md-s4) var(--md-s7); }
+.mocks-routes-head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--md-fs-base); font-weight: var(--md-fw-semibold); }
+.mocks-routes-head button { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 28px; padding: 0; border-color: transparent; background: transparent; color: var(--md-dim); }
+.mocks-routes-head button:hover:not(:disabled) { background: var(--md-live-dim); color: var(--md-live); }
+.mocks-routes-head .md-menu-caret { display: none; }
+.mocks-add svg, .mocks-filter-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+
+.mocks-filters { display: flex; gap: var(--md-s2); padding: 0 var(--md-s5) var(--md-s5); }
+.mocks-filters input { flex: 1; min-width: 0; min-height: 34px; padding: 0 var(--md-s4); border: 1px solid var(--md-control-border); border-radius: var(--md-r2); background: var(--md-input); color: var(--md-chalk); font: inherit; font-size: var(--md-fs-sm); }
+.mocks-filter-more { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 3px; min-width: 34px; min-height: 34px; padding: 0 var(--md-s2); color: var(--md-dim); font-size: var(--md-fs-xs); }
+.mocks-filter-more[data-on='true'] { border-color: var(--md-live); background: var(--md-live-dim); color: var(--md-live); font-weight: var(--md-fw-semibold); }
+.mocks-filter-panel { display: grid; gap: var(--md-s5); min-width: 200px; font-size: var(--md-fs-sm); }
+.mocks-filter-panel label { display: grid; gap: var(--md-s2); }
+.mocks-filter-panel .check { display: flex; align-items: center; gap: var(--md-s4); }
+.mocks-filter-panel button { justify-self: start; }
+
+.mocks-tree { display: flex; flex: 1; min-height: 0; }
+.mocks-tree .mocks-method { flex: none; min-width: 34px; }
+/* The end of a path tells two routes of one folder apart, so the start is what gives way. */
+.mocks-tree-path { display: flex; flex: 1; min-width: 0; font-family: var(--md-mono); font-size: var(--md-fs-sm); white-space: nowrap; }
+.mocks-tree-path span { overflow: hidden; text-overflow: ellipsis; }
+.mocks-tree-path .start { flex: 0 1 auto; min-width: 3ch; }
+.mocks-tree-path .end { flex: 0 0 auto; max-width: calc(100% - 3ch); }
+.mocks-tree-path .end:first-child { max-width: 100%; }
+.mocks-tree .mocks-status { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mocks-routes-empty { flex: 1; padding: var(--md-s10) var(--md-s7); text-align: center; font-size: var(--md-fs-sm); }
+.mocks-routes-empty p { margin: 0 0 var(--md-s4); }
+.mocks-routes-foot { flex: none; margin: 0; padding: var(--md-s4) var(--md-s7); border-top: 1px solid var(--md-line); color: var(--md-dim); font-size: var(--md-fs-xs); }
+.mocks-spec { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

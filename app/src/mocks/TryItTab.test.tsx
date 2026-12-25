@@ -248,7 +248,7 @@ describe('Mocks Try it', () => {
 
   it('AC-D1-54: the route menu’s Send opens Try it and sends once, not again when Try it is shown later', async () => {
     const { api } = setup();
-    const row = await screen.findByRole('option', { name: /^POST \/checkout/ });
+    const row = await screen.findByRole('treeitem', { name: /^POST \/checkout/ });
     row.focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Send' }));
