@@ -49,6 +49,7 @@ import {
   type ThenDraft,
   scenarioOf,
 } from './responses';
+import { draftKeys, type ResponsesKept } from './drafts';
 import { statusTone } from './routes';
 import { buildRequest, draftFor } from './tryIt';
 import { Skeleton } from '../ui/Skeleton';
@@ -534,7 +535,7 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
   const groupName = useId();
   const saved = useMemo(() => draftOf(endpoint), [endpoint]);
   /** `base` is what the edits started from, so a scenario added to the route elsewhere is not lost on Save (T17.S8). */
-  const [kept, setKept] = useKeptDraft<{ base: ResponsesDraft; edited: ResponsesDraft }>(`responses:${backend}:${endpoint.id}`);
+  const [kept, setKept] = useKeptDraft<ResponsesKept>(draftKeys(backend, endpoint.id).responses);
   const edits = useMemo(() => (kept === null ? null : mergeResponses(kept.base, kept.edited, saved)), [kept, saved]);
   const [selected, setSelected] = useState(NORMAL);
   const [menu, setMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);

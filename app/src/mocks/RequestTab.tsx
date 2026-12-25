@@ -8,21 +8,23 @@ import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { Switch } from '../ui/controls';
 import { JsonEditor } from '../ui/JsonEditor';
-import { mergeDraft } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
+import { draftKeys } from './drafts';
 import { useRequestRules } from './useRequestRules';
 import {
   collectionRows,
   crudTakesBody,
-  exampleText,
   headerProblem,
-  headerRows,
+  mergeRequest,
   paramRows,
   parseExample,
+  requestFields,
   schemaRows,
   withDraft,
   type FieldRow,
   type HeaderRow,
+  type RequestFields,
+  type RequestKept,
 } from './request';
 
 /** A Required or Needs sign-in switch. Without `onChange` it only shows the value. */
@@ -56,19 +58,6 @@ function FieldTable({ rows, label, nameTitle, showExample = false, locked = fals
   );
 }
 
-interface Edits {
-  signIn?: boolean;
-  headers?: HeaderRow[];
-  example?: string;
-}
-
-/** The request fields this tab edits, as a whole, to merge a kept draft against the route saved now. */
-interface Full {
-  signIn: boolean;
-  headers: HeaderRow[];
-  example: string;
-}
-
 const sameHeaders = (a: readonly HeaderRow[], b: readonly HeaderRow[]): boolean =>
   JSON.stringify(a.map((row) => [row.name.trim(), row.example, row.required])) === JSON.stringify(b.map((row) => [row.name.trim(), row.example, row.required]));
 
@@ -94,26 +83,15 @@ export function RequestTab({
   const api = useApi();
   const { addToast } = useToast();
   /** `base` is what the edits started from, so a sign-in or header change saved elsewhere since is not overwritten. */
-  const [kept, setKept] = useKeptDraft<{ base: Full; edits: Edits }>(`request:${backend}:${endpoint.id}`);
+  const [kept, setKept] = useKeptDraft<RequestKept>(draftKeys(backend, endpoint.id).request);
   const nextKey = useRef(0);
   const describes = endpoint.type === 'static';
   const editable = canWrite && describes;
-  const savedHeaders = headerRows(endpoint);
-  const savedExample = exampleText(endpoint);
-  const current: Full = { signIn: endpoint.auth === 'bearer', headers: savedHeaders, example: savedExample };
-  const effective: Full =
-    kept === null
-      ? current
-      : mergeDraft<Full>(
-          kept.base,
-          { signIn: kept.edits.signIn ?? kept.base.signIn, headers: kept.edits.headers ?? kept.base.headers, example: kept.edits.example ?? kept.base.example },
-          current,
-        );
-  const signIn = effective.signIn;
-  const headers = effective.headers;
-  const example = effective.example;
+  const current = requestFields(endpoint);
+  const { headers: savedHeaders, example: savedExample } = current;
+  const { signIn, headers, example } = mergeRequest(kept, endpoint);
   /** Records one field's edit, keeping the base the first edit froze, so the merge can tell a real change apart. */
-  const edit = (patch: Edits): void => {
+  const edit = (patch: Partial<RequestFields>): void => {
     setKept((existing) => ({ base: existing?.base ?? current, edits: { ...(existing?.edits ?? {}), ...patch } }));
   };
   const parsed = parseExample(example);
