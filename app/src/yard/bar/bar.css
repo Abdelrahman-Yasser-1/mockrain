@@ -1,0 +1,90 @@
+/* The bar of places (T17.W2): 80 px beside the page, an icon over each name. */
+.yard-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  padding: 10px 5px;
+  overflow: auto;
+  background: var(--md-ink);
+  border-right: 1px solid var(--md-line);
+}
+.yard-bar > button {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-medium);
+}
+.yard-bar > button > .signal-icon {
+  width: 19px;
+  height: 19px;
+  color: inherit;
+  stroke-width: 1.2;
+}
+.yard-bar > button:is(:hover, [aria-expanded='true'], [aria-current]) {
+  background: var(--md-live-dim);
+  color: var(--md-live);
+}
+.yard-bar > button[aria-current] {
+  font-weight: 650;
+}
+.yard-bar > [role='separator'] {
+  flex: none;
+  height: 1px;
+  margin: 2px 8px;
+  background: var(--md-line);
+}
+.yard-bar > .yard-bar-more > .signal-icon {
+  stroke-width: 2;
+}
+/* More and Help stand at the foot. */
+.yard-bar > .yard-bar-more {
+  margin-top: auto;
+}
+/* A low window: smaller buttons, so that all nine and the line fit in 600 px (W2-AC-3). */
+@media (min-width: 741px) and (max-height: 719px) {
+  .yard-bar {
+    gap: 3px;
+    padding-block: 6px;
+  }
+  .yard-bar > button {
+    gap: 3px;
+    min-height: 46px;
+    padding-block: 4px;
+  }
+}
+/* A narrow page (web only): a row under the header that scrolls sideways on its own. */
+@media (max-width: 740px) {
+  .yard-bar {
+    flex-direction: row;
+    gap: 2px;
+    padding: 4px;
+    overflow: auto hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .yard-bar > button {
+    flex: 1 0 58px;
+    gap: 2px;
+    width: auto;
+    padding: 7px 0;
+  }
+  .yard-bar > [role='separator'] {
+    width: 1px;
+    height: auto;
+    margin: 6px 2px;
+  }
+  .yard-bar > .yard-bar-more {
+    margin-top: 0;
+  }
+}

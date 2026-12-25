@@ -7,6 +7,7 @@ import type { BackendStatus } from '../api/types';
 import type { MenuEntry, MenuModel } from '../commands/menu';
 import { loadDrafts, newTab, saveDrafts } from '../requests/model';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED, type RouteHandler } from '../test/fakeApi';
+import { bar, barButton, openPlace } from '../test/window';
 import { initialSignalState, loadSignalState, saveSignalState, signalReducer, type Place } from './signalStore';
 import { Window } from './Window';
 
@@ -41,7 +42,6 @@ const logo = { id: 'logo.png', url: '/media/logo.png', originalName: 'logo.png',
 const onPage = async (name: string) => {
   expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
 };
-const places = () => screen.getByRole('navigation', { name: 'Places' });
 const press = (key: string) => fireEvent.keyDown(document, { key, metaKey: true });
 const startIn = (place: Place, backend = RUNNING.path) => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend, place }));
@@ -78,12 +78,22 @@ describe('W2-AC-1: every place opens in every way, and all of them open the same
     openWindow([STOPPED], {}, overrides);
     await screen.findByRole('listitem', { name: 'shop' });
   };
-  it('from the list of places, which marks the open one', async () => {
+  it('from the bar and from More, which mark the open one', async () => {
     await ready();
+    const inBar = within(bar()).getAllByRole('button').map((button) => button.textContent);
+    expect(inBar).toEqual([...SPEC.slice(0, 7).map(([name]) => name), 'More', 'Help']);
+    await userEvent.click(barButton('More'));
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual(SPEC.slice(7).map(([name]) => name));
+    await userEvent.keyboard('{Escape}');
     for (const [name] of SPEC) {
-      await userEvent.click(within(places()).getByRole('button', { name }));
+      await openPlace(name);
       await onPage(name);
-      expect(within(places()).getByRole('button', { current: 'page' })).toHaveAccessibleName(name);
+      if (inBar.includes(name)) expect(within(bar()).getByRole('button', { current: 'page' })).toHaveAccessibleName(name);
+      else {
+        await userEvent.click(barButton('More'));
+        expect(screen.getByRole('menuitem', { current: true })).toHaveAccessibleName(name);
+        await userEvent.keyboard('{Escape}');
+      }
     }
   });
   it('with its key', async () => {

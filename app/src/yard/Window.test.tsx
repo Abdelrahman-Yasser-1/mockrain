@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { RELEASES } from '../guide/discovery';
 import { applyChrome } from '../shell/chrome';
+import { bar, barButton, openPlace } from '../test/window';
 import { Window } from './Window';
 import { NAMES } from './places';
 import { AREAS, PLACES, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
@@ -155,58 +156,36 @@ it.each([
 it('AC-5 exposes ordered landmarks', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const toolbar = screen.getByRole('banner');
-  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const rail = bar();
   const main = screen.getByRole('main');
   expect(toolbar.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(rail.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(within(rail).getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
+  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
   expect(await within(main).findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
 });
 
-it('AC-7 lists every place in the sidebar and says what each one is (T17.C14, S2)', async () => {
+it('AC-7: the bar and More open every place, and each says what it is (T17.C14, T17.W2)', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  const rail = screen.getByRole('navigation', { name: 'Places' });
-  await within(rail).findByRole('button', { name: 'Choose a backend' });
-  expect(within(rail).getAllByRole('button').slice(1).map((b) => b.textContent)).toEqual([
-    'Workspace',
-    'Routes',
-    'History',
-    'Traffic',
-    'Simulate',
-    'Data',
-    'Content',
-    'Requests',
-    'Settings',
-    'Agents',
-    'Share',
-    'Quick guide',
-    "What's new",
-    'About',
-  ]);
-  expect(within(rail).getByRole('img', { name: 'Mockrain' })).toBeInTheDocument();
-  expect(await within(rail).findByText('1 backend')).toBeInTheDocument();
   await screen.findByRole('listitem', { name: 'shop' });
-  fireEvent.click(within(rail).getByRole('button', { name: 'Agents' }));
-  expect(within(rail).getByRole('button', { name: 'Agents' })).toHaveAttribute('aria-current', 'page');
+  await openPlace('Agents');
+  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeInTheDocument();
   expect(await screen.findByText('Start a backend to connect an agent to it.')).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Share' }));
-  expect(within(rail).getByRole('button', { name: 'Share' })).toHaveAttribute('aria-current', 'page');
+  await openPlace('Share');
   expect(screen.getByRole('heading', { level: 1, name: 'Share' })).toBeInTheDocument();
   expect(screen.getByText(/Give someone outside your network a link/)).toBeInTheDocument();
   expect(within(await screen.findByRole('list', { name: 'Backends' })).getByRole('button', { name: 'Share a link…' })).toBeDisabled();
   expect(screen.queryByText("This place isn't built yet. A later part of the plan adds it.")).toBeNull();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Requests' }));
-  expect(within(rail).getByRole('button', { name: 'Requests' })).toHaveAttribute('aria-current', 'page');
+  await openPlace('Requests');
+  expect(barButton('Requests')).toHaveAttribute('aria-current', 'page');
+  expect(barButton('More')).not.toHaveAttribute('aria-current');
   expect(screen.getByRole('heading', { level: 1, name: 'Requests' })).toBeInTheDocument();
   expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Data' }));
+  await openPlace('Data');
   expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
   expect(within(screen.getByRole('banner')).getByText('shop')).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Routes' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Workspace' }));
+  await openPlace('Workspace');
   expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
 });
 
@@ -216,26 +195,26 @@ it('AC-7 keeps the Workspace when Routes is chosen with no backends', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
 });
 
-it('AC-M15, S2: Traffic opened from a backend card menu lights Traffic, and the card names the backend', async () => {
+it('AC-M15, S2: Traffic opened from a backend card menu lights Traffic', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const card = await screen.findByRole('listitem', { name: 'shop' });
   fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Traffic' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
-  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const rail = bar();
   expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Traffic');
-  expect(within(within(rail).getByRole('group', { name: 'Backend in use' })).getByText('shop')).toBeInTheDocument();
 });
 
 it('S5: Simulate is its own place, and Settings goes back to its first section', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('listitem', { name: 'shop' });
-  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const rail = bar();
   fireEvent.click(within(rail).getByRole('button', { name: 'Simulate' }));
   expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Simulate');
   expect(screen.getByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Settings' }));
-  expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('Settings');
+  await openPlace('Settings');
+  expect(within(rail).queryByRole('button', { current: 'page' })).toBeNull();
+  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
 });
 
@@ -244,7 +223,7 @@ it('S8-AC-2: every way into Settings leaves Simulate, and switching backend keep
   const other = { ...STOPPED, path: '/work/blog', name: 'blog' };
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, other]) }));
   await screen.findByRole('listitem', { name: 'shop' });
-  const rail = screen.getByRole('navigation', { name: 'Places' });
+  const rail = bar();
   const title = () => screen.getByRole('heading', { level: 1 });
   fireEvent.click(within(rail).getByRole('button', { name: 'Simulate' }));
   expect(title()).toHaveTextContent('Simulate');
@@ -280,7 +259,7 @@ it.each(PLACES)(
 
 it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the opener', async () => {
   renderWithApi(<Window />, makeApi());
-  const help = screen.getByRole('button', { name: 'Help for this screen' });
+  const help = barButton('Help');
   await userEvent.click(help);
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -297,13 +276,13 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('button', { name: 'Connect' });
-  await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
+  await userEvent.click(barButton('Help'));
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(within(panel).getByRole('region', { name: 'Routes' })).toBeInTheDocument();
   await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Port already');
   await userEvent.click(within(panel).getByRole('button', { name: 'Port already in use' }));
   expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
-  await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Workspace' }));
+  await openPlace('Workspace');
   expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Home' })).toBeInTheDocument();
 });
 it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
@@ -324,7 +303,7 @@ it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside i
   expect(await screen.findByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
   expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Export the backend' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Close the guide' }));
-  await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Workspace' }));
+  await openPlace('Workspace');
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Connect an AI agent' }));
   expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toHaveTextContent('AI agents · 1 of 3');
 });
@@ -332,7 +311,7 @@ it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', a
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('button', { name: 'Connect' });
-  await userEvent.click(screen.getByRole('button', { name: 'Help for this screen' }));
+  await userEvent.click(barButton('Help'));
   await userEvent.click(screen.getByRole('button', { name: 'Show me: the Routes tour' }));
   const card = await screen.findByRole('dialog', { name: 'Routes' });
   expect(card).toHaveTextContent('Routes · 1 of 4');
@@ -401,7 +380,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
       screens.map(([place, heading]) => [chrome, place, heading] as const),
     ),
   )(
-    'renders %s %s with one heading, the rail and a title bar that drags the window',
+    'renders %s %s with one heading, the bar and a title bar that drags the window',
     async (chrome, place, heading) => {
       applyChrome(document.documentElement, chrome);
       const open = signalReducer(initialSignalState(), {
@@ -426,7 +405,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
         'data-tauri-drag-region',
         'deep',
       );
-      expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument();
+      expect(bar()).toBeInTheDocument();
     },
   );
 });
@@ -476,7 +455,7 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   await userEvent.click(within(screen.getByRole('group', { name: 'Remove this backend' })).getByRole('button', { name: 'Remove…' }));
   await userEvent.type(within(screen.getByRole('dialog', { name: 'Remove shop?' })).getByLabelText('Type shop to confirm'), 'shop{Enter}');
   expect(await screen.findByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
-  expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
+  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
 });
 
@@ -554,24 +533,10 @@ describe('W2: the routes column', () => {
   });
 });
 
-it('S8-AC-3: the sidebar card opens a backend from the Workspace, then switches it', async () => {
-  const other = { ...STOPPED, path: '/work/blog', name: 'blog' };
-  renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, other]) }));
-  const rail = screen.getByRole('navigation', { name: 'Places' });
-  await userEvent.click(await within(rail).findByRole('button', { name: 'Choose a backend' }));
-  expect(await screen.findByRole('option', { name: /^shop/ })).toHaveFocus();
-  await userEvent.keyboard('{ArrowDown}{Enter}');
-  const card = await within(rail).findByRole('button', { name: 'blog, Stopped. Change backend' });
-  await userEvent.click(card);
-  await userEvent.click(await screen.findByRole('option', { name: /^shop/ }));
-  expect(await within(rail).findByRole('button', { name: 'shop, Stopped. Change backend' })).toBeInTheDocument();
-});
-it("S8-AC-5: What's new and About open from the sidebar and the palette, and About leads to the other two", async () => {
+it("S8-AC-5: What's new and About open from More and the palette, and About leads to the other two", async () => {
   renderWithApi(<Window />, makeApi());
-  const rail = screen.getByRole('navigation', { name: 'Places' });
-  await userEvent.click(within(rail).getByRole('button', { name: 'About' }));
+  await openPlace('About');
   expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
-  expect(within(rail).getByRole('button', { current: 'page' })).toHaveAccessibleName('About');
   await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Keyboard shortcuts' }));
   expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
   await userEvent.keyboard('{Escape}');
@@ -591,7 +556,7 @@ it("S8-AC-6: opening on What's new after an update shows the place without the d
   expect(localStorage.getItem('mockrain.whatsnew.seen')).toBe(RELEASES[0]?.version);
 });
 
-it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar and from the Data column', async () => {
+it('S8-AC-13: leaving a record with unsaved changes asks first, from the bar and from the Data column', async () => {
   const collection = { name: 'products', fields: [{ name: 'title', type: 'string' }] };
   renderWithApi(
     <Window />,
@@ -604,8 +569,8 @@ it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar
       }),
     }),
   );
-  const rail = screen.getByRole('navigation', { name: 'Places' });
-  await within(rail).findByRole('button', { name: 'Choose a backend' });
+  const rail = bar();
+  await screen.findByRole('listitem', { name: 'shop' });
   await userEvent.click(within(rail).getByRole('button', { name: 'Data' }));
   await userEvent.click((await screen.findAllByRole('button', { name: 'New record' }))[0] as HTMLElement);
   const title = () => screen.findByRole('textbox', { name: /^title/i });
@@ -616,6 +581,6 @@ it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar
   await userEvent.click(screen.getByRole('button', { name: 'Users and tokens' }));
   await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Discard changes' }));
   expect(screen.queryByRole('textbox', { name: /^title/i })).toBeNull();
-  await userEvent.click(within(rail).getByRole('button', { name: 'About' }));
+  await openPlace('About');
   expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
 });

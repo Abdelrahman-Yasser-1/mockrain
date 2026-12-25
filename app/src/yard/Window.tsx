@@ -28,7 +28,7 @@ import { Profile } from '../shell/Profile';
 import { AgentsScreen } from './AgentsScreen';
 import { BackendNotice } from './BackendNotice';
 import { Home } from './Home';
-import { Rail } from './Rail';
+import { Bar } from './bar/Bar';
 import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
@@ -289,7 +289,6 @@ function SignalWindow() {
           onConnect={() => {
             if (backend) setConnecting(backend);
           }}
-          onHelp={toggleGuide}
           onSearch={() => {
             setPalette('search');
           }}
@@ -298,13 +297,14 @@ function SignalWindow() {
             theme.setTheme(theme.tone === 'dark' ? 'light' : 'dark');
           }}
         />
-        <Rail
+        <Bar
           current={nav.current}
           onSelect={nav.go}
-          backend={backend}
-          backends={list}
-          onSwitch={nav.switchTo}
-          onGuide={toggleGuide}
+          commands={commands}
+          context={context}
+          run={run}
+          helpOpen={guideOpen}
+          onHelp={toggleGuide}
         />
         <div className="signal-main">
           {backend && route.kind === 'place' && (

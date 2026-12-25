@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HttpRequest } from '../api/types';
 import { ToastProvider } from '../components';
 import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
+import { barButton, openPlace } from '../test/window';
 import { saveSignalState, signalReducer, initialSignalState } from './signalStore';
 import { SimulationNotice } from './SimulationNotice';
 import { Window } from './Window';
@@ -81,11 +82,11 @@ describe('the simulation notice (T17.D4, S3 and X5)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 2, name: 'Simulate' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
-    expect(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
+    expect(barButton('Simulate')).toHaveAttribute('aria-current', 'page');
     expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
     expect(screen.getByRole('status', { name: 'Simulation' })).toBeInTheDocument();
-    // Settings no longer lists Simulate, since the sidebar has it.
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Places' })).getByRole('button', { name: 'Settings' }));
+    // Settings no longer lists Simulate, since the bar has it.
+    await openPlace('Settings');
     const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
     expect(within(sections).queryByRole('button', { name: 'Simulate' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
