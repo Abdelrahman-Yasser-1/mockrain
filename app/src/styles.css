@@ -55,56 +55,6 @@ label {
   grid-template-columns: 264px 1fr;
   height: 100vh;
 }
-.sidebar {
-  background: var(--md-panel);
-  border-right: 1px solid var(--md-line);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-}
-.sidebar ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.sidebar .actions {
-  display: flex;
-  gap: 6px;
-}
-.sidebar .actions button {
-  white-space: nowrap;
-}
-.new-workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.project {
-  display: flex;
-  align-items: center;
-  border-radius: var(--md-r1);
-}
-.project.selected {
-  background: var(--md-elev);
-}
-.project-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  background: transparent;
-  border-color: transparent;
-}
-.project-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .tag {
   font-size: var(--md-fs-xs);
   color: var(--md-dim);
@@ -619,9 +569,6 @@ label.choice {
 }
 .path-chip {
   overflow-wrap: anywhere;
-}
-.sidebar .empty {
-  font-size: var(--md-fs-sm);
 }
 .sr-only {
   position: absolute;
