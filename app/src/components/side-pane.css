@@ -1,0 +1,8 @@
+/* A pane beside the page, or over it in a narrow window (T17.W3a). */
+.md-side-pane { display: flex; flex-direction: column; flex: none; min-width: 0; min-height: 0; background: var(--md-ink); outline: none; }
+.md-side-separator { position: relative; z-index: 3; flex: none; width: 1px; background: var(--md-line); cursor: col-resize; touch-action: none; }
+/* The line is 1 px. What can be pressed is 9 px. */
+.md-side-separator::after { content: ''; position: absolute; inset: 0 -4px; }
+.md-side-separator:hover, .md-side-separator:focus-visible, .md-side-separator[data-dragging='true'] { background: var(--md-live); box-shadow: 0 0 0 1px var(--md-live); outline: none; }
+.md-side-pane[data-over='true'] { position: absolute; inset: 0 auto 0 0; z-index: 8; width: min(320px, calc(100% - 48px)); border-right: 1px solid var(--md-line); box-shadow: var(--md-shadow-modal); }
+.md-side-backdrop { position: absolute; inset: 0; z-index: 7; background: var(--md-elev); opacity: .5; }
