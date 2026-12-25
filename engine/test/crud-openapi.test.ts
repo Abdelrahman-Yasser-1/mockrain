@@ -80,3 +80,14 @@ describe('N4: the OpenAPI export of the table actions', () => {
     expect(types).toMatch(/Response \{\n {2}unread: number;/);
   });
 });
+
+it('N4: the OpenAPI export of a cursor list names limit and before, and no other order', () => {
+  const { op, response } = exported(open({ path: '/feed', method: 'GET', action: 'list', listShape: 'cursor', hiddenFields: ['topic'] }), { invalidStatus: 422 });
+  const names = op.parameters?.map((parameter) => parameter.name) ?? [];
+  expect(names.slice(0, 3)).toEqual(['limit', 'before', 'q']);
+  expect(names).toContain('read');
+  for (const name of ['skip', 'page', 'pageSize', 'sort', 'topic']) expect(names).not.toContain(name);
+  expect(op.parameters?.[0]?.schema).toEqual({ type: 'integer', minimum: 1, maximum: 100, default: 30 });
+  expect(response).toMatchObject({ properties: { alerts: { type: 'array' }, next: { oneOf: [{ type: 'integer' }, { type: 'null' }] } }, required: ['alerts', 'next'] });
+  expect(Object.keys(op.responses)).toEqual(['200', '422']);
+});
