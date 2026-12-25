@@ -1,0 +1,196 @@
+/* The header (T17.W2). Its values are the design's: 10px 18px around, 14px between, a line below. */
+.yard-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: var(--md-titleBar);
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--md-line);
+  background: var(--md-panel);
+}
+/* macOS: the window's own three buttons stand at the left end (trafficLightPosition in the window file). */
+html[data-platform='desktop'][data-os='macos'] .yard-header {
+  padding-left: 86px;
+}
+.yard-header > * {
+  flex: none;
+}
+.yard-header .signal-icon {
+  width: 17px;
+  height: 17px;
+  color: inherit;
+  stroke-width: 1.25;
+}
+.yard-logo {
+  display: flex;
+}
+.yard-wordmark {
+  width: 120px;
+  height: auto;
+}
+.yard-mark {
+  display: none;
+  width: 30px;
+  height: 30px;
+}
+.yard-header-line {
+  width: 1px;
+  height: 24px;
+  background: var(--md-line);
+}
+.yard-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 0;
+  padding: 7px 10px;
+  color: var(--md-dim);
+  font-weight: var(--md-fw-medium);
+  white-space: nowrap;
+}
+.yard-header > :is(.yard-icon-button, .yard-name, .yard-pill, .yard-account) {
+  border-color: transparent;
+}
+.yard-header > :is(.yard-icon-button, .yard-name) {
+  background: none;
+}
+.yard-header > .yard-icon-button {
+  padding: 7px;
+}
+/* The name gives way first when the header is short of room; its title says it in full. */
+.yard-header > .yard-name {
+  flex: 0 100 auto;
+  min-width: 48px;
+  max-width: 260px;
+  gap: 5px;
+  padding: 5px 7px;
+  margin: 0 -7px;
+  color: var(--md-chalk);
+}
+.yard-name > strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--md-fw-semibold);
+  text-overflow: ellipsis;
+}
+.yard-caret {
+  color: var(--md-dim);
+  font-size: var(--md-fs-lg);
+  line-height: 1;
+}
+.yard-header > .yard-pill {
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: var(--md-r1);
+  background: var(--md-elev2);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
+}
+.yard-header > .yard-pill.running {
+  background: var(--md-healthy-dim);
+  color: var(--md-healthy);
+}
+.yard-header > .yard-pill.error {
+  background: var(--md-failed-dim);
+  color: var(--md-failed);
+}
+.yard-header > .yard-pill.starting {
+  background: var(--md-warn-dim);
+  color: var(--md-warn);
+}
+.yard-header > .yard-search {
+  flex: 0 1 min(27vw, 350px);
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 34px;
+  margin: 0 auto;
+  padding: 5px 9px;
+  border-color: var(--md-line);
+  border-radius: var(--md-r2);
+  background: var(--md-ink);
+}
+.yard-search > span {
+  min-width: 0;
+  overflow: hidden;
+}
+.yard-search > kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r1);
+  font: var(--md-fs-sm) var(--md-mono);
+}
+.yard-header > .yard-connect {
+  border-color: var(--md-control-border);
+  color: var(--md-chalk);
+}
+.yard-header > .yard-account {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--md-full);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+}
+.yard-header > button:is(:hover, [aria-expanded='true']):not(.yard-pill, #yard-routes-toggle),
+.yard-header > #yard-routes-toggle:hover {
+  background: var(--md-live-dim);
+  color: var(--md-live);
+}
+.yard-header > .yard-pill:is(:hover, [aria-expanded='true']) {
+  border-color: currentColor;
+}
+@media (max-width: 1100px) {
+  .yard-header > .yard-search {
+    flex-basis: auto;
+  }
+  .yard-search > kbd {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .yard-header {
+    gap: 8px;
+  }
+  .yard-wordmark {
+    width: 102px;
+  }
+  .yard-header > .yard-name {
+    margin: 0;
+  }
+}
+/* The web dashboard in a narrow page: the same buttons, as icons and shapes with their names for a screen reader. */
+@media (max-width: 740px) {
+  .yard-header {
+    gap: 5px;
+    padding: 9px;
+  }
+  .yard-wordmark {
+    width: 90px;
+  }
+  .yard-header-line,
+  .yard-search > span,
+  .yard-connect > span {
+    display: none;
+  }
+  .yard-header > :is(.yard-search, .yard-connect) {
+    padding: 6px;
+    margin: 0;
+  }
+  .yard-header > .yard-search {
+    margin-left: auto;
+  }
+}
+@media (max-width: 480px) {
+  .yard-wordmark,
+  .yard-pill-words {
+    display: none;
+  }
+  .yard-mark {
+    display: block;
+  }
+}

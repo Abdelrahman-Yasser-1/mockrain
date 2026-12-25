@@ -11,26 +11,30 @@ browser's in the web build. Every platform has the same keys.
 
 | Id                       | Title                      | macOS                       | Windows and Linux          |
 | ------------------------ | -------------------------- | --------------------------- | -------------------------- |
-| `go:home`                | Workspace                  | ⌘1                          | Ctrl+1                     |
-| `go:runner`              | Requests                   | ⌘2                          | Ctrl+2                     |
-| `go:mocks`               | Routes                     | ⌘3                          | Ctrl+3                     |
-| `go:content`             | Data and content           | ⌘4                          | Ctrl+4                     |
-| `go:agents`              | Agents                     | ⌘5                          | Ctrl+5                     |
-| `go:share`               | Share                      | ⌘6                          | Ctrl+6                     |
-| `go:traffic`             | Traffic                    | ⌘7                          | Ctrl+7                     |
-| `go:settings`            | Settings                   | ⌘8; Backend menu: ⌘,        | Ctrl+8; Backend menu: Ctrl+, |
-| `go:simulate`            | Simulate                   | ⌘9                          | Ctrl+9                     |
+| `go:mocks`               | Routes                     | ⌘1                          | Ctrl+1                     |
+| `go:history`             | History                    | ⌘2                          | Ctrl+2                     |
+| `go:traffic`             | Traffic                    | ⌘3                          | Ctrl+3                     |
+| `go:simulate`            | Simulate                   | ⌘4                          | Ctrl+4                     |
+| `go:data`                | Data                       | ⌘5                          | Ctrl+5                     |
+| `go:content`             | Content                    | ⌘6                          | Ctrl+6                     |
+| `go:runner`              | Requests                   | ⌘7                          | Ctrl+7                     |
+| `go:home`                | Workspace                  | ⌘0                          | Ctrl+0                     |
+| `go:settings`            | Settings                   | ⌘,                          | Ctrl+,                     |
+| `go:agents`              | Agents                     | —                           | —                          |
+| `go:share`               | Share                      | —                           | —                          |
 | `view:toggle-routes`     | Show or hide routes        | ⌘B                          | Ctrl+B                     |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
+| `backend:change-port`    | Change port…               | —                           | —                          |
 | `backend:connect`        | Connect a device (QR)…     | —                           | —                          |
 | `backend:share`          | Share a link…              | —                           | —                          |
-| `backend:copy-address`   | Copy address               | —                           | —                          |
+| `backend:copy-address`   | Copy base URL               | —                           | —                          |
 | `backend:show-in-finder` | Show in Finder; Show in File Explorer (Windows); Show in file manager (Linux) | — | — |
 | `backend:stop-all`       | Stop all backends          | —                           | —                          |
 | `backend:new`            | New backend…               | ⌘N                          | Ctrl+N                     |
 | `backend:open-folder`    | Open folder…               | ⌘O                          | Ctrl+O                     |
-| `app:help`               | Help for this screen       | ⌘? (⇧⌘/)                    | Ctrl+Shift+/               |
+| `backend:import`         | Import an API file…        | —                           | —                          |
+| `app:help`               | Help for this screen       | ⇧⌘/, F1                     | Ctrl+Shift+/, F1             |
 | `app:shortcuts`          | Keyboard shortcuts         | ⌘/                          | Ctrl+/                     |
 | `app:search`             | Search and actions         | ⌘K                          | Ctrl+K                     |
 | `app:appearance:system`  | System                     | —                           | —                          |
@@ -52,13 +56,13 @@ Native roles are not in the palette; the OS gives them their keys.
 | `native.minimize`   | Minimize (⌘M)                  | Minimize                 | —                        |
 | `native.maximize`   | Zoom                           | Maximize                 | —                        |
 
-⌘1 to ⌘8 kept their keys when Studio 2 reordered the sidebar (T17.S2); Simulate has ⌘9 (T17.S8). Import and Export are absent until Endpoints exposes command actions. The Help
+The places take their keys from `yard/places.ts`: ⌘1 to ⌘7 in the bar's order, ⌘0 and ⌘, for two pages of More (T17.W2). `commandMenu.ts` turns commands into the menus of the header and the bar. The Help
 menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
 Home, Search, Appearance and backend destinations are always
 available. Show or hide routes needs Routes of a running backend. Places require an open backend and `available()` access. Start/Stop
 requires management permission and no pending engine operation; Restart also
-requires a running backend. Connect (the one QR entry) requires an open backend, Copy address a
+requires a running backend. Connect (the one QR entry) requires an open backend, Copy base URL a
 running backend, and Show in Finder the desktop app. Stop all stops running
 backends the user can manage, including from Home. Desktop creation/opening is
 always available; web creation keeps the owner rule and opening uses the existing
@@ -109,7 +113,7 @@ with Start/Stop on its row. Starting rows cannot be toggled. Stop all, Open
 Mockrain and Quit follow. The tray is the same menu on all three: the macOS menu bar
 extra, the Windows notification area and the Linux status area (where a click always
 opens the menu). Its last item says Exit on Windows and Quit elsewhere. The existing toggle events and three-second refresh
-remain; per-backend Copy address is omitted from the tray, while the palette and
+remain; per-backend Copy base URL is omitted from the tray, while the palette and
 Backend menu provide it for the selected backend.
 
 Verification covers exact ids, unique shortcuts, live permission checks, disabled

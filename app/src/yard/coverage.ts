@@ -95,7 +95,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'BackendView',
     source: 'shell/BackendView.tsx',
     feature: 'The backend name, its state and its folder above the tabs',
-    home: { status: 'mounted', screens: ['A2'], component: 'yard/BackendSwitcher.tsx', where: 'mocks', probe: { role: 'button', name: 'Switch backend: shop' }, note: 'The title bar crumb shows the backend and switches it (UX-1); the Backends column shows on Home.' },
+    home: { status: 'mounted', screens: ['A2'], component: 'yard/header/BackendMenu.tsx', where: 'mocks', probe: { role: 'button', name: 'Switch backend: shop' }, note: 'The header names the backend, and its name opens the list of all of them with their state and port (UX-1, T17.W2).' },
   },
   {
     id: 'backend-view.tabs',

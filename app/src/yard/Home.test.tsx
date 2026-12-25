@@ -26,9 +26,9 @@ it('W2-AC-4: a card\'s menu holds what the Backends list had, and says why an en
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const menu = await openMenu();
   expect(within(menu).getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual([
-    'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy address', revealTitle(), 'Remove from list',
+    'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy base URL', revealTitle(), 'Remove from list',
   ]);
-  for (const name of ['Restart', 'Share a link…', 'Copy address']) {
+  for (const name of ['Restart', 'Share a link…', 'Copy base URL']) {
     expect(within(menu).getByRole('menuitem', { name })).toHaveAccessibleDescription('Start the backend first');
   }
   fireEvent.click(within(menu).getByRole('menuitem', { name: 'Share a link…' }));
@@ -45,7 +45,7 @@ it('W2-AC-4: a running card restarts, shares and copies its address from the men
   expect(api.stopBackend).toHaveBeenCalledWith(RUNNING.path);
   fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Share a link…' }));
   expect(callbacks.onShare).toHaveBeenCalledWith(expect.objectContaining({ path: RUNNING.path }));
-  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy address' }));
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy base URL' }));
   await waitFor(() => { expect(writeText).toHaveBeenCalledWith('https://localhost:8556'); });
 });
 it('W2: the Workspace makes, opens and imports a backend from the top of its page', async () => {

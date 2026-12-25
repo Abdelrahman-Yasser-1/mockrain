@@ -1,7 +1,7 @@
 /*
  * The window is opaque on every OS (amendment 64, T17.C13): no surface here is transparent to the desktop.
  * Windows and Linux keep the system title bar, so the shared layout reserves nothing for window buttons. Only the
- * macOS chrome, whose overlay title bar puts the traffic lights over the title bar's left end, adds the inset below.
+ * macOS chrome, whose overlay title bar puts the traffic lights over the header's left end, adds an inset (header.css).
  */
 .signal-window {
   height: 100dvh;
@@ -60,80 +60,9 @@
   align-items: center;
   gap: 6px;
 }
-.signal-toolbar {
-  height: var(--md-titleBar);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px 0 10px;
-  border-bottom: 1px solid var(--md-line);
-  flex: none;
-  background: var(--md-panel);
-}
-.signal-title {
-  display: grid;
-  line-height: 1.2;
-  min-width: 0;
-  margin-right: auto;
-  padding-left: 4px;
-}
-.signal-title strong {
-  font-size: var(--md-fs-lg);
-  font-weight: 700;
-}
-/* The state shape keeps its own colour in the title bar. */
-.signal-title .signal-state span {
-  color: inherit;
-  font-size: inherit;
-}
-.signal-title span {
-  font-size: var(--md-fs-xs);
-  color: var(--md-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.signal-toolbar .signal-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  min-width: 120px;
-  width: 210px;
-  padding: 0 8px;
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r3);
-  background: var(--md-elev);
-  color: var(--md-dim);
-  box-shadow: none;
-}
-.signal-search kbd {
-  margin-left: auto;
-}
 .signal-window :focus-visible {
   outline: none;
   box-shadow: var(--md-focus);
-}
-@media (max-width: 1050px) {
-  .signal-toolbar .signal-search {
-    width: 120px;
-  }
-}
-@media (max-width: 650px) {
-  .signal-toolbar {
-    gap: 5px;
-  }
-  .signal-toolbar .signal-search {
-    width: 28px;
-    min-width: 28px;
-  }
-  .signal-search span,
-  .signal-search kbd {
-    display: none;
-  }
-  .signal-title strong {
-    font-size: var(--md-fs-base);
-  }
 }
 .signal-home {
   padding: 24px 28px;
@@ -319,16 +248,6 @@
     padding: 16px;
   }
 }
-.signal-account {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  padding: 8px 12px;
-  border-top: 1px solid var(--md-line);
-}
-.signal-toolbar button {
-  white-space: nowrap;
-}
 .signal-app {
   height: 100dvh;
   display: flex;
@@ -339,7 +258,6 @@
   min-height: 0;
   height: auto;
 }
-.signal-toolbar > button:not(.signal-quiet),
 .signal-actions > button {
   min-height: 26px;
   padding: 0 11px;
@@ -392,95 +310,24 @@
   grid-template-columns: var(--md-rail) minmax(0, 1fr);
   grid-template-rows: var(--md-titleBar) minmax(0, 1fr);
   grid-template-areas:
-    'title title'
+    'head head'
     'bar main';
 }
 @media (max-width: 740px) {
   .yard-window {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'title' 'bar' 'main';
+    grid-template-areas: 'head' 'bar' 'main';
   }
 }
-.yard-window > .yard-titlebar {
-  grid-area: title;
-  /* Fills its row: the shared bar left a strip of the sidebar's tone under it. */
-  height: auto;
+.yard-window > .yard-header {
+  grid-area: head;
 }
 .yard-window > .yard-bar {
   grid-area: bar;
 }
 .yard-window > .signal-main {
   grid-area: main;
-}
-/* macOS chrome: the traffic lights sit at the header's left end (the window file's trafficLightPosition). */
-html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
-  padding-left: 88px;
-}
-.yard-crumbs {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  margin-right: auto;
-  padding-left: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.yard-crumbs strong {
-  font-weight: 600;
-}
-/* The backend crumb switches backends (UX-1): it reads as the crumb it is, with a caret, not as a button. */
-.signal-window .yard-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s3);
-  min-height: var(--md-controlSm);
-  padding: 0 var(--md-s3);
-  margin-left: calc(-1 * var(--md-s3));
-  color: var(--md-dim);
-  background: transparent;
-  border: 0;
-  border-radius: var(--md-r1);
-  cursor: pointer;
-}
-.signal-window .yard-switch:hover,
-.signal-window .yard-switch[aria-expanded='true'] {
-  color: var(--md-chalk);
-  background: var(--md-elev2);
-}
-.yard-switch-caret {
-  font-size: var(--md-fs-xs);
-  color: var(--md-faint);
-}
-.yard-switcher {
-  display: grid;
-  gap: 1px;
-  min-width: 220px;
-  margin: calc(-1 * var(--md-s4));
-}
-.yard-switcher-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--md-s4);
-  min-height: var(--md-row);
-  padding: 0 var(--md-s4);
-  border-radius: var(--md-r1);
-  cursor: pointer;
-}
-.yard-switcher-row:hover,
-.yard-switcher-row:focus-visible {
-  background: var(--md-elev2);
-}
-.yard-switcher-row[aria-selected='true'] {
-  color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.yard-crumbs .signal-muted {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .yard-port {
   font: var(--md-fs-xs) var(--md-mono);
@@ -608,30 +455,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* The title bar's search names what it finds, so it gets room for its words and its shortcut. */
-.yard-titlebar .signal-search {
-  width: 300px;
-}
-@media (max-width: 1050px) {
-  .yard-titlebar .signal-search {
-    width: 160px;
-  }
-}
-@media (max-width: 650px) {
-  .yard-titlebar .signal-search {
-    width: 28px;
-  }
-}
-.yard-titlebar .signal-search > span:not(.signal-icon) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.yard-titlebar .signal-search kbd {
-  flex: none;
-}
-
 /* Connect sheet, Devices tab (C2, C3) */
 .signal-devices-panel {
   display: grid;
@@ -937,11 +760,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-titlebar {
   padding: 0;
   text-decoration: underline;
 }
-.yard-switcher-row .yard-network {
-  flex-basis: 100%;
-  margin: 0;
-}
-
 /*
  * Agents, Share, What's new and About open like the other pages (T17.S6, S8): the Studio 2 page title, then one quiet line on what the
  * place is for.

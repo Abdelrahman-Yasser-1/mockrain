@@ -36,6 +36,8 @@ describe('Signal commands', () => {
         'requests:environment',
         'backend:start-stop',
         'backend:restart',
+        'backend:change-port',
+        'backend:import',
         'backend:connect',
         'backend:share',
         'backend:copy-address',
@@ -97,6 +99,7 @@ describe('Signal commands', () => {
     ).toEqual([
       'backend:start-stop',
       'backend:restart',
+      'backend:change-port',
       'backend:connect',
       'backend:share',
       'backend:copy-address',
@@ -108,6 +111,22 @@ describe('Signal commands', () => {
         .find((e) => e.id === 'Backend')
         ?.children?.at(-1)?.accelerator,
     ).toBe('CmdOrCtrl+,');
+  });
+  it('W2: Change port needs an admin, and opens for a backend that is stopped or failed', async () => {
+    const actions = makeActions();
+    const command = createRegistry(actions, projects, context).find((c) => c.id === 'backend:change-port');
+    if (!command) throw new Error('No Change port');
+    expect(disabledReason(command, { ...context, running: false })).toBeUndefined();
+    expect(disabledReason(command, { ...context, canManage: false })).toBe('Only an admin of this backend can do this');
+    expect(disabledReason(command, { ...context, hasProject: false })).toBe('Open a backend first');
+    await command.run();
+    expect(actions.changePort).toHaveBeenCalledOnce();
+  });
+  it('W2: Import follows the rule of New backend', () => {
+    const command = createRegistry(makeActions(), projects, context).find((c) => c.id === 'backend:import');
+    if (!command) throw new Error('No Import');
+    expect(command.title).toBe('Import an API file…');
+    expect(disabledReason(command, { ...context, canCreate: false })).toBe('Only the owner can create backends');
   });
   it('W2-AC-1: the bar and More give every place its command, its name and its key', async () => {
     const actions = makeActions();

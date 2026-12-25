@@ -41,9 +41,7 @@ describe('web mode rendering (AC-LP-1)', () => {
     const api = webApi({ createBackend: () => Promise.resolve(created) });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', {
-        name: 'New backend',
-      })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     expect(within(dialog).queryByRole('button', { name: /Choose folder/ })).toBeNull();
@@ -66,7 +64,7 @@ describe('web mode rendering (AC-LP-1)', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'Open folder' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'Open folder' }),
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Open old' }));
     await waitFor(() => {

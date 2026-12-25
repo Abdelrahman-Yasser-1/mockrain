@@ -18,7 +18,7 @@
   .yard-window[data-guide='true'] {
     grid-template-columns: var(--md-rail) minmax(0, 1fr) 320px;
     grid-template-areas:
-      'title title title'
+      'head head head'
       'bar main guide';
   }
   .yard-window > .guide-panel { grid-area: guide; }

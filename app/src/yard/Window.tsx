@@ -29,13 +29,13 @@ import { AgentsScreen } from './AgentsScreen';
 import { BackendNotice } from './BackendNotice';
 import { Home } from './Home';
 import { Bar } from './bar/Bar';
+import { Header } from './header/Header';
 import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
 import { canShare } from '../share/useShare';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
-import { Toolbar } from './Toolbar';
 import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
@@ -94,6 +94,14 @@ function SignalWindow() {
     // The list takes the focused row with it, so the focus goes to the button that brings it back.
     if (!routesHidden && document.activeElement?.closest('#mocks-routes')) document.getElementById('yard-routes-toggle')?.focus();
     setRoutesHidden(!routesHidden);
+  };
+  const signOut = () => {
+    void api.session
+      ?.logout()
+      .then(() => {
+        window.location.reload();
+      })
+      .catch(report);
   };
   const opened = (value: BackendStatus) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
@@ -194,6 +202,12 @@ function SignalWindow() {
         await engine.mutateAsync({ kind: 'stop', paths: [backend.path] });
         await engine.mutateAsync({ kind: 'start', paths: [backend.path] });
       },
+      changePort: () => {
+        nav.openSettings('server');
+      },
+      importFile: () => {
+        setDialog('import');
+      },
       connect: () => {
         if (backend) setConnecting(backend);
       },
@@ -245,6 +259,7 @@ function SignalWindow() {
   const run = (id: string) => {
     void executeCommand(commands, id, context).catch(report);
   };
+  const menus = { commands, context, run };
   const menu = buildMenu(commands, context);
   const nativeReady = useNativeMenu(api, menu, run, report);
   useShortcuts(commands, run, nativeReady ? menuCommandIds(menu) : undefined);
@@ -273,36 +288,29 @@ function SignalWindow() {
     <LeavingContext value={nav.leavingContext}>
     <div className="signal-app">
       <div className="signal-window yard-window" data-guide={guideOpen}>
-        <Toolbar
-          {...(onRoutes ? { routesShown: !routesHidden } : {})}
+        <Header
           backend={backend}
           backends={list}
-          onSwitch={nav.switchTo}
-          current={nav.current}
-          canCreate={canCreate}
-          canManage={backend ? canManage(backend.path) : false}
-          onToggleRoutes={toggleRoutes}
-          onCreate={() => {
-            setDialog('create');
-          }}
-          onOpenFolder={openFolder}
-          onConnect={() => {
-            if (backend) setConnecting(backend);
-          }}
-          onSearch={() => {
-            setPalette('search');
-          }}
+          menus={menus}
           tone={theme.tone}
-          onTheme={() => {
-            theme.setTheme(theme.tone === 'dark' ? 'light' : 'dark');
-          }}
+          {...(onRoutes ? { routesShown: !routesHidden } : {})}
+          {...(me.data
+            ? {
+                account: {
+                  name: me.data.account.name,
+                  email: me.data.account.email,
+                  onProfile: () => {
+                    setDialog('profile');
+                  },
+                  ...(api.session ? { onSignOut: signOut } : {}),
+                },
+              }
+            : {})}
         />
         <Bar
           current={nav.current}
           onSelect={nav.go}
-          commands={commands}
-          context={context}
-          run={run}
+          menus={menus}
           helpOpen={guideOpen}
           onHelp={toggleGuide}
         />
@@ -388,33 +396,6 @@ function SignalWindow() {
               </div>
             )}
           </main>
-          {me.data && (
-            <div className="signal-account">
-              <button
-                type="button"
-                onClick={() => {
-                  setDialog('profile');
-                }}
-              >
-                {me.data.account.email}
-              </button>
-              {api.session && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void api.session
-                      ?.logout()
-                      .then(() => {
-                        window.location.reload();
-                      })
-                      .catch(report);
-                  }}
-                >
-                  Sign out
-                </button>
-              )}
-            </div>
-          )}
         </div>
         {guideOpen && (
           <GuidePanel

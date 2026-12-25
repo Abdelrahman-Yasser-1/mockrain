@@ -51,9 +51,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', {
-        name: 'New backend',
-      })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     expect(within(dialog).getByRole('button', { name: 'Create backend' })).toBeDisabled();
@@ -82,7 +80,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'New backend' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
@@ -106,7 +104,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'New backend' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
@@ -126,7 +124,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'New backend' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
@@ -154,7 +152,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'New backend' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'New backend' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose folder…' }));
@@ -175,9 +173,7 @@ describe('App', () => {
     });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', {
-        name: 'New backend',
-      })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'New backend' }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Choose folder…' }));
     expect(await screen.findByText(/not empty/)).toBeInTheDocument();
@@ -206,7 +202,7 @@ describe('App', () => {
     const api = makeApi({ openBackend: () => Promise.resolve(STOPPED) });
     renderWithApi(<App />, api);
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'Open folder' })[0] as HTMLButtonElement,
+      await screen.findByRole('button', { name: 'Open folder' }),
     );
     await waitFor(() => {
       expect(api.openBackend).toHaveBeenCalled();

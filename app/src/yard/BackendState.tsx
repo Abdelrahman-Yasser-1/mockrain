@@ -16,14 +16,9 @@ export function BackendState({ state, word = false }: { state: RunState; word?: 
     </span>
   );
 }
-export const backendPort = (backend: BackendStatus) => backend.port ?? backend.configuredPort;
-export function backendSubtitle(backend: BackendStatus): string {
+/** "Running · :8443": the state with the port it runs on, or the one it is set to. */
+export function stateLine(backend: BackendStatus): string {
   const port = backendPort(backend);
-  const lines = {
-    running: port === null ? 'running' : `running on :${port}`,
-    stopped: port === null ? 'stopped' : `stopped (port ${port})`,
-    error: 'could not start',
-    starting: port === null ? 'starting' : `starting on :${port}`,
-  };
-  return `${backend.name}, ${lines[backend.state]}`;
+  return port === null ? STATE_WORD[backend.state] : `${STATE_WORD[backend.state]} · :${String(port)}`;
 }
+export const backendPort = (backend: BackendStatus) => backend.port ?? backend.configuredPort;

@@ -65,6 +65,10 @@ export type CommandActions = Readonly<{
   start: () => void;
   stop: () => void;
   restart: () => void | Promise<void>;
+  /** Opens the port in Settings, also for a backend that could not start. */
+  changePort: () => void;
+  /** Opens New backend with an API file as its start. */
+  importFile: () => void;
   connect: () => void;
   /** Opens Share a link for the selected backend (T17.I3). */
   share: () => void;
@@ -247,6 +251,14 @@ export function createRegistry(
       'Only the owner can create backends',
     ),
     command('backend:open-folder', 'Open folder…', 'File', actions.open),
+    command(
+      'backend:import',
+      'Import an API file…',
+      'File',
+      actions.importFile,
+      (c) => c.desktop || c.canCreate,
+      'Only the owner can create backends',
+    ),
     ...(mac ? [] : [quit]),
     ...editRoles.map((role) =>
       native(
@@ -300,6 +312,14 @@ export function createRegistry(
       running,
       manageReason,
     ),
+    command(
+      'backend:change-port',
+      'Change port…',
+      'Backend',
+      actions.changePort,
+      (c) => c.hasProject && c.canManage,
+      (c) => (c.hasProject ? 'Only an admin of this backend can do this' : 'Open a backend first'),
+    ),
     // The one QR entry: Connect holds the phone address QR and, over HTTPS, the CA one (UX-17).
     command('backend:connect', 'Connect a device (QR)…', 'Backend', actions.connect, project),
     command(
@@ -312,11 +332,11 @@ export function createRegistry(
     ),
     command(
       'backend:copy-address',
-      'Copy address',
+      'Copy base URL',
       'Backend',
       actions.copyAddress,
       (c) => c.hasProject && c.running,
-      'Start a backend to copy its address',
+      'Start a backend to copy its base URL',
     ),
     command(
       'backend:show-in-finder',
