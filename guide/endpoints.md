@@ -12,10 +12,10 @@ Start the backend and choose Routes. The tree at the left keeps routes in folder
 
 Arrow keys move in the tree and Enter opens a route. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. Delete offers Undo. Drag the edge of the tree to change its width. In a narrow window, the button beside the logo opens the tree.
 
-Every route opens in a tab. A dot marks unsaved edits: they stay while you use other tabs, and closing the tab asks you to save them first. In the desktop app, Command W (Ctrl+W on Windows and Linux) closes a tab, and Control Tab goes to the next.
+Every route opens in a tab. A dot marks unsaved edits: they stay while you use other tabs, and closing the tab asks first. In the desktop app, Command W (Control off a Mac) closes a tab and Shift Command W the window. Control Tab goes to the next tab, Control Shift Tab to the one before.
 
 In a tab, Request holds the params, headers and body. Responses edits the scenarios; Make live pins one. Try it sends a real request. Checks lists requests that broke the linked OpenAPI file.
 
-+ adds a route, or imports OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. A route that reads or changes a table takes its fields from that table. What you can change depends on your role.
++ adds a route, or imports OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. A table route takes its fields from the table. What you can change depends on your role.
 
 See Local backend security.
