@@ -12,7 +12,8 @@ nothing leaves your machine.
   or your own). Pick the one your app gets, test a draft first, or let the app pick one per request.
 - **Request client:** collections, environments, history, scripts and tests, GraphQL, WebSocket and SSE.
 - **Traffic:** every request your app sends, with spec violations and replay.
-- **Data and content:** tables with ready CRUD routes, content in several languages, users and tokens, media.
+- **Data:** tables with ready CRUD routes, users and tokens.
+- **Content:** entries in several languages, and media.
 - **Connect a device:** addresses for simulators, emulators and phones, QR pairing and certificate trust.
 - **Import and export:** OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR and cURL.
 

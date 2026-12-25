@@ -8,7 +8,7 @@ questions: [How do I call my backend from Flutter?]
 ---
 # Connect a Flutter app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet and set Framework to Flutter. Set Runs on to where the app runs:
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Flutter. Set Runs on to where the app runs:
 
 - **iOS Simulator** uses `localhost`.
 - **Android emulator** uses `10.0.2.2`, which reaches this computer.

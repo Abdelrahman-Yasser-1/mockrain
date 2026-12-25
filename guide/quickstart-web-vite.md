@@ -8,7 +8,7 @@ questions: [How do I call my backend from a Vite app?, How do I fix a CORS error
 ---
 # Connect a Vite app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet. Set Framework to Web (Vite). Runs on is set to This Mac, which is right for a browser on this computer.
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet. Set Framework to Web (Vite). Runs on is set to This Mac, which is right for a browser on this computer.
 
 The snippet has two blocks. Copy the `.env.local` line into your project; it sets `VITE_API_URL` to the `localhost` address. The Usage block shows a `fetch` that adds an example route of your backend to that address.
 

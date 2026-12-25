@@ -1,5 +1,5 @@
 ---
-title: Home
+title: Workspace
 summary: Create, open and start a backend, or return to one you already use.
 screen: [home]
 keywords: [backend, folder, start, port]
@@ -7,7 +7,9 @@ level: basics
 ---
 # Workspace
 
-The Workspace shows one card for each backend, with its port, its state and its folder. Click a card, or tab to its name and press Return, to see the backend's routes. Connect shows the addresses, the snippet and the QR for your app; the ⋮ menu opens Traffic and Settings. The Backends list beside the rail, on Home only, groups your backends into Running and Stopped. The card at the top of the sidebar, or the backend's name in the title bar, switches to another backend and keeps you in the same place. What's new and About are at the sidebar's foot.
+The Workspace shows one card for each backend, with its port, its state and its folder. Click a card, or tab to its name and press Return, to see the backend's routes. Connect shows the addresses, the snippet and the QR for your app; the ⋮ menu opens Traffic and Settings. Open the Workspace from More in the bar.
+
+Inside a backend, its name in the header switches to another one and keeps you in the same place. Press the state beside it to start, stop or restart the backend, change its port or copy its base URL.
 
 Choose New backend to create a backend folder, or Open folder to add an existing one. A backend folder contains `backend.json`. In the web dashboard, folders are on the machine running the server, rather than on the computer displaying the browser.
 

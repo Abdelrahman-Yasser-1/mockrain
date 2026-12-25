@@ -8,7 +8,7 @@ questions: [How do I call my backend from Swift?, How do I allow plain HTTP on i
 ---
 # Connect a Swift app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet and set Framework to Swift. Runs on starts at iOS Simulator, which uses `localhost`. For an iPhone, pick Phone on Wi-Fi to get this computer's network address; the phone must be on the same Wi-Fi.
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Swift. Runs on starts at iOS Simulator, which uses `localhost`. For an iPhone, pick Phone on Wi-Fi to get this computer's network address; the phone must be on the same Wi-Fi.
 
 Copy the Swift block. It loads an example route of your backend with `URLSession.shared.data(from:)`. Its `appending(path:)` call needs iOS 16 or later.
 
