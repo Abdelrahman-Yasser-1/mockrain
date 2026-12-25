@@ -52,6 +52,10 @@ export function migrateBuiltins(db: DatabaseSync): void {
       createdAt TEXT NOT NULL,
       uploadedBy INTEGER
     );
+    CREATE TABLE IF NOT EXISTS _photos (
+      userId INTEGER PRIMARY KEY REFERENCES _users(id) ON DELETE CASCADE,
+      mediaId TEXT NOT NULL REFERENCES _media(id) ON DELETE CASCADE
+    );
   `);
   // A database made before `tokenVersion` existed gets the column.
   if (!db.prepare('PRAGMA table_info(_users)').all().some((column) => column.name === 'tokenVersion')) {

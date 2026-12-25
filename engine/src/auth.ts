@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+import { Readable } from 'node:stream';
+import { sniffMime, type MediaService } from './media.ts';
 import type { FieldIssue } from './shared/problem.ts';
 import { z } from 'zod';
 
@@ -44,6 +46,7 @@ export const AddUserBody = z.looseObject({ username, password: password.optional
 const UpdateMeBody = z.looseObject({ username: username.optional(), ...profile, currentPassword: z.string().max(MAX_PASSWORD_LENGTH).optional(), password: password.optional() });
 export const UserFieldsBody = z.looseObject({ username: username.optional(), ...profile });
 export const PasswordBody = z.looseObject({ password });
+const PhotoBody = z.looseObject({ data: z.string().nullable() });
 const ResetBody = z.looseObject({ email: email.min(1), code: z.string().min(1).max(64), password });
 const ForgotBody = z.looseObject({ email: z.string().min(1).max(254) });
 const OtpVerifyBody = z.looseObject({ target: z.string().max(254), code: z.string().max(64), purpose: z.string().max(32).optional() });
@@ -301,10 +304,13 @@ export class AuthService {
 }
 
 /** Builds the handler of one `auth` endpoint. */
-export interface CookieSettings {
+export interface AuthContext {
   /** The `Path` of the session cookie: `/b/<id>/` on the team server, else the base path (or `/`). */
   path: () => string;
-  resets?: () => boolean;
+  resets: () => boolean;
+  media: MediaService;
+  mediaUrl: (id: string, origin?: string) => string;
+  maxBytes: () => number;
 }
 
 const sessionCookie = (token: string, path: string, maxAge: number, secure: boolean): string =>
@@ -313,7 +319,7 @@ const sessionCookie = (token: string, path: string, maxAge: number, secure: bool
 const csrfCookie = (token: string, path: string, maxAge: number, secure: boolean): string =>
   `${APP_CSRF_COOKIE}=${token}; Path=${path}; SameSite=Lax; Max-Age=${String(maxAge)}${secure ? '; Secure' : ''}`;
 
-export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookies: CookieSettings = { path: () => '/' }): Handler {
+export function authHandler(endpoint: AuthEndpoint, service: AuthService, options: AuthContext): Handler {
   const unauthorized = (ctx?: RequestCtx): Reply => (ctx === undefined ? problemReply(401, { detail: NO_TOKEN }) : notSignedIn(ctx));
   /** The signed-in user, or the reply to send. */
   const signedIn = (ctx: RequestCtx): { user: UserRecord } | { reply: Reply } => {
@@ -335,8 +341,8 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           // The cookie holds the access token; in `cookie` mode scripts never see a token at all.
           const secure = ctx.origin?.startsWith('https:') === true;
           const csrf = service.csrfTokenFor(result.accessToken);
-          const cookie = sessionCookie(result.accessToken, cookies.path(), service.cookieMaxAgeSec(), secure);
-          return { ...jsonReply(200, { ...(mode === 'cookie' ? publicUser(result.user) : { ...publicUser(result.user), accessToken: result.accessToken, refreshToken: result.refreshToken }), csrfToken: csrf }), cookies: [cookie, csrfCookie(csrf, cookies.path(), service.cookieMaxAgeSec(), secure)] };
+          const cookie = sessionCookie(result.accessToken, options.path(), service.cookieMaxAgeSec(), secure);
+          return { ...jsonReply(200, { ...(mode === 'cookie' ? publicUser(result.user) : { ...publicUser(result.user), accessToken: result.accessToken, refreshToken: result.refreshToken }), csrfToken: csrf }), cookies: [cookie, csrfCookie(csrf, options.path(), service.cookieMaxAgeSec(), secure)] };
         }
         case 'refresh': {
           const body = parseBody(ctx, RefreshBody);
@@ -363,7 +369,7 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           }
           if (service.mode === 'bearer') return jsonReply(200, { success: true });
           const secure = ctx.origin?.startsWith('https:') === true;
-          return { ...jsonReply(200, { success: true }), cookies: [sessionCookie('', cookies.path(), 0, secure), csrfCookie('', cookies.path(), 0, secure)] };
+          return { ...jsonReply(200, { success: true }), cookies: [sessionCookie('', options.path(), 0, secure), csrfCookie('', options.path(), 0, secure)] };
         }
         case 'register': {
           const body = parseBody(ctx, RegisterBody);
@@ -390,6 +396,33 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           const fresh = service.accounts.byId(updated.id) ?? updated;
           return jsonReply(200, { ...publicUser(fresh), ...service.signIn(fresh) });
         }
+        case 'photo': {
+          const who = signedIn(ctx);
+          if ('reply' in who) return who.reply;
+          const body = parseBody(ctx, PhotoBody);
+          if (!body.ok) return body.reply;
+          const userId = who.user.id;
+          let id: string | undefined;
+          if (body.value.data !== null) {
+            const encoded = body.value.data.replace(/^data:[^,]+;base64,/i, '');
+            const bytes = Buffer.from(encoded, 'base64');
+            const maxBytes = options.maxBytes();
+            if (bytes.length > maxBytes) return problemReply(413, { detail: 'The photo exceeds media.maxBytes.' });
+            const mime = sniffMime(bytes);
+            if (!mime || !['image/jpeg', 'image/png', 'image/webp'].includes(mime) || bytes.toString('base64') !== encoded) {
+              return invalid([{ path: 'body.data', message: 'Send a PNG, JPEG or WebP picture as base64.' }]);
+            }
+            const record = await options.media.save(Readable.from([bytes]), { name: 'photo.' + mime.slice(6), declaredType: mime, uploadedBy: userId, maxBytes });
+            id = record.id;
+          }
+          const updated = service.accounts.update(userId, { image: id ? options.mediaUrl(id, ctx.origin) : '' });
+          if (!updated) {
+            if (id) options.media.remove(id);
+            return unauthorized();
+          }
+          options.media.replacePhoto(userId, id);
+          return jsonReply(200, publicUser(updated));
+        }
         case 'resetPassword': {
           const body = parseBody(ctx, ResetBody);
           if (!body.ok) return body.reply;
@@ -399,7 +432,7 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
         }
         case 'forgotPassword': {
           const body = parseBody(ctx, ForgotBody);
-          if (body.ok && cookies.resets?.()) service.accounts.requestReset(body.value.email);
+          if (body.ok && options.resets()) service.accounts.requestReset(body.value.email);
           // Like the mock: the same answer whether or not the email belongs to a user.
           return body.ok ? jsonReply(200, { success: true }) : body.reply;
         }
@@ -407,12 +440,12 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           const body = parseBody(ctx, OtpVerifyBody);
           if (!body.ok) return body.reply;
           const matches = sameText(body.value.code, service.otpCode());
-          const reset = cookies.resets?.() && (body.value.purpose ?? 'reset-password') === 'reset-password';
+          const reset = options.resets() && (body.value.purpose ?? 'reset-password') === 'reset-password';
           return jsonReply(200, { success: reset ? service.accounts.checkReset(body.value.target, matches) : matches });
         }
         case 'otpResend': {
           const body = parseBody(ctx, OtpResendBody);
-          if (body.ok && cookies.resets?.() && (body.value.purpose ?? 'reset-password') === 'reset-password') service.accounts.requestReset(body.value.target);
+          if (body.ok && options.resets() && (body.value.purpose ?? 'reset-password') === 'reset-password') service.accounts.requestReset(body.value.target);
           return body.ok ? jsonReply(200, { success: true, retryAfterSec: service.otpResendSec() }) : body.reply;
         }
       }

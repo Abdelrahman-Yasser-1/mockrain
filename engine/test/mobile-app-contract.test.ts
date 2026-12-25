@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { BackendInput } from '../src/schema.ts';
 import { json, serve, stopAll } from './helpers.ts';
@@ -46,7 +46,7 @@ function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
-    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout') && !name.endsWith('reset-password'))) return it.todo('N1: ' + key);
+    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout') && !name.endsWith('reset-password') && !name.endsWith('photo'))) return it.todo('N1: ' + key);
     outcome = outcome.replace(/^N3-/, '');
     it('N1: ' + key, async () => {
       const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
@@ -157,6 +157,37 @@ it('N3: logout ends only the given session and is safe to repeat', async () => {
     expect((await send('GET /auth/me', undefined, true, other)).status).toBe(200);
   }
 });
+const photoPath = 'PUT /auth/me/photo';
+const photo = route(photoPath, true);
+photo('N3-401', { data: null });
+photo('N3-400', { data: 'data:image/png;base64,R0lGODlh' }, issue('body.data', 400));
+photo('N3-413', { data: Buffer.alloc(65).toString('base64') });
+const png = 'data:image/jpeg;base64,iVBORw0KGgo=';
+cases.push(photoPath + ' N3-200', photoPath + ' N3-200-remove');
+it('N3-AC-3: a phone can download each photo until replacement or removal', async () => {
+  const { backend, url } = await serve(fixture, { port: 8685, adminListener: false });
+  const client = { url, accessToken: (await json(await send('POST /auth/login', login, false, { url }))).accessToken };
+  const put = async (data: string | null) => json(await send(photoPath, { data }, true, client));
+  let old = '';
+  let file = '';
+  for (const [data, mime] of [[png, 'image/png'], ['/9j/', 'image/jpeg'], ['UklGRgAAAABXRUJQ', 'image/webp']] as const) {
+    const profile = await put(data);
+    expect(profile).toMatchObject({ ...user, image: expect.stringContaining(url) });
+    if (old) {
+      expect((await fetch(old)).status).toBe(404);
+      expect(existsSync(file)).toBe(false);
+    }
+    old = String(profile.image);
+    file = backend.engine.media.pathOf(old.split('/').at(-1)!);
+    const res = await fetch(old);
+    expect(res.headers.get('content-type')).toBe(mime);
+    expect(Buffer.from(await res.arrayBuffer())).toEqual(Buffer.from(data.split(',').at(-1)!, 'base64'));
+  }
+  expect(await put(null)).toMatchObject(user);
+  expect(existsSync(file)).toBe(false);
+  expect((await fetch(old)).status).toBe(404);
+});
+
 const change = route('POST /auth/change-password', true);
 change('401', {});
 change('400', { currentPassword: login.password, password: 'x' }, issue('body.password', 400));
@@ -207,7 +238,7 @@ for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].
   });
 }
 pending('POST /auth/delete-account', 'N3-200 N3-401 N3-400 N3-422');
-pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-400 N3-413');
+
 pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
 pending('GET /notifications/unread-count', 'N4-200 N4-401');
 pending('POST /notifications/:id/read', 'N4-200 N4-401 N4-404');

@@ -1,5 +1,6 @@
 {
   "name": "Mobile app",
+  "media": {"maxBytes":64},
   "invalidStatus": 422,
   "auth": {"loginFailureStatus":401,"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"},
     {"username":"ocean","password":"pass1234","email":"ocean@example.test"}]},
@@ -25,6 +26,7 @@
     {"id": "auth.otpVerify", "type": "auth", "action": "otpVerify", "method": "POST", "path": "/auth/otp/verify"},
     {"id": "auth.otpResend", "type": "auth", "action": "otpResend", "method": "POST", "path": "/auth/otp/resend"},
     {"id": "auth.resetPassword", "type": "auth", "action": "resetPassword", "method": "POST", "path": "/auth/reset-password"},
+    {"id": "auth.photo", "type": "auth", "action": "photo", "method": "PUT", "path": "/auth/me/photo", "auth": "bearer"},
     {"id": "auth.changePassword", "type": "auth", "action": "updateMe", "method": "POST", "path": "/auth/change-password", "auth": "bearer"},
     {"id": "users.add", "type": "users", "action": "add", "method": "POST", "path": "/users/add"},
     {"id": "users.update", "type": "users", "action": "update", "method": "PUT", "path": "/users/:id", "auth": "bearer"},
