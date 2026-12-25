@@ -568,16 +568,16 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   gap: 10px;
   padding: 2px 6px 12px;
 }
-.yard-brand img {
-  flex: none;
-  border-radius: 8px;
+.yard-mark {
+  display: none;
 }
-.yard-brand-name {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  /* The logo's wordmark is lower case; elsewhere the name keeps its capital. */
-  text-transform: lowercase;
+@media (max-width: 1019px) {
+  .yard-mark {
+    display: block;
+  }
+}
+.yard-window[data-rail='compact'] .yard-mark {
+  display: block;
 }
 .signal-window .yard-rail-compact {
   margin-left: auto;
