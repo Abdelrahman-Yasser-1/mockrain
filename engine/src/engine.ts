@@ -267,10 +267,10 @@ export class Engine {
     const store = Store.open(options.memory === true ? ':memory:' : join(folder.dataDir, DATABASE_FILE));
     const content = new ContentService(store.db, options.now ?? ((): Date => new Date()));
     try {
-      const contentPlan = content.plan(modelOf(folder.definition));
       store.migrate(folder.definition.collections, {
         seedRows: (collection) => seedRows(folder.dir, collection),
-        within: () => contentPlan.run(),
+        // Planned under the lock too, so two processes do not both add the first entries.
+        within: () => content.plan(modelOf(folder.definition)).run(),
       });
     } catch (error) {
       store.close();

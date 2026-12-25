@@ -39,6 +39,8 @@
   what to fill in.
 - A wrong body of an account route, or of a static route with request rules, says what to change ("Required.", "Must be a
   string.") in place of the validator's text.
+- Two commands can open one new backend folder at the same moment, such as `mockrain serve` and `mockrain mcp`. One of
+  them stopped with "table already exists" or "file already exists".
 - AI agents can make every ability of a route: new MCP tools `create_collection`, `add_collection_field`,
   `create_content_type` and `set_error_status`. A dry run of `create_endpoint` and `update_endpoint` checks the route
   against its table, and a refused change names each wrong field.

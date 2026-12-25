@@ -290,3 +290,29 @@ describe('record validation', () => {
     expect(validateRecord(collection as Collection, { name: null }, { ...options, mode: 'patch' }).issues[0]?.path).toBe('body.name');
   });
 });
+
+describe('two processes that open one new folder at the same moment', () => {
+  const two = (): [Store, Store] => {
+    const path = join(mkdtempSync(join(tmpdir(), 'store-two-')), 'data.db');
+    return [Store.open(path), Store.open(path)];
+  };
+
+  it('makes the tables and their rows once', () => {
+    const [first, second] = two();
+    const seedRows = (): Record<string, unknown>[] => [{ title: 'Lamp' }];
+    first.migrate(products(), { seedRows });
+    expect(second.migrate(products(), { seedRows }).ops).toEqual([]);
+    expect(second.db.prepare('SELECT title FROM products').all()).toEqual([{ title: 'Lamp' }]);
+    first.close();
+    second.close();
+  });
+
+  it('still asks before it deletes a field that the other process added', () => {
+    const [first, second] = two();
+    first.migrate(products([{ name: 'note', type: 'string' }]), { seedRows: () => [{ title: 'Lamp', note: 'Keep' }] });
+    expect(() => second.migrate(products())).toThrow(MigrationConfirmError);
+    expect(first.db.prepare('SELECT note FROM products').all()).toEqual([{ note: 'Keep' }]);
+    first.close();
+    second.close();
+  });
+});

@@ -282,12 +282,15 @@ export class Store {
       within?: () => void;
     } = {},
   ): Plan {
-    const plan = this.plan(target, options.hints);
-    const lost = [...plan.lost, ...(options.extraLost ?? [])];
-    if (lost.length > 0 && options.confirm !== true) throw new MigrationConfirmError(lost);
+    let plan: Plan;
     this.db.exec('BEGIN IMMEDIATE');
-    this.pendingTarget = target;
     try {
+      // Read again under the lock: another process may have made the tables since this one opened the file.
+      this.applied = this.readApplied();
+      plan = this.plan(target, options.hints);
+      const lost = [...plan.lost, ...(options.extraLost ?? [])];
+      if (lost.length > 0 && options.confirm !== true) throw new MigrationConfirmError(lost);
+      this.pendingTarget = target;
       for (const op of plan.ops) this.run(op);
       this.applied = structuredClone(target) as Collection[];
       for (const op of plan.ops) {

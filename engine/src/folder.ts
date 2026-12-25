@@ -30,7 +30,13 @@ export function ensureRealDir(path: string, label: string, create: boolean): voi
     stat = lstatSync(path);
   } catch {
     if (!create) throw new DefinitionError(`${label} does not exist: ${path}`);
-    mkdirSync(path, { recursive: false, mode: 0o700 });
+    try {
+      mkdirSync(path, { recursive: false, mode: 0o700 });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      // Another process made it a moment ago. Look again, because it could be a link.
+      ensureRealDir(path, label, false);
+    }
     return;
   }
   if (stat.isSymbolicLink()) throw new DefinitionError(`${label} is a symbolic link and is not used: ${path}`);
