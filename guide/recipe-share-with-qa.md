@@ -8,7 +8,9 @@ questions: [How do I let a tester use my backend?, How do I give QA a copy of my
 ---
 # Share my backend with QA
 
-The Share page in More can't make a share link yet. These ways work today.
+**With a link**
+
+Open Share from More and choose Share a link… beside the backend. The tester can use it from any network, until the time you pick runs out. The Share a backend page explains how links work.
 
 **On the same Wi-Fi**
 
@@ -26,5 +28,3 @@ The Share page in More can't make a share link yet. These ways work today.
 The backend folder is plain files, so you can also commit it to git and let the tester open it with Open folder… in the File menu.
 
 **On a team server**, people with an account there can call the backend at its Public API address, which Connect shows.
-
-The Share a backend page explains how share links work.
