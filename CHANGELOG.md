@@ -24,7 +24,8 @@
 
 ### Engine and package
 
-- Reset passwords, delete accounts and set profile photos with [account actions](guide/reference-builtin-routes.md#account-actions).
+- Reset passwords, delete accounts and set profile photos. See [Account actions](guide/reference-account-actions.md) and
+  [Profile photo](guide/reference-account-photo.md).
   Public logout accepts a refresh token. Set `auth.loginFailureStatus` to 401 for a wrong username or password.
 
 - Set `invalidStatus` to 422 to use one status for invalid fields and taken values. Without it, the defaults stay 400 and 409.
