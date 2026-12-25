@@ -1,0 +1,136 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { startBackend } from '../src/app.ts';
+import type { BackendInput } from '../src/schema.ts';
+
+import { json, serve, stopAll } from './helpers.ts';
+
+afterEach(stopAll);
+
+type Endpoints = NonNullable<BackendInput['endpoints']>;
+type Collection = NonNullable<BackendInput['collections']>[number];
+
+/** The JSON examples of a guide page, as a person copies them. */
+function examples(page: string): unknown[] {
+  const text = readFileSync(new URL(`../../guide/${page}.md`, import.meta.url), 'utf8');
+  return [...text.matchAll(/```json\n([\s\S]*?)```/g)].map((match) => JSON.parse(match[1] ?? '') as unknown);
+}
+const routes = (value: unknown): Endpoints => (Array.isArray(value) ? value : [value]) as Endpoints;
+
+const LOGIN = { username: 'sam', password: 'sampass' };
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+/** A backend with a login route, two people and what a guide page adds. */
+async function backendWith(endpoints: Endpoints, collections: Collection[] = []) {
+  const definition: BackendInput = {
+    name: 'guide',
+    collections,
+    auth: { seedUsers: [{ ...LOGIN, email: 'sam@example.com' }, { ...LOGIN, username: 'lee', email: 'lee@example.com' }] },
+    endpoints: [{ id: 'login', type: 'auth', action: 'login', method: 'POST', path: '/auth/login' }, ...endpoints],
+  };
+  const running = await serve(definition, { adminListener: false });
+  let url = running.url;
+  const call = async (request: string, body?: unknown, token = ''): Promise<{ status: number; body: Record<string, unknown> }> => {
+    const [method = '', path = ''] = request.split(' ');
+    const response = await fetch(url + path, { method, headers: { 'content-type': 'application/json', ...(token === '' ? {} : { authorization: `Bearer ${token}` }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    return { status: response.status, body: await json(response) };
+  };
+  const signIn = async (change: Partial<typeof LOGIN> = {}): Promise<string> => String((await call('POST /auth/login', { ...LOGIN, ...change })).body.accessToken);
+  const restart = async (): Promise<() => Promise<void>> => {
+    await running.backend.stop();
+    const again = await startBackend(running.dir, { port: 0, host: '127.0.0.1', https: false, adminListener: false });
+    url = `http://127.0.0.1:${String(again.port)}`;
+    return () => again.stop();
+  };
+  return { url, call, signIn, restart };
+}
+
+describe('N7: the examples of the guide do what the page says', () => {
+  it('a notifications screen', async () => {
+    const table: Collection = {
+      name: 'notifications',
+      fields: [{ name: 'person', type: 'number' }, { name: 'title', type: 'string' }, { name: 'read', type: 'boolean', default: false }],
+      seed: Array.from({ length: 25 }, (_, index) => ({ person: 1, title: `News ${String(index + 1)}` })),
+    };
+    const { call, signIn } = await backendWith(routes(examples('recipe-notifications')[0]), [table]);
+    const token = await signIn();
+    const first = (await call('GET /notifications?limit=20', undefined, token)).body as { notifications: { id: number }[]; next: number };
+    expect(first.notifications[0]).toEqual({ id: 25, title: 'News 25', read: false });
+    const last = (await call(`GET /notifications?limit=20&before=${String(first.next)}`, undefined, token)).body as typeof first;
+    expect([first.notifications.length, last.notifications.length, last.next]).toEqual([20, 5, null]);
+    expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 25 });
+    expect((await call('POST /notifications/3/read', undefined, token)).body).toEqual({ success: true });
+    expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 24 });
+    expect((await call('POST /notifications/read-all', undefined, token)).body).toEqual({ success: true });
+    expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 0 });
+  });
+
+  it('settings for each person', async () => {
+    const [table, endpoints] = examples('recipe-person-settings');
+    const { call, signIn, restart } = await backendWith(routes(endpoints), [table as Collection]);
+    const sam = await signIn();
+    expect((await call('GET /settings')).status).toBe(401);
+    expect((await call('PUT /settings', { news: false })).status).toBe(401);
+    expect((await call('GET /settings', undefined, sam)).body).toEqual({ news: true });
+    expect((await call('PUT /settings', { news: false }, sam)).body).toEqual({ news: false });
+    expect((await call('GET /settings', undefined, await signIn({ username: 'lee' }))).body).toEqual({ news: true });
+    const stop = await restart();
+    try {
+      expect((await call('GET /settings', undefined, await signIn())).body).toEqual({ news: false });
+    } finally {
+      await stop();
+    }
+  });
+
+  it('a new password with a code', async () => {
+    const { call, signIn } = await backendWith(routes(examples('recipe-reset-password')[0]));
+    const old = await signIn();
+    const reset = { email: 'sam@example.com', code: '123456', password: 'newpass1' };
+    expect((await call('POST /auth/forgot-password', { email: 'nobody@example.com' })).body).toEqual({ success: true });
+    expect((await call('POST /auth/forgot-password', { email: reset.email })).body).toEqual({ success: true });
+    expect((await call('POST /auth/reset-password', { ...reset, code: '111111' })).body).toEqual({ success: false });
+    expect((await call('POST /auth/reset-password', reset)).body).toEqual({ success: true });
+    expect((await call('POST /auth/reset-password', reset)).body).toEqual({ success: false });
+    expect(await signIn()).toBe('undefined');
+    const token = await signIn({ password: reset.password });
+    expect(token).not.toBe('undefined');
+    expect(token).not.toBe(old);
+  });
+
+  it('deleting an account', async () => {
+    const notes: Collection = { name: 'notes', fields: [{ name: 'owner', type: 'number' }], seed: [{ owner: 1 }, { owner: 2 }] };
+    const list: Endpoints = [
+      { id: 'mine', type: 'crud', collection: 'notes', action: 'list', auth: 'bearer', ownerField: 'owner', method: 'GET', path: '/mine' },
+      { id: 'all', type: 'crud', collection: 'notes', action: 'list', method: 'GET', path: '/all' },
+    ];
+    const { call, signIn, restart } = await backendWith([...routes(examples('recipe-delete-account')[0]), ...list], [notes]);
+    const token = await signIn();
+    const wrong = await call('POST /auth/delete-account', { password: 'wrong' }, token);
+    expect(wrong).toMatchObject({ status: 400, body: { errors: [{ path: 'body.password' }] } });
+    expect((await call('GET /all')).body.total).toBe(2);
+    expect((await call('POST /auth/delete-account', { password: LOGIN.password }, token)).body).toEqual({ success: true });
+    expect((await call('GET /mine', undefined, token)).status).toBe(401);
+    expect((await call('GET /all')).body.notes).toEqual([expect.objectContaining({ owner: 2 })]);
+    const stop = await restart();
+    try {
+      expect(await signIn()).toBe('undefined');
+    } finally {
+      await stop();
+    }
+  });
+
+  it('a profile photo, with the routes of the Profile photo page', async () => {
+    const { url, call, signIn } = await backendWith(routes(examples('reference-account-photo')[0]));
+    const token = await signIn();
+    const put = async (data: unknown): Promise<string> => String((await call('PUT /auth/me/photo', { data }, token)).body.image);
+    const first = await put(PIXEL);
+    expect(first.startsWith(url)).toBe(true);
+    expect((await fetch(first)).headers.get('content-type')).toBe('image/png');
+    const second = await put(PIXEL);
+    expect(second).not.toBe(first);
+    expect((await fetch(first)).status).toBe(404);
+    expect(await put(null)).toBe('');
+    expect((await call('PUT /auth/me/photo', { data: 'hello' }, token)).body).toMatchObject({ errors: [{ path: 'body.data' }] });
+  });
+});
