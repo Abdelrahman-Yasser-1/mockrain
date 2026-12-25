@@ -175,10 +175,12 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         }
         const { request, settings, written, environment } = prepared;
         const entry: RunnerHistoryEntry = { at: new Date().toISOString(), source: 'request', request: written, ...(environment === undefined ? {} : { environment }) };
+        const own = engine.ownSends.start(options.baseUrl());
         try {
-          const response: RunnerResponse = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : await sendInProcess(engine, request);
+          const response: RunnerResponse = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles, own.mark) : await sendInProcess(engine, request);
           if (local) {
-            engine.history.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
+            const name = own.end();
+            engine.history.record({ ...entry, status: response.status, ...(name === undefined ? {} : { response: name }), totalMs: response.timing.totalMs, size: response.size });
             const localToken = keepLocalToken(request, response);
             if (localToken !== undefined) response.localToken = localToken;
           }
@@ -190,6 +192,8 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
             return problemReply(502, { detail: error.message });
           }
           throw error;
+        } finally {
+          own.end();
         }
       },
     },
