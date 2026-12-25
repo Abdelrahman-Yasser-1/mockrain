@@ -33,3 +33,6 @@ export const FORBIDDEN_HEADERS = new Set(['content-length', 'transfer-encoding',
 
 /** The most rows a page of a `cursor` list holds. */
 export const MAX_CURSOR_LIMIT = 100;
+
+/** Query parameters of a table list with a meaning of their own; a field with one of these names cannot be filtered on. */
+export const LIST_PARAMETERS: ReadonlySet<string> = new Set(['limit', 'skip', 'page', 'pageSize', 'sort', 'sortBy', 'order', 'q']);

@@ -91,3 +91,53 @@ it('N4: the OpenAPI export of a cursor list names limit and before, and no other
   expect(response).toMatchObject({ properties: { alerts: { type: 'array' }, next: { oneOf: [{ type: 'integer' }, { type: 'null' }] } }, required: ['alerts', 'next'] });
   expect(Object.keys(op.responses)).toEqual(['200', '422']);
 });
+
+describe('N7: the OpenAPI export says what a table route really sends and takes', () => {
+  const list = { path: '/alerts', method: 'GET', action: 'list' };
+
+  it('leaves the hidden fields out of the response', () => {
+    const { response } = exported(open({ ...list, hiddenFields: ['title'] })) as { response: { properties: { alerts: { items: { properties: object; required: string[] } } } } };
+    expect(Object.keys(response.properties.alerts.items.properties)).not.toContain('title');
+    expect(response.properties.alerts.items.required).toEqual(['id', 'read']);
+    // Without hidden fields the row keeps its own name.
+    expect(exported(open(list)).response).toMatchObject({ properties: { alerts: { items: { $ref: '#/components/schemas/Alerts' } } } });
+  });
+
+  it('never asks for the owner, which the sign-in gives', () => {
+    const { body } = exported(mine({ path: '/alerts', method: 'POST', action: 'create' }));
+    expect(Object.keys(body?.properties as object)).not.toContain('owner');
+    expect(body?.required).toEqual(['title']);
+  });
+
+  it('asks for no field on a PATCH, which changes only what it gets', () => {
+    const { body } = exported(open({ ...update, method: 'PATCH' }));
+    expect(body).toMatchObject({ properties: { title: { type: 'string' } } });
+    expect(body).not.toHaveProperty('required');
+    expect(exported(open({ ...update, method: 'PUT' })).body).toEqual({ $ref: '#/components/schemas/AlertsInput' });
+  });
+
+  it('names the marks of a deleted row only when the route adds them', () => {
+    const remove = { path: '/alerts/:id', method: 'DELETE', action: 'delete' };
+    expect(exported(open(remove)).response).toMatchObject({ allOf: [{ $ref: '#/components/schemas/Alerts' }, { properties: { isDeleted: { const: true }, deletedOn: { type: 'string' } }, required: ['isDeleted', 'deletedOn'] }] });
+    expect(exported(open({ ...remove, deleteMarkers: false })).response).toEqual({ $ref: '#/components/schemas/Alerts' });
+  });
+
+  it('names both ways to sort, and gives a field with the name of a setting no filter', () => {
+    const { op } = exported(open(list), { collections: [{ name: 'alerts', fields: [{ name: 'order', type: 'number' }, { name: 'title', type: 'string' }] }] });
+    const names = op.parameters?.map((parameter) => parameter.name) ?? [];
+    expect(names).toEqual(['limit', 'skip', 'page', 'pageSize', 'sort', 'sortBy', 'order', 'q', 'title']);
+    expect(op.parameters?.find((parameter) => parameter.name === 'order')?.schema).toEqual({ type: 'string', enum: ['asc', 'desc'] });
+  });
+
+  it('describes an empty json field once, so null fits it', () => {
+    expect(exported(open(list)).document.components.schemas).toMatchObject({ Alerts: { properties: { meta: { description: 'Any JSON value.' } } } });
+  });
+
+  it('names the reply to a body that is not JSON, and to too many requests', () => {
+    const patch = open({ ...update, method: 'PATCH' });
+    expect(Object.keys(exported(patch, { invalidStatus: 422 }).op.responses)).toEqual(['200', '400', '404', '422']);
+    const faults = { rateLimit: { requests: 5, perSeconds: 60 } };
+    expect(exported(patch, { faults }).op.responses).toHaveProperty('429');
+    expect(exported(open({ ...update, method: 'PATCH', faults: { rateLimit: null } }), { faults }).op.responses).not.toHaveProperty('429');
+  });
+});

@@ -1,14 +1,11 @@
 import type { FieldIssue } from './shared/problem.ts';
 
-import { MAX_CURSOR_LIMIT } from './constants.ts';
+import { LIST_PARAMETERS, MAX_CURSOR_LIMIT } from './constants.ts';
 import { jsonReply, problemReply, readJson, type Reply } from './http.ts';
 import type { Handler } from './router.ts';
 import type { Collection, CrudEndpoint, Field } from './schema.ts';
 import { Store, UniqueViolationError, type Filter, type ListQuery, type Row } from './store.ts';
 import { isPlainObject, validateRecord, type Validated, type WriteMode } from './values.ts';
-
-/** Query parameters with a meaning of their own; a field with one of these names cannot be filtered on. */
-const RESERVED = new Set(['limit', 'skip', 'page', 'pageSize', 'sort', 'sortBy', 'order', 'q']);
 
 const invalid = (errors: FieldIssue[]): Reply =>
   problemReply(400, { detail: `${errors[0]?.path ?? 'body'}: ${errors[0]?.message ?? 'Invalid request.'}`, errors });
@@ -105,7 +102,7 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
   function filters(query: URLSearchParams, userId: number | undefined, errors: FieldIssue[]): Pick<ListQuery, 'where' | 'search'> {
     const where: Filter[] = [];
     for (const [key, raw] of query) {
-      if (RESERVED.has(key) || (key === 'before' && endpoint.listShape === 'cursor')) continue;
+      if (LIST_PARAMETERS.has(key) || (key === 'before' && endpoint.listShape === 'cursor')) continue;
       const field = visibleNames.get(key);
       if (field === undefined) continue;
       const value = filterValue(field, raw);

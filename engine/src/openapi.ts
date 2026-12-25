@@ -2,7 +2,7 @@ import { BRAND } from './brand.ts';
 import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
 import { builtinRequestOf } from './builtin-request.ts';
-import { MAX_CURSOR_LIMIT } from './constants.ts';
+import { LIST_PARAMETERS, MAX_CURSOR_LIMIT } from './constants.ts';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
 import { invalidRequestsMode, missingHeadersMode } from './import/request-validation.ts';
 import { wrapperOf } from './responses.ts';
@@ -92,7 +92,7 @@ function collectionSchemas(collection: Collection, hidden: ReadonlySet<string> =
   for (const field of collection.fields) {
     const schema = fieldSchema(field);
     inputProps[field.name] = schema;
-    if (!hidden.has(field.name)) props[field.name] = field.required ? schema : { oneOf: [schema, { type: 'null' }] };
+    if (!hidden.has(field.name)) props[field.name] = field.required || field.type === 'json' ? schema : { oneOf: [schema, { type: 'null' }] };
     // A required field always holds a value, so every response shows it.
     if (!hidden.has(field.name) && field.required) present.push(field.name);
     if (field.required && field.default === undefined) required.push(field.name);
@@ -139,13 +139,13 @@ function fieldProblems(responses: JsonObject, status: Backend['invalidStatus'], 
     : 'The body failed validation. `errors` names every invalid field.');
 }
 
-/** The request body of a create or an update. Routes that take only some of the fields (T17.N4) get a schema of their own. */
+/** The request body of a create or an update. Routes that take only some of the fields get a schema of their own. */
 function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): JsonObject {
   const json = (schema: Json): JsonObject => ({ 'application/json': { schema } });
-  const partial = endpoint.action === 'updateAll' || (endpoint.action === 'update' && (endpoint.method === 'POST' || endpoint.partial === true || endpoint.single === true));
-  if (!partial && endpoint.set === undefined) return { required: true, content: json(input) };
+  const partial = endpoint.action === 'updateAll' || (endpoint.action === 'update' && (endpoint.method !== 'PUT' || endpoint.partial === true || endpoint.single === true));
+  if (!partial && endpoint.set === undefined && endpoint.ownerField === undefined) return { required: true, content: json(input) };
   const sent = collection.fields.filter((field) => field.name !== endpoint.ownerField && !Object.hasOwn(endpoint.set ?? {}, field.name));
-  const required = partial || endpoint.method === 'PATCH' ? [] : sent.filter((field) => field.required && field.default === undefined).map((field) => field.name);
+  const required = partial ? [] : sent.filter((field) => field.required && field.default === undefined).map((field) => field.name);
   return {
     required: endpoint.set === undefined || (endpoint.action === 'create' && required.length > 0),
     content: json({
@@ -157,15 +157,21 @@ function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): 
   };
 }
 
-/** The one row of a `single` route: no id, no owner and no hidden field. */
-function singleSchema(endpoint: CrudEndpoint, collection: Collection): JsonObject {
-  const { output } = collectionSchemas(collection, new Set([...endpoint.hiddenFields, endpoint.ownerField ?? '']));
+/** The row as this route shows it: without its hidden fields, and on a `single` route without its id and owner. */
+function rowSchema(endpoint: CrudEndpoint, collection: Collection, name: string): Json {
+  const single = endpoint.single === true;
+  if (!single && endpoint.hiddenFields.length === 0) return ref(name);
+  const { output } = collectionSchemas(collection, new Set([...endpoint.hiddenFields, ...(single ? [endpoint.ownerField ?? ''] : [])]));
+  if (!single) return output;
   const { id: _id, ...properties } = output.properties as JsonObject;
-  return object(properties, (output.required as string[]).filter((name) => name !== 'id'));
+  return object(properties, (output.required as string[]).filter((field) => field !== 'id'));
 }
 
+/** What `deleteMarkers` adds to the deleted row. */
+const DELETE_MARKS: JsonObject = object({ isDeleted: { const: true }, deletedOn: str }, ['isDeleted', 'deletedOn']);
+
 function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: string, status: Backend['invalidStatus']): JsonObject {
-  const record: Json = endpoint.single === true ? singleSchema(endpoint, collection) : { $ref: `#/components/schemas/${name}` };
+  const record = rowSchema(endpoint, collection, name);
   const input: Json = { $ref: `#/components/schemas/${name}Input` };
   const responses: JsonObject = {};
   const parameters: Json[] = [];
@@ -200,13 +206,15 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
             ['page', { type: 'integer', minimum: 1 }, 'With pageSize: the 1-based page.'],
             ['pageSize', { type: 'integer', minimum: 1 }, 'Rows per page.'],
             ['sort', { type: 'string' }, 'A field, `-field` for descending, or a comma list.'],
+            ['sortBy', { type: 'string' }, 'Another way to sort: a field, with its direction in `order`.'],
+            ['order', { type: 'string', enum: ['asc', 'desc'] }, 'The direction of `sortBy`.'],
             search,
           ];
       for (const [param, schema, description] of paging) {
         parameters.push({ name: param, in: 'query', required: false, schema, description });
       }
       for (const field of collection.fields) {
-        if (endpoint.hiddenFields.includes(field.name) || field.type === 'json' || (cursor && field.name === 'before')) continue;
+        if (endpoint.hiddenFields.includes(field.name) || field.type === 'json' || LIST_PARAMETERS.has(field.name) || (cursor && field.name === 'before')) continue;
         parameters.push({ name: field.name, in: 'query', required: false, schema: fieldSchema(field), description: 'Equality filter.' });
       }
       const list: JsonObject = cursor
@@ -250,7 +258,7 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
     }
     case 'delete':
       byId();
-      written(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? 'The deleted record, with `isDeleted: true` and `deletedOn`.' : 'The deleted record.');
+      written(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? 'The deleted record, with `isDeleted: true` and `deletedOn`.' : 'The deleted record.', endpoint.deleteMarkers ? { allOf: [record, DELETE_MARKS] } : record);
       break;
   }
   scenarioResponses(endpoint, responses, success);
@@ -291,6 +299,7 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
   let description: string | undefined;
   switch (endpoint.type) {
     case 'auth':
+      if (endpoint.action === 'login' || endpoint.action === 'refresh') responses['403'] = problem('The account is disabled.');
       if (endpoint.action !== 'me') fieldProblems(responses, definition.invalidStatus, endpoint.action === 'register' || endpoint.action === 'updateMe');
       switch (endpoint.action) {
         case 'login':
@@ -347,10 +356,11 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
         content: { 'multipart/form-data': { schema: object({ file: { type: 'string', format: 'binary' } }, ['file']) } },
       };
       responses['201'] = answer(201, endpoint.multiple ? object({ files: { type: 'array', items: ref('MediaFile') } }, ['files']) : ref('MediaFile'));
+      responses['400'] = problem('The form has no file, or it could not be read.');
       responses['413'] = problem('The file is larger than the limit.');
       break;
     case 'download':
-      responses['200'] = { description: 'The file, with its own content type.', content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } };
+      responses['200'] = { description: 'The file, with its own content type.', content: { '*/*': { schema: { type: 'string', format: 'binary' } } } };
       responses['404'] = problem('No file with that id.');
       break;
     case 'sse':
@@ -501,7 +511,11 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
       responses[invalid] ??= problem('The request failed validation.');
     }
   }
+  // With `invalidStatus` 422 a body that cannot be read still responds 400: no field is wrong.
+  if ((endpoint.type === 'crud' || endpoint.type === 'auth' || endpoint.type === 'users') && body.requestBody !== undefined) responses['400'] ??= problem('The body is not valid JSON.');
   if (endpoint.auth === 'bearer') responses['401'] = problem('The access token is missing or wrong.');
+  const limit = endpoint.faults?.rateLimit === undefined ? definition.faults?.rateLimit : endpoint.faults.rateLimit;
+  if (limit !== undefined && limit !== null) responses['429'] ??= problem('Too many requests. `Retry-After` says how many seconds to wait.');
   // A GraphQL answer is `{ data, errors }` and is never put inside the success wrapper.
   if (endpoint.type !== 'graphql') wrapResponses(responses, wrapperOf(definition, endpoint));
   return {
@@ -572,13 +586,14 @@ function contentPaths(definition: Backend, schemas: JsonObject, paths: JsonObjec
         type: str,
         slug: nullable(str),
         locale: str,
+        dir: { type: 'string', enum: ['ltr', 'rtl'], description: 'The direction of the text in this locale.' },
         availableLocales: { type: 'array', items: str },
         fallbackFields: { type: 'array', items: str },
         publishedAt: nullable(str),
         updatedAt: str,
         fields: object(fields, type.fields.map((field) => field.name)),
       },
-      ['id', 'type', 'slug', 'locale', 'availableLocales', 'fallbackFields', 'publishedAt', 'updatedAt', 'fields'],
+      ['id', 'type', 'slug', 'locale', 'dir', 'availableLocales', 'fallbackFields', 'publishedAt', 'updatedAt', 'fields'],
     );
     const label = type.label ?? type.name;
     const notFound = problem('No published entry.');
