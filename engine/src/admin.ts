@@ -22,6 +22,7 @@ import { DefinitionError, ScenarioSchema, type Collection } from './schema.ts';
 import { DRAFT_HEADER, DRAFT_TTL_MS } from './shared/scenarios.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
+import { tryAuditBody } from './try-it.ts';
 import { validateRecord } from './values.ts';
 import type { DataPage, EndpointRequestRules, EngineInfo, RotationReset, NetworkDeviceList, ProjectLocation, RequestEntry, Scenarios } from './shared/admin-api.ts';
 
@@ -65,7 +66,7 @@ export function loopbackHost(req: IncomingMessage): boolean {
 }
 
 /** Routes whose request body holds a file, an address or a header that may carry a secret: the audit keeps a redacted copy. */
-const auditBodyOf = (route: string, body: unknown): unknown => (route.startsWith('PUT /push/') ? pushUploadAudit(body) : route === 'POST /push/send' ? pushSendAudit(body) : route === 'POST /import/preview' || route === 'POST /import/apply' ? importAuditBody(webhookAuditBody(body)) : route.startsWith('POST /runner/') || route.startsWith('PUT /runner/') ? runnerAuditBody(route, body) : webhookAuditBody(body));
+const auditBodyOf = (route: string, body: unknown): unknown => (route.startsWith('PUT /push/') ? pushUploadAudit(body) : route === 'POST /push/send' ? pushSendAudit(body) : route === 'POST /import/preview' || route === 'POST /import/apply' ? importAuditBody(webhookAuditBody(body)) : route === 'POST /try' ? tryAuditBody(body) : route.startsWith('POST /runner/') || route.startsWith('PUT /runner/') ? runnerAuditBody(route, body) : webhookAuditBody(body));
 
 function parseJsonOr(text: string): unknown {
   if (text === '') return undefined;
@@ -352,19 +353,19 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
       },
     },
     {
-      // Test response (T17.S3b): keeps an unsaved scenario for ten minutes and gives the token that one request sends in
+      // Test response (T17.S3b): keeps an unsaved scenario (`name` is only for the history) for ten minutes and gives the token that one request sends in
       // `x-mockrain-draft` to get it. Nothing is saved, and the response the app gets otherwise stays as it was.
       method: 'POST',
       pattern: '/drafts',
       handler: (ctx) => {
         const parsed = body(ctx);
         if (!parsed.ok) return parsed.reply;
-        const { endpointId, scenario } = asObject(parsed.value);
+        const { endpointId, scenario, name } = asObject(parsed.value);
         const checked = ScenarioSchema.safeParse(scenario);
         if (typeof endpointId !== 'string' || !checked.success) {
           return problemReply(400, { detail: 'Send { "endpointId", "scenario" } with a scenario as backend.json writes it.' });
         }
-        const token = engine.addDraft(endpointId, checked.data);
+        const token = engine.addDraft(endpointId, checked.data, typeof name === 'string' && name.trim() !== '' ? name.trim().slice(0, 200) : undefined);
         if (token === undefined) return problemReply(404, { detail: `No endpoint ${endpointId}.` });
         return jsonReply(201, { token, header: DRAFT_HEADER, expiresInMs: DRAFT_TTL_MS });
       },

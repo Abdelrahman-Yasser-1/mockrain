@@ -239,6 +239,8 @@ describe('several backends in one process (AC-LP-1)', () => {
     const reply = (await send('POST', '/__hub/backends/try/try', { body: { method: 'GET', path: '/products?limit=1', headers: [['accept', 'application/json'], ['cookie', 'no']] } })).json() as { status: number; body: string; contentType: string };
     expect(reply.status).toBe(200);
     expect(JSON.parse(reply.body)).toMatchObject({ total: 100 });
+    // T17.N5: the dashboard's own sends are in the backend's history, as sends from a route.
+    expect((await send('GET', '/__admin/b/try/runner/history')).json()).toMatchObject([{ source: 'route', status: 200, request: { method: 'GET', url: '{{baseUrl}}/products?limit=1' } }]);
     for (const path of ['/__admin/definition', '/../x', '//evil.test/x', '/a%2f..%2fb', '/x#y', 'products', '/a\\b']) {
       expect((await send('POST', '/__hub/backends/try/try', { body: { method: 'GET', path } })).status, path).toBe(400);
     }

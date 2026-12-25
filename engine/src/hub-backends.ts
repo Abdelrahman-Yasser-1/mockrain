@@ -1,6 +1,5 @@
 import { closeSync, constants, createWriteStream, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http';
-import { request as httpsRequest } from 'node:https';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -17,6 +16,7 @@ import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from '
 import { DefinitionError } from './schema.ts';
 import { importSnapshot } from './snapshot.ts';
 import { publicPathOk } from './public-path.ts';
+import { tryIt } from './try-it.ts';
 
 export { publicPathOk };
 
@@ -25,8 +25,6 @@ export const BACKEND_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 const STATE_FILE = '.hub.json';
 const FIRST_PORT = 8443;
 const MAX_UPLOAD = 512 * 1024 * 1024;
-const MAX_REPLY_BYTES = 16 * 1024 * 1024;
-const PUBLIC_HEADERS = new Set(['content-type', 'authorization', 'accept', 'x-mockrain-scenario', 'x-mockrain-draft']);
 
 export interface BackendStatusJson {
   path: string;
@@ -414,72 +412,7 @@ export class BackendRegistry implements BackendHost {
     if (running === undefined) return problemReply(409, { detail: 'Start the backend first.' });
     const parsed = readJson(ctx);
     if (!parsed.ok) return parsed.reply;
-    const body = (typeof parsed.value === 'object' && parsed.value !== null ? parsed.value : {}) as { method?: unknown; path?: unknown; headers?: unknown; body?: unknown };
-    const method = typeof body.method === 'string' ? body.method.toUpperCase() : '';
-    const path = typeof body.path === 'string' ? body.path : '';
-    if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return problemReply(400, { detail: `${method} is not an allowed method.` });
-    if (!publicPathOk(path)) return problemReply(400, { detail: 'That path cannot be tried.' });
-    if (typeof body.body === 'string' && Buffer.byteLength(body.body) > 8 * 1024 * 1024) return problemReply(400, { detail: 'The request body is too large.' });
-    const headers: Record<string, string> = {};
-    if (Array.isArray(body.headers)) {
-      for (const pair of body.headers) {
-        if (Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string' && PUBLIC_HEADERS.has(pair[0].toLowerCase()) && !/[\r\n]/.test(pair[1])) headers[pair[0].toLowerCase()] = pair[1];
-      }
-    }
-    if (this.options.mounted === true) return this.tryInProcess(running, { method, path, headers, ...(typeof body.body === 'string' && method !== 'GET' ? { body: body.body } : {}) });
-    const secure = running.scheme === 'https';
-    let ca: Buffer | undefined;
-    if (secure) {
-      try {
-        ca = readFileSync(join(running.engine.folder.dataDir, 'certs', 'rootCA.pem'));
-      } catch {
-        return problemReply(409, { detail: 'This backend uses HTTPS but has no CA file yet. Create the certificate in Settings.' });
-      }
-    }
-    const payload = typeof body.body === 'string' && method !== 'GET' ? body.body : undefined;
-    const started = Date.now();
-    return new Promise<Reply>((done) => {
-      // Certificate checks stay on: the request trusts only this backend's rootCA.pem, and the name checked is `localhost`.
-      const send = secure ? httpsRequest : httpRequest;
-      const req = send({ host: '127.0.0.1', port: running.port, path, method, headers: { ...headers, ...(payload === undefined ? {} : { 'content-length': String(Buffer.byteLength(payload)) }) }, timeout: 30_000, ...(secure ? { ca, servername: 'localhost' } : {}) }, (res) => {
-        const chunks: Buffer[] = [];
-        let size = 0;
-        res.on('data', (chunk: Buffer) => {
-          size += chunk.length;
-          if (size > MAX_REPLY_BYTES) {
-            req.destroy();
-            done(problemReply(502, { detail: 'The reply is larger than 16 MB.' }));
-          } else chunks.push(chunk);
-        });
-        res.on('end', () => done(jsonReply(200, { status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), ms: Date.now() - started, contentType: res.headers['content-type'] ?? null })));
-      });
-      req.on('timeout', () => req.destroy(new Error('The backend did not answer in 30 seconds.')));
-      req.on('error', (error) => done(problemReply(502, { detail: firstLine(error, 'The backend could not be reached.') })));
-      req.end(payload);
-    });
-  }
-
-  /** Team server "Try it": the engine answers in process (no port to call, and the access key is not needed by a signed-in member). */
-  private async tryInProcess(running: RunningBackend, call: { method: string; path: string; headers: Record<string, string>; body?: string }): Promise<Reply> {
-    const started = Date.now();
-    const url = new URL(call.path, 'http://local');
-    const reply = await running.engine.handle({
-      method: call.method,
-      path: url.pathname,
-      url: call.path,
-      query: url.searchParams,
-      headers: call.headers,
-      bodyText: call.body ?? '',
-    });
-    let text = '';
-    if (reply.raw !== undefined) text = typeof reply.raw === 'string' ? reply.raw : Buffer.from(reply.raw).toString('utf8');
-    else if (reply.body !== undefined) text = JSON.stringify(reply.body);
-    else if (reply.file !== undefined) text = `[a stored file, ${String(reply.file.end - reply.file.start + 1)} bytes]`;
-    else if (reply.stream !== undefined) {
-      reply.stream.destroy();
-      text = '[a stream]';
-    }
-    return jsonReply(200, { status: reply.status, body: text.slice(0, MAX_REPLY_BYTES), ms: Date.now() - started, contentType: reply.headers['content-type'] ?? null });
+    return tryIt(running.engine, `${running.scheme}://127.0.0.1:${String(running.port)}`, parsed.value);
   }
 
   /** A backup zip (as a stream) becomes a new backend folder, never overwriting one. */

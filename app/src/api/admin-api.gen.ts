@@ -953,6 +953,23 @@ export interface RunnerEnvironmentInput {
   variables: RunnerVariable[];
 }
 
+/** `POST /try`: a request sent from a route's own screen, to this backend's public API. Other headers than Accept, Authorization, Content-Type and the scenario and draft ones are left out. */
+export interface TryRequest {
+  method: string;
+  /** The path with its query, base path included. */
+  path: string;
+  headers?: [name: string, value: string][];
+  body?: string;
+}
+
+/** `POST /try`: what came back, whatever its status. No response at all is a 502 with the reason. */
+export interface TryReply {
+  status: number;
+  body: string;
+  ms: number;
+  contentType: string | null;
+}
+
 /** Where a request was sent from: Requests, a route's own send, or a test of a response that is not saved yet. */
 export type RunnerHistorySource = 'request' | 'route' | 'draft';
 

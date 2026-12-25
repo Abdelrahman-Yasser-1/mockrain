@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import { OwnSends } from './own-sends.ts';
 import { RunnerHistory } from './runner/history.ts';
@@ -188,7 +189,7 @@ export class Engine {
   private readonly sequences = new Map<string, number>();
   private readonly scenarioPicks = new Map<string, string>();
   /** Draft scenarios for Test response, by their one-off token (`POST /drafts`). Never saved, gone after DRAFT_TTL_MS. */
-  private readonly drafts = new Map<string, { endpointId: string; scenario: Scenario; expires: number }>();
+  private readonly drafts = new Map<string, { endpointId: string; scenario: Scenario; name?: string; expires: number }>();
   /** Where a scenario's `then` handed over, per endpoint: a scenario name, or `null` for the normal response. */
   private readonly handovers = new Map<string, HandedTo>();
   /** How many requests each endpoint's `sequential` rotation has answered (in memory, so a restart starts again). */
@@ -599,9 +600,12 @@ export class Engine {
    * Keeps a draft scenario of one endpoint for Test response and returns its token, or undefined for an unknown endpoint.
    * A request with the token in `x-mockrain-draft` gets the draft once, like the scenario header: it changes no pick,
    * hand-over or rotation. Old drafts are dropped after DRAFT_TTL_MS, and only the newest MAX_DRAFTS are kept.
+   * `name` is what the history calls the response; without one, a draft equal to a saved scenario has the name of that one.
    */
-  addDraft(endpointId: string, scenario: Scenario): string | undefined {
-    if (!this.state.definition.endpoints.some((candidate) => candidate.id === endpointId)) return undefined;
+  addDraft(endpointId: string, scenario: Scenario, name?: string): string | undefined {
+    const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
+    if (endpoint === undefined) return undefined;
+    const known = name ?? Object.entries(endpoint.scenarios).find(([, saved]) => isDeepStrictEqual(saved, scenario))?.[0];
     const now = this.options.now().getTime();
     for (const [token, draft] of this.drafts) if (draft.expires <= now) this.drafts.delete(token);
     while (this.drafts.size >= MAX_DRAFTS) {
@@ -610,17 +614,17 @@ export class Engine {
       this.drafts.delete(oldest);
     }
     const token = randomUUID();
-    this.drafts.set(token, { endpointId, scenario, expires: now + DRAFT_TTL_MS });
+    this.drafts.set(token, { endpointId, scenario, ...(known === undefined ? {} : { name: known }), expires: now + DRAFT_TTL_MS });
     return token;
   }
 
   /** The draft a request asks for with `x-mockrain-draft`, when its token is current and belongs to this endpoint. */
-  private draftFor(endpointId: string, headers: IncomingHttpHeaders): Scenario | undefined {
+  private draftFor(endpointId: string, headers: IncomingHttpHeaders): { scenario: Scenario; name?: string } | undefined {
     const token = headers[DRAFT_HEADER];
     if (typeof token !== 'string' || token === '') return undefined;
     const draft = this.drafts.get(token);
     if (draft === undefined || draft.endpointId !== endpointId || draft.expires <= this.options.now().getTime()) return undefined;
-    return draft.scenario;
+    return draft;
   }
 
   /** Picks a scenario for an endpoint until cleared. Returns false for an unknown endpoint or scenario. */
@@ -723,7 +727,7 @@ export class Engine {
     const header = headers[SCENARIO_HEADER];
     const picked = typeof header === 'string' && header !== '' ? header : endpoint === undefined ? undefined : this.standingPick(endpoint.id);
     const draft = endpoint === undefined ? undefined : this.draftFor(endpoint.id, headers);
-    const scenario = draft ?? (endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked));
+    const scenario = draft?.scenario ?? (endpoint === undefined || picked === undefined ? undefined : findScenario(endpoint, picked));
     const seedText = requestSeed(testMode ? TEST_MODE_SEED : this.seed, requestId);
     const network = planNetwork({ definition, endpoint, scenario, zeroed, rng: new Rng(seedText) });
     // Faults only touch requests that reach an endpoint, and are off in test mode unless the request opts in.
@@ -868,6 +872,7 @@ export class Engine {
     const plan = ctx.plan ?? this.planRequest(ctx.method, ctx.path, ctx.headers, router);
     ctx.plan = plan;
     let endpointId: string | undefined;
+    let draft: ReturnType<Engine['draftFor']>;
     let reply: Reply;
     let outcome: Held = 'ok';
     try {
@@ -885,11 +890,11 @@ export class Engine {
           if (missing.length > 0) ctx.missingHeaders = missing;
         }
         const input: MatchInput = { headers: ctx.headers, query: ctx.query, params: match.params, bodyText: ctx.bodyText };
-        const draft = this.draftFor(endpointId, ctx.headers);
+        draft = this.draftFor(endpointId, ctx.headers);
         choice =
           draft === undefined
             ? chooseScenario(match.route.endpoint, input, this.scenarioPicks.get(endpointId), this.handovers.get(endpointId), (names) => this.rotate(endpointId ?? '', names, plan.testMode))
-            : { matchedBy: 'header', name: 'draft', scenario: draft };
+            : { matchedBy: 'header', name: 'draft', scenario: draft.scenario };
         // Counted when chosen, not when answered, so requests sent together still hand over after the right number.
         this.advanceHandover(endpointId, choice, input);
         // The plan was made before the body was read, so it only knew the header, the hand-over and the forced scenario.
@@ -967,7 +972,7 @@ export class Engine {
     );
     this.stats.record(endpointId, reply.status, ms, reply.operation);
     this.options.onRequest?.(entry, endpointId);
-    if (ctx.ownSend !== undefined) this.ownSends.answered(ctx.ownSend, reply.scenario);
+    if (ctx.ownSend !== undefined) this.ownSends.answered(ctx.ownSend, draft === undefined ? reply.scenario : draft.name);
     return reply;
   }
 
