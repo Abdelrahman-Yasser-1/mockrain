@@ -45,6 +45,13 @@
   `create_content_type` and `set_error_status`. A dry run of `create_endpoint` and `update_endpoint` checks the route
   against its table, and a refused change names each wrong field.
 - `PUT /settings/responses` takes `loginFailureStatus` too.
+- A new backend from the Mobile app preset has everything a mobile app calls: notifications in two pages with an unread
+  count, notification settings, messages to support, help articles in English and Arabic, a profile photo, a new password
+  with a code, sign-out, deleting an account, and editing, deleting, sorting and categories of products. It is stricter
+  than before: a wrong sign-in returns 401, a wrong field 422, adding a product needs a sign-in and a `title`, and a
+  person who registers is stored. Backends that you already have do not change.
+- Guide pages with examples to copy: a notifications screen, settings for each person, a new password with a code,
+  deleting an account, and a profile photo.
 
 - The history of sent requests knows where each one came from: Requests, a route or a draft test. It also has the name of
   the response, and you can remove a single entry (`DELETE /runner/history/:id`) or list and clear one source

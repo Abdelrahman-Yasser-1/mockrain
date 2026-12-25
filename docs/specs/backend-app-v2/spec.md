@@ -1035,7 +1035,7 @@ starts after W3c. N8 is last.
     with a code, deleting an account, a profile photo.
   - **Done when** N7-AC-1: each ability can be made in the app without opening `backend.json`. N7-AC-2: a new backend
     from the preset passes `mobile-app-contract.test.ts` too.
-  - Done as (2026-12-25, descriptions, request rules and MCP; the route form, the preset and the guide pages are open):
+  - Done as (2026-12-25, descriptions, request rules and MCP; the route form is open):
     `mobile-app-export.test.ts` calls every route of the fixture, good and wrong, and holds each request and reply
     against the export with closed schemas, and against the generated types with `tsc`. It found hidden fields, the owner,
     `dir`, `sortBy`, profile fields and some statuses wrong, so the export of older files changes too, and only the export.
@@ -1045,6 +1045,13 @@ starts after W3c. N8 is last.
     agent could not make a table, so four MCP tools are new, and a dry run now checks the route against its table.
     `yarn admin-api:check` compares one file, so the abilities are now types in that file, and `tsc` fails when the schema
     has one that the file lacks.
+  - Done as (2026-12-25, preset and guide pages; the route form with N7-AC-1 is open): N7-AC-2 passes, because
+    `mobile-app-contract.test.ts` and `mobile-app-export.test.ts` run on the fixture and on the preset with the rows of the
+    fixture. The contract won over the old preset: a wrong sign-in is 401, a wrong field 422, writes to products need a
+    sign-in, `title` is required, `thumbnail` is empty by default, and `POST /users/add` stores the user in place of an
+    echo with id 209. The demo account and the 100 products stay, because the template's tests use them. 36
+    notifications, because the usual page is 30. Each guide page has an example, and `guide-recipes.test.ts` runs the JSON
+    of the pages. The routes on the Profile photo page had no `id` and could not be copied, so they have one now.
 - [ ] **T17.N8** Proof with the template (made in the template's repository).
   - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
     suites pass. What had to be worked around there comes back here as a fix.
