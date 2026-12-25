@@ -50,7 +50,8 @@ export interface CrudServices {
 /** Builds the request handler of one crud endpoint. It captures the definition it was built from. */
 export function crudHandler(endpoint: CrudEndpoint, collection: Collection, store: Store, now: () => Date, services: CrudServices): Handler {
   const hidden = new Set(endpoint.hiddenFields);
-  const visibleFields = collection.fields.filter((field) => !hidden.has(field.name));
+  const single = endpoint.single === true;
+  const visibleFields = collection.fields.filter((field) => !hidden.has(field.name) && !(single && field.name === endpoint.ownerField));
   const visibleNames = new Map(visibleFields.map((field) => [field.name, field]));
   const searchFields = (endpoint.searchFields ?? collection.fields.filter((f) => f.type === 'string' || f.type === 'enum').map((f) => f.name)).filter(
     (name) => !hidden.has(name),
@@ -63,8 +64,8 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
     const record = services.mediaRecord(id);
     return record === undefined ? { id, url } : { id, url, name: record.originalName, mime: record.mime, size: record.size };
   };
-  const show = (row: Row, origin?: string): Record<string, unknown> => {
-    const out: Record<string, unknown> = { id: row.id };
+  const show = (row: Record<string, unknown>, origin?: string): Record<string, unknown> => {
+    const out: Record<string, unknown> = single ? {} : { id: row.id };
     for (const field of visibleFields) out[field.name] = field.type === 'media' ? showMedia(row[field.name], origin) : row[field.name];
     return out;
   };
@@ -85,6 +86,20 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
   ];
   const notFound = (raw: string | undefined): Reply =>
     problemReply(404, { detail: `${collection.name} with id '${raw ?? ''}' not found.` });
+
+  /** The caller's one row. Nothing is saved yet when it is missing, so it shows the defaults of the fields. */
+  const ownRow = (userId: number | undefined): Row | undefined => store.first(collection.name, scope(userId));
+  const unsaved = (): Record<string, unknown> => Object.fromEntries(collection.fields.map((field) => [field.name, field.default ?? null]));
+
+  /** Saves the caller's one row: made with the defaults the first time, then changed. One transaction, so there is never a second row. */
+  function saveOwn(sent: unknown, userId: number | undefined): Row | FieldIssue[] {
+    return store.transaction(() => {
+      const row = ownRow(userId);
+      const checked = check(sent, row === undefined ? 'create' : 'patch', userId);
+      if (checked.issues.length > 0) return checked.issues;
+      return row === undefined ? store.insert(collection.name, checked.values) : (store.update(collection.name, row.id, checked.values) ?? row);
+    });
+  }
 
   /** What a list request asks for besides its page: the filters and the search, inside what the route may see. */
   function filters(query: URLSearchParams, userId: number | undefined, errors: FieldIssue[]): Pick<ListQuery, 'where' | 'search'> {
@@ -178,6 +193,7 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
         case 'list':
           return (endpoint.listShape === 'cursor' ? cursorList : list)(ctx.query, userId, ctx.origin);
         case 'get': {
+          if (single) return jsonReply(200, show(ownRow(userId) ?? unsaved(), ctx.origin));
           const found = find();
           return 'reply' in found ? found.reply : jsonReply(200, show(found.row, ctx.origin));
         }
@@ -189,6 +205,12 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
           return written(endpoint.successStatus ?? 201, show(store.insert(collection.name, checked.values), ctx.origin));
         }
         case 'update': {
+          if (single) {
+            const sent = readJson(ctx);
+            if (!sent.ok) return sent.reply;
+            const saved = saveOwn(sent.value, userId);
+            return Array.isArray(saved) ? invalid(saved) : written(endpoint.successStatus ?? 200, show(saved, ctx.origin));
+          }
           const found = find();
           if ('reply' in found) return found.reply;
           const body = readJson(ctx);
