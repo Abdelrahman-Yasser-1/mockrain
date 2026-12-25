@@ -1,4 +1,5 @@
 import type { CollectionDef, EndpointDef, FieldDef, JsonSchema, RequestSchemas } from '../api/types';
+import { mergeDraft } from '../hooks/draftMerge';
 
 /** One row of a Request table: a path param, a query param or a body field. */
 export interface FieldRow {
@@ -158,3 +159,22 @@ export function withDraft(endpoint: EndpointDef, draft: RequestDraft): EndpointD
   else next.request = request;
   return next;
 }
+
+/** The request fields the Request tab edits, as a whole, to merge a kept draft against the route saved now. */
+export interface RequestFields {
+  signIn: boolean;
+  headers: HeaderRow[];
+  example: string;
+}
+/** The kept draft of the Request tab: `base` is what the edits started from. */
+export type RequestKept = Readonly<{ base: RequestFields; edits: Partial<RequestFields> }>;
+
+export const requestFields = (endpoint: EndpointDef): RequestFields => ({
+  signIn: endpoint.auth === 'bearer',
+  headers: headerRows(endpoint),
+  example: exampleText(endpoint),
+});
+
+/** The edits over the route as it is saved now. A field that was not edited has the saved value. */
+export const mergeRequest = (kept: RequestKept | null, endpoint: EndpointDef): RequestFields =>
+  kept === null ? requestFields(endpoint) : mergeDraft<RequestFields>(kept.base, { ...kept.base, ...kept.edits }, requestFields(endpoint));
