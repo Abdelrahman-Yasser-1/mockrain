@@ -47,8 +47,9 @@
   background: var(--md-elev);
 }
 .traffic-sections button[aria-current='page'] {
-  background: var(--md-elev2);
-  box-shadow: inset 2px 0 0 var(--md-live);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-selected);
 }
 .traffic-count {
   margin-left: auto;
@@ -147,9 +148,9 @@
   flex-direction: column;
   justify-content: flex-end;
   width: 100%;
-  border-radius: 1.5px;
+  border-radius: var(--md-s1);
   background: var(--md-live-dim);
-  box-shadow: inset 0 0 0 1px var(--md-live);
+  box-shadow: var(--md-shadow-edge);
   overflow: hidden;
 }
 .traffic-bar[aria-pressed='true'] .traffic-bar-fill {
@@ -618,7 +619,7 @@
     white-space: nowrap;
   }
   .traffic-sections button[aria-current='page'] {
-    box-shadow: inset 0 -2px 0 var(--md-live);
+    box-shadow: var(--md-shadow-tab);
   }
 }
 @media (max-width: 959px) {

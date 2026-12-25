@@ -106,7 +106,7 @@
 }
 .entries-mono {
   font-family: var(--md-mono);
-  font-size: 11.5px;
+  font-size: var(--md-fs-sm);
 }
 /* Tabs wrap onto more rows rather than scroll the editor sideways; the code is always whole (LOC-2). */
 .entries-locale-bar {
@@ -140,8 +140,8 @@
   font-size: var(--md-fs-xs);
 }
 .entries-locales button[aria-selected='true'] {
-  color: var(--md-chalk);
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-tab);
 }
 .entries-locales button.missing {
   color: var(--md-faint);
