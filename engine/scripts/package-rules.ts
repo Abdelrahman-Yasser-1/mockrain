@@ -17,7 +17,7 @@ export interface PackageFacts {
 
 const MB = 1_000_000;
 /**
- * The size limits, a little over the size of 2026-12-25 (2.52 MB packed, 9.26 MB unpacked). Two thirds of it is the
+ * The size limits, a little over the size of 2026-12-25 (2.53 MB packed, 9.26 MB unpacked). Two thirds of it is the
  * dashboard's code editor. Raise them on purpose, in the pull request that needs it.
  */
 export const MAX_PACKED = 2.75 * MB;
