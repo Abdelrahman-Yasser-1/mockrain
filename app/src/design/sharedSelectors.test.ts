@@ -23,3 +23,17 @@ describe('rules shared by accident', () => {
     expect(read('guide/Onboarding.tsx')).toMatch(/<label key=\{choice\.id\} className="check">/);
   });
 });
+
+it('W1-AC-1: filled buttons keep white text and change fill on hover', () => {
+  const base = read('ui/base.css');
+  expect(base).toMatch(/button\.primary \{[^}]*var\(--md-solid\)[^}]*var\(--md-on-solid\)/);
+  expect(base).toMatch(/button\.primary:hover[^}]*var\(--md-solid-hover\)/);
+  expect(base).toMatch(/:where\(button:hover[^}]*\scolor: var\(--md-live\)/);
+  expect(base).toMatch(/button\.ghost:hover[^}]*var\(--md-live-dim\)/);
+});
+
+it('W1-AC-1: selected routes and list rows use the accent tint', () => {
+  for (const file of ['mocks/mocks.css', 'components/selection.css']) {
+    expect(read(file)).toMatch(/selected='true'\] \{\s*background: var\(--md-live-dim\)/);
+  }
+});

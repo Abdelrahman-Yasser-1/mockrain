@@ -1,4 +1,4 @@
-/* Mocks (E1, E2, E8): the routes column beside the selected route. Values come from the Night Yard tokens
+/* Mocks (E1, E2, E8): the routes column beside the selected route. Values come from the Familiar tokens
    (src/design/tokens.css). */
 .signal-place.mocks-place {
   padding: 0;
@@ -74,6 +74,7 @@
   font-size: var(--md-fs-xl);
 }
 .mocks-list {
+  background: var(--md-ink);
   overflow: auto;
   padding: 0 var(--md-s4) var(--md-s6);
 }
@@ -88,12 +89,11 @@
   color: var(--md-chalk);
   cursor: default;
 }
-.mocks-row:hover {
-  background: var(--md-elev);
-}
+.mocks-row:hover,
 .mocks-row[aria-selected='true'] {
-  background: var(--md-elev2);
-  box-shadow: inset 2px 0 0 var(--md-live);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-selected);
 }
 .mocks-row:focus-visible {
   outline: none;
@@ -219,8 +219,8 @@
   margin-left: 0;
   /* The place's main action, in the accent like the design's New route (T17.S8). */
   border-radius: var(--md-r1);
-  background: var(--md-live);
-  color: var(--md-on-live);
+  background: var(--md-solid);
+  color: var(--md-on-solid);
 }
 .mocks-routes-head .mocks-more {
   min-height: var(--md-controlSm);
@@ -707,11 +707,11 @@
   border-radius: 0;
   background: transparent;
   color: var(--md-dim);
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
 }
 .mocks-try-views [role='tab'][aria-selected='true'] {
-  color: var(--md-chalk);
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-tab);
 }
 .mocks-try-col > .mocks-label {
   margin-bottom: 0;
@@ -1278,3 +1278,5 @@
   overflow: auto;
 }
 
+
+.mocks-head-tools .mocks-add:hover:not(:disabled) { background: var(--md-solid-hover); }

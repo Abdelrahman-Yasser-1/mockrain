@@ -34,6 +34,9 @@ export interface DesignTokens {
   readonly 'syntax-number': string;
   readonly tabStrip: string;
   readonly tree: string;
+  readonly 'shadow-before': string;
+  readonly 'shadow-edge': string;
+  readonly check: string;
   readonly 'shadow-tab': string;
   readonly 'shadow-selected': string;
   readonly 'shadow-focus': string;
@@ -181,6 +184,9 @@ export const darkTokens = {
   'syntax-number': '#ffc07b',
   tabStrip: '41px',
   tree: '234px',
+  'shadow-before': 'inset 0 2px 0 var(--md-live)',
+  'shadow-edge': 'inset 0 0 0 1px var(--md-live)',
+  check: '13px',
   'shadow-tab': 'inset 0 -2px 0 var(--md-live)',
   'shadow-selected': 'inset 2px 0 0 var(--md-live)',
   'shadow-focus': 'inset 0 0 0 2px var(--md-live)',
@@ -275,6 +281,9 @@ export const lightTokens = {
   'syntax-number': '#ad540c',
   tabStrip: '41px',
   tree: '234px',
+  'shadow-before': 'inset 0 2px 0 var(--md-live)',
+  'shadow-edge': 'inset 0 0 0 1px var(--md-live)',
+  check: '13px',
   'shadow-tab': 'inset 0 -2px 0 var(--md-live)',
   'shadow-selected': 'inset 2px 0 0 var(--md-live)',
   'shadow-focus': 'inset 0 0 0 2px var(--md-live)',

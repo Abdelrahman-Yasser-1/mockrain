@@ -27,12 +27,12 @@
   width: min(100%, calc(var(--md-s9) * 24));
   max-height: 75dvh;
   overflow: auto;
-  background: var(--md-ink);
+  background: var(--md-panel);
   color: var(--md-chalk);
   font: var(--md-fs-md)/var(--md-lh-ui) var(--md-ui);
   border: 1px solid var(--md-control-border);
-  border-radius: var(--md-r2);
-  box-shadow: var(--md-shadow-popover);
+  border-radius: var(--md-r5);
+  box-shadow: var(--md-shadow-modal);
 }
 .commands-palette h2 {
   font-size: var(--md-fs-sm);
@@ -43,7 +43,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: var(--md-s6) var(--md-s8);
-  background: var(--md-ink);
+  background: var(--md-panel);
   color: var(--md-chalk);
   border: 0;
   border-bottom: 1px solid var(--md-line);
@@ -66,7 +66,8 @@
   border-radius: var(--md-r1);
 }
 .commands-results [aria-selected='true'] {
-  background: var(--md-elev2);
+  background: var(--md-live-dim);
+  color: var(--md-live);
   outline: none; box-shadow: var(--md-focus);
 }
 .commands-results [aria-disabled='true'] {
