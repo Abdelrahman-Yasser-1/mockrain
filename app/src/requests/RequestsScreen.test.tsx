@@ -19,6 +19,7 @@ import { observeWidth } from '../test/resize';
 
 import { RequestsScreen } from './RequestsScreen';
 import { requestEnvironmentMenu } from './EnvironmentMenu';
+import { handToRequests } from './handover';
 
 const BACKEND = '/work/shop';
 const tree: RunnerTree = {
@@ -550,6 +551,44 @@ describe('Requests', () => {
     expect(
       await within(view).findByText('Nothing sent yet. Each send adds a row here.'),
     ).toBeInTheDocument();
+  });
+
+  it('W2: opens the request that History hands over, once, with its environment', async () => {
+    const entry: RunnerHistoryEntry = {
+      at: '2026-12-25T10:00:00.000Z',
+      request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
+      environment: 'Staging',
+      status: 200,
+    };
+    handToRequests({ backend: BACKEND, entry, save: false });
+    setup();
+    const tab = await screen.findByRole('tab', { name: /orders/ });
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: /Environment: Staging/ })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getAllByRole('tab', { name: /orders/ })).toHaveLength(1);
+  });
+
+  it('W2: saves the request that History hands over', async () => {
+    const entry: RunnerHistoryEntry = {
+      at: '2026-12-25T10:00:00.000Z',
+      request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
+      status: 200,
+    };
+    handToRequests({ backend: BACKEND, entry, save: true });
+    setup();
+    expect(await screen.findByRole('dialog', { name: /Save/ })).toBeInTheDocument();
+  });
+
+  it('W2: leaves a request that was handed to another backend', async () => {
+    const entry: RunnerHistoryEntry = {
+      at: '2026-12-25T10:00:00.000Z',
+      request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
+    };
+    handToRequests({ backend: '/work/blog', entry, save: false });
+    setup();
+    await screen.findByRole('button', { name: /Local/ });
+    expect(screen.queryByRole('tab', { name: /orders/ })).toBeNull();
   });
 
   it('restores a send from History into the editor with its environment', async () => {
