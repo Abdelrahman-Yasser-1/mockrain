@@ -19,7 +19,7 @@ it.each([
   [{ ...STOPPED, state: 'starting' as const }, 'shop, starting on :8556'],
 ])('AC-1 describes backend state accurately', (backend, subtitle) => {
   renderWithApi(
-    <Toolbar {...callbacks} backend={backend} place="mocks" />,
+    <Toolbar {...callbacks} backend={backend} current="mocks" />,
     makeApi(),
   );
   expect(screen.getByText(subtitle)).toBeInTheDocument();
@@ -27,12 +27,12 @@ it.each([
   expect(screen.getByText('Routes')).toBeInTheDocument();
 });
 it('AC-3 names a rail area in the title bar (T17.C14)', () => {
-  renderWithApi(<Toolbar {...callbacks} area="agents" />, makeApi());
+  renderWithApi(<Toolbar {...callbacks} current="agents" />, makeApi());
   expect(screen.getByText('Agents')).toBeInTheDocument();
   expect(screen.getByRole('banner')).toHaveAttribute('data-tauri-drag-region', 'deep');
 });
 it('AC-2 describes Home and opens search', () => {
-  renderWithApi(<Toolbar {...callbacks} />, makeApi());
+  renderWithApi(<Toolbar {...callbacks} current="home" />, makeApi());
   expect(screen.getByText('Workspace')).toBeInTheDocument();
   screen.getByRole('button', { name: /Search/ }).click();
   expect(callbacks.onSearch).toHaveBeenCalled();
@@ -40,18 +40,18 @@ it('AC-2 describes Home and opens search', () => {
   expect(callbacks.onHelp).toHaveBeenCalledOnce();
 });
 it('W2: the button for the routes says whether they show', () => {
-  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="mocks" routesShown={false} />, makeApi());
+  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} current="mocks" routesShown={false} />, makeApi());
   const button = screen.getByRole('button', { name: 'Show or hide the routes' });
   expect(button).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(button);
   expect(callbacks.onToggleRoutes).toHaveBeenCalledOnce();
 });
 it('W2: there is no button for the routes away from Routes', () => {
-  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="traffic" />, makeApi());
+  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} current="traffic" />, makeApi());
   expect(screen.queryByRole('button', { name: 'Show or hide the routes' })).toBeNull();
 });
 it('AC-M23: UX-17 has no Device QR: Connect holds the QR', () => {
-  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} place="mocks" />, makeApi());
+  renderWithApi(<Toolbar {...callbacks} backend={RUNNING} current="mocks" />, makeApi());
   expect(screen.queryByRole('button', { name: 'Device QR' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
   expect(callbacks.onConnect).toHaveBeenCalled();

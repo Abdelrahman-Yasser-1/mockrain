@@ -178,7 +178,7 @@ describe('Mocks route detail', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it('AC-D1-13: a crud route takes its body fields from the collection, with a link to its table in Content', async () => {
+  it('AC-D1-13: a crud route takes its body fields from the collection, with a link to its table in Data', async () => {
     const { onOpenTable } = setup();
     await choose(/^POST \/items/);
     expect(screen.getByText('inherited')).toBeInTheDocument();
@@ -187,7 +187,7 @@ describe('Mocks route detail', () => {
     expect(within(body).getByRole('switch', { name: 'note required' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.queryByRole('textbox', { name: 'Example body' })).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Open the cart_items table in Content' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Open the cart_items table in Data' }));
     expect(onOpenTable).toHaveBeenCalledWith('cart_items');
   });
 

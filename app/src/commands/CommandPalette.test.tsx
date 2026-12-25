@@ -37,7 +37,7 @@ describe('command palette', () => {
     fireEvent.change(input, { target: { value: 'Restart' } });
     const restart = screen.getByRole('option', { name: 'Restart shop' });
     expect(restart).toHaveAttribute('aria-disabled', 'true');
-    expect(restart).toHaveTextContent('Start a backend');
+    expect(restart).toHaveTextContent('Start the backend first');
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(run).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: 'Open' } });

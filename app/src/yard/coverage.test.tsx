@@ -172,7 +172,7 @@ describe('Coverage of the old backend view (T17.D5)', () => {
   });
 
   it.each(mounted.map((item) => [item.id, item.home.screens.join(', '), item.home.component, item] as const))(
-    'AC-D5-5: %s has a mounted home (%s, %s)',
+    'AC-D5-5, W2-AC-4: %s has a mounted home (%s, %s)',
     async (_id, _screens, _component, item) => {
       openWindow(item.home.where);
       for (const step of item.home.steps ?? []) {

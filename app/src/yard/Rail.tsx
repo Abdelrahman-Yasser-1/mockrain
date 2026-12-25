@@ -9,11 +9,12 @@ import { useDark } from '../design/useDark';
 import { backendPort, BackendState, STATE_WORD } from './BackendState';
 import { BackendSwitcher } from './BackendSwitcher';
 import { Icon } from './Icon';
-import { RAIL, RAIL_FOOT, type RailId } from './places';
+import { BAR, MORE } from './places';
+import type { Destination } from './signalStore';
 
 export type RailProps = Readonly<{
-  current: RailId | null;
-  onSelect: (id: RailId) => void;
+  current: Destination;
+  onSelect: (id: Destination) => void;
   /** The backend the window is in, for the card under the logo. */
   backend?: BackendStatus;
   /** Every backend, for the card's count on the Workspace. */
@@ -24,9 +25,8 @@ export type RailProps = Readonly<{
   account?: Readonly<{ label: string; initials: string; onOpen: () => void }>;
 }>;
 
-type Item = (typeof RAIL)[number];
-type FootItem = (typeof RAIL_FOOT)[number];
-const groupOf = (item: Item): string | undefined => ('group' in item ? item.group : undefined);
+type Item = (typeof BAR | typeof MORE)[number];
+const isFoot = (item: Item) => item.id === 'whats-new' || item.id === 'about';
 
 /**
  * The Studio 2 sidebar (T17.S2): the product's mark and name, a card for the backend in use, Workspace, the Develop
@@ -47,12 +47,12 @@ export function Rail({ current, onSelect, backend, backends = [], onSwitch, onGu
   }
   const running = backends.filter((b) => b.state === 'running').length;
   const port = backend ? backendPort(backend) : null;
-  const groups: { label: string | undefined; items: Item[] }[] = [];
-  for (const item of RAIL) {
-    const last = groups.at(-1);
-    if (last && last.label === groupOf(item)) last.items.push(item);
-    else groups.push({ label: groupOf(item), items: [item] });
-  }
+  const [workspace, ...pages] = MORE;
+  const groups: { label?: string; items: readonly Item[] }[] = [
+    { items: [workspace] },
+    { label: 'Develop', items: BAR },
+    { items: pages.filter((item) => !isFoot(item)) },
+  ];
   const summary = backend ? (
     <>
       <BackendState state={backend.state} />
@@ -70,7 +70,7 @@ export function Rail({ current, onSelect, backend, backends = [], onSwitch, onGu
       <small>{`${String(running)} running`}</small>
     </span>
   );
-  const button = (item: Item | FootItem) => (
+  const button = (item: Item) => (
     <button
       key={item.id}
       type="button"
@@ -120,7 +120,7 @@ export function Rail({ current, onSelect, backend, backends = [], onSwitch, onGu
             <span>Quick guide</span>
           </button>
         )}
-        {RAIL_FOOT.map(button)}
+        {MORE.filter(isFoot).map(button)}
         {account && (
           <button
             type="button"

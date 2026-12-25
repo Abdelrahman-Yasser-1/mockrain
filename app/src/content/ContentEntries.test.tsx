@@ -140,8 +140,7 @@ describe('Content entries (T17.D2, design D1)', () => {
         'GET /content/entries': () => ({ items: ENTRIES, total: 2, skip: 0, limit: 200 }),
       }),
     });
-    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} /></ToastProvider>, api);
-    await userEvent.click(await screen.findByRole('button', { name: 'Content' }));
+    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} onOpenTable={vi.fn()} /></ToastProvider>, api);
     expect(await screen.findByRole('heading', { level: 2, name: 'Article' })).toBeInTheDocument();
     expect(screen.getByText('2 entries · served at /content/article')).toBeInTheDocument();
     expect(document.querySelector('.content-legacy')).toBeNull();

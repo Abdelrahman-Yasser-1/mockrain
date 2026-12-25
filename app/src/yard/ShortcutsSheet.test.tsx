@@ -5,18 +5,19 @@ import { createRegistry, shortcutLabel } from '../commands/registry';
 import { context, makeActions, projects } from '../commands/testFixtures';
 import { ShortcutsSheet } from './ShortcutsSheet';
 
-it('AC-5 lists every registry shortcut in its group, including menu aliases', () => {
+it('AC-5 lists every registry shortcut in its group, including second keys', () => {
   const commands = createRegistry(makeActions(), projects, context);
   render(<ShortcutsSheet commands={commands} onClose={vi.fn()} />);
   const sheet = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
-  for (const command of commands.filter((entry) => entry.shortcut || entry.menuShortcut)) {
+  for (const command of commands.filter((entry) => entry.shortcut)) {
     const group = within(sheet).getByRole('region', { name: command.group });
     const description = within(group).getByText(command.title);
     const keys = description.previousElementSibling;
-    for (const shortcut of [command.shortcut, command.menuShortcut])
+    for (const shortcut of [command.shortcut, command.also])
       if (shortcut) expect(keys).toHaveTextContent(shortcutLabel(shortcut));
   }
   expect(within(sheet).getByText('Ctrl+/')).toBeInTheDocument();
+  expect(within(sheet).getByText('F1')).toBeInTheDocument();
   expect(within(sheet).getByText('Delete (asks first)')).toBeInTheDocument();
   expect(within(sheet).getByText('Help for this screen')).toBeInTheDocument();
 });

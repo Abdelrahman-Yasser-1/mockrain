@@ -1,6 +1,6 @@
 import { BRAND } from '../brand';
-import { AREA_NAMES, PLACE_NAMES } from '../yard/places';
-import type { Area, Place } from '../yard/signalStore';
+import { BAR, MORE, NAMES } from '../yard/places';
+import type { Destination } from '../yard/signalStore';
 
 export type MenuGroup = 'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Window' | 'Help';
 export type NativeRole =
@@ -14,7 +14,8 @@ export type NativeRole =
   | 'selectAll'
   | 'minimize'
   | 'maximize';
-export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean }>;
+/** A key with ⌘ on macOS and Ctrl on Windows and Linux, or on its own when it is `plain`. */
+export type Shortcut = Readonly<{ key: string; shift?: boolean; alt?: boolean; plain?: boolean }>;
 /** The operating system a shortcut and menu are built for. The web build uses the browser's OS. */
 export type Platform = 'macos' | 'windows' | 'linux';
 export type CommandContext = Readonly<{
@@ -35,7 +36,8 @@ export type CommandContext = Readonly<{
   tipsEnabled?: boolean;
   /** Backends on this computer can get a share link; a team server's cannot (T17.I3). */
   canShare?: boolean;
-  availablePlaces: readonly Place[];
+  /** Whether there is a backend to open a place on: the one in use, else the last one used, else the first. */
+  canOpenPlaces: boolean;
   /** Whether Routes of a running backend is open, where ⌘B shows or hides the list. */
   onRoutes?: boolean;
 }>;
@@ -48,7 +50,8 @@ export type Command = Readonly<{
   menu?: MenuGroup;
   submenu?: string;
   shortcut?: Shortcut;
-  menuShortcut?: Shortcut;
+  /** A second key for the same command. Menus have room for one, so this one works in the window only. */
+  also?: Shortcut;
   nativeRole?: NativeRole;
   when: (context: CommandContext) => boolean;
   disabledReason?: string | ((context: CommandContext) => string);
@@ -57,7 +60,8 @@ export type Command = Readonly<{
 export type CommandActions = Readonly<{
   create: () => void;
   open: () => void;
-  home: () => void;
+  /** Opens the Workspace, a place of a backend or a page, as the bar and More do (T17.W2). */
+  go: (id: Destination) => void;
   start: () => void;
   stop: () => void;
   restart: () => void | Promise<void>;
@@ -68,11 +72,6 @@ export type CommandActions = Readonly<{
   reveal: () => void | Promise<void>;
   stopAll: () => void;
   activate: (path: string) => void;
-  place: (place: Place) => void;
-  /** Opens the backend's Simulate place (T17.S5). */
-  simulate: () => void;
-  /** Opens a place that belongs to no backend: Agents, Share, What's new or About. */
-  area: (area: Area) => void;
   /** Shows or hides the list of routes beside the open one. */
   toggleRoutes: () => void;
   /** Opens Requests, then its Environment menu (UX-15). */
@@ -91,6 +90,13 @@ const always = () => true;
 const project = (context: CommandContext) => context.hasProject;
 const manageable = (context: CommandContext) =>
   context.hasProject && context.canManage && !context.busy;
+/** Why the backend in use cannot be started, stopped or restarted now. */
+const manageReason = (context: CommandContext): string => {
+  if (!context.hasProject) return 'Open a backend first';
+  if (!context.canManage) return 'Only an admin of this backend can do this';
+  if (context.busy) return 'Wait until the last action has finished';
+  return context.starting ? 'Wait until the backend has started' : 'Start the backend first';
+};
 const noAction = () => {
   /* Disabled entries never execute. */
 };
@@ -110,22 +116,16 @@ export function currentPlatform(): Platform {
     : platformOf(navigator.platform, navigator.userAgent);
 }
 
+/** The command that opens a place or a page. */
+const goId = (id: Destination): string => (id === 'whats-new' || id === 'about' ? `app:${id}` : `go:${id}`);
 /** The per-platform shortcut map (amendment 64, T17.C16): the same keys, with ⌘ on macOS and Ctrl on Windows and Linux. */
 const SHARED_SHORTCUTS: Readonly<Record<string, Shortcut>> = {
+  // The places take their keys from the bar and More (T17.W2): ⌘1 to ⌘7 in the bar's order, ⌘0 and ⌘, for two of More.
+  ...Object.fromEntries([...BAR, ...MORE].flatMap((item) => ('key' in item ? [[goId(item.id), { key: item.key }]] : []))),
   'backend:new': { key: 'n' },
   'backend:open-folder': { key: 'o' },
-  // ⌘1 to ⌘8 kept their keys when Studio 2 reordered the sidebar (T17.S2); Simulate took the free ⌘9 (T17.S8).
-  'go:home': { key: '1' },
-  'go:runner': { key: '2' },
-  'go:mocks': { key: '3' },
-  'go:content': { key: '4' },
-  'go:agents': { key: '5' },
-  'go:share': { key: '6' },
   // Opens Requests and its environment menu (UX-15).
   'requests:environment': { key: 'e' },
-  'go:traffic': { key: '7' },
-  'go:settings': { key: '8' },
-  'go:simulate': { key: '9' },
   'app:search': { key: 'k' },
   'backend:start-stop': { key: 's', shift: true },
   'app:help': { key: '/', shift: true },
@@ -137,8 +137,8 @@ export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortc
   windows: SHARED_SHORTCUTS,
   linux: SHARED_SHORTCUTS,
 };
-/** Menu-only aliases: the platform's usual Settings key. */
-const MENU_SHORTCUTS: Readonly<Record<string, Shortcut>> = { 'go:settings': { key: ',' } };
+/** Second keys, the same on every platform. */
+const ALSO: Readonly<Record<string, Shortcut>> = { 'app:help': { key: 'F1', plain: true } };
 
 /** What the OS calls showing a folder in its file manager. */
 export function revealTitle(platform: Platform = currentPlatform()): string {
@@ -151,6 +151,7 @@ export function revealTitle(platform: Platform = currentPlatform()): string {
 
 export function shortcutLabel(shortcut: Shortcut, platform: Platform = currentPlatform()): string {
   const key = shortcut.key === 'Enter' ? '↵' : shortcut.key.toUpperCase();
+  if (shortcut.plain) return key;
   return platform === 'macos'
     ? `${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}⌘${key}`
     : `Ctrl+${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${key}`;
@@ -207,30 +208,26 @@ export function createRegistry(
     run,
     when,
     shortcut: keys[id],
-    ...(MENU_SHORTCUTS[id] ? { menuShortcut: MENU_SHORTCUTS[id] } : {}),
+    ...(ALSO[id] ? { also: ALSO[id] } : {}),
     disabledReason: reason,
   });
   const native = (role: NativeRole, title: string, menu: MenuGroup): Command => ({
     ...command(`native.${role}`, title, menu, noAction, (c) => c.desktop),
     nativeRole: role,
   });
-  const placeCommand = (place: 'mocks' | 'runner' | 'content' | 'traffic'): Command =>
-    command(
-      `go:${place}`,
-      PLACE_NAMES[place],
-      'View',
-      () => {
-        actions.place(place);
-      },
-      (c) => c.hasProject && c.availablePlaces.includes(place),
-      'Open a backend with access to this place',
-    );
+  /** Every place and page opens with one command, named as the bar and More name it. */
+  const go = (id: Destination, menu: MenuGroup = 'View', title: string = NAMES[id]): Command => {
+    const run = () => {
+      actions.go(id);
+    };
+    return BAR.some((item) => item.id === id) || id === 'settings'
+      ? command(goId(id), title, menu, run, (c) => c.canOpenPlaces, 'Create or open a backend first')
+      : command(goId(id), title, menu, run);
+  };
   const running = (c: CommandContext) => manageable(c) && c.running;
   const name = context.name || 'backend';
   // An ordinary command, not the native role, so it opens the About screen in the web build too (T17.S8).
-  const about = command('app:about', `About ${BRAND.product.name}`, mac ? 'app' : 'Help', () => {
-    actions.area('about');
-  });
+  const about = go('about', mac ? 'app' : 'Help', `About ${BRAND.product.name}`);
   const quit = native(
     'quit',
     { macos: `Quit ${BRAND.product.name}`, windows: 'Exit', linux: 'Quit' }[platform],
@@ -265,14 +262,8 @@ export function createRegistry(
         'Edit',
       ),
     ),
-    command('go:home', 'Workspace', 'View', actions.home),
-    ...(['runner', 'mocks', 'content'] as const).map((place) => placeCommand(place)),
-    ...(['agents', 'share'] as const).map((area) =>
-      command(`go:${area}`, AREA_NAMES[area], 'View', () => {
-        actions.area(area);
-      }),
-    ),
-    placeCommand('traffic'),
+    ...BAR.map((item) => go(item.id)),
+    ...(['home', 'agents', 'share'] as const).map((id) => go(id)),
     command(
       'view:toggle-routes',
       'Show or hide routes',
@@ -299,7 +290,7 @@ export function createRegistry(
       'Backend',
       context.running ? actions.stop : actions.start,
       (c) => manageable(c) && !c.starting,
-      'Select a backend you can manage and wait for pending actions',
+      manageReason,
     ),
     command(
       'backend:restart',
@@ -307,7 +298,7 @@ export function createRegistry(
       'Backend',
       actions.restart,
       running,
-      'Start a backend you can manage and wait for pending actions',
+      manageReason,
     ),
     // The one QR entry: Connect holds the phone address QR and, over HTTPS, the CA one (UX-17).
     command('backend:connect', 'Connect a device (QR)…', 'Backend', actions.connect, project),
@@ -335,24 +326,7 @@ export function createRegistry(
       (c) => c.desktop && c.hasProject,
       'Open a backend in the desktop app',
     ),
-    command(
-      'go:simulate',
-      'Simulate',
-      'Backend',
-      actions.simulate,
-      (c) => c.hasProject && c.availablePlaces.includes('settings'),
-      'Open a backend first',
-    ),
-    command(
-      'go:settings',
-      'Settings',
-      'Backend',
-      () => {
-        actions.place('settings');
-      },
-      (c) => c.hasProject && c.availablePlaces.includes('settings'),
-      'Open a backend you can manage',
-    ),
+    go('settings', 'Backend'),
     // Linux menus cannot hold the minimize and maximize roles; its title bar has both buttons.
     ...(platform === 'linux'
       ? []
@@ -379,14 +353,12 @@ export function createRegistry(
       'Environment menu',
       'View',
       actions.environment,
-      (c) => c.hasProject && c.availablePlaces.includes('runner'),
-      'Open a backend with Requests first',
+      (c) => c.canOpenPlaces,
+      'Create or open a backend first',
     ),
     command('app:help', 'Help for this screen', 'Help', actions.help),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
-    command('app:whats-new', AREA_NAMES['whats-new'], 'Help', () => {
-      actions.area('whats-new');
-    }),
+    go('whats-new', 'Help'),
     ...(actions.tips
       ? [command('app:tips', context.tipsEnabled === false ? 'Show tips' : 'Hide tips', 'Help', actions.tips)]
       : []),

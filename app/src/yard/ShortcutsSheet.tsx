@@ -16,7 +16,7 @@ export function ShortcutsSheet({ commands, onClose }: Readonly<{
   const title = commands.find((command) => command.id === 'app:shortcuts')?.title;
   const groups = new Map<string, Command[]>();
   for (const command of commands) {
-    if (!command.shortcut && !command.menuShortcut) continue;
+    if (!command.shortcut) continue;
     const group = command.group;
     groups.set(group, [...(groups.get(group) ?? []), command]);
   }
@@ -30,7 +30,7 @@ export function ShortcutsSheet({ commands, onClose }: Readonly<{
               {entries.map((command) => (
                 <Fragment key={command.id}>
                   <dt>
-                    {[command.shortcut, command.menuShortcut].filter((shortcut) => shortcut !== undefined)
+                    {[command.shortcut, command.also].filter((shortcut) => shortcut !== undefined)
                       .map((shortcut) => <kbd className="kbd" key={shortcutLabel(shortcut)}>{shortcutLabel(shortcut)}</kbd>)}
                   </dt>
                   <dd>{command.title}</dd>

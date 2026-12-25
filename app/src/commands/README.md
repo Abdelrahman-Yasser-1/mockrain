@@ -72,9 +72,9 @@ outside the palette, preserving operating-system editing behavior.
 
 `menu.ts` builds Mockrain, File, Edit, View, Backend, Window and Help, omitting
 empty groups. Appearance is a View submenu; all non-role ids also appear in the
-palette. Web mode has no in-page menu bar. `menuShortcut` records the Settings
-menu alias in the registry. Once native accelerators are installed, the keyboard
-handler yields only matching accelerators to the OS, leaving ⌘8 handled locally.
+palette. Web mode has no in-page menu bar. A command can have a second key, `also`:
+Help has F1. A menu shows only the first key. Once native accelerators are installed,
+the keyboard handler leaves the first key to the OS and keeps handling the second one.
 Help uses the current route, or Connect while its sheet is open. ⌘K
 keeps action ranking and appends a Guide group with page summaries; choosing a
 page opens Help. Help can open above Connect and yields to other dialogs.

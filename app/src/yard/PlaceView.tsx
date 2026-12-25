@@ -1,0 +1,92 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+
+import type { Role } from '../api/team';
+import type { BackendStatus } from '../api/types';
+import { RoleProvider } from '../hooks/team';
+import { Skeleton } from '../ui/Skeleton';
+import { BackendOnly } from './BackendOnly';
+import { canEditSettings, NAMES } from './places';
+import type { Place } from './signalStore';
+import type { Navigation } from './useNavigation';
+
+// Each place loads when it first opens, so the first download stays small (AC-LP-6).
+const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
+const HistoryPlace = lazy(() => import('../requests/HistoryPlace').then((module) => ({ default: module.HistoryPlace })));
+const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
+const DataPlace = lazy(() => import('../content/DataPlace').then((module) => ({ default: module.DataPlace })));
+const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
+const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
+const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+
+/** The class of each place's page, and what stands in while it loads. */
+const LOOK: Readonly<Record<Place, Readonly<{ page: string; skeleton: 'list' | 'table' | 'settings' }>>> = {
+  mocks: { page: 'mocks-place', skeleton: 'list' },
+  history: { page: 'history-place', skeleton: 'table' },
+  traffic: { page: 'traffic-place', skeleton: 'table' },
+  simulate: { page: 'settings-place', skeleton: 'settings' },
+  data: { page: '', skeleton: 'list' },
+  content: { page: '', skeleton: 'list' },
+  runner: { page: 'runner-place', skeleton: 'list' },
+  settings: { page: 'settings-place', skeleton: 'settings' },
+};
+
+/** The open place of a backend. Another backend gets a fresh screen, so nothing of the one before stays in it. */
+export function PlaceView({ backend, place, role, nav, routesHidden }: Readonly<{
+  backend: BackendStatus;
+  place: Place;
+  role: Role;
+  nav: Navigation;
+  routesHidden: boolean;
+}>) {
+  const { path } = backend;
+  const { request } = nav;
+  const settings = (only?: 'simulate') => (
+    <SettingsPage
+      backend={backend}
+      onOpen={(opened) => {
+        nav.open(opened);
+      }}
+      onRemoved={() => {
+        nav.forget(path);
+      }}
+      {...(request?.place === 'settings' ? { request } : {})}
+      {...(only === undefined ? {} : { only })}
+      onSimulate={() => {
+        nav.go('simulate');
+      }}
+    />
+  );
+  const screens: Readonly<Record<Place, () => ReactNode>> = {
+    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} routesHidden={routesHidden} onOpenTable={nav.openTable} />} />,
+    history: () => <BackendOnly backend={backend} show={() => <HistoryPlace backend={path} onOpen={nav.openRequest} />} />,
+    traffic: () => (
+      <BackendOnly
+        backend={backend}
+        show={() => (
+          <TrafficScreen
+            backend={backend}
+            onSettings={canEditSettings(role) ? () => { nav.go('settings'); } : undefined}
+            onOpenRequests={() => { nav.go('runner'); }}
+          />
+        )}
+      />
+    ),
+    simulate: () => settings('simulate'),
+    data: () => (
+      // A table that a route or a file asked for opens the place again, on that table.
+      <DataPlace key={request?.place === 'data' ? request.table : ''} backend={backend} {...(request?.place === 'data' ? { initialTable: request.table } : {})} />
+    ),
+    content: () => <ContentPlace backend={backend} onOpenTable={nav.openTable} />,
+    runner: () => <BackendOnly backend={backend} show={() => <RequestsScreen backend={path} {...(request?.place === 'runner' ? { handed: request.handed } : {})} />} />,
+    settings: () => settings(),
+  };
+  const { page, skeleton } = LOOK[place];
+  return (
+    <RoleProvider role={role}>
+      <div key={`${path}:${place}`} className={`signal-place ${place === 'traffic' && backend.state !== 'running' ? '' : page}`.trim()}>
+        <h1 className="signal-sr-only">{NAMES[place]}</h1>
+        <Suspense fallback={<Skeleton label={`Reading ${NAMES[place]}`} variant={skeleton} />}>{screens[place]()}</Suspense>
+      </div>
+    </RoleProvider>
+  );
+}

@@ -266,7 +266,7 @@ export function RequestTab({
         <div className="mocks-body-head">
           <h3 className="mocks-label">Body</h3>
           {endpoint.type === 'crud' && onOpenTable !== undefined ? (
-            <button type="button" className="mocks-link" aria-label={`Open the ${endpoint.collection} table in Content`} onClick={() => { onOpenTable(endpoint.collection); }}>
+            <button type="button" className="mocks-link" aria-label={`Open the ${endpoint.collection} table in Data`} onClick={() => { onOpenTable(endpoint.collection); }}>
               Fields from <u>{endpoint.collection}</u> →
             </button>
           ) : null}

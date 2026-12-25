@@ -8,6 +8,7 @@
  * A home is found by a probe: an accessible role and name (as Testing Library's `getByRole` takes them), or a settings
  * row by its label. `steps` are clicked first, in order; a step with `type` types into the element instead.
  */
+import type { Place } from './signalStore';
 
 /** The tabs `shell/BackendView` mounted, in its order (the file is deleted). */
 export const OLD_TABS = ['Dashboard', 'Endpoints', 'Data', 'Media', 'Users', 'Content', 'Logs', 'Inbox', 'Settings', 'Team'] as const;
@@ -43,8 +44,8 @@ export const OLD_SETTINGS_SECTIONS = [
 ] as const;
 export type OldSettingsSection = (typeof OLD_SETTINGS_SECTIONS)[number];
 
-/** Where the window opens before the probe: Home, a place of a running backend, a stopped or failed backend, or a team server. */
-export type Where = 'home' | 'mocks' | 'content' | 'traffic' | 'settings' | 'stopped' | 'error' | 'team';
+/** Where the window opens before the probe: the Workspace, a place of a running backend, a stopped or failed backend, or a team server. */
+export type Where = 'home' | Place | 'stopped' | 'error' | 'team';
 
 export type Probe = Readonly<
   | { role: string; name: string | RegExp; within?: Probe }
@@ -81,10 +82,9 @@ export type Deferred = Readonly<{ screens: readonly string[]; what: string; phas
 
 const settingsNav = { role: 'navigation', name: 'Settings sections' } as const;
 const section = (name: string): Step => ({ role: 'button', name, within: settingsNav });
-/** Simulate is its own place in the sidebar (T17.S5). */
-const simulatePlace: Step = { role: 'button', name: 'Simulate', within: { role: 'navigation', name: 'Places' } };
 const region = (name: string) => ({ role: 'region', name }) as const;
 const contentNav = { role: 'navigation', name: 'Content sections' } as const;
+const dataNav = { role: 'navigation', name: 'Data sections' } as const;
 const trafficNav = { role: 'navigation', name: 'Traffic sections' } as const;
 const connect: readonly Step[] = [{ role: 'button', name: 'Connect' }];
 const connectDialog = { role: 'dialog', name: 'Connect to shop' } as const;
@@ -102,7 +102,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'BackendView',
     source: 'shell/BackendView.tsx',
     feature: 'The tab list that switched between the parts of a backend',
-    home: { status: 'mounted', screens: ['A1'], component: 'yard/Rail.tsx', where: 'mocks', probe: { role: 'button', name: 'Data and content', within: { role: 'navigation', name: 'Places' } }, note: 'Every place is in the Studio 2 sidebar (T17.S2).' },
+    home: { status: 'mounted', screens: ['A1'], component: 'yard/Rail.tsx', where: 'mocks', probe: { role: 'button', name: 'Data', within: { role: 'navigation', name: 'Places' } }, note: 'Every place is in the bar or in More (T17.W2).' },
   },
   {
     id: 'dashboard.start-stop',
@@ -221,28 +221,28 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Data',
     source: 'tabs/Data.tsx',
     feature: 'The rows of a collection, with search',
-    home: { status: 'mounted', screens: ['D2'], component: 'content/TablesScreen.tsx', where: 'content', probe: { role: 'grid', name: 'Records of products' } },
+    home: { status: 'mounted', screens: ['D2'], component: 'content/TablesScreen.tsx', where: 'data', probe: { role: 'grid', name: 'Records of products' } },
   },
   {
     id: 'data.import-export',
     tab: 'Data',
     source: 'tabs/Data.tsx',
     feature: 'Import and export a collection',
-    home: { status: 'mounted', screens: ['D2'], component: 'content/TablesScreen.tsx', where: 'content', probe: { role: 'button', name: 'Import', within: region('products') } },
+    home: { status: 'mounted', screens: ['D2'], component: 'content/TablesScreen.tsx', where: 'data', probe: { role: 'button', name: 'Import', within: region('products') } },
   },
   {
     id: 'data.record',
     tab: 'Data',
     source: 'tabs/RowDialog.tsx',
     feature: 'Add and change a record',
-    home: { status: 'mounted', screens: ['D3'], component: 'content/RecordEditor.tsx', where: 'content', steps: [{ role: 'button', name: 'New record' }], probe: { role: 'heading', name: 'New record' } },
+    home: { status: 'mounted', screens: ['D3'], component: 'content/RecordEditor.tsx', where: 'data', steps: [{ role: 'button', name: 'New record' }], probe: { role: 'heading', name: 'New record' } },
   },
   {
     id: 'data.fields',
     tab: 'Data',
     source: 'tabs/FieldsDialog.tsx',
     feature: 'The fields of a collection',
-    home: { status: 'mounted', screens: ['D4'], component: 'content/FieldsSheet.tsx', where: 'content', steps: [{ role: 'tab', name: /^Fields/ }], probe: { role: 'table', name: 'Fields of products' } },
+    home: { status: 'mounted', screens: ['D4'], component: 'content/FieldsSheet.tsx', where: 'data', steps: [{ role: 'tab', name: /^Fields/ }], probe: { role: 'table', name: 'Fields of products' } },
   },
   {
     id: 'media',
@@ -256,28 +256,28 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Users',
     source: 'tabs/Users.tsx',
     feature: 'App users, their tokens and who is signed in',
-    home: { status: 'mounted', screens: ['D5'], component: 'content/UsersScreen.tsx', where: 'content', steps: [{ role: 'button', name: 'Users and tokens', within: contentNav }], probe: { role: 'heading', name: 'Signed in now' } },
+    home: { status: 'mounted', screens: ['D5'], component: 'content/UsersScreen.tsx', where: 'data', steps: [{ role: 'button', name: 'Users and tokens', within: dataNav }], probe: { role: 'heading', name: 'Signed in now' } },
   },
   {
     id: 'content.entries',
     tab: 'Content',
     source: 'tabs/Content.tsx',
     feature: 'Content entries, with draft and publish',
-    home: { status: 'mounted', screens: ['D1'], component: 'content/ContentEntries.tsx', where: 'content', steps: [{ role: 'button', name: 'Content', within: contentNav }], probe: { role: 'button', name: 'New entry' } },
+    home: { status: 'mounted', screens: ['D1'], component: 'content/ContentEntries.tsx', where: 'content', steps: [{ role: 'button', name: 'Entries', within: contentNav }], probe: { role: 'button', name: 'New entry' } },
   },
   {
     id: 'content.entry-editor',
     tab: 'Content',
     source: 'tabs/EntryEditor.tsx',
     feature: 'Write one entry in each locale',
-    home: { status: 'mounted', screens: ['D1'], component: 'content/EntryPanel.tsx', where: 'content', steps: [{ role: 'button', name: 'Content', within: contentNav }, { role: 'button', name: 'New entry' }], probe: { role: 'button', name: 'Close the new entry' } },
+    home: { status: 'mounted', screens: ['D1'], component: 'content/EntryPanel.tsx', where: 'content', steps: [{ role: 'button', name: 'Entries', within: contentNav }, { role: 'button', name: 'New entry' }], probe: { role: 'button', name: 'Close the new entry' } },
   },
   {
     id: 'content.types',
     tab: 'Content',
     source: 'tabs/ContentTypeDialog.tsx',
     feature: 'Content types and their fields and locales',
-    home: { status: 'mounted', screens: ['D7'], component: 'content/ContentTypeView.tsx', where: 'content', steps: [{ role: 'button', name: 'Content', within: contentNav }, { role: 'tab', name: 'Fields and locales' }], probe: { role: 'heading', name: 'Locales' } },
+    home: { status: 'mounted', screens: ['D7'], component: 'content/ContentTypeView.tsx', where: 'content', steps: [{ role: 'button', name: 'Entries', within: contentNav }, { role: 'tab', name: 'Fields and locales' }], probe: { role: 'heading', name: 'Locales' } },
   },
   {
     id: 'logs.list',
@@ -364,7 +364,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Network',
     source: 'tabs/SettingsNetwork.tsx',
     feature: 'Network presets, delay and test mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [simulatePlace], probe: { setting: 'Test mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'simulate', probe: { setting: 'Test mode', within: region('Simulate') } },
   },
   {
     id: 'settings.responses',
@@ -380,7 +380,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Faults, CORS and sessions',
     source: 'tabs/SettingsFaults.tsx',
     feature: 'Failures, rate limit and session mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'settings', steps: [simulatePlace], probe: { setting: 'Session mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'simulate', probe: { setting: 'Session mode', within: region('Simulate') } },
   },
   {
     id: 'settings.cors',

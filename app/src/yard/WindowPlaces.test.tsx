@@ -1,0 +1,224 @@
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { RunnerHistoryEntry } from '../api/admin-api.gen';
+import type { BackendStatus } from '../api/types';
+import type { MenuEntry, MenuModel } from '../commands/menu';
+import { loadDrafts, newTab, saveDrafts } from '../requests/model';
+import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED, type RouteHandler } from '../test/fakeApi';
+import { initialSignalState, loadSignalState, saveSignalState, signalReducer, type Place } from './signalStore';
+import { Window } from './Window';
+
+/** "Where everything lives" in Phase W of the spec: the name each place has everywhere, and its key with ⌘ or Ctrl. */
+const SPEC = [
+  ['Routes', '1'],
+  ['History', '2'],
+  ['Traffic', '3'],
+  ['Simulate', '4'],
+  ['Data', '5'],
+  ['Content', '6'],
+  ['Requests', '7'],
+  ['Workspace', '0'],
+  ['Settings', ','],
+  ['Agents', null],
+  ['Share', null],
+  ["What's new", null],
+  ['About', null],
+] as const;
+const BLOG: BackendStatus = { ...RUNNING, path: '/work/blog', name: 'blog', port: 8557 };
+const sent: RunnerHistoryEntry = {
+  at: '2026-12-25T10:00:00.000Z',
+  request: { method: 'POST', url: 'https://staging.example.com/v1/orders', headers: [] },
+  environment: 'Staging',
+  status: 201,
+  totalMs: 14,
+};
+const products = { name: 'products', fields: [{ name: 'title', type: 'string' }] };
+const logo = { id: 'logo.png', url: '/media/logo.png', originalName: 'logo.png', mime: 'image/png', size: 10, createdAt: sent.at };
+
+/** What's new and About load when they first open, so the page is waited for. */
+const onPage = async (name: string) => {
+  expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
+};
+const places = () => screen.getByRole('navigation', { name: 'Places' });
+const press = (key: string) => fireEvent.keyDown(document, { key, metaKey: true });
+const startIn = (place: Place, backend = RUNNING.path) => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend, place }));
+};
+
+function openWindow(list: readonly BackendStatus[], routes: Record<string, RouteHandler> = {}, overrides: Parameters<typeof makeApi>[0] = {}) {
+  const admin = adminRoutes({
+    'GET /definition': () => ({ name: 'shop', port: 8556, endpoints: [], collections: [products] }),
+    'GET /collections': () => [products],
+    'GET /data/:collection': () => ({ rows: [], total: 0, skip: 0, limit: 50 }),
+    'GET /media': () => ({ items: [logo], total: 1, skip: 0, limit: 60 }),
+    'GET /media/usage': () => ({ files: 1, bytes: 10, maxBytes: 100 }),
+    'GET /media/:id/used-by': () => ({ uses: [{ kind: 'record', collection: 'products', id: 1, field: 'image', label: 'Lamp' }] }),
+    'GET /content/config': () => ({ mount: '/content', locales: ['en'], defaultLocale: 'en', versionsKept: 10 }),
+    'GET /content/types': () => [],
+    'GET /runner/requests': () => ({ collections: [], problems: [] }),
+    'GET /runner/environments': () => ({ environments: [{ name: 'Local', builtIn: true, variables: [] }, { name: 'Staging', variables: [] }], problems: [] }),
+    'GET /runner/history': () => [sent],
+    ...routes,
+  });
+  return renderWithApi(<Window />, makeApi({ admin, listBackends: () => Promise.resolve([...list]), ...overrides }));
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  document.documentElement.dataset.os = 'macos';
+});
+afterEach(() => {
+  delete document.documentElement.dataset.os;
+});
+
+describe('W2-AC-1: every place opens in every way, and all of them open the same page', () => {
+  const ready = async (overrides: Parameters<typeof makeApi>[0] = {}) => {
+    openWindow([STOPPED], {}, overrides);
+    await screen.findByRole('listitem', { name: 'shop' });
+  };
+  it('from the list of places, which marks the open one', async () => {
+    await ready();
+    for (const [name] of SPEC) {
+      await userEvent.click(within(places()).getByRole('button', { name }));
+      await onPage(name);
+      expect(within(places()).getByRole('button', { current: 'page' })).toHaveAccessibleName(name);
+    }
+  });
+  it('with its key', async () => {
+    await ready();
+    for (const [name, key] of SPEC) {
+      if (key === null) continue;
+      press(key);
+      await onPage(name);
+    }
+  });
+  it('from Quick open', async () => {
+    await ready();
+    for (const [name] of SPEC) {
+      press('k');
+      await userEvent.type(screen.getByRole('combobox'), `>${name}`);
+      await userEvent.click(screen.getByRole('option', { name: name === 'About' ? 'About Mockrain' : name }));
+      await onPage(name);
+    }
+  });
+  it('from the menu of the desktop app', async () => {
+    let choose: (id: string) => void = () => undefined;
+    const setMenu = vi.fn<(model: MenuModel) => Promise<void>>(() => Promise.resolve());
+    await ready({
+      setMenu,
+      onMenuCommand: (handler) => {
+        choose = handler;
+        return Promise.resolve(() => undefined);
+      },
+    });
+    const all = (entries: MenuModel): MenuEntry[] => entries.flatMap((entry) => [entry, ...all(entry.children ?? [])]);
+    for (const [name, key] of SPEC) {
+      const entry = all(setMenu.mock.lastCall?.[0] ?? []).find((item) => item.title === (name === 'About' ? 'About Mockrain' : name));
+      expect(entry).toMatchObject({ enabled: true, ...(key === null ? {} : { shortcut: `⌘${key}` }) });
+      act(() => {
+        choose(entry?.id ?? '');
+      });
+      await onPage(name);
+    }
+  });
+});
+
+describe('W2-AC-2: the window comes back where it was', () => {
+  it.each(SPEC.flatMap(([name, key]) => (key === null || name === 'Workspace' ? [] : [[name, key] as const])))('opens %s again after a restart', async (name, key) => {
+    const { unmount } = openWindow([STOPPED]);
+    await screen.findByRole('listitem', { name: 'shop' });
+    press(key);
+    unmount();
+    openWindow([STOPPED]);
+    await screen.findByRole('button', { name: 'Connect' });
+    await onPage(name);
+  });
+  it.each([
+    ['endpoints', 'Routes'],
+    ['requests', 'Routes'],
+    ['content', 'Data'],
+    ['runner', 'Requests'],
+    ['traffic', 'Traffic'],
+    ['settings', 'Settings'],
+  ])('a window that the version before left on %s opens on %s', async (place, name) => {
+    localStorage.setItem(
+      'mockrain.signal.v2',
+      JSON.stringify({ version: 2, route: { kind: 'place', backend: STOPPED.path, place }, recentBackends: [STOPPED.path], lastPlace: { [STOPPED.path]: place }, sidebarVisible: true, expanded: [] }),
+    );
+    openWindow([STOPPED]);
+    await screen.findByRole('button', { name: 'Connect' });
+    await onPage(name);
+  });
+});
+
+describe('W2: going from one place to another', () => {
+  it('a request opened from History opens in Requests, with the environment it was sent with', async () => {
+    startIn('history');
+    openWindow([RUNNING]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Restore into editor' }));
+    await onPage('Requests');
+    expect(await screen.findByRole('button', { name: 'Environment: Staging' })).toBeInTheDocument();
+    expect(loadDrafts(RUNNING.path).tabs.map((tab) => tab.input.request.url)).toEqual([sent.request.url]);
+  });
+  it('a file leads to the table of the record that uses it', async () => {
+    startIn('content');
+    openWindow([RUNNING], { 'GET /collections': () => [{ name: 'orders', fields: [] }, products] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Media' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open the products table, record 1' }));
+    await onPage('Data');
+    expect(within(await screen.findByRole('navigation', { name: 'Data sections' })).getByRole('button', { current: 'page' })).toHaveTextContent('products');
+  });
+  it('Change port opens Server and HTTPS, also when Settings shows another section', async () => {
+    startIn('settings');
+    openWindow([{ ...STOPPED, state: 'error', error: 'Port 8556 is in use' }]);
+    const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
+    await userEvent.click(within(sections).getByRole('button', { name: 'Backup' }));
+    await userEvent.click(within(screen.getByRole('alert', { name: 'Backend status' })).getByRole('button', { name: 'Change port' }));
+    expect(within(sections).getByRole('button', { current: 'page' })).toHaveAccessibleName(/^Server and HTTPS/);
+  });
+  it('choosing the open place again keeps a record that is not saved, and asks nothing', async () => {
+    startIn('data');
+    openWindow([RUNNING]);
+    await userEvent.click((await screen.findAllByRole('button', { name: 'New record' }))[0] as HTMLElement);
+    await userEvent.type(await screen.findByRole('textbox', { name: /^title/i }), 'Lamp');
+    press('5');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('textbox', { name: /^title/i })).toHaveValue('Lamp');
+  });
+  it('⌘E waits for the answer about an unsaved record before it opens the environments', async () => {
+    startIn('data');
+    openWindow([RUNNING]);
+    await userEvent.click((await screen.findAllByRole('button', { name: 'New record' }))[0] as HTMLElement);
+    await userEvent.type(await screen.findByRole('textbox', { name: /^title/i }), 'Lamp');
+    press('e');
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard changes' }));
+    await onPage('Requests');
+    expect(await screen.findByRole('group', { name: 'Environment menu' })).toBeInTheDocument();
+  });
+  it('switching the backend in Requests shows that backend its own open requests', async () => {
+    const tab = (name: string, url: string) => newTab({ request: { method: 'GET', url, headers: [] } }, name);
+    for (const [backend, name] of [[RUNNING, 'Shop request'], [BLOG, 'Blog request']] as const) {
+      const open = tab(name, `https://127.0.0.1/${name}`);
+      saveDrafts(backend.path, { tabs: [open], active: open.id });
+    }
+    startIn('runner');
+    openWindow([RUNNING, BLOG]);
+    expect(await screen.findByRole('tab', { name: /Shop request/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Switch backend: shop' }));
+    await userEvent.click(await screen.findByRole('option', { name: /^blog/ }));
+    expect(await screen.findByRole('tab', { name: /Blog request/ })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Shop request/ })).toBeNull();
+    expect(loadDrafts(BLOG.path).tabs.map((item) => item.name)).toEqual(['Blog request']);
+  });
+  it('a place chosen on the Workspace opens on the backend used last', async () => {
+    startIn('traffic', BLOG.path);
+    saveSignalState(signalReducer(loadSignalState(), { type: 'home' }));
+    openWindow([RUNNING, BLOG]);
+    await screen.findByRole('listitem', { name: 'blog' });
+    press('4');
+    await onPage('Simulate');
+    expect(screen.getByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
+  });
+});

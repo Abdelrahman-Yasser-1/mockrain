@@ -11,14 +11,15 @@ describe('registry keyboard handling', () => {
     const run = vi.fn();
     const cleanup = installShortcuts(commands, run, new Set(), 'macos');
     for (const [key, id] of [
-      ['1', 'go:home'],
-      ['2', 'go:runner'],
-      ['3', 'go:mocks'],
-      ['4', 'go:content'],
-      ['5', 'go:agents'],
-      ['6', 'go:share'],
-      ['7', 'go:traffic'],
-      ['8', 'go:settings'],
+      ['1', 'go:mocks'],
+      ['2', 'go:history'],
+      ['3', 'go:traffic'],
+      ['4', 'go:simulate'],
+      ['5', 'go:data'],
+      ['6', 'go:content'],
+      ['7', 'go:runner'],
+      ['0', 'go:home'],
+      [',', 'go:settings'],
       ['k', 'app:search'],
     ]) {
       fireEvent.keyDown(document, { key, metaKey: true });
@@ -44,6 +45,17 @@ describe('registry keyboard handling', () => {
     expect(run).not.toHaveBeenCalled();
     expect(local).not.toHaveBeenCalled();
     document.removeEventListener('keydown', local);
+    cleanup();
+  });
+  it('W2: F1 opens Help by itself, also when the native menu owns the other key, and never with ⌘ or Ctrl', () => {
+    const run = vi.fn();
+    const cleanup = installShortcuts(commands, run, menuCommandIds(buildMenu(commands, context)), 'macos');
+    fireEvent.keyDown(document, { key: '/', metaKey: true, shiftKey: true });
+    fireEvent.keyDown(document, { key: 'F1', metaKey: true });
+    fireEvent.keyDown(document, { key: 'F1', ctrlKey: true });
+    expect(run).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(document, { key: 'F1' })).toBe(false);
+    expect(run).toHaveBeenCalledExactlyOnceWith('app:help');
     cleanup();
   });
   it('AC-3 yields to dialogs, IME, repeated, prevented and unrelated keys', () => {

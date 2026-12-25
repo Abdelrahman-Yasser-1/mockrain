@@ -20,7 +20,7 @@ export function buildMenu(commands: readonly Command[], context: CommandContext)
     const children: MenuEntry[] = [];
     for (const command of commands.filter((entry) => entry.menu === group)) {
       const reason = disabledReason(command, context);
-      const shortcut = command.menuShortcut ?? command.shortcut;
+      const { shortcut } = command;
       const entry: MenuEntry = {
         id: command.id,
         title: command.title,
@@ -53,19 +53,12 @@ export function buildMenu(commands: readonly Command[], context: CommandContext)
     };
   }).filter((entry) => entry.children.length > 0);
 }
-export function menuCommandIds(
-  model: MenuModel,
-  commands?: readonly Command[],
-): ReadonlySet<string> {
+/** The commands whose key the native menu takes. */
+export function menuCommandIds(model: MenuModel): ReadonlySet<string> {
   const ids = new Set<string>();
   const visit = (entries: MenuModel) => {
     for (const entry of entries) {
-      const shortcut = commands?.find((command) => command.id === entry.id)?.shortcut;
-      if (
-        entry.accelerator &&
-        (!commands || (shortcut && accelerator(shortcut) === entry.accelerator))
-      )
-        ids.add(entry.id);
+      if (entry.accelerator) ids.add(entry.id);
       if (entry.children) visit(entry.children);
     }
   };
