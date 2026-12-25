@@ -102,6 +102,8 @@ export interface ListQuery {
   /** Case-insensitive substring search over these fields. */
   search?: { fields: string[]; text: string };
   sort?: { field: string; desc: boolean }[];
+  /** Only rows added before the row with this id. */
+  before?: number;
   /** `undefined` returns every row. */
   limit?: number;
   skip?: number;
@@ -486,7 +488,7 @@ export class Store {
   }
 
   /** The ` WHERE ...` of a query, with its parameters. */
-  private filter(collection: Collection, query: Pick<ListQuery, 'where' | 'search'>): { where: string; params: SQLInputValue[] } {
+  private filter(collection: Collection, query: Pick<ListQuery, 'where' | 'search' | 'before'>): { where: string; params: SQLInputValue[] } {
     const clauses: string[] = [];
     const params: SQLInputValue[] = [];
     for (const filter of query.where ?? []) {
@@ -499,6 +501,10 @@ export class Store {
       clauses.push(`${column} = ?`);
       if (field?.type === 'boolean' || typeof filter.value === 'boolean') params.push(filter.value === true || filter.value === 1 || filter.value === 'true' ? 1 : 0);
       else params.push(filter.value);
+    }
+    if (query.before !== undefined) {
+      clauses.push('"id" < ?');
+      params.push(query.before);
     }
     if (query.search !== undefined && query.search.fields.length > 0 && query.search.text !== '') {
       const like = `%${escapeLike(query.search.text)}%`;
@@ -529,6 +535,17 @@ export class Store {
     const rowParams = [...params, ...(query.limit === undefined ? [] : [query.limit]), query.skip ?? 0];
     const raws = this.db.prepare(`SELECT * FROM ${table}${where} ORDER BY ${order}${limit} OFFSET ?`).all(...rowParams);
     return { rows: raws.map((raw) => this.decode(collection, raw)), total };
+  }
+
+  /**
+   * A page of rows, newest first, and whether older ones follow. The place is an id and never a number of rows. Ids only
+   * grow and are never used twice, so rows that arrive or disappear between two pages move nothing.
+   */
+  newest(collectionName: string, query: Pick<ListQuery, 'where' | 'search' | 'before'> & { limit: number }): { rows: Row[]; more: boolean } {
+    const collection = this.collection(collectionName);
+    const { where, params } = this.filter(collection, query);
+    const raws = this.db.prepare(`SELECT * FROM ${quoteIdent(collection.name)}${where} ORDER BY id DESC LIMIT ?`).all(...params, query.limit + 1);
+    return { rows: raws.slice(0, query.limit).map((raw) => this.decode(collection, raw)), more: raws.length > query.limit };
   }
 
   /** Inserts validated values and returns the new row. Throws UniqueViolationError on a duplicate. */

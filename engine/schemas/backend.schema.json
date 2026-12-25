@@ -1159,11 +1159,12 @@
               },
               "listShape": {
                 "default": "dummyjson",
-                "description": "`dummyjson`: `{ <collection>: [...], total, skip, limit }`. `paged`: `{ items, total, page, pageSize }`.",
+                "description": "`dummyjson`: `{ <collection>: [...], total, skip, limit }`. `paged`: `{ items, total, page, pageSize }`. `cursor`: `{ <collection>: [...], next }`, newest first, with `limit` (1 to 100) and `before`; `next` is the `before` of the following page, or `null` on the last one, and new or deleted rows never make a page repeat or skip a row.",
                 "type": "string",
                 "enum": [
                   "dummyjson",
-                  "paged"
+                  "paged",
+                  "cursor"
                 ]
               },
               "defaultLimit": {
