@@ -156,7 +156,9 @@ export function Tree({ label, folders, folded, selected, countLabel, onFold, onO
     return after(word === first ? from + 1 : from, (row) => plain(row.typed).startsWith(word));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = rows.findIndex((row) => row.key === focusKey);
+    // The row the key was pressed on, which a quick second key can reach before the tree is drawn again.
+    const on = event.target instanceof Element ? event.target.closest('[data-node]')?.getAttribute('data-node') : null;
+    const index = rows.findIndex((row) => row.key === (on ?? focusKey));
     const row = rows[index];
     if (row === undefined) return;
     if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
