@@ -5,8 +5,9 @@ import { json, serve, stopAll } from './helpers.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fixture = JSON.parse(read('./fixtures/mobile-app/backend.json')) as BackendInput;
-let url: string;
-let accessToken: unknown;
+type Client = { url: string; accessToken?: unknown };
+let configured: Client;
+let defaults: Client;
 let refreshToken: unknown;
 const login = { username: 'river', password: 'pass1234' };
 const email = 'river@example.test';
@@ -19,17 +20,24 @@ const item = { ...product, id: 1, stock: 0, thumbnail: '', rating: 0 };
 const page = { products: [item], total: 1, skip: 0, limit: 1 };
 const entry = { slug: 'start', fields: { title: 'Start' }, locale: 'en' };
 
-async function send(route: string, body?: unknown, signed = false) {
+async function send(route: string, body?: unknown, signed = false, client = configured) {
   const [method, path] = route.split(' ');
-  return fetch(url + path, {
+  return fetch(client.url + path, {
     method: method!,
-    headers: { 'content-type': 'application/json', ...(signed ? { authorization: 'Bearer ' + String(accessToken) } : {}) },
+    headers: { 'content-type': 'application/json', ...(signed ? { authorization: 'Bearer ' + String(client.accessToken) } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
 beforeAll(async () => {
-  url = (await serve(fixture, { port: 8661, adminListener: false })).url;
-  ({ accessToken, refreshToken } = await json(await send('POST /auth/login', login)));
+  const standard = { ...fixture };
+  delete standard.invalidStatus;
+  configured = await serve(fixture, { port: 8661, adminListener: false });
+  defaults = await serve(standard, { port: 8669, adminListener: false });
+  for (const client of [configured, defaults]) {
+    const session = await json(await send('POST /auth/login', login, false, client));
+    client.accessToken = session.accessToken;
+    if (client === configured) refreshToken = session.refreshToken;
+  }
 });
 afterAll(stopAll);
 
@@ -40,7 +48,7 @@ function route(name: string, signed = false) {
     cases.push(key);
     if (/^N[234]-/.test(outcome)) return it.todo('N1: ' + key);
     it('N1: ' + key, async () => {
-      const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401');
+      const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
       const data = await json(res);
       const status = Number(outcome.slice(0, 3));
       expect(res.status).toBe(status);
@@ -57,14 +65,16 @@ it('N1: the list and HTTP cases agree in both directions', () => {
   }).sort());
 });
 
-const issue = (path: string) => ({ status: 422, errors: expect.arrayContaining([expect.objectContaining({ path })]) });
+const issue = (path: string, status = 422) => ({ status, errors: expect.arrayContaining([expect.objectContaining({ path })]) });
 const signIn = route('POST /auth/login');
 signIn('200', login, { ...user, ...tokens });
 signIn('N3-401');
+signIn('400', {}, issue('body.username', 400));
 signIn('422', {}, issue('body.username'));
 const refresh = route('POST /auth/refresh');
 refresh('200', 'token', tokens);
 refresh('401', { refreshToken: 'expired' });
+refresh('400', {}, issue('body.refreshToken', 400));
 refresh('422', {}, issue('body.refreshToken'));
 const me = route('GET /auth/me', true);
 me('200', undefined, user);
@@ -72,16 +82,20 @@ me('401');
 const forgot = route('POST /auth/forgot-password');
 forgot('200', { email }, success);
 forgot('200-unknown', { email: 'unknown@example.test' }, success);
+forgot('400', {}, issue('body.email', 400));
 forgot('422', {}, issue('body.email'));
 const verify = route('POST /auth/otp/verify');
 verify('200', { ...otp, code: '123456' }, success);
 verify('200-wrong', { ...otp, code: '111111' }, { success: false });
+verify('400', {}, issue('body.target', 400));
 verify('422', {}, issue('body.target'));
 const resend = route('POST /auth/otp/resend');
 resend('200', otp, { ...success, retryAfterSec: 60 });
+resend('400', {}, issue('body.target', 400));
 resend('422', {}, issue('body.target'));
 const add = route('POST /users/add');
 add('201', { ...login, username: 'lake', email: 'lake@example.test', firstName: 'Jo', lastName: 'Li' }, { username: 'lake', id: 3 });
+add('400', {}, issue('body.username', 400));
 add('422', {}, issue('body.username'));
 add('422-name', { username: 'river' }, issue('body.username'));
 add('422-email', { username: 'brook', email }, issue('body.email'));
@@ -89,22 +103,26 @@ const edit = route('PUT /users/:id', true);
 edit('200', { firstName: 'Jo' }, { ...user, firstName: 'Jo' });
 edit('401', {});
 edit('403', {}, undefined, '', '2');
+edit('400', { email: 'broken' }, issue('body.email', 400));
 edit('422', { email: 'broken' }, issue('body.email'));
 edit('422-email', { email: 'ocean@example.test' }, issue('body.email'));
 route('GET /app-config')('200', undefined, { maintenance: { enabled: false }, flags: {}, storeUrls: {}, latestVersion: {}, minSupportedVersion: {} });
 const list = route('GET /products');
 list('200', undefined, page, '?skip=0&limit=1&sortBy=price&order=desc&category=office');
+list('400', undefined, issue('query.limit', 400), '?limit=-1');
 list('422', undefined, issue('query.limit'), '?limit=-1');
 const search = route('GET /products/search');
 search('200', undefined, page, '?q=Pen');
+search('400', undefined, issue('query.limit', 400), '?limit=-1');
 search('422', undefined, issue('query.limit'), '?limit=-1');
 const get = route('GET /products/:id');
 get('200', undefined, item);
 get('404', undefined, undefined, '', '99');
-get('N4-422');
+get('N4-400');
 const create = route('POST /products/add', true);
 create('201', product, { ...item, id: 3 });
 create('401', product);
+create('400', {}, issue('body.title', 400));
 create('422', {}, issue('body.title'));
 const remove = route('DELETE /products/:id', true);
 remove('401');
@@ -113,32 +131,35 @@ remove('200', undefined, item);
 const content = route('GET /content/:type');
 content('200', undefined, { items: [entry], nextCursor: null }, '?locale=en', 'help');
 content('404');
+content('400', undefined, issue('locale', 400), '?locale=xx', 'help');
 content('422', undefined, issue('locale'), '?locale=xx', 'help');
 const detail = route('GET /content/:type/:idOrSlug');
 detail('200', undefined, entry, '', 'help/start');
 detail('404', undefined, undefined, '', 'help/missing');
+detail('400', undefined, issue('locale', 400), '?locale=xx', 'help/start');
 detail('422', undefined, issue('locale'), '?locale=xx', 'help/start');
 const change = route('POST /auth/change-password', true);
 change('401', {});
+change('400', { currentPassword: login.password, password: 'x' }, issue('body.password', 400));
 change('422', { currentPassword: 'wrong', password: 'newpass1' }, issue('body.currentPassword'));
 change('200', { currentPassword: login.password, password: 'newpass1' }, tokens);
 
 function pending(name: string, outcomes: string) {
   for (const outcome of outcomes.split(' ')) route(name)(outcome);
 }
-pending('POST /auth/logout', 'N3-200 N3-200-unknown N3-422');
-pending('POST /auth/reset-password', 'N3-200 N3-200-wrong N3-200-used N3-200-expired N3-422');
-pending('POST /auth/delete-account', 'N3-200 N3-401 N3-422');
-pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-422 N3-413');
-pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-422');
+pending('POST /auth/logout', 'N3-200 N3-200-unknown N3-400');
+pending('POST /auth/reset-password', 'N3-200 N3-200-wrong N3-200-used N3-200-expired N3-400');
+pending('POST /auth/delete-account', 'N3-200 N3-401 N3-400 N3-422');
+pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-400 N3-413');
+pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
 pending('GET /notifications/unread-count', 'N4-200 N4-401');
 pending('POST /notifications/:id/read', 'N4-200 N4-401 N4-404');
 pending('POST /notifications/read-all', 'N4-200 N4-401');
 pending('DELETE /notifications/:id', 'N4-200 N4-401 N4-404');
 pending('GET /notifications/settings', 'N4-200 N4-401');
-pending('PUT /notifications/settings', 'N4-200 N4-401 N4-422');
-pending('POST /support/messages', 'N4-201 N4-401 N4-422');
-pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-422');
+pending('PUT /notifications/settings', 'N4-200 N4-401 N4-400');
+pending('POST /support/messages', 'N4-201 N4-401 N4-400');
+pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-400');
 pending('GET /products/category-list', 'N4-200');
 
 for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password'].entries()) {
