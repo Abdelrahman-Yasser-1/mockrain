@@ -841,7 +841,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - On the Workspace and the pages of More the header says "All backends", without a state or Connect.
     - Up to 740 px the header keeps every button, as an icon with its full name for a screen reader.
     - `design-shots.mjs` measures the bar in every picture, so the design check in CI fails when a button is hidden.
-- [ ] **T17.W3a** Routes: the tree and the tabs.
+- [x] **T17.W3a** Routes: the tree and the tabs.
   - **The tree:** folders come from the route's first tag, else from the first part of its path. A folder shows its
     count and folds; what is folded is remembered per backend. The filter matches method, path and summary and opens
     folders with a match. Method, last status and "Pinned response" stay as filters behind one button. A route whose
@@ -854,6 +854,24 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W3a-AC-1: two routes keep their unsaved drafts while the person moves between their tabs, and closing
     one asks. W3a-AC-2: the tabs, the folded folders and the width come back after a restart. W3a-AC-3: with 500 routes
     the tree filters and scrolls without a delay a person can see.
+  - **Done as** `components/Tree`, `SidePane`, `Tabs` and `ConfirmDialog` (they know nothing about routes, and a test
+    keeps it so), with `mocks/RouteTree`, `folders.ts`, `routeTabs.ts`, `useRouteTabs` and `drafts.ts`. The signal store
+    is version 4: per backend it holds the open tabs, the active one, the folded folders and the width.
+    - Add routes and Duplicate have no tab, because only a route that exists has one. They show beside the tree. Edit
+      shows inside the route's own tab.
+    - Save in the question saves everything of the tab with one call. Edits that cannot be saved keep their tab, and a
+      message says why. Closing several tabs asks once.
+    - The first visit opens the first route. When a person closes every tab, Routes says that no route is open, also
+      after a restart. A route that is gone leaves without a message, but when it had unsaved edits a message offers
+      Undo.
+    - Two windows on one backend: the tabs of the window that changed them last are kept.
+    - Hits show in the row's tooltip and its name for a screen reader, and in the route's heading, so that a path has
+      the full width. A path that is too long is cut in the middle, and the tooltip has all of it.
+    - Escape in a filter with words clears the words first, then closes the tree.
+    - ⌘W, ⇧⌘W and ⌃Tab work in Requests too. While a question about unsaved edits is open, ⌘W does nothing.
+    - 500 routes in 60 folders, in Chromium with the processor slowed down 4 times: the filter needs 12 to 36 ms, and
+      scrolling keeps 60 frames a second. So all rows are drawn, with `content-visibility`.
+    - Edits in Try it are not kept between tabs, as before. W3b rebuilds Try it.
 - [ ] **T17.W3b** Routes: the address line, the request and the last response.
   - **The address line:** method, the full address with the values of Params filled in, Copy, Send (⌘ Enter).
   - **Request tabs:** Params · n, Headers · n, Body, Mock response, Rules, Checks, Settings. A tab with nothing in it

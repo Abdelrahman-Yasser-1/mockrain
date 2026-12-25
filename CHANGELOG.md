@@ -9,6 +9,11 @@
   now, and History has a place of its own.
 - The header names the backend. Its name opens the list of all backends, New backend, Open folder and Import. The state
   beside it starts, stops and restarts the backend, changes its port and copies its base URL.
+- Routes has a tree of folders that you can fold, filter and make wider, and every route opens in a tab. Edits you have
+  not saved stay while you move between tabs, and closing a tab asks: Save, Discard or Cancel. The tabs, the folded
+  folders and the width come back after a restart. In a narrow window the tree opens over the page.
+- In the desktop app ⌘W closes the tab, in Routes and in Requests, and ⇧⌘W closes the window. ⌃Tab and ⌃⇧Tab move
+  between tabs. On Windows and Linux: Ctrl+W, Ctrl+Shift+W, Ctrl+Tab and Ctrl+Shift+Tab.
 - What is simulated shows in the header in place of the amber bar, with Open Simulate and Turn off.
 - New status bar: the calls since the backend started, the delay, your unsaved drafts and Help.
 - The places have new keys: ⌘1 to ⌘7 in the bar's order, ⌘0 for the Workspace and ⌘, for Settings (Ctrl on Windows and

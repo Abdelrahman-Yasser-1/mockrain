@@ -2,18 +2,20 @@
 title: Routes
 summary: The routes your app calls, what each one sends back, and how often it was hit.
 screen: [endpoints]
-keywords: [route, endpoint, api, path, scenario, response, mock, hits, curl, header, example body, sign-in]
+keywords: [route, endpoint, api, path, folder, tree, filter, tab, unsaved edits, scenario, response, mock, hits, curl, header, example body, sign-in]
 level: basics
-questions: [How do I add a route?, How do I copy a route as cURL?]
+questions: [How do I add a route?, How do I copy a route as cURL?, How do I close a tab?]
 ---
 # Work with mocks
 
-Start the backend and choose Routes. Each row in Routes shows the method, path, hits and latest status; a route pinned to one scenario also shows that scenario. The Routes header counts routes, hits and pins, and names a linked OpenAPI file. Its ⋯ menu holds Import a file and Export, and + adds a route. ‹, or Control Command S, folds the list away.
+Start the backend and choose Routes. The tree at the left keeps routes in folders, by their first tag or the first part of their path. Type in the filter to find a method, a path or a summary; the button beside it has more filters. A status shows on a route whose response is not Normal. The ⋯ menu has Import a file and the exports.
 
-Up and Down move through the routes; Enter moves to the detail, where Request, Responses and Try it sit beside the method and path. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. Delete offers Undo.
+Arrow keys move in the tree and Enter opens a route. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. Delete offers Undo. Drag the edge of the tree to change its width. In a narrow window, the button beside the logo opens the tree.
 
-Request lists the path params, query, headers and body fields; a collection route takes its fields from the table, and Fields from opens its table. On a fixed response, edit the headers and the example body, then Save. Responses edits and reorders the scenarios; a click selects one, Make live pins it. Try it sends a real request; in a narrow window its response is a tab. Checks lists requests that broke the linked OpenAPI file. GraphQL, WebSocket, server event and capture routes open on Query, Live or Captured.
+Every route opens in a tab. A dot marks unsaved edits: they stay while you use other tabs, and closing the tab asks you to save them first. In the desktop app, Command W (Ctrl+W on Windows and Linux) closes a tab, and Control Tab goes to the next.
 
-With no routes yet, Import a file comes first: OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. Both it and New route open Add routes beside the list; pasting a cURL command opens Paste cURL, already read. Editing actions depend on your access.
+In a tab, Request holds the params, headers and body. Responses edits the scenarios; Make live pins one. Try it sends a real request. Checks lists requests that broke the linked OpenAPI file.
+
++ adds a route, or imports OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. A route that reads or changes a table takes its fields from that table. What you can change depends on your role.
 
 See Local backend security.
