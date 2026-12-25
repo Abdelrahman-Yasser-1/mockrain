@@ -2,6 +2,7 @@ import { BRAND } from './brand.ts';
 import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
 import { builtinRequestOf } from './builtin-request.ts';
+import { MAX_CURSOR_LIMIT } from './constants.ts';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
 import { invalidRequestsMode, missingHeadersMode } from './import/request-validation.ts';
 import { wrapperOf } from './responses.ts';
@@ -177,22 +178,32 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
   };
   switch (endpoint.action) {
     case 'list': {
-      for (const [param, schema, description] of [
-        ['limit', { type: 'integer', minimum: 0, default: endpoint.defaultLimit }, '0 returns every row.'],
-        ['skip', { type: 'integer', minimum: 0 }, 'Rows to skip.'],
-        ['page', { type: 'integer', minimum: 1 }, 'With pageSize: the 1-based page.'],
-        ['pageSize', { type: 'integer', minimum: 1 }, 'Rows per page.'],
-        ['sort', { type: 'string' }, 'A field, `-field` for descending, or a comma list.'],
-        ['q', { type: 'string' }, 'Case-insensitive search over the searchable string fields.'],
-      ] as [string, JsonObject, string][]) {
+      const search: [string, JsonObject, string] = ['q', { type: 'string' }, 'Case-insensitive search over the searchable string fields.'];
+      const cursor = endpoint.listShape === 'cursor';
+      const paging: [string, JsonObject, string][] = cursor
+        ? [
+            ['limit', { type: 'integer', minimum: 1, maximum: MAX_CURSOR_LIMIT, default: endpoint.defaultLimit }, 'Rows per page.'],
+            ['before', { type: 'integer', minimum: 1 }, 'The `next` of the page before. Leave it out for the newest rows.'],
+            search,
+          ]
+        : [
+            ['limit', { type: 'integer', minimum: 0, default: endpoint.defaultLimit }, '0 returns every row.'],
+            ['skip', { type: 'integer', minimum: 0 }, 'Rows to skip.'],
+            ['page', { type: 'integer', minimum: 1 }, 'With pageSize: the 1-based page.'],
+            ['pageSize', { type: 'integer', minimum: 1 }, 'Rows per page.'],
+            ['sort', { type: 'string' }, 'A field, `-field` for descending, or a comma list.'],
+            search,
+          ];
+      for (const [param, schema, description] of paging) {
         parameters.push({ name: param, in: 'query', required: false, schema, description });
       }
       for (const field of collection.fields) {
-        if (endpoint.hiddenFields.includes(field.name) || field.type === 'json') continue;
+        if (endpoint.hiddenFields.includes(field.name) || field.type === 'json' || (cursor && field.name === 'before')) continue;
         parameters.push({ name: field.name, in: 'query', required: false, schema: fieldSchema(field), description: 'Equality filter.' });
       }
-      const list: JsonObject =
-        endpoint.listShape === 'paged'
+      const list: JsonObject = cursor
+        ? object({ [collection.name]: { type: 'array', items: record }, next: { oneOf: [{ type: 'integer' }, { type: 'null' }], description: 'The `before` of the following page, or null on the last one.' } }, [collection.name, 'next'])
+        : endpoint.listShape === 'paged'
           ? { type: 'object', properties: { items: { type: 'array', items: record }, total: { type: 'integer' }, page: { type: 'integer' }, pageSize: { type: 'integer' } }, required: ['items', 'total', 'page', 'pageSize'] }
           : { type: 'object', properties: { [collection.name]: { type: 'array', items: record }, total: { type: 'integer' }, skip: { type: 'integer' }, limit: { type: 'integer' } }, required: [collection.name, 'total', 'skip', 'limit'] };
       responses['200'] = { description: STATUS_TEXT[200] ?? 'OK', content: json(list) };
