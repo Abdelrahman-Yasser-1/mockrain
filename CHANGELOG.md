@@ -2,13 +2,8 @@
 
 ## Unreleased
 
-- Planned: the Familiar workspace, the new look and layout of the app (`docs/adr/023-familiar-workspace.md`).
-- New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
-- The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
-  casual reading and patching; the source stays public and MIT. Its main entry (`import { Engine } from 'mockrain'`)
-  now carries types too, and the logo ships as `mockrain/logo.svg`.
-- New documentation site (`docs-site/`, Fumadocs): the app's guide and a package reference, with search and
-  per-framework quick starts. Built and tested in CI on `docs-site/**` and `guide/**` changes.
+### App
+
 - Added **What's new** and **About** to the foot of the sidebar, the palette and the Help menu.
 - The sidebar's backend card switches backends, a button beside the logo keeps only the icons, and Simulate opens
   with ⌘9 (Ctrl+9).
@@ -25,6 +20,21 @@
 - Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
   which one is on; the title bar's dot is green while the backend runs; the choices in Set up and the checkbox in
   a parameter row are drawn as they should be.
+
+### Engine and package
+
+- The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
+  casual reading and patching; the source stays public and MIT. Its main entry (`import { Engine } from 'mockrain'`)
+  now carries types too, and the logo ships as `mockrain/logo.svg`.
+
+### Guide and docs site
+
+- New documentation site (`docs-site/`, Fumadocs): the app's guide and a package reference, with search and
+  per-framework quick starts. Built and tested in CI on `docs-site/**` and `guide/**` changes.
+
+### Repository
+
+- New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
 - Moved to its own repository, with its history.
 - Removed the names left from the original template project: the npm packages are now `mockrain` and `mockrain-app`, and the data folder
   (`~/.mockrain`), environment variables (`MOCKRAIN_*`), headers (`x-mockrain-*`), cookies, API key prefix (`mkr_`),

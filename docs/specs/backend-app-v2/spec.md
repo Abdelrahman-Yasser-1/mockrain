@@ -792,8 +792,9 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
 - The guide pages, tours, picture scripts and changelog change in the same pull request.
 - W1 removes the picture baselines, because every screen changes. The design check goes on taking the pictures and
   showing them on each pull request. W9 takes the baselines once and turns the comparison on again.
-- Order: W1, W2, W3. After W3 the shared styles (`styles.css`, `design/`, `ui/`, `components/`) are frozen, and W4 with
-  W5 can run beside W6 with W7. Then W8 and W9.
+- Order: W1, W2, W3a, W3b, W3c. After that the shared parts (`styles.css`, `design/`, `ui/`, `components/`) are frozen,
+  and two lines of work can run side by side: W4 then W6, and W5 then W7. Then W8 and W9.
+- Only phase N changes the engine, and only it regenerates `app/src/api/admin-api.gen.ts`.
 
 - [ ] **T17.W1** Colours, type and logo.
   - The `--md-*` tokens take the values of `8-familiar-tokens.json` in both tones, with the new names `solid`,
@@ -824,7 +825,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     checks that the five lists agree. W2-AC-2: a window saved by the version before opens the same place of the same
     backend. W2-AC-3: at 800 × 600 every button of the bar is visible. W2-AC-4: no feature of `coverage.ts` lost its
     home.
-- [ ] **T17.W3** Routes.
+- [ ] **T17.W3a** Routes: the tree and the tabs.
   - **The tree:** folders come from the route's first tag, else from the first part of its path. A folder shows its
     count and folds; what is folded is remembered per backend. The filter matches method, path and summary and opens
     folders with a match. Method, last status and "Pinned response" stay as filters behind one button. A route whose
@@ -832,28 +833,38 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     Undo. The width is 170 to 345 px, by dragging or with the arrow keys, and is remembered.
   - **Below 940 px** the tree is hidden, and the button in the header opens it over the page.
   - **Tabs:** opening a route opens a tab, or goes to the tab it has. "+" opens a route or makes a new one. A tab with
-    unsaved edits has a dot, and closing it asks first. ⌘W closes a tab. The open tabs are remembered per backend.
+    unsaved edits has a dot, and closing it asks first. The open tabs are remembered per backend. In the desktop app
+    ⌘W closes a tab, and the menu's Close Window becomes ⇧⌘W; in the web dashboard the browser keeps ⌘W.
+  - **Done when** W3a-AC-1: two routes keep their unsaved drafts while the person moves between their tabs, and closing
+    one asks. W3a-AC-2: the tabs, the folded folders and the width come back after a restart. W3a-AC-3: with 500 routes
+    the tree filters and scrolls without a delay a person can see.
+- [ ] **T17.W3b** Routes: the address line, the request and the last response.
   - **The address line:** method, the full address with the values of Params filled in, Copy, Send (⌘ Enter).
-  - **Active response:** one button per response with its status and name, Normal first, then the route's own, then
-    Not found, Rate limited and Server error. Choosing one changes what the app gets at once, with Undo. Then
-    "New response" and the choice between Matching, In turn and Random.
-  - **Request tabs:** Params · n, Headers · n, Body, Mock response, Rules, Checks, Settings. Rules is what a request
-    must look like, with the wrong and missing fields. Settings is everything about the route itself: path, method,
-    kind, table, sign-in, delay, faults, folder. A tab with nothing in it says so in one line; there are no empty
-    tables.
-  - **Mock response:** the editor for the active response, with Format, Reset, Test draft and Save, and its state:
-    Saved, Unsaved draft, Invalid JSON. One line above holds status, delay, headers, conditions and what happens
-    after. When Normal is made from a table, a handler or the sign-in, it says so, shows an example and links to it.
+  - **Request tabs:** Params · n, Headers · n, Body, Mock response, Rules, Checks, Settings. A tab with nothing in it
+    says so in one line; there are no empty tables.
   - **Last response:** status, time, size, Copy, Open in Traffic; Body, Headers and Request; where it came from ("Try
     it · Normal", "Draft · Server error"). Before the first call: "Send a request to inspect the result." The line
     between the request and the response can be dragged.
+  - **Shared parts.** The tree, the tab strip, the address line, the request tabs and the response live in
+    `components/`. They take what they show as props and import nothing from `mocks/`, because Requests uses them too
+    (W6). A lint rule or a test holds this.
+  - **Done when** W3b-AC-1: the address line is at least 360 px wide at 1180 px, and never cut without a way to read
+    it. W3b-AC-2: Send works from every tab with the shortcut, and the response says which one the app would get.
+    W3b-AC-3: the shared parts have no import from a place.
+- [ ] **T17.W3c** Routes: the active response, the mock response, and everything about a route.
+  - **Active response:** one button per response with its status and name, Normal first, then the route's own, then
+    Not found, Rate limited and Server error. Choosing one changes what the app gets at once, with Undo. Then
+    "New response" and the choice between Matching, In turn and Random.
+  - **Mock response:** the editor for the active response, with Format, Reset, Test draft and Save, and its state:
+    Saved, Unsaved draft, Invalid JSON. One line above holds status, delay, headers, conditions and what happens
+    after. When Normal is made from a table, a handler or the sign-in, it says so, shows an example and links to it.
+  - **Rules** is what a request must look like, with the wrong and missing fields. **Settings** is everything about the
+    route itself: path, method, kind, table, sign-in, delay, faults, folder.
   - GraphQL, WebSocket, server-sent events and captured webhooks keep their own views under the same tabs and address
     line.
-  - **Done when** W3-AC-1: a person opens a route, sends it, picks Server error, sends again and sees 500, without
-    leaving the screen (Playwright). W3-AC-2: two routes keep their unsaved drafts while the person moves between
-    their tabs, and closing one asks. W3-AC-3: an invalid JSON cannot be saved, and the message says where it breaks.
-    W3-AC-4: with 500 routes the tree filters and scrolls without a delay a person can see. W3-AC-5: the address line
-    is at least 360 px wide at 1180 px, and never cut without a way to read it.
+  - **Done when** W3c-AC-1: a person opens a route, sends it, picks Server error, sends again and sees 500, without
+    leaving the screen (Playwright). W3c-AC-2: an invalid JSON cannot be saved, and the message says where it breaks.
+    W3c-AC-3: every kind of route can be made, changed and tried without opening `backend.json`.
 - [ ] **T17.W4** Traffic and History.
   - One table for both: time, method and path, status, source, and in Traffic also the response's name and the
     duration. Newest first. A filter for words, one for the status, Reset filters, and the count.
@@ -862,8 +873,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     match the rules, which response was chosen and why, and the agent or device that sent it.
   - Traffic has Requests, Server log and Send to app at its top. Clear traffic asks nothing, offers Undo and keeps
     History.
-  - History gets every request a person sends from Mockrain. The engine's saved history learns the source (`request`,
-    `route`, `draft`) and the response's name. Old history files stay readable.
+  - History shows every request a person sends from Mockrain, with its source. The engine part is T17.N5.
   - **Done when** W4-AC-1: a request from Requests, one from a route and a draft test are three rows in History with
     their sources. W4-AC-2: after Clear traffic, History still has them. W4-AC-3: 10,000 rows scroll smoothly, and an
     open row stays open while new calls arrive.
@@ -914,11 +924,11 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
 
 ### Phase N: everything a mobile app asks for (`ws17/n-<slug>`, 2026-12-25)
 
-The first app that will take Mockrain from npm is the React Native template this app came from (RN-TEMPO, its own
-repository). The owner decided that Mockrain replaces its fake backend only; its real server with a portal stays. So
-Mockrain must answer every request the template sends, also the ones it is about to get: notifications, messages to
-support, a profile photo, editing and deleting items, setting a new password and closing an account. Today two of them
-are answers written by hand that change nothing.
+The first app that will take Mockrain from npm is the React Native template this app came from. The owner decided that
+Mockrain replaces its fake backend only; its real server with a portal stays. So Mockrain must answer every request the
+template sends, also the ones it is about to get: notifications, messages to support, a profile photo, editing and
+deleting items, setting a new password and closing an account. Today two of them are answers written by hand that
+change nothing.
 
 Everything here is a general ability that any app can use. Nothing in the engine, the app or the guide names the
 template.
@@ -935,16 +945,20 @@ template.
 | crud action `values` | the different values of one field, sorted, as a list |
 | crud action `count` | how many rows match, under a name you choose, for example `{"unread": 3}` |
 | crud action `updateAll` | changes every row that matches |
-| `where` and `set` on a crud route | fixed filters, and fixed values that a write always gets, for example `set: {"read": true}` |
-| `single` on a crud route | one row per signed-in user, for settings: reading gives the defaults until something is saved |
+| `partial` on a crud update | a `PUT` that changes only the fields it gets. Today a `PUT` with only a price empties every other field, which stays the default |
+| crud `update` by `POST` | for routes such as `POST /notifications/:id/read`, which refuse to load today |
+| `where` and `set` on a crud route | fixed filters, and fixed values that a write always gets, for example `set: {"read": true}`. With `set` the request needs no body |
+| `single` on a crud route | one row per signed-in user, for settings, answered without its `id`: reading gives the defaults until something is saved |
 | `reply` on a crud route | `row` (as today) or `success`, which answers `{"success": true}` |
-| `invalidStatus` on the backend | the status for a request that breaks the rules: 400 (as today) or 422 |
+| `invalidStatus` on the backend | the status for a request that breaks the rules. Without it, as today: 400, and 409 for a taken value. With 422: 422 for both |
+
+**Order:** N1, N2, N3, N4, N5, N6 run beside phase W, because they stay inside `engine/`. N7 changes the route form, so it
+starts after W3c. N8 is last.
 
 - [ ] **T17.N1** The list of needs, and a test that holds it.
   - `mobile-app-contract.md` beside this file: each request with its method, path, who may send it, the good answer and
     every bad one, what Mockrain says today, and the task that closes the gap. Its sources are the template's
-    `backend/backend.json`, the contract of its server (`server/api/src/contract/`) and the contract table of
-    `specs/ws18-everyday-features/spec.md`.
+    `backend/backend.json`, the contract of its server and the contract table of its spec for everyday features.
   - `engine/test/fixtures/mobile-app/` is a backend that answers all of them, and `mobile-app-contract.test.ts` sends
     each one over HTTP. Rows that are not possible yet are `it.todo` with the task's name.
   - **Done when** the test has one case for each good and bad answer in the list, and a second test fails when the list
@@ -954,7 +968,7 @@ template.
     `uniqueViolation` (`engine/src/store.ts`) is false for an error made by Node. Look for the same check elsewhere.
   - `invalidStatus` for the backend, in the settings, the OpenAPI export and the guide.
   - **Done when** N2-AC-1: the test kit's Jest run gets 409 with `body.username` for a taken name. N2-AC-2: a backend
-    with 422 answers it for every kind of route, and 400 stays the default.
+    with 422 answers it for every kind of route, also for a taken value, and nothing changes without the setting.
 - [ ] **T17.N3** Account actions: `resetPassword`, `deleteMe`, `photo`, and `logout` by refresh token.
   - A code can be checked with `otpVerify` first and used by `resetPassword` after. Five wrong tries end it. Asking
     for a code again starts over. In test mode the code stays the fixed one.
@@ -962,28 +976,35 @@ template.
     N3-AC-2: after `deleteMe` nothing of the person is left in the database or the media folder. N3-AC-3: a photo can
     be set, seen by its address, replaced (the old file is gone) and removed; a file that is not a picture and one
     over the limit are refused.
-- [ ] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `where`, `set`, `single`, `reply`.
+- [ ] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `partial`, `where`, `set`, `single`, `reply`, and
+  `update` by `POST`.
   - They respect `ownerField`, hidden fields, events and webhooks as the existing actions do, and the schema refuses
     combinations without a meaning, with a message that says what to change.
   - **Done when** N4-AC-1: a list of notifications can be read to its end while rows arrive and disappear, without a
     repeated or missing row. N4-AC-2: one user can never read or change another user's row with any of them.
     N4-AC-3: all rows of `mobile-app-contract.test.ts` pass and none is `todo`.
-- [ ] **T17.N5** The same abilities in the app and in the docs.
-  - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
-    OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.
-  - The Mobile app preset uses them: notifications with enough rows for a second page, unread count, settings, messages
-    to support, help articles in English and Arabic, photo, editing, deleting, sorting and categories of products.
-  - Guide pages with an example that can be copied for each: notifications, one settings row per person, a new password
-    with a code, deleting an account, a profile photo.
-  - **Done when** N5-AC-1: each ability can be made in the app without opening `backend.json`. N5-AC-2: a new backend
-    from the preset passes `mobile-app-contract.test.ts` too.
+- [ ] **T17.N5** The history of sent requests knows where they came from.
+  - The engine saves a request sent from a route and a draft test too, not only those of Requests. Each entry has its
+    source (`request`, `route`, `draft`) and the name of the response it got. Old history files stay readable. The
+    history can be cleared, and one entry removed, without touching Traffic.
+  - **Done when** N5-AC-1: the three ways of sending make three entries with their sources, over the admin API.
+    N5-AC-2: a history file from before opens, and its entries count as `request`.
 - [ ] **T17.N6** Ready for npm, without publishing.
   - From a clean checkout the package is packed and installed in an empty folder; `mockrain create`, `serve`,
     `web`, `types` and `mcp` run, `mockrain/test` works in Jest and in Vitest, the types resolve, and it holds nothing that
     is not needed. CI does this on every pull request that changes the engine.
   - **Done when** the CI job is green, and its log lists the files and the size of the package. Publishing, the version
     and the tag stay the owner's decision.
-- [ ] **T17.N7** Proof with the template (made in the template's repository).
+- [ ] **T17.N7** The same abilities in the app and in the docs.
+  - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
+    OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.
+  - The Mobile app preset uses them: notifications with enough rows for a second page, unread count, settings, messages
+    to support, help articles in English and Arabic, photo, editing, deleting, sorting and categories of products.
+  - Guide pages with an example that can be copied for each: notifications, one settings row per person, a new password
+    with a code, deleting an account, a profile photo.
+  - **Done when** N7-AC-1: each ability can be made in the app without opening `backend.json`. N7-AC-2: a new backend
+    from the preset passes `mobile-app-contract.test.ts` too.
+- [ ] **T17.N8** Proof with the template (made in the template's repository).
   - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
     suites pass. What had to be worked around there comes back here as a fix.
 
