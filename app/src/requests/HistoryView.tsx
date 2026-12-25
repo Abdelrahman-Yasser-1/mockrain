@@ -24,7 +24,8 @@ export type HistoryViewProps = Readonly<{
   onSave: (entry: RunnerHistoryEntry) => void;
   copyCurl: (entry: RunnerHistoryEntry) => Promise<void>;
   onClear: () => Promise<void>;
-  onClose: () => void;
+  /** Only where it covers another screen. The History place has nothing to go back to. */
+  onClose?: () => void;
 }>;
 
 const methodChip = (method: string) => (
@@ -114,9 +115,11 @@ export function HistoryView({
               Clear history…
             </button>
           )}
-          <button type="button" onClick={onClose}>
-            Close
-          </button>
+          {onClose === undefined ? null : (
+            <button type="button" onClick={onClose}>
+              Close
+            </button>
+          )}
         </div>
       </header>
       {note !== undefined && (

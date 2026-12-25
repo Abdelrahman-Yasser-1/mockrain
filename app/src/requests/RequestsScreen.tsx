@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
@@ -49,7 +49,9 @@ import { authSummary, FolderHeadersNote } from './FolderSettings';
 import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { shortcutLabel } from '../commands/registry';
+import { takeHandover } from './handover';
 import { HistoryView } from './HistoryView';
+import { useHistory } from './useHistory';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
@@ -185,7 +187,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const canWrite = atLeast(useRole(), 'editor');
   const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
   const environments = useAdminQuery<EnvironmentList>(backend, '/runner/environments');
-  const history = useAdminQuery<RunnerHistoryEntry[]>(backend, '/runner/history');
+  const history = useHistory(backend);
   const [drafts, setDrafts] = useState<Drafts>(() => loadDrafts(backend));
   const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
   const [section, setSection] = useState<Section>('params');
@@ -490,6 +492,17 @@ export function RequestsScreen({ backend }: { backend: string }) {
       pickEnvironment(entry.environment);
     return next.id;
   };
+  const takeHanded = useEffectEvent(() => {
+    const handed = takeHandover(backend);
+    if (handed === null) return;
+    const id = restore(handed.entry);
+    if (handed.save) setSaving(id);
+  });
+  // A request from the History place opens once the environments are here, because it brings the one it was sent with.
+  const environmentsRead = !environments.isPending;
+  useEffect(() => {
+    if (environmentsRead) takeHanded();
+  }, [environmentsRead]);
   const showHistory = () => {
     setManaging(false);
     setRun(null);
@@ -579,18 +592,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
   };
   const revealEntry = (path: string, kind: 'request' | 'folder'): Promise<void> =>
     api.reveal(backend, kind === 'request' ? { requestFile: path } : { requestFolder: path });
-  const copyHistoryCurl = async (entry: RunnerHistoryEntry): Promise<void> => {
-    const generated = await adminSend<GeneratedCode>(api, backend, 'POST', '/runner/code', {
-      request: entry.request,
-      target: 'curl',
-    });
-    await navigator.clipboard.writeText(generated.code);
-  };
-  const clearHistory = async (): Promise<void> => {
-    await adminSend(api, backend, 'DELETE', '/runner/history');
-    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
-  };
-
   const saveEnvironmentFile = async (
     name: string,
     variables: RunnerVariable[],
@@ -1114,7 +1115,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       </button>
       <CollectionsPane
         tree={tree.data}
-        history={history.data ?? []}
+        history={history.entries ?? []}
         {...(tab?.path === undefined ? {} : { current: tab.path })}
         edited={edited}
         canWrite={canWrite}
@@ -1218,15 +1219,15 @@ export function RequestsScreen({ backend }: { backend: string }) {
         />
       ) : viewing ? (
         <HistoryView
-          entries={history.data ?? []}
+          entries={history.entries ?? []}
           canWrite={canWrite}
           onRestore={restore}
           onSave={(entry) => {
             write.reset();
             setSaving(restore(entry));
           }}
-          copyCurl={copyHistoryCurl}
-          onClear={clearHistory}
+          copyCurl={history.copyCurl}
+          onClear={history.clear}
           onClose={() => {
             setViewing(false);
           }}
