@@ -2,8 +2,11 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 
 import type { BackendStatus } from '../api/types';
 import mark from '../assets/brand-mark.svg';
+import darkLogo from '../assets/wordmark-dark.svg';
+import lightLogo from '../assets/wordmark-light.svg';
 import { BRAND } from '../brand';
 import { currentPlatform, shortcutLabel, SHORTCUTS } from '../commands/registry';
+import { useDark } from '../design/useDark';
 import { backendPort, BackendState, STATE_WORD } from './BackendState';
 import { BackendSwitcher } from './BackendSwitcher';
 import { Icon } from './Icon';
@@ -40,6 +43,7 @@ const groupOf = (item: Item): string | undefined => ('group' in item ? item.grou
  * the icons. Arrow keys move focus between places.
  */
 export function Rail({ current, onSelect, backend, backends = [], onSwitch, compact = false, onCompact, onGuide, account, width, onResize }: RailProps) {
+  const logo = useDark() ? darkLogo : lightLogo;
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -94,8 +98,10 @@ export function Rail({ current, onSelect, backend, backends = [], onSwitch, comp
   return (
     <nav className="yard-rail" aria-label="Places">
       <div className="yard-brand">
-        <img src={mark} alt="" width={30} height={30} />
-        <span className="yard-brand-name">{BRAND.product.shortName}</span>
+        <span role="img" aria-label={BRAND.product.shortName}>
+          <img className="yard-mark" src={mark} alt="" width={30} height={30} />
+          <img className="yard-brand-name" src={logo} alt="" width={115} height={32} />
+        </span>
         {onCompact && (
           <button
             type="button"

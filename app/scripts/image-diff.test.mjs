@@ -93,3 +93,28 @@ test('AC-M10: images of different sizes differ completely', () => {
 test('AC-M10: a file that is not a supported PNG is refused', () => {
   assert.throws(() => decodePng(Buffer.from('not a png at all')), /Not a PNG/);
 });
+
+test('W1-AC-3: the ribbon is distinct on both backgrounds at 16, 32 and 1024 px', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = (file) => readFile(new URL(file, import.meta.url));
+  assert.deepEqual(await read('../src/assets/brand-mark.svg'), await read('../../docs/brand/familiar/icon.svg'));
+  for (const size of [16, 32, 1024]) {
+    const name = size === 1024 ? 'app-icon.png' : `icons/${size}x${size}.png`;
+    const { width, height, data } = decodePng(await read('../src-tauri/' + name));
+    assert.equal(width, size);
+    assert.equal(height, size);
+    for (const background of [23, 255]) {
+      const levels = [];
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3] / 255;
+        const light = 0.21 * data[i] + 0.72 * data[i + 1] + 0.07 * data[i + 2];
+        levels.push(light * alpha + background * (1 - alpha));
+      }
+      // Both the fold and its highlight must survive downsampling inside the tile.
+      const centre = levels.filter((_, i) => Math.abs(i % size - size / 2) < size * 0.32 &&
+        Math.abs(Math.floor(i / size) - size / 2) < size * 0.25);
+      assert.ok(centre.filter((value) => value < 65).length > centre.length * 0.1);
+      assert.ok(centre.filter((value) => value > 145).length > centre.length * 0.03);
+    }
+  }
+});

@@ -1,17 +1,17 @@
-# Mockrain brand
+# Mockrain artwork
 
-- `mockrain-mark.svg`: the canonical logo mark (indigo colourway), a vector redrawn from the Studio 2 sheet — a
-  flowing cyan-to-indigo wave with rain streaks and a drop on an indigo squircle. This is the single source: the app
-  (`app/src/assets/brand-mark.svg`), the npm package (`engine/assets/mockrain-mark.svg`, exported as `mockrain/logo.svg`)
-  and the docs site all use a copy of it, and the raster icons are rendered from it.
-- `mockrain-logo-sheet.png`: the eight-colourway sheet the mark follows. The product uses the indigo mark, top left.
-- `mockrain-icon-1024.png`: the app icon, rendered at 1024 px from `mockrain-mark.svg`. `app/src-tauri/app-icon.png`
-  is the same file, and `app/src-tauri/icons/` holds the sizes made from it with `yarn workspace mockrain-app tauri icon`.
-- `draw-icon.py`: the earlier Pillow redraw, kept for reference; the SVG supersedes it.
+Use the original SVG files in `familiar/`. The two wordmarks include the ribbon and the name as paths.
+The app copies both to `app/src/assets/` and follows the app tone. The project README follows the browser tone.
 
-- `familiar/`: the artwork of the Familiar design (2026-12-25), a folded ribbon over separate rain strokes: the app
-  icon, the ribbon alone, and the wordmark for light and for dark. T17.W1 replaces the mark above with it.
+Use `icon.svg` for the compact sidebar and browser tab. Its dark tile keeps the ribbon visible on either background.
+Copy it unchanged to `mockrain-mark.svg`, `app/src/assets/brand-mark.svg`, `engine/assets/mockrain-mark.svg`
+(the package export) and `docs-site/src/app/icon.svg`. Use `mark.svg` for the artwork without the tile.
 
-To change the mark, edit the SVG (or regenerate it), copy it to the three locations above, render a 1024 px PNG from it
-(any SVG rasteriser, or headless Chromium) to `app/src-tauri/app-icon.png` and `mockrain-icon-1024.png`, then run
-`yarn workspace mockrain-app tauri icon app-icon.png` to refresh the icon set.
+To refresh the desktop icons, open the icon SVG as an image in Chromium with Playwright. Set the image and viewport
+to a 1024 px square with no body margin. Take a PNG screenshot with `omitBackground` enabled. Save it as
+`mockrain-icon-1024.png` here and `app/src-tauri/app-icon.png`. Run
+`yarn workspace mockrain-app tauri icon src-tauri/app-icon.png` and keep the desktop files.
+Render the 16 and 32 px squares directly in Chromium for `icons/16x16.png` and `icons/32x32.png`.
+The folded ribbon is clear at both sizes on light and dark backgrounds, so the rain stays.
+
+The older sheet and Python drawing are historical references.

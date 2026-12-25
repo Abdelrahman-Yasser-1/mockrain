@@ -236,8 +236,7 @@ it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, 
     "What's new",
     'About',
   ]);
-  expect(within(rail).getByRole('presentation')).toHaveAttribute('alt', '');
-  expect(within(rail).getByText('Mockrain')).toBeInTheDocument();
+  expect(within(rail).getByRole('img', { name: 'Mockrain' })).toBeInTheDocument();
   expect(await within(rail).findByText('1 backend')).toBeInTheDocument();
   await screen.findByRole('button', { name: 'shop, Stopped' });
   fireEvent.click(within(rail).getByRole('button', { name: 'Agents' }));

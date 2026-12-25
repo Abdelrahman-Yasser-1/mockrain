@@ -1,5 +1,10 @@
 # Mockrain
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/familiar/wordmark-dark.svg">
+  <img src="docs/brand/familiar/wordmark-light.svg" alt="Mockrain" width="180">
+</picture>
+
 Mockrain gives a mobile or web app a fake backend in seconds. It runs on your computer, so it works offline and
 nothing leaves your machine.
 
