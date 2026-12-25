@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   color: var(--md-chalk);
-  font: 13px/1.45 var(--md-ui);
+  font: var(--md-fs-base)/1.45 var(--md-ui);
   overflow: hidden;
 }
 .signal-window[data-sidebar='false'] {
@@ -46,12 +46,9 @@
 }
 .signal-side-heading {
   padding: 14px 8px 4px;
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   font-weight: 600;
   color: var(--md-dim);
-}
-.signal-window button {
-  font: inherit;
 }
 .signal-side-list .signal-side-item {
   display: flex;
@@ -59,8 +56,8 @@
   gap: 8px;
   padding: 0 8px;
   height: 28px;
-  min-height: 28px;
-  border-radius: 6px;
+  min-height: var(--md-control);
+  border-radius: var(--md-r1);
   color: var(--md-chalk);
   width: 100%;
   border: 0;
@@ -90,7 +87,7 @@
 }
 .signal-state {
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .signal-state.running {
   color: var(--md-healthy);
@@ -114,7 +111,7 @@
   gap: 6px;
 }
 .signal-toolbar {
-  height: 52px;
+  height: var(--md-titleBar);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -131,7 +128,7 @@
   padding-left: 4px;
 }
 .signal-title strong {
-  font-size: 15px;
+  font-size: var(--md-fs-lg);
   font-weight: 700;
 }
 /* The state shape keeps its own colour in the title bar. */
@@ -140,7 +137,7 @@
   font-size: inherit;
 }
 .signal-title span {
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   color: var(--md-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +152,7 @@
   width: 210px;
   padding: 0 8px;
   border: 1px solid var(--md-line);
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   background: var(--md-elev);
   color: var(--md-dim);
   box-shadow: none;
@@ -185,7 +182,7 @@
     display: none;
   }
   .signal-title strong {
-    font-size: 13px;
+    font-size: var(--md-fs-base);
   }
 }
 .signal-home {
@@ -201,14 +198,14 @@
   margin: 0 0 16px;
 }
 .signal-home h2 {
-  font-size: 17px;
+  font-size: var(--md-fs-title);
   margin: 0 0 12px;
 }
 .signal-muted {
   color: var(--md-dim);
 }
 .signal-folder {
-  font: 12px/1.6 var(--md-mono);
+  font: var(--md-fs-sm)/1.6 var(--md-mono);
   color: var(--md-dim);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -219,14 +216,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
-}
-.signal-actions button {
-  color: var(--md-chalk);
-  background: var(--md-elev);
-}
-.signal-actions button.primary {
-  color: var(--md-on-live);
-  background: var(--md-live);
 }
 .signal-section-heading {
   display: flex;
@@ -428,11 +417,11 @@
   gap: 4px;
 }
 .signal-shortcut-groups .kbd {
-  font: 12px var(--md-ui);
+  font: var(--md-fs-sm) var(--md-ui);
   color: var(--md-chalk);
   background: var(--md-elev);
   border: 1px solid var(--md-line);
-  border-radius: 4px;
+  border-radius: var(--md-s2);
   padding: 1px 5px;
 }
 
@@ -458,7 +447,7 @@
  */
 .yard-window {
   grid-template-columns: var(--yard-rail, 236px) 248px minmax(0, 1fr);
-  grid-template-rows: 62px minmax(0, 1fr);
+  grid-template-rows: var(--md-titleBar) minmax(0, 1fr);
   grid-template-areas:
     'rail title title'
     'rail list main';
@@ -471,7 +460,7 @@
 }
 .yard-window > .yard-titlebar {
   grid-area: title;
-  /* Fills its row: the shared 52px bar left a strip of the sidebar's tone under it. */
+  /* Fills its row: the shared bar left a strip of the sidebar's tone under it. */
   height: auto;
 }
 .yard-window > .yard-rail {
@@ -545,7 +534,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   background: var(--md-elev2);
 }
 .yard-switcher-row[aria-selected='true'] {
-  color: var(--md-chalk);
+  color: var(--md-live);
   background: var(--md-live-dim);
 }
 .yard-crumbs .signal-muted {
@@ -581,7 +570,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 .signal-window .yard-rail-compact {
   margin-left: auto;
-  min-height: 28px;
+  min-height: var(--md-control);
   padding: 0 6px;
 }
 .yard-rail-compact .signal-icon {
@@ -595,7 +584,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   padding: 9px 11px;
   background: var(--md-panel);
   border: 1px solid var(--md-line);
-  border-radius: 12px;
+  border-radius: var(--md-r4);
 }
 /* The card is the switcher when there is a backend to switch to (T17.S8): the button fills it. */
 .yard-project:has(> .yard-project-switch) {
@@ -609,7 +598,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   min-width: 0;
   padding: 9px 11px;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--md-r4);
   background: none;
   text-align: left;
 }
@@ -631,12 +620,12 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   white-space: nowrap;
 }
 .yard-project-text strong {
-  font-size: 13px;
+  font-size: var(--md-fs-base);
   font-weight: 600;
 }
 .yard-project-text small {
   color: var(--md-dim);
-  font-size: 12px;
+  font-size: var(--md-fs-sm);
 }
 .yard-rail-group {
   display: grid;
@@ -646,7 +635,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 .yard-rail-label {
   padding: 8px 10px 4px;
   color: var(--md-faint);
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -657,14 +646,14 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 34px;
+  min-height: var(--md-controlLg);
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--md-r3);
   background: none;
   box-shadow: none;
   color: var(--md-dim);
-  font-size: 13.5px;
+  font-size: var(--md-fs-base);
   font-weight: 500;
   text-align: left;
 }
@@ -682,8 +671,8 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 .yard-window .yard-rail-item:hover,
 .yard-window .yard-rail-guide:hover {
-  color: var(--md-chalk);
-  background: var(--md-elev2);
+  color: var(--md-live);
+  background: var(--md-live-dim);
 }
 .yard-window .yard-rail-item[aria-current='page'] {
   background: var(--md-live-dim);
@@ -700,18 +689,18 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 .yard-window .yard-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--md-full);
   padding: 0;
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   font-weight: 600;
 }
 /* Below 1020 px the sidebar keeps its icons, each named by its title and accessible name. */
 @media (max-width: 1019px) {
   .yard-window {
-    grid-template-columns: 64px 220px minmax(0, 1fr);
+    grid-template-columns: var(--md-rail) 220px minmax(0, 1fr);
   }
   .yard-window[data-sidebar='false'] {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: var(--md-rail) minmax(0, 1fr);
   }
   .yard-rail {
     align-items: center;
@@ -747,10 +736,10 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 /* Show sidebar icons only (⌘B or Ctrl+Shift+B, T17.S2b): the same icon rail as below 1020 px. */
 @media (min-width: 1020px) {
   .yard-window[data-rail='compact'] {
-    grid-template-columns: 64px 220px minmax(0, 1fr);
+    grid-template-columns: var(--md-rail) 220px minmax(0, 1fr);
   }
   .yard-window[data-rail='compact'][data-sidebar='false'] {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: var(--md-rail) minmax(0, 1fr);
   }
   .yard-window[data-rail='compact'] .yard-rail {
     align-items: center;
@@ -793,13 +782,13 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   padding: 12px 12px 4px 18px;
 }
 .yard-list-head h2 {
-  font-size: 13px;
+  font-size: var(--md-fs-base);
   font-weight: 600;
   margin: 0;
 }
 .yard-count {
   margin-right: auto;
-  font-size: 11px;
+  font-size: var(--md-fs-xs);
   color: var(--md-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -807,7 +796,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   background: var(--md-elev);
 }
 .yard-port {
-  font: 11px var(--md-mono);
+  font: var(--md-fs-xs) var(--md-mono);
   color: var(--md-dim);
   background: transparent;
   padding: 0;
@@ -845,7 +834,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--md-line);
-  border-radius: 10px;
+  border-radius: var(--md-r4);
   background: var(--md-panel);
   min-width: 0;
 }
@@ -883,7 +872,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   gap: 8px;
 }
 .signal-home .yard-card-head h2 {
-  font-size: 15px;
+  font-size: var(--md-fs-lg);
   margin: 0;
   margin-right: auto;
   min-width: 0;
@@ -901,13 +890,14 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   align-items: center;
   height: 22px;
   padding: 0 8px;
-  border-radius: 11px;
+  border-radius: var(--md-full);
   border: 1px solid var(--md-line);
   background: transparent;
   color: var(--md-dim);
-  font-size: 11px;
+  font-size: var(--md-fs-sm);
 }
 .yard-chip.live {
+  background: var(--md-healthy-dim);
   color: var(--md-healthy);
 }
 .yard-card-foot {
@@ -1055,8 +1045,8 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   overflow-x: auto;
   background: var(--md-input);
   border: 1px solid var(--md-line);
-  border-radius: 6px;
-  font: 12px/1.5 var(--md-mono);
+  border-radius: var(--md-r1);
+  font: var(--md-fs-sm)/1.5 var(--md-mono);
   white-space: pre;
 }
 .agents-feed {
@@ -1084,7 +1074,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   display: flex;
   align-items: center;
   gap: var(--md-s3);
-  min-height: 28px;
+  min-height: var(--md-control);
   padding: var(--md-s1) var(--md-s5);
   background: var(--md-warn-dim);
   border-bottom: 1px solid var(--md-warn);
@@ -1176,12 +1166,12 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 .share-warning {
   border: 1px solid var(--md-warn);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px 10px;
 }
 .share-missing {
   border: 1px solid var(--md-warn);
-  border-radius: 6px;
+  border-radius: var(--md-r1);
   padding: 8px 10px;
 }
 .share-missing p {
@@ -1355,7 +1345,7 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 }
 .about-head img {
   flex: none;
-  border-radius: 16px;
+  border-radius: var(--md-r5);
 }
 .about-head p {
   margin: var(--md-s2) 0 0;

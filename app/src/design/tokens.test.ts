@@ -71,13 +71,16 @@ describe('T17.W1 design tokens', () => {
   });
 
   it('W1-AC-2: only Familiar colours and shared shadows appear in app CSS', () => {
-    for (const file of readdirSync('src', { recursive: true })) {
+    for (const entry of readdirSync('src', { recursive: true, encoding: 'utf8' })) {
+      const file = entry.replaceAll('\\', '/');
       if (!file.endsWith('.css')) continue;
       const sheet = readFileSync('src/' + file, 'utf8');
       if (file === 'design/tokens.css') {
         const allowed = Object.values(design.color).flatMap((tone) => Object.values(tone));
+        expect(sheet).not.toMatch(/rgba?\(\s*(?:242, 243, 255|25, 30, 51|178, 180, 255|73, 68, 212),/);
         for (const hex of sheet.match(/#[\da-f]{3,8}/gi) ?? []) expect(allowed).toContain(hex);
       } else {
+        expect(sheet, file).not.toMatch(/(?:font(?:-size)?|border-radius): [\d.]+px|box-shadow: inset/);
         expect(sheet, file).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(|hsla?\(/i);
       }
     }
