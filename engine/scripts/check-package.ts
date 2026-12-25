@@ -2,7 +2,8 @@
 // checks what the package holds, installs it with npm in empty folders, and uses it there as an app would.
 // It never publishes, never changes the version and never tags.
 // Usage: yarn workspace mockrain check:package [--out <file.tgz>] [--keep]
-//   --out   also writes the checked package to this file, which is the one to publish
+//   --out   also writes the checked package to this file, which is the one to publish. A relative path starts at the
+//           folder of the repository
 //   --keep  leaves the temporary folder for a look inside
 import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -18,7 +19,8 @@ const run = promisify(execFile);
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(engineDir, '..');
 const { values: args } = parseArgs({ args: process.argv.slice(2).filter((arg) => arg !== '--'), options: { out: { type: 'string' }, keep: { type: 'boolean' } } });
-const out = args.out === undefined ? undefined : resolve(process.env.INIT_CWD ?? process.cwd(), args.out);
+const out = args.out === undefined ? undefined : resolve(root, args.out); // Yarn runs this in engine/, whatever folder it was called from
+if (out !== undefined && !existsSync(dirname(out))) throw new Error(`The folder ${dirname(out)} does not exist.`);
 
 const temp = realpathSync(mkdtempSync(join(tmpdir(), 'check-package-')));
 const home = join(temp, 'home');
@@ -35,8 +37,9 @@ const env: NodeJS.ProcessEnv = { ...Object.fromEntries(PASSED_ON.flatMap((name) 
 /** Runs a command to its end. A failure carries what it printed. */
 async function command(file: string, argv: string[], cwd: string): Promise<string> {
   try {
-    const { stdout } = await run(file, argv, { cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: 240_000 });
-    return stdout;
+    const running = run(file, argv, { cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: 240_000 });
+    children.push(running.child);
+    return (await running).stdout;
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
     throw new Error(`${[file.split('/').at(-1), ...argv].join(' ')} failed.\n${stdout}\n${stderr}`);
