@@ -59,9 +59,9 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
 .yard-header > .yard-icon-button {
   padding: 7px;
 }
-/* The name gives way first when the header is short of room; its title says it in full. */
+/* Short of room, Quick open gives way first and the name after it; the name's title says it in full. */
 .yard-header > .yard-name {
-  flex: 0 100 auto;
+  flex: 0 1 auto;
   min-width: 48px;
   max-width: 260px;
   gap: 5px;
@@ -97,15 +97,15 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
   background: var(--md-failed-dim);
   color: var(--md-failed);
 }
-.yard-header > .yard-pill.starting {
+.yard-header > .yard-pill:is(.starting, .simulating) {
   background: var(--md-warn-dim);
   color: var(--md-warn);
 }
 .yard-header > .yard-search {
-  flex: 0 1 min(27vw, 350px);
+  flex: 0 100 min(27vw, 350px);
   justify-content: space-between;
   gap: 10px;
-  min-width: 34px;
+  min-width: 120px;
   margin: 0 auto;
   padding: 5px 9px;
   border-color: var(--md-line);
@@ -144,12 +144,43 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
 .yard-header > .yard-pill:is(:hover, [aria-expanded='true']) {
   border-color: currentColor;
 }
+.yard-pill.simulating > .signal-icon {
+  width: 13px;
+  height: 13px;
+}
+.yard-simulating-count {
+  display: none;
+}
+.yard-simulating-panel {
+  display: grid;
+  gap: var(--md-s3);
+  max-width: 280px;
+}
+.yard-simulating-panel :is(ul, p) {
+  margin: 0;
+}
+.yard-simulating-panel ul {
+  padding-left: 18px;
+}
+.yard-simulating-panel p {
+  color: var(--md-dim);
+}
+.yard-simulating-panel div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+}
 @media (max-width: 1100px) {
-  .yard-header > .yard-search {
-    flex-basis: auto;
-  }
   .yard-search > kbd {
     display: none;
+  }
+}
+@media (max-width: 960px) {
+  .yard-simulating-words {
+    display: none;
+  }
+  .yard-simulating-count {
+    display: inline;
   }
 }
 @media (max-width: 940px) {
@@ -163,6 +194,16 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
     margin: 0;
   }
 }
+@media (max-width: 860px) {
+  .yard-header > .yard-search {
+    flex: none;
+    min-width: 0;
+    padding: 6px;
+  }
+  .yard-search > span {
+    display: none;
+  }
+}
 /* The web dashboard in a narrow page: the same buttons, as icons and shapes with their names for a screen reader. */
 @media (max-width: 740px) {
   .yard-header {
@@ -173,16 +214,14 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
     width: 90px;
   }
   .yard-header-line,
-  .yard-search > span,
   .yard-connect > span {
     display: none;
   }
-  .yard-header > :is(.yard-search, .yard-connect) {
+  .yard-header > .yard-connect {
     padding: 6px;
-    margin: 0;
   }
   .yard-header > .yard-search {
-    margin-left: auto;
+    margin-right: 0;
   }
 }
 @media (max-width: 480px) {

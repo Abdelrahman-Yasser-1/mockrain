@@ -27,8 +27,8 @@ function Amount({ label, unit, value, invalid, onChange }: { label: string; unit
 
 /**
  * Simulate (S3): whether anything is simulated, the network preset, the default delay, the faults, test mode and the
- * session mode. Every change goes to the page's draft and the save bar writes it. While anything is simulated, a notice
- * shows on every place of the backend (`yard/SimulationNotice`).
+ * session mode. Every change goes to the page's draft and the save bar writes it. While anything is simulated, a pill
+ * shows in the header of every place (`yard/header/SimulationPill`).
  */
 export function SimulateSection({ backend, form, problems, update }: { backend: BackendStatus; form: SettingsForm; problems: Problems; update: Update }) {
   const sim = form.simulate;
@@ -61,7 +61,7 @@ export function SimulateSection({ backend, form, problems, update }: { backend: 
 
   return (
     <>
-      <SettingRow label="Simulation" htmlFor="settings-simulation" help={on ? `${parts.join(' · ')}. Turn it off here or from the bar on any screen.` : 'Off. Every request gets its normal response.'}>
+      <SettingRow label="Simulation" htmlFor="settings-simulation" help={on ? `${parts.join(' · ')}. Turn it off here or in the header of any place.` : 'Off. Every request gets its normal response.'}>
         <Switch id="settings-simulation" checked={on} onChange={toggle} />
       </SettingRow>
       <SettingRow label="Network" help={detail}>

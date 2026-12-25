@@ -30,12 +30,12 @@ import { BackendNotice } from './BackendNotice';
 import { Home } from './Home';
 import { Bar } from './bar/Bar';
 import { Header } from './header/Header';
+import { SimulationPill } from './header/SimulationPill';
 import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
 import { canShare } from '../share/useShare';
 import { ShortcutsSheet } from './ShortcutsSheet';
-import { SimulationNotice } from './SimulationNotice';
 import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
@@ -306,7 +306,18 @@ function SignalWindow() {
                 },
               }
             : {})}
-        />
+        >
+          {backend && (
+            <SimulationPill
+              key={backend.path}
+              backend={backend}
+              canManage={canManage(backend.path)}
+              onOpen={() => {
+                nav.go('simulate');
+              }}
+            />
+          )}
+        </Header>
         <Bar
           current={nav.current}
           onSelect={nav.go}
@@ -315,15 +326,6 @@ function SignalWindow() {
           onHelp={toggleGuide}
         />
         <div className="signal-main">
-          {backend && route.kind === 'place' && (
-            <SimulationNotice
-              backend={backend}
-              canManage={canManage(backend.path)}
-              onOpen={() => {
-                nav.go('simulate');
-              }}
-            />
-          )}
           {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
           {backend && (
             <BackendNotice
