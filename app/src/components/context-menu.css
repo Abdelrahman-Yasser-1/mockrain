@@ -34,7 +34,11 @@
   text-align: start;
   cursor: pointer;
 }
-.md-context-menu > button > span:first-child { flex: 1; overflow-wrap: anywhere; }
+.md-context-menu > button > .md-menu-label { flex: 1; overflow-wrap: anywhere; }
+.md-context-menu > button > .signal-icon { color: inherit; }
+.md-menu-detail { color: var(--md-dim); font-size: var(--md-fs-sm); white-space: nowrap; }
+.md-context-menu > button[aria-current='true'] { box-shadow: var(--md-shadow-selected); color: var(--md-live); font-weight: var(--md-fw-semibold); }
+.md-context-menu > button[aria-current='true']:focus-visible { box-shadow: var(--md-focus); }
 .md-context-menu > button:hover, .md-context-menu > button:focus { background: var(--md-live-dim); color: var(--md-live); }
 .md-context-menu > button:focus-visible { outline: none; box-shadow: var(--md-focus); }
 .md-context-menu > button[aria-disabled='true'] { color: var(--md-dim); cursor: default; }

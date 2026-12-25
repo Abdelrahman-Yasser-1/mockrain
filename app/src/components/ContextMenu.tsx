@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import './context-menu.css';
@@ -10,6 +10,12 @@ export type MenuAction = Readonly<{
   shortcut?: string;
   disabledReason?: string;
   danger?: boolean;
+  /** What is said beside the name, such as a state or a port. It is part of the item's name for a screen reader. */
+  detail?: string;
+  /** Drawn before the name. The name and the detail must say the same. */
+  icon?: ReactNode;
+  /** The open page or the backend in use: it is marked, and the menu opens on it. */
+  current?: boolean;
   onSelect: () => void;
 }>;
 export type MenuItem = MenuAction | Readonly<{ id: string; separator: true }> |
@@ -21,6 +27,8 @@ export type ContextMenuProps = Readonly<{
   position: MenuPosition | null;
   onClose: () => void;
   returnFocus?: HTMLElement | null;
+  /** The button that opens and closes this menu: a press on it is not a press outside. The focus goes back to it. */
+  anchor?: HTMLElement | null;
 }>;
 
 /** Call from contextmenu, Shift+F10/Menu, or a persistent menu button. */
@@ -47,7 +55,7 @@ function MenuLevel({ label, items, position, onClose, onBack, onChoose }: Readon
     const rect = menu.getBoundingClientRect();
     menu.style.left = `${Math.max(0, Math.min(position.x, window.innerWidth - rect.width))}px`;
     menu.style.top = `${Math.max(0, Math.min(position.y, window.innerHeight - rect.height))}px`;
-    (menu.querySelector<HTMLElement>(':scope > [role="menuitem"]') ?? menu).focus();
+    (menu.querySelector<HTMLElement>(':scope > [aria-current="true"]') ?? menu.querySelector<HTMLElement>(':scope > [role="menuitem"]') ?? menu).focus();
   }, [position.x, position.y]);
   const buttons = () => [...(root.current?.querySelectorAll<HTMLButtonElement>(':scope > [role="menuitem"]') ?? [])];
   const openSubmenu = (id: string) => { setSubmenu({ id, position: positionForSubmenu(root.current, id, position) }); };
@@ -91,14 +99,17 @@ function MenuLevel({ label, items, position, onClose, onBack, onChoose }: Readon
       const open = nested && submenu?.id === item.id;
       const description = `${prefix}-${item.id}-reason`;
       return <button key={item.id} type="button" role="menuitem" tabIndex={-1}
-        aria-label={item.label} data-item={item.id} data-label={item.label.toLocaleLowerCase()}
+        aria-label={'detail' in item && item.detail ? `${item.label}, ${item.detail}` : item.label}
+        aria-current={'current' in item && item.current ? 'true' : undefined} data-item={item.id} data-label={item.label.toLocaleLowerCase()}
         className={'danger' in item && item.danger ? 'md-menu-danger' : undefined}
         aria-disabled={Boolean(item.disabledReason)} aria-describedby={item.disabledReason ? description : undefined}
         aria-haspopup={nested ? 'menu' : undefined} aria-expanded={nested ? open : undefined}
         title={item.disabledReason}
         onFocus={() => { if (!open) setSubmenu(null); }}
         onClick={() => { if (item.disabledReason) return; if (nested) openSubmenu(item.id); else onChoose(item); }}>
-        <span>{item.label}</span>
+        {'icon' in item && item.icon}
+        <span className="md-menu-label">{item.label}</span>
+        {'detail' in item && item.detail && <span className="md-menu-detail">{item.detail}</span>}
         {'shortcut' in item && item.shortcut && <kbd>{item.shortcut}</kbd>}
         {nested && <span aria-hidden="true">›</span>}
         {item.disabledReason && <span id={description} role="tooltip" className="md-menu-reason">{item.disabledReason}</span>}
@@ -119,20 +130,20 @@ function positionForSubmenu(root: HTMLElement | null, id: string, fallback: Menu
   return rect ? { x: rect.right, y: rect.top } : fallback;
 }
 
-export function ContextMenu({ label, items, position, onClose, returnFocus }: ContextMenuProps) {
+export function ContextMenu({ position, ...props }: ContextMenuProps) {
   // A keyed child gives each opening a fresh navigation state.
-  return position ? <OpenMenu label={label} items={items} position={position} onClose={onClose} returnFocus={returnFocus} /> : null;
+  return position ? <OpenMenu {...props} position={position} /> : null;
 }
 
-function OpenMenu({ label, items, position, onClose, returnFocus }: ContextMenuProps & Readonly<{ position: MenuPosition }>) {
+function OpenMenu({ label, items, position, onClose, returnFocus, anchor }: ContextMenuProps & Readonly<{ position: MenuPosition }>) {
   const container = useRef<HTMLDivElement>(null);
-  const [previous] = useState(() => returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+  const [previous] = useState(() => anchor ?? returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null));
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => {
     const element = container.current;
     const outside = (event: PointerEvent | MouseEvent) => {
-      if (event.target instanceof Node && !container.current?.contains(event.target)) closeRef.current();
+      if (event.target instanceof Node && !container.current?.contains(event.target) && !anchor?.contains(event.target)) closeRef.current();
     };
     const close = () => { closeRef.current(); };
     // A browser can commit the menu while the click that opened it is still bubbling to document, so the outside
@@ -149,7 +160,7 @@ function OpenMenu({ label, items, position, onClose, returnFocus }: ContextMenuP
       window.removeEventListener('resize', close);
       if (previous?.isConnected && (element?.contains(document.activeElement) || document.activeElement === document.body)) previous.focus();
     };
-  }, [previous]);
+  }, [previous, anchor]);
   return createPortal(<div ref={container}><MenuLevel label={label} items={items} position={position} onClose={onClose}
     onChoose={(action) => { onClose(); action.onSelect(); }} /></div>, document.body);
 }
