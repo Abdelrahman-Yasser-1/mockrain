@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import type { BackendStatus } from '../api/types';
 import type { HandedEntry } from '../requests/model';
 import type { SectionId } from '../settings/SettingsPage';
+import { createEditors } from '../hooks/unsaved';
 import {
   AREAS,
   loadSignalState,
@@ -29,7 +30,7 @@ const isArea = (id: Destination): id is Area => AREAS.some((area) => area === id
 export function useNavigation(list: readonly BackendStatus[]) {
   const [state, move] = useReducer(signalReducer, undefined, () => loadSignalState());
   const [request, setRequest] = useState<PlaceRequest | null>(null);
-  const [editors] = useState(() => new Set<object>());
+  const [editors] = useState(createEditors);
   const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
   useEffect(() => {
     saveSignalState(state);
@@ -47,7 +48,7 @@ export function useNavigation(list: readonly BackendStatus[]) {
   /** Runs a step that closes the current screen, asking first when a record or an entry in it is not saved (T17.S8). */
   const leave = useCallback(
     (then: () => void) => {
-      if (editors.size > 0) setLeaving({ then });
+      if (editors.count() > 0) setLeaving({ then });
       else then();
     },
     [editors],

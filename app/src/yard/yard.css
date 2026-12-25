@@ -308,16 +308,17 @@
 /* The header spans the window. Under it stand the bar of places and the place, with the status bar at the foot. */
 .yard-window {
   grid-template-columns: var(--md-rail) minmax(0, 1fr);
-  grid-template-rows: var(--md-titleBar) minmax(0, 1fr);
+  grid-template-rows: var(--md-titleBar) minmax(0, 1fr) auto;
   grid-template-areas:
     'head head'
-    'bar main';
+    'bar main'
+    'status status';
 }
 @media (max-width: 740px) {
   .yard-window {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'head' 'bar' 'main';
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head' 'bar' 'main' 'status';
   }
 }
 .yard-window > .yard-header {
@@ -328,6 +329,9 @@
 }
 .yard-window > .signal-main {
   grid-area: main;
+}
+.yard-window > .yard-status {
+  grid-area: status;
 }
 .yard-port {
   font: var(--md-fs-xs) var(--md-mono);
