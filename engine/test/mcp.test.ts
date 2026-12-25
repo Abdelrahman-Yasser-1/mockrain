@@ -99,7 +99,7 @@ describe('Streamable HTTP endpoint', () => {
     const answer = textOf(await client.callTool({ name: 'status', arguments: {} }));
     expect(answer.summary).toBe(`shop runs at ${publicUrl}.`);
     const endpoints = textOf(await client.callTool({ name: 'list_endpoints', arguments: {} }));
-    expect(endpoints).toEqual({ summary: '1 endpoint.', data: [{ id: 'list-products', method: 'GET', path: '/products', scenarios: ['empty'], handler: false }] });
+    expect(endpoints).toEqual({ summary: '1 endpoint.', data: [{ id: 'list-products', type: 'static', method: 'GET', path: '/products', scenarios: ['empty'], handler: false }] });
     await client.close();
   });
 

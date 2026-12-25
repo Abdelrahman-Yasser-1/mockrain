@@ -411,7 +411,10 @@ export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'up
 const AuthEndpoint = z.strictObject({
   ...common,
   type: z.literal('auth'),
-  action: z.enum(AUTH_ACTIONS),
+  action: z.enum(AUTH_ACTIONS).meta({
+    description:
+      '`login`, `refresh`, `logout` and `register` handle sessions, and `me` reads the signed-in user. `updateMe` changes the profile, or the password with `currentPassword` and `password`. `forgotPassword` asks for a code, `otpResend` sends it again, `otpVerify` checks it, and `resetPassword` sets a new password with `email`, `code` and `password`. `deleteMe` closes the account after `password`, with the rows it owns (`ownerField`). `photo` is a PUT of `{ "data": "<base64>" }`, or null to remove it, and needs a public `download` endpoint. `deleteMe` and `photo` need `auth: "bearer"`.',
+  }),
 });
 export const USER_ACTIONS = ['add', 'update', 'get'] as const;
 const UsersEndpoint = z.strictObject({

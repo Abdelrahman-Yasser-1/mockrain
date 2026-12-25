@@ -579,7 +579,9 @@ Tools so far, each annotated read-only or destructive (phase G2 adds the rest of
 | `get_logs` | read | the request log as untrusted data |
 | `set_active_scenario`, `reset_scenarios` | write | switch one endpoint's scenario, or all back to their defaults |
 | `create_record` | write | add a record to a collection |
-| `create_endpoint`, `update_endpoint` | write | add an endpoint, or set and remove (`null`) its top-level fields; `dry_run` checks the shape only |
+| `create_endpoint`, `update_endpoint` | write | add an endpoint, or set and remove (`null`) its top-level fields; `dry_run` checks it against the rest of `backend.json` and saves nothing |
+| `create_collection`, `add_collection_field`, `create_content_type` | write | add a table with its fields and first rows, a field, or a content type with its languages |
+| `set_error_status` | write | the status for wrong fields (`invalidStatus`) and for a wrong sign-in (`auth.loginFailureStatus`) |
 | `delete_endpoint` | destructive | remove an endpoint (`confirm: true`) |
 | `set_handler` | handlers | write `handlers/<name>.js` (plain names, 256 KB at most, `overwrite` to replace); the pool reloads it |
 | `export_openapi`, `preview_openapi_import` | read | OpenAPI of the backend; what an import would change |

@@ -8,7 +8,7 @@ import type { SnapshotInfo, SnapshotRestore } from '../shared/admin-api.ts';
 import { safeImportUrl } from '../import/admin-import.ts';
 import { fetchApiFile } from '../import/fetch-url.ts';
 import { OutboundError } from '../outbound.ts';
-import { BackendSchema, DefinitionError, EndpointSchema } from '../schema.ts';
+import { BackendSchema, DefinitionError, EndpointSchema, issuesFromZod } from '../schema.ts';
 import { admin, defineTool, ToolError, type McpTool, type RequestContext } from './define.ts';
 import { checkAgentUrl } from './guard.ts';
 
@@ -32,6 +32,24 @@ const ENDPOINT_TYPES: readonly string[] = EndpointSchema.options.map((option) =>
 function endpointProblems(endpoint: unknown): string[] {
   const result = EndpointSchema.safeParse(endpoint);
   return result.success ? [] : result.error.issues.slice(0, 20).map((issue) => `${issue.path.join('.') || '(endpoint)'}: ${issue.message}`);
+}
+
+/**
+ * What a dry run finds: the shape of the endpoint, and when that is good, how it fits the rest of backend.json (its table,
+ * its other settings, the other paths). `replaces` is the id of the endpoint it takes the place of.
+ */
+async function dryRunProblems(api: RequestContext['api'], endpoint: Endpoint, replaces?: string): Promise<string[]> {
+  const shape = endpointProblems(endpoint);
+  if (shape.length > 0) return shape;
+  const definition = (await admin(api, 'GET', '/definition')) as { endpoints?: Endpoint[] };
+  const endpoints = [...(definition.endpoints ?? [])];
+  const found = endpoints.findIndex((candidate) => candidate.id === replaces);
+  const at = replaces === undefined || found < 0 ? endpoints.length : found;
+  endpoints[at] = endpoint;
+  const result = BackendSchema.safeParse({ ...definition, endpoints });
+  if (result.success) return [];
+  const own = `endpoints[${String(at)}].`;
+  return issuesFromZod(result.error).slice(0, 20).map((issue) => `${issue.path.startsWith(own) ? issue.path.slice(own.length) : issue.path}: ${issue.message}`);
 }
 
 /** The top-level fields whose value differs between two versions of an endpoint. */
@@ -82,15 +100,18 @@ export const DEFINITION_TOOLS: readonly McpTool[] = [
     name: 'create_endpoint',
     title: 'Add an endpoint',
     description:
-      'Adds one endpoint to backend.json. Call get_docs with topic "endpoints" and the endpoint type first for the fields. With dry_run the shape is only checked and nothing is saved.',
+      'Adds one endpoint to backend.json. Call get_docs with topic "endpoints" and the endpoint type first for the fields. ' +
+      'An endpoint for a table (type "crud") lists, gets, creates, updates and deletes rows. It can also page with next and before (listShape "cursor"), list the different values of a field (values), count rows, such as the unread ones (count), change every matching row (updateAll), change only the fields it gets (partial), use fixed filters and values (where, set), keep one row for each signed-in person (single) and reply with only success (reply). ' +
+      'An endpoint for accounts (type "auth") signs in and out, sends and checks codes, sets a new password with a code (resetPassword), edits the profile or changes the password (updateMe), closes the account (deleteMe) and sets a photo (photo). ' +
+      'With dry_run it is only checked and nothing is saved.',
     scope: 'write',
     input: {
       endpoint: z.record(z.string(), z.unknown()).describe('The endpoint JSON, with a unique id, a type, a method and a path.'),
-      dry_run: z.boolean().default(false).describe('Only check the shape; save nothing.'),
+      dry_run: z.boolean().default(false).describe('Only check it; save nothing.'),
     },
     async run({ api }, { endpoint, dry_run: dryRun }) {
-      const problems = endpointProblems(endpoint);
-      if (dryRun) return { summary: problems.length === 0 ? 'The endpoint has a valid shape. Nothing was saved.' : 'The endpoint is not valid. Nothing was saved.', data: { valid: problems.length === 0, problems } };
+      const problems = dryRun ? await dryRunProblems(api, endpoint) : endpointProblems(endpoint);
+      if (dryRun) return { summary: problems.length === 0 ? 'The endpoint is valid. Nothing was saved.' : 'The endpoint is not valid. Nothing was saved.', data: { valid: problems.length === 0, problems } };
       if (problems.length > 0) throw new ToolError(`The endpoint is not valid:\n${problems.join('\n')}`);
       const answer = await admin(api, 'POST', '/endpoints', endpoint);
       return { summary: `Added ${String(endpoint.id ?? 'the endpoint')}.`, data: answer };
@@ -116,7 +137,7 @@ export const DEFINITION_TOOLS: readonly McpTool[] = [
         else after[key] = value;
       }
       const changed = changedFields(before, after);
-      const problems = endpointProblems(after);
+      const problems = dryRun ? await dryRunProblems(api, after, id) : endpointProblems(after);
       if (dryRun) return { summary: problems.length === 0 ? `Valid. ${String(changed.length)} field(s) would change. Nothing was saved.` : 'The result is not valid. Nothing was saved.', data: { valid: problems.length === 0, problems, changed, after } };
       if (problems.length > 0) throw new ToolError(`The changed endpoint is not valid:\n${problems.join('\n')}`);
       if (changed.length === 0) return { summary: 'Nothing to change.', data: { changed } };
