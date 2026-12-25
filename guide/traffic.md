@@ -18,6 +18,6 @@ Select a request to open it beside the list: why that response was chosen, then 
 
 Replay sends the request again and selects the new row. Save as scenario keeps a response from one of your endpoints as a scenario of that endpoint. Open in Requests copies the request into a new tab of Requests. The engine hides passwords and tokens first, so a replay leaves hidden headers out.
 
-Checks lists required headers left out and where a request breaks your imported API spec. To reject invalid fields, set `"invalidRequests": "reject"` in `backend.json`. The status is 400 unless you set `invalidStatus` to 422.
+Checks lists required headers left out and where a request breaks your imported API spec. To reject such requests, set `"invalidRequests": "reject"` in `backend.json`.
 
 Server log shows the engine's log by time, level and message, with a level filter. Raw shows it as written, to copy or save.
