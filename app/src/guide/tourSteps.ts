@@ -1,13 +1,13 @@
 import type { TourStep } from './tours';
 
-const GUIDE: TourStep = { target: '[aria-label="Help for this screen"]', title: 'Guide', text: 'Help for this screen opens its guide page beside it. A tour can be taken again from there.' };
+const HELP: TourStep = { target: '[data-tour="help"]', title: 'Help', text: 'Help opens the guide page of this place beside it. A tour can be taken again from there.' };
 
 export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   mocks: [
     { target: '[role="listbox"][aria-label="Routes"]', title: 'Routes', text: 'Every route with its hits and last status. ↑ and ↓ pick one; Shift+F10 sends, copies or deletes it.' },
     { target: '[role="tablist"][aria-label="Route views"]', title: 'Route views', text: 'Request, Responses, Try it and, on a fixed response, Checks against the linked OpenAPI file for the selected route.' },
     { target: 'table[aria-label="Headers"]', title: 'Request', text: 'The headers, params and body this route expects. Mark a header Required, then Save.' },
-    GUIDE,
+    HELP,
   ],
   runner: [
     { target: '[aria-label="Collections"]', title: 'Collections', text: 'Saved requests, one file each in your project, so they go into git with it.' },
@@ -18,7 +18,7 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   traffic: [
     { target: 'table[aria-label="Requests"]', title: 'Traffic', text: 'Every request your app made, newest first, with its status, how long it took and who served it.' },
     { target: 'table[aria-label="Requests"] tbody tr', title: 'One request', text: 'Pick a row to see the request and the response in full, then replay it or save the response as a scenario.' },
-    GUIDE,
+    HELP,
   ],
   devices: [
     { target: 'section[aria-labelledby="signal-devices"]', title: 'Devices', text: 'Simulators, emulators and USB devices on this computer, each with whether it trusts HTTPS.' },

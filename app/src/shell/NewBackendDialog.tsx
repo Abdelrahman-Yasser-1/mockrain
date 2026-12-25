@@ -121,7 +121,7 @@ function ImportAfterCreate({
         <>
           <p>
             {created.name} was created, but it didn&apos;t start, so nothing was imported yet. Once
-            it runs, use Import in Endpoints.
+            it runs, use Import in Routes.
           </p>
           <ErrorNote error={errorMessage(started.error)} />
           <div className="row end">

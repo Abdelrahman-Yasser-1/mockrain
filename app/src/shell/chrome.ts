@@ -1,6 +1,6 @@
 /**
  * The window chrome the shell draws around (amendment 64, T17.C13). The window is opaque on every OS; only the
- * title bar differs: macOS overlays its traffic lights on the sidebar strip, Windows and Linux keep the system's own
+ * title bar differs: macOS puts its window buttons over the left end of the header, Windows and Linux keep the system's own
  * title bar and window buttons, and the web build has no window at all.
  */
 export type Chrome = 'macos' | 'windows' | 'linux' | 'web';

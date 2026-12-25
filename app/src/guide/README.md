@@ -3,7 +3,7 @@
 The guide follows the app tone. Use the [shared styles](../design/README.md) for buttons, panels and focus rings.
 
 The Guide panel is the app's contextual guide (A6, T17.J1). It opens beside the
-place with Help for this screen (⌘? on macOS, Ctrl+Shift+/ on Windows and Linux)
+place with Help in the bar or the status bar (⌘? on macOS, Ctrl+Shift+/ on Windows and Linux)
 or any Learn more link, never over it. It shows the page for the current screen
 and follows the user as they move; a page they pick stays until they leave that
 screen. Esc closes it and gives focus back to whatever opened it. Inside the
@@ -119,9 +119,9 @@ other suggestion appears until the app opens again. Hide tips hides it, and
 Reset tips and tours brings dismissed suggestions back.
 
 What's new reads `RELEASES` in `discovery.ts`, newest first; each release adds
-an entry (K4 writes 1.0's). The What's new place at the sidebar's foot
+an entry (K4 writes 1.0's). The What's new page in More
 (`WhatsNewScreen.tsx`, T17.S8) lists every release and marks them seen. After an
-update a dialog also shows the new ones, once per version, unless that place is
+update a dialog also shows the new ones, once per version, unless that page is
 already open. Learn more opens an item's guide page. A first launch shows no
 dialog and stores the newest version in `mockrain.whatsnew.seen`, so only later
 updates show it. The

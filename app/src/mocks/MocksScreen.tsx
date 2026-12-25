@@ -53,7 +53,7 @@ export function MocksScreen({
 }: {
   backend: BackendStatus;
   onOpenTable?: (collection: string) => void;
-  /** The title bar's button and ⌘B hide the routes, so the open one gets the whole width (UX-11). */
+  /** The header's button and ⌘B hide the routes, so the open one gets the whole width (UX-11). */
   routesHidden?: boolean;
 }) {
   const path = backend.path;
