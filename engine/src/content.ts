@@ -2,7 +2,7 @@ import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 
 import { isBlankValue, isSlug, missingRequired, SLUG_HELP, validateLocaleData, type ContentIssue } from './content-values.ts';
 import type { Backend, ContentType } from './schema.ts';
-import { MigrationError, type Loss, type RenameHints } from './store.ts';
+import { MigrationError, uniqueViolation, type Loss, type RenameHints } from './store.ts';
 import type { EntryStatus, EntryVersion } from './shared/admin-api.ts';
 
 /** How many versions of one entry are kept (the oldest go first). */
@@ -115,8 +115,6 @@ const toRow = (raw: Record<string, unknown>): EntryRow => ({
   updatedAt: String(raw.updatedAt),
   version: Number(raw.version),
 });
-
-const isUniqueViolation = (error: unknown): boolean => error instanceof Error && (error as { errcode?: unknown }).errcode === 2067;
 
 /** The type's name for a list: its first one-line or long text value (default locale first). */
 export function titleOf(type: ContentType | undefined, values: LocaleValues, defaultLocale: string): string | null {
@@ -503,7 +501,7 @@ export class ContentService {
       const id = this.inTransaction(() => this.insertEntry(type, { slug, status: 'draft', values: checked.values as LocaleValues }));
       return this.detailOf(this.row(id) as EntryRow);
     } catch (error) {
-      if (isUniqueViolation(error)) throw this.slugTaken(type.name);
+      if (uniqueViolation(error) !== undefined) throw this.slugTaken(type.name);
       throw error;
     }
   }
@@ -533,7 +531,7 @@ export class ContentService {
         this.snapshot(id, 'save');
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw this.slugTaken(row.type);
+      if (uniqueViolation(error) !== undefined) throw this.slugTaken(row.type);
       throw error;
     }
     return this.detailOf(this.mustFind(id));
@@ -629,7 +627,7 @@ export class ContentService {
         this.snapshot(id, 'revert');
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw this.slugTaken(row.type);
+      if (uniqueViolation(error) !== undefined) throw this.slugTaken(row.type);
       throw error;
     }
     return this.detailOf(this.mustFind(id));
