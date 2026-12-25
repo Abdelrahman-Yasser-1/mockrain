@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import type { AuthService } from './auth.ts';
 import type { Engine } from './engine.ts';
-import { jsonReply, problemReply, type Reply } from './http.ts';
+import { jsonReply, problemReply, type Reply, type RequestCtx } from './http.ts';
 import { publicPathOk } from './public-path.ts';
 import { LOCAL_ENVIRONMENT } from './runner/files.ts';
 import type { RunnerHeader, RunnerHistoryEntry, RunnerRequest, TryReply } from './shared/admin-api.ts';
@@ -15,6 +15,7 @@ import { DRAFT_HEADER, SCENARIO_HEADER } from './shared/scenarios.ts';
 const METHODS: readonly string[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 const MAX_TRY_BODY = 8 * 1024 * 1024;
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
+const CUT_OFF = 'The backend closed the connection before the response was complete.';
 /** The headers the history keeps of a send from a route. A draft's token works once, so it is not one of them. */
 const KEPT_HEADERS: readonly string[] = ['content-type', 'authorization', 'accept', SCENARIO_HEADER];
 /** The only headers a send from a route may set. */
@@ -51,6 +52,18 @@ export function routeRequest(auth: AuthService, call: TryCall): RunnerRequest {
 function withoutToken(auth: AuthService, authorization: string): string {
   const ctx: Parameters<AuthService['authenticate']>[0] = { method: 'GET', path: '/', url: '/', query: new URLSearchParams(), headers: { authorization }, bodyText: '' };
   return auth.authenticate(ctx) && ctx.user !== undefined ? `Bearer {{$appUser:${ctx.user.username}}}` : REDACTED;
+}
+
+/** The entry of a draft test that came to the public port by itself, not through `tryIt`. */
+export function directDraft(auth: AuthService, sent: { ctx: RequestCtx; reply: Reply; name: string | undefined; ms: number; at: Date }): RunnerHistoryEntry {
+  const { ctx, reply } = sent;
+  const headers = Object.fromEntries(Object.entries(ctx.headers).flatMap(([name, value]) => (typeof value === 'string' ? [[name, value]] : [])));
+  const request = routeRequest(auth, { method: ctx.method, path: ctx.url, headers, body: ctx.bodyText });
+  const entry: RunnerHistoryEntry = { at: new Date(sent.at.getTime() - sent.ms).toISOString(), source: 'draft', request, environment: LOCAL_ENVIRONMENT };
+  if (reply.close === true || reply.abandoned === true) return { ...entry, error: 'The backend closed the connection without a response.' };
+  if (reply.drop === true) return { ...entry, error: CUT_OFF };
+  const payload = reply.raw ?? (reply.body === undefined ? '' : JSON.stringify(reply.body));
+  return { ...entry, status: reply.status, ...(sent.name === undefined ? {} : { response: sent.name }), totalMs: sent.ms, size: Buffer.byteLength(payload) };
 }
 
 /** What the audit of a team server keeps of a send from a route: no headers and no body, because both may hold a credential. */
@@ -125,7 +138,7 @@ function overPort(base: URL, ca: Buffer | undefined, call: TryCall): Promise<{ r
         } else chunks.push(chunk);
       });
       // The connection closed in the middle of the response.
-      res.on('error', () => done({ error: 'The backend closed the connection before the response was complete.' }));
+      res.on('error', () => done({ error: CUT_OFF }));
       res.on('end', () => done({ size, reply: { status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), ms: Date.now() - started, contentType: res.headers['content-type'] ?? null } }));
     });
     req.on('timeout', () => req.destroy(new Error('The backend did not answer in 30 seconds.')));

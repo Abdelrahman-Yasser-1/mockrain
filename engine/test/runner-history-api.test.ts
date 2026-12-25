@@ -125,9 +125,9 @@ describe('T17.N5 the name of the response', () => {
 
 describe('T17.N5 sends from a route, and draft tests', () => {
   /** What the app does for "Test response": it leaves the draft with the engine, then sends the route's example with its token. */
-  const draftTest = async (admin: Admin, scenario: unknown, request: Record<string, unknown>, more: Record<string, unknown> = {}) => {
+  const draftTest = async (admin: Admin, scenario: unknown, headers: Record<string, string>, more: Record<string, unknown> = {}) => {
     const { json } = await admin<{ token: string; header: string }>('POST', '/drafts', { endpointId: 'job', scenario, ...more });
-    return { [json.header]: json.token, ...request };
+    return { [json.header]: json.token, ...headers };
   };
 
   it('N5-AC-1: a request, a send from a route and a draft test are three entries with their sources', async () => {
@@ -195,5 +195,47 @@ describe('T17.N5 sends from a route, and draft tests', () => {
     const { admin, history } = await open({ mounted: { prefix: '/b/sends' } });
     expect((await admin('POST', '/try', { method: 'GET', path: '/job' })).json).toMatchObject({ status: 200, body: '{"state":"normal"}' });
     expect(await history()).toEqual([]);
+  });
+
+  it('keeps a draft test that reaches the public port directly, as the desktop app sends it, and only once', async () => {
+    const { admin, history, url } = await open();
+    const headers = await draftTest(admin, { status: 409, body: { state: 'conflict' } }, { 'content-type': 'application/json' }, { name: 'conflict' });
+    expect((await fetch(`${url}/job?x=1`, { headers })).status).toBe(409);
+    const entries = await history();
+    expect(entries).toMatchObject([{ source: 'draft', environment: 'Local', status: 409, response: 'conflict', size: 20, request: { method: 'GET', url: '{{baseUrl}}/job?x=1' } }]);
+    // The token of the draft works for ten minutes, so it is not kept.
+    expect(JSON.stringify(entries)).not.toContain(headers['x-mockrain-draft']);
+    // Any other call to the public port is the app's own, not a send from here.
+    await fetch(`${url}/job`);
+    await fetch(`${url}/job`, { headers: { 'x-mockrain-draft': 'unknown' } });
+    expect(await history()).toHaveLength(1);
+  });
+
+  it('names a draft that is still equal to a saved response, and leaves the name out for a changed one', async () => {
+    const { admin, history, url } = await open();
+    await fetch(`${url}/job`, { headers: await draftTest(admin, { body: { state: 'done' } }, {}) });
+    await fetch(`${url}/job`, { headers: await draftTest(admin, { body: { state: 'changed' } }, {}) });
+    expect((await history()).map((entry) => entry.response)).toEqual([undefined, 'done']);
+  });
+
+  it('a draft test on a table route changes no rows, picks nothing and is one row of Traffic', async () => {
+    const { admin, history, traffic, url } = await open();
+    const { json } = await admin<{ definition?: unknown }>('GET', '/definition');
+    const create = (json as { endpoints: { id: string; type: string; action?: string }[] }).endpoints.find((endpoint) => endpoint.type === 'crud' && endpoint.action === 'create');
+    const { json: draft } = await admin<{ token: string; header: string }>('POST', '/drafts', { endpointId: create?.id, scenario: { status: 201, body: { id: 7 } }, name: 'created' });
+    const reply = await fetch(`${url}/todos`, { method: 'POST', headers: { 'content-type': 'application/json', [draft.header]: draft.token }, body: '{"title":"Buy milk"}' });
+    expect(reply.status).toBe(201);
+    expect((await admin<{ total: number }>('GET', '/data/todos')).json.total).toBe(0);
+    expect((await admin<{ active: unknown }>('GET', '/scenarios')).json.active).toEqual({});
+    expect(await history()).toMatchObject([{ source: 'draft', response: 'created', request: { method: 'POST', body: { kind: 'json', text: '{"title":"Buy milk"}' } } }]);
+    expect(await traffic()).toHaveLength(1);
+  });
+
+  it('a draft that closes the connection is an entry without a status', async () => {
+    const { admin, history, url } = await open({}, { network: { preset: 'timeout', timeoutMs: 1 } });
+    await expect(fetch(`${url}/job`, { headers: await draftTest(admin, { status: 200 }, {}) })).rejects.toThrow();
+    const [entry] = await history();
+    expect(entry).toMatchObject({ source: 'draft', error: 'The backend closed the connection without a response.' });
+    expect(entry?.status).toBeUndefined();
   });
 });
