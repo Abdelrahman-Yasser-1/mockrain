@@ -81,9 +81,11 @@ export function PlaceView({ backend, place, role, nav, routesHidden }: Readonly<
     settings: () => settings(),
   };
   const { page, skeleton } = LOOK[place];
+  // A place that needs the engine shows one sentence while the backend is not running, with the page's own space.
+  const look = backend.state === 'running' || skeleton === 'settings' ? page : '';
   return (
     <RoleProvider role={role}>
-      <div key={`${path}:${place}`} className={`signal-place ${place === 'traffic' && backend.state !== 'running' ? '' : page}`.trim()}>
+      <div key={`${path}:${place}`} className={`signal-place ${look}`.trim()}>
         <h1 className="signal-sr-only">{NAMES[place]}</h1>
         <Suspense fallback={<Skeleton label={`Reading ${NAMES[place]}`} variant={skeleton} />}>{screens[place]()}</Suspense>
       </div>
