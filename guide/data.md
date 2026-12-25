@@ -8,7 +8,7 @@ questions: [How do I edit a record?, How do I add a record?, How do I import rec
 ---
 # Content and tables
 
-Data lists the running backend's tables, then Users and tokens. Choose a table to see its records in a grid, with how many it holds, the address that serves it and its fields. The + button makes a new table. Its Fields tab adds, changes and removes fields and says who can read and write each.
+Data lists the running backend's tables, then Users and tokens. Content has the entries and media. Choose a table to see its records in a grid, with how many it holds, the address that serves it and its fields. The + button makes a new table. Its Fields tab adds, changes and removes fields and says who can read and write each.
 
 Double-click a cell, or press ↵ on it, to edit it. Tab saves and moves on, Esc cancels.
 
@@ -18,4 +18,4 @@ Select records with their checkboxes, ⌘-click, ⇧-click or Space. The bar bel
 
 Export saves the table as JSON or CSV. Import previews a file's records first and names the columns the table has no field for. ••• then Generate rows adds 1 to 1000 made-up records; the same seed repeats them. Editing needs write access; viewers can read records.
 
-See Public content locales for language negotiation.
+See Public content locales for languages.
