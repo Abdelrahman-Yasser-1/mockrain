@@ -50,7 +50,7 @@ import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { shortcutLabel } from '../commands/registry';
 import { HistoryView } from './HistoryView';
-import { useHistory } from './useHistory';
+import { HISTORY_ROUTE, useHistory } from './useHistory';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
 import { CollectionsPane } from './CollectionsPane';
@@ -690,7 +690,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
       setOutcomes((previous) => ({ ...previous, [target.id]: { error: errorMessage(error) } }));
     },
     onSettled: () => {
-      void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+      void queries.invalidateQueries({ queryKey: keys.admin(backend, HISTORY_ROUTE) });
       void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/cookies') });
     },
   });
