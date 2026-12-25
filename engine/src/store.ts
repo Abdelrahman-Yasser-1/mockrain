@@ -521,6 +521,11 @@ export class Store {
     return row;
   }
 
+  removeOwned(collection: string, field: string, userId: number): void {
+    const rows = this.db.prepare(`SELECT id FROM ${quoteIdent(collection)} WHERE ${quoteIdent(field)} = ?`).all(userId);
+    for (const row of rows) this.remove(collection, Number(row.id));
+  }
+
   remove(collectionName: string, id: number): boolean {
     const collection = this.collection(collectionName);
     const before = this.get(collectionName, id);

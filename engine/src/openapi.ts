@@ -263,6 +263,7 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['200'] = answer(200, ref('User'));
           responses['413'] = problem('The picture is too large.');
           break;
+        case 'deleteMe':
         case 'resetPassword':
         case 'forgotPassword':
           responses['200'] = answer(200, ref('Success'));

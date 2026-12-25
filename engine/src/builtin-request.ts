@@ -42,6 +42,8 @@ export function builtinRequestOf(endpoint: Endpoint, definition: Pick<Backend, '
           return { body: obj({ username: str, password: str, email: str, firstName: str, lastName: str }, ['username', 'password']), bodyRequired: true, example: { username: 'newuser', password: 'newpass123', email: 'newuser@example.com' } };
         case 'updateMe':
           return { body: obj({ firstName: str, lastName: str, email: str, currentPassword: str, password: str }, []), bodyRequired: false, example: { firstName: 'Ada', lastName: 'Rivera' } };
+        case 'deleteMe':
+          return { body: obj({ password: str }, ['password']), bodyRequired: true, example: { password: '<password>' } };
         case 'photo':
           return { body: obj({ data: { type: ['string', 'null'], description: 'Base64 PNG, JPEG or WebP. Send null to remove it.' } }, ['data']), bodyRequired: true, example: { data: null } };
         case 'resetPassword':

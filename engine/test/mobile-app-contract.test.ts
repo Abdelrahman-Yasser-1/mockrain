@@ -46,7 +46,7 @@ function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
-    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout') && !name.endsWith('reset-password') && !name.endsWith('photo'))) return it.todo('N1: ' + key);
+    if (/^N4-/.test(outcome)) return it.todo('N1: ' + key);
     outcome = outcome.replace(/^N3-/, '');
     it('N1: ' + key, async () => {
       const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
@@ -188,6 +188,35 @@ it('N3-AC-3: a phone can download each photo until replacement or removal', asyn
   expect((await fetch(old)).status).toBe(404);
 });
 
+const deletePath = 'POST /auth/delete-account';
+const close = route(deletePath, true);
+close('N3-401', {});
+close('N3-400', { password: 'wrong' }, issue('body.password', 400));
+close('N3-422', { password: 'wrong' }, issue('body.password'));
+cases.push(deletePath + ' N3-200');
+it('N3-AC-2: delete only this account, its sessions, codes, rows and photo', async () => {
+  const { backend, url } = await serve({
+    ...fixture,
+    collections: [{ name: 'notes', fields: [{ name: 'owner', type: 'number' }], seed: [{ owner: 1 }, { owner: 2 }] }],
+    endpoints: [...fixture.endpoints!.filter(e => e.type !== 'crud'), { id: 'notes', type: 'crud', collection: 'notes', action: 'list', method: 'GET', path: '/notes', auth: 'bearer', ownerField: 'owner' }],
+  }, { port: 8686, adminListener: false });
+  const client = { url, accessToken: (await json(await send('POST /auth/login', login, false, { url }))).accessToken };
+  await send('POST /auth/forgot-password', { email }, false, client);
+  const profile = await json(await send(photoPath, { data: png }, true, client));
+  const file = backend.engine.media.pathOf(String(profile.image).split('/').at(-1)!);
+  expect(existsSync(file)).toBe(true);
+  const db = backend.engine.store.db;
+  expect(db.prepare('SELECT * FROM _password_resets').all()).toHaveLength(1);
+  expect(await json(await send(deletePath, { password: login.password }, true, client))).toEqual(success);
+  expect(existsSync(file)).toBe(false);
+  expect(backend.engine.auth.accounts.byId(1)).toBeUndefined();
+  expect(backend.engine.auth.accounts.byId(2)).toBeDefined();
+  expect(db.prepare('SELECT owner FROM notes').all()).toEqual([{ owner: 2 }]);
+  for (const table of ['_refresh_tokens', '_password_resets', '_photos', '_media']) {
+    expect(db.prepare('SELECT * FROM ' + table).all()).toHaveLength(0);
+  }
+});
+
 const change = route('POST /auth/change-password', true);
 change('401', {});
 change('400', { currentPassword: login.password, password: 'x' }, issue('body.password', 400));
@@ -237,7 +266,7 @@ for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].
     }
   });
 }
-pending('POST /auth/delete-account', 'N3-200 N3-401 N3-400 N3-422');
+
 
 pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
 pending('GET /notifications/unread-count', 'N4-200 N4-401');
@@ -250,11 +279,11 @@ pending('POST /support/messages', 'N4-201 N4-401 N4-400');
 pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-400');
 pending('GET /products/category-list', 'N4-200');
 
-for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password', '/auth/reset-password'].entries()) {
+for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password', '/auth/reset-password', '/auth/delete-account'].entries()) {
   const key = 'POST ' + path + (index >= 6 ? ' N3-429' : ' 429');
   cases.push(key);
   it('N1: ' + key, async () => {
-    const limited = await serve({ ...fixture, faults: { rateLimit: { requests: 1, perSeconds: 60 } } }, { port: 8662 + index, adminListener: false });
+    const limited = await serve({ ...fixture, faults: { rateLimit: { requests: 1, perSeconds: 60 } } }, { port: 8670 + index, adminListener: false });
     try {
       const hit = () => fetch(limited.url + path, { method: 'POST' });
       await hit();
@@ -265,4 +294,3 @@ for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/
   });
 }
 
-pending('POST /auth/delete-account', 'N3-429');

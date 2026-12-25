@@ -380,7 +380,7 @@ const StaticEndpoint = z.strictObject({
   body: z.unknown().optional(),
 });
 
-export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'photo', 'resetPassword', 'otpVerify', 'otpResend'] as const;
+export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'deleteMe', 'photo', 'resetPassword', 'otpVerify', 'otpResend'] as const;
 const AuthEndpoint = z.strictObject({
   ...common,
   type: z.literal('auth'),
@@ -858,6 +858,9 @@ export const BackendSchema = z
           if (routes.has(key)) ctx.addIssue({ code: 'custom', path: at('path'), message: `Another endpoint already answers ${method} ${path}.` });
           routes.add(key);
         }
+      }
+      if (endpoint.type === 'auth' && (endpoint.action === 'deleteMe' || endpoint.action === 'photo') && endpoint.auth !== 'bearer') {
+        ctx.addIssue({ code: 'custom', path: at('auth'), message: 'Set auth to bearer so only the signed-in user can change this account.' });
       }
       if (endpoint.type === 'auth' && endpoint.action === 'photo') {
         if (endpoint.method !== 'PUT') ctx.addIssue({ code: 'custom', path: at('method'), message: 'Use PUT to set or remove a photo.' });

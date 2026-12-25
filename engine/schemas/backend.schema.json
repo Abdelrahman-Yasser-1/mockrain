@@ -2206,6 +2206,7 @@
                   "register",
                   "updateMe",
                   "forgotPassword",
+                  "deleteMe",
                   "photo",
                   "resetPassword",
                   "otpVerify",
