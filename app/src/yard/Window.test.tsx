@@ -40,17 +40,17 @@ it.each(['stopped', 'error', 'starting'] as const)(
     );
     expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
     if (state === 'stopped') {
-      expect(screen.getAllByRole('button', { name: /^Start(?: shop)?$/ })).toHaveLength(2);
+      expect(screen.getByRole('button', { name: 'State: Stopped' })).toHaveAttribute('title', 'Stopped · :8556');
       expect(within(notice).getByRole('button', { name: 'Start shop' })).toBeInTheDocument();
     }
     if (state === 'error') {
       fireEvent.click(within(notice).getByRole('button', { name: 'Change port' }));
       expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-      expect(within(screen.getByRole('banner')).getByText('Settings')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'State: Could not start' })).toBeInTheDocument();
     }
   },
 );
-it('AC-2 opens Connect from the title bar', async () => {
+it('AC-2 opens Connect from the header', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
@@ -113,20 +113,23 @@ it.each(['viewer', 'admin'] as const)(
       }),
     );
     renderWithApi(<Window />, makeApi({ team, listBackends: () => Promise.resolve([STOPPED]) }));
-    const account = await screen.findByRole('button', { name: 'member@example.test' });
+    const account = await screen.findByRole('button', { name: 'Account: member@example.test' });
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
     const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
     if (role === 'viewer') {
       // T17.D4: a viewer opens Settings read-only, without the Team section.
       expect(screen.getByRole('status', { name: 'View only' })).toHaveTextContent('You are a viewer');
       expect(within(sections).queryByRole('button', { name: 'Team' })).toBeNull();
-      expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: 'State: Stopped' }));
+      expect(screen.getByRole('menuitem', { name: 'Start' })).toHaveAccessibleDescription('Only an admin of this backend can do this');
+      fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Start' }), { key: 'Escape' });
     } else {
       expect(screen.queryByRole('status', { name: 'View only' })).toBeNull();
       fireEvent.click(within(sections).getByRole('button', { name: 'Team' }));
       expect(screen.getByRole('region', { name: 'Team' })).toHaveTextContent('Start shop to see and change these settings.');
     }
     fireEvent.click(account);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }));
     expect(screen.getByRole('dialog', { name: /your account/i })).toBeInTheDocument();
   },
 );
@@ -232,7 +235,7 @@ it('S8-AC-2: every way into Settings leaves Simulate, and switching backend keep
   fireEvent.keyDown(document, { key: '4', metaKey: true });
   expect(title()).toHaveTextContent('Simulate');
   await userEvent.click(screen.getByRole('button', { name: 'Switch backend: shop' }));
-  await userEvent.click(await screen.findByRole('option', { name: /^blog/ }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: /^blog/ }));
   expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
   expect(title()).toHaveTextContent('Simulate');
 });
@@ -380,7 +383,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
       screens.map(([place, heading]) => [chrome, place, heading] as const),
     ),
   )(
-    'renders %s %s with one heading, the bar and a title bar that drags the window',
+    'renders %s %s with one heading, the bar and a header that drags the window',
     async (chrome, place, heading) => {
       applyChrome(document.documentElement, chrome);
       const open = signalReducer(initialSignalState(), {
@@ -401,7 +404,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
       );
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-      expect(container.querySelector('.yard-titlebar')).toHaveAttribute(
+      expect(container.querySelector('.yard-header')).toHaveAttribute(
         'data-tauri-drag-region',
         'deep',
       );
@@ -459,15 +462,15 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
 });
 
-describe('AC-M23: UX-1 switching the backend from the title bar', () => {
+describe('AC-M23: UX-1 switching the backend from the header', () => {
   const OTHER = { ...STOPPED, path: '/work/blog', name: 'blog' };
   it('switches backend from the breadcrumb and stays in Content', async () => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'content' }));
     renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED, OTHER]) }));
     fireEvent.click(await screen.findByRole('button', { name: 'Switch backend: shop' }));
-    const switcher = screen.getByRole('listbox', { name: 'Backends' });
-    expect(within(switcher).getByRole('option', { name: /^shop/ })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(within(switcher).getByRole('option', { name: /^blog/ }));
+    const switcher = screen.getByRole('menu', { name: 'Backends' });
+    expect(within(switcher).getByRole('menuitem', { name: /^shop/ })).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(within(switcher).getByRole('menuitem', { name: /^blog/ }));
     expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Content' })).toBeInTheDocument();
   });

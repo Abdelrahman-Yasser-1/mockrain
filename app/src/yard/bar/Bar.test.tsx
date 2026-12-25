@@ -13,7 +13,7 @@ const onHelp = vi.fn();
 const run = vi.fn();
 const context = base;
 function open(current: Destination = 'mocks', helpOpen = false) {
-  renderWithApi(<Bar current={current} commands={createRegistry(makeActions(), [], context)} context={context} run={run} onSelect={onSelect} helpOpen={helpOpen} onHelp={onHelp} />, makeApi());
+  renderWithApi(<Bar current={current} menus={{ commands: createRegistry(makeActions(), [], context), context, run }} onSelect={onSelect} helpOpen={helpOpen} onHelp={onHelp} />, makeApi());
   return screen.getByRole('navigation', { name: 'Places' });
 }
 const button = (name: string) => screen.getByRole('button', { name });

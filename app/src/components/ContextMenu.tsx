@@ -31,6 +31,9 @@ export type ContextMenuProps = Readonly<{
   anchor?: HTMLElement | null;
 }>;
 
+/** The space between a menu and the edge of the window. */
+const EDGE = 4;
+
 /** Call from contextmenu, Shift+F10/Menu, or a persistent menu button. */
 export function menuPosition(element: HTMLElement): MenuPosition {
   const rect = element.getBoundingClientRect();
@@ -53,8 +56,8 @@ function MenuLevel({ label, items, position, onClose, onBack, onChoose }: Readon
     const menu = root.current;
     if (!menu) return;
     const rect = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(0, Math.min(position.x, window.innerWidth - rect.width))}px`;
-    menu.style.top = `${Math.max(0, Math.min(position.y, window.innerHeight - rect.height))}px`;
+    menu.style.left = `${Math.max(0, Math.min(position.x, window.innerWidth - rect.width - EDGE))}px`;
+    menu.style.top = `${Math.max(0, Math.min(position.y, window.innerHeight - rect.height - EDGE))}px`;
     (menu.querySelector<HTMLElement>(':scope > [aria-current="true"]') ?? menu.querySelector<HTMLElement>(':scope > [role="menuitem"]') ?? menu).focus();
   }, [position.x, position.y]);
   const buttons = () => [...(root.current?.querySelectorAll<HTMLButtonElement>(':scope > [role="menuitem"]') ?? [])];

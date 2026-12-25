@@ -1,7 +1,7 @@
 import { Fragment, type KeyboardEvent } from 'react';
 
-import { commandMenu } from '../../commands/commandMenu';
-import { goId, shortcutLabel, type Command, type CommandContext } from '../../commands/registry';
+import { commandMenu, type Menus } from '../../commands/commandMenu';
+import { goId, shortcutLabel } from '../../commands/registry';
 import type { MenuPosition } from '../../components/ContextMenu';
 import { Icon } from '../Icon';
 import { BAR, MORE } from '../places';
@@ -14,9 +14,7 @@ export type BarProps = Readonly<{
   current: Destination;
   onSelect: (id: Destination) => void;
   /** More is made of the window's commands. */
-  commands: readonly Command[];
-  context: CommandContext;
-  run: (id: string) => void;
+  menus: Menus;
   /** Whether the guide shows beside the place. */
   helpOpen: boolean;
   onHelp: () => void;
@@ -37,7 +35,7 @@ const besideBar = (button: HTMLElement): MenuPosition => {
  * The bar of places (T17.W2): an icon over each name, a line between Simulate and Data, and More and Help at the foot.
  * The arrow keys, Home and End move between its buttons.
  */
-export function Bar({ current, onSelect, commands, context, run, helpOpen, onHelp }: BarProps) {
+export function Bar({ current, onSelect, menus, helpOpen, onHelp }: BarProps) {
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
     const buttons = [...event.currentTarget.querySelectorAll('button')];
     const index = buttons.findIndex((button) => button === event.target);
@@ -49,8 +47,8 @@ export function Bar({ current, onSelect, commands, context, run, helpOpen, onHel
     buttons[next]?.focus();
   };
   const hint = (id: string, label: string) => {
-    const shortcut = commands.find((command) => command.id === id)?.shortcut;
-    return shortcut === undefined ? label : `${label} (${shortcutLabel(shortcut, context.platform)})`;
+    const shortcut = menus.commands.find((command) => command.id === id)?.shortcut;
+    return shortcut === undefined ? label : `${label} (${shortcutLabel(shortcut, menus.context.platform)})`;
   };
   return (
     <nav className="yard-bar" aria-label="Places" onKeyDown={keyDown}>
@@ -75,7 +73,7 @@ export function Bar({ current, onSelect, commands, context, run, helpOpen, onHel
         className="yard-bar-more"
         current={MORE.some((item) => item.id === current)}
         place={besideBar}
-        items={commandMenu(commands, context, run, MORE.map((item) => ({ id: goId(item.id), label: item.label, current: item.id === current })))}
+        items={commandMenu(menus, MORE.map((item) => ({ id: goId(item.id), label: item.label, current: item.id === current })))}
       >
         <Icon name="more" />
         <span>More</span>

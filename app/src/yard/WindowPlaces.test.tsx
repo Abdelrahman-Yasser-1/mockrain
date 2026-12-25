@@ -217,7 +217,7 @@ describe('W2: going from one place to another', () => {
     openWindow([RUNNING, BLOG]);
     expect(await screen.findByRole('tab', { name: /Shop request/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Switch backend: shop' }));
-    await userEvent.click(await screen.findByRole('option', { name: /^blog/ }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^blog/ }));
     expect(await screen.findByRole('tab', { name: /Blog request/ })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Shop request/ })).toBeNull();
     expect(loadDrafts(BLOG.path).tabs.map((item) => item.name)).toEqual(['Blog request']);

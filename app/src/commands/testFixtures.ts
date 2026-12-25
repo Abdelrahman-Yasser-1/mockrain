@@ -25,6 +25,8 @@ export function makeActions(): CommandActions {
     start: vi.fn(),
     stop: vi.fn(),
     restart: vi.fn(),
+    changePort: vi.fn(),
+    importFile: vi.fn(),
     connect: vi.fn(),
     share: vi.fn(),
     copyAddress: vi.fn(),

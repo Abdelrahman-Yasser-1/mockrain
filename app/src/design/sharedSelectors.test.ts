@@ -11,10 +11,6 @@ describe('rules shared by accident', () => {
     expect(read('requests/CollectionsPane.tsx')).not.toContain('runner-tree');
   });
 
-  it('lets the state shape keep its colour in the title bar', () => {
-    expect(read('yard/yard.css')).toMatch(/\.signal-title \.signal-state span \{\s*color: inherit/);
-  });
-
   it('leaves checkboxes out of the text field look in key and value rows', () => {
     expect(read('components/key-value.css')).toContain('.md-key-value input:where(:not(.md-check))');
   });

@@ -63,7 +63,7 @@ export function useBackendMenu({ canManage, onOpen, onShare, onForget, onError }
         : []),
       {
         id: 'copy',
-        label: 'Copy address',
+        label: 'Copy base URL',
         disabledReason: address === null ? (waits ?? 'Start the backend first') : undefined,
         onSelect: () => { if (address !== null) navigator.clipboard.writeText(address).catch(onError); },
       },
