@@ -108,11 +108,13 @@ export class AuthService {
   private readonly settings: () => AuthConfigValue;
   private readonly now: () => Date;
   private readonly corsOrigins: () => readonly string[];
+  private readonly sessionLogout: () => boolean;
   private readonly fixed: FixedTokens | undefined;
   /** The token version of the fixed tokens' user when they were issued (or first used); a revoke or a password change moves it on. */
   private fixedVersion: number | undefined;
 
-  constructor(accounts: Accounts, secret: Buffer, settings: () => AuthConfigValue, now: () => Date, corsOrigins: () => readonly string[] = () => [], fixed?: FixedTokens) {
+  constructor(accounts: Accounts, secret: Buffer, settings: () => AuthConfigValue, now: () => Date, corsOrigins: () => readonly string[] = () => [], fixed?: FixedTokens, sessionLogout: () => boolean = () => false) {
+    this.sessionLogout = sessionLogout;
     this.corsOrigins = corsOrigins;
     this.fixed = fixed;
     this.accounts = accounts;
@@ -246,7 +248,9 @@ export class AuthService {
   private accessFor(user: UserRecord, requestedMinutes: number | undefined, refresh?: string): string {
     const settings = this.settings();
     const minutes = Math.min(requestedMinutes ?? settings.accessTtlMin, settings.maxAccessTtlMin, MAX_EXPIRES_IN_MIN);
-    return signAccessToken(this.secret, String(user.id), minutes * 60, this.now().getTime(), user.tokenVersion, refresh === undefined ? undefined : this.accounts.tokenOwner(refresh)?.family);
+    // Older bearer-only backends revoke a single refresh family without ending its access tokens.
+    const sid = refresh !== undefined && this.sessionLogout() ? this.accounts.tokenOwner(refresh)?.family : undefined;
+    return signAccessToken(this.secret, String(user.id), minutes * 60, this.now().getTime(), user.tokenVersion, sid);
   }
 
   private refreshTtlMs(): number {

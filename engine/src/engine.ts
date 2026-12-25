@@ -210,7 +210,8 @@ export class Engine {
     this.auth = new AuthService(new Accounts(store.db, now), loadJwtSecret(folder.dataDir), () => this.state.definition.auth, now, () => {
       const origins = this.state.definition.cors?.origins;
       return origins === undefined || origins === '*' ? [] : origins;
-    }, options.testMode === true ? options.testTokens : undefined);
+    }, options.testMode === true ? options.testTokens : undefined,
+    () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'logout' && route.auth === 'none'));
     this.media = new MediaService(folder.dataDir, store.db, now);
     this.content = content;
     this.handlers = new HandlerPool(options.logger, () => this.folderTrust.allowed);

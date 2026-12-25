@@ -409,6 +409,7 @@ describe('access tokens die with the user\'s tokenVersion', () => {
     const one = await login();
     const two = await login();
     await post(`${url}/auth/logout`, { refreshToken: one.refreshToken }, bearer(one.accessToken));
+    expect(await meStatus(url, one.accessToken)).toBe(200);
     expect(await meStatus(url, two.accessToken)).toBe(200);
     await post(`${url}/auth/logout`, {}, bearer(two.accessToken));
     expect(await meStatus(url, two.accessToken)).toBe(401);
