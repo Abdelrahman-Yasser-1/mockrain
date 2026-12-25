@@ -1,0 +1,158 @@
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import type { BackendInput } from '../src/schema.ts';
+import { json, serve, stopAll } from './helpers.ts';
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const fixture = JSON.parse(read('./fixtures/mobile-app/backend.json')) as BackendInput;
+let url: string;
+let accessToken: unknown;
+let refreshToken: unknown;
+const login = { username: 'river', password: 'pass1234' };
+const email = 'river@example.test';
+const tokens = { accessToken: expect.any(String), refreshToken: expect.any(String) };
+const user = { id: 1, username: 'river', email, firstName: '', lastName: '', gender: '', image: '' };
+const success = { success: true };
+const otp = { target: email, purpose: 'reset-password' };
+const product = { title: 'Pen', description: 'Blue', category: 'office', price: 3 };
+const item = { ...product, id: 1, stock: 0, thumbnail: '', rating: 0 };
+const page = { products: [item], total: 1, skip: 0, limit: 1 };
+const entry = { slug: 'start', fields: { title: 'Start' }, locale: 'en' };
+
+async function send(route: string, body?: unknown, signed = false) {
+  const [method, path] = route.split(' ');
+  return fetch(url + path, {
+    method: method!,
+    headers: { 'content-type': 'application/json', ...(signed ? { authorization: 'Bearer ' + String(accessToken) } : {}) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+beforeAll(async () => {
+  url = (await serve(fixture, { port: 8661, adminListener: false })).url;
+  ({ accessToken, refreshToken } = await json(await send('POST /auth/login', login)));
+});
+afterAll(stopAll);
+
+const cases: string[] = [];
+function route(name: string, signed = false) {
+  return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
+    const key = name + ' ' + outcome;
+    cases.push(key);
+    if (/^N[234]-/.test(outcome)) return it.todo('N1: ' + key);
+    it('N1: ' + key, async () => {
+      const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401');
+      const data = await json(res);
+      const status = Number(outcome.slice(0, 3));
+      expect(res.status, JSON.stringify(data)).toBe(status);
+      expect(data).toMatchObject(shape ?? { status });
+    });
+  };
+}
+it('N1: the list and HTTP cases agree in both directions', () => {
+  const list = read('../../docs/specs/backend-app-v2/mobile-app-contract.md');
+  const rows = list.split('\n').filter(line => /^\| (GET|POST|PUT|DELETE) /.test(line));
+  expect(cases.slice().sort()).toEqual(rows.flatMap(line => {
+    const [, name, , outcomes] = line.split('|').map(cell => cell.trim());
+    return outcomes!.split(' ').map(code => name + ' ' + code);
+  }).sort());
+});
+
+const signIn = route('POST /auth/login');
+signIn('200', login, { ...user, ...tokens });
+signIn('N3-401');
+signIn('N2-422');
+const refresh = route('POST /auth/refresh');
+refresh('200', 'token', tokens);
+refresh('401', { refreshToken: 'expired' });
+refresh('N2-422');
+const me = route('GET /auth/me', true);
+me('200', undefined, user);
+me('401');
+const forgot = route('POST /auth/forgot-password');
+forgot('200', { email }, success);
+forgot('200-unknown', { email: 'unknown@example.test' }, success);
+forgot('N2-422');
+const verify = route('POST /auth/otp/verify');
+verify('200', { ...otp, code: '123456' }, success);
+verify('200-wrong', { ...otp, code: '111111' }, { success: false });
+verify('N2-422');
+const resend = route('POST /auth/otp/resend');
+resend('200', otp, { ...success, retryAfterSec: 60 });
+resend('N2-422');
+const add = route('POST /users/add');
+add('201', { ...login, username: 'lake', email: 'lake@example.test', firstName: 'Jo', lastName: 'Li' }, { username: 'lake', id: 2 });
+add('N2-422');
+add('N2-422-name');
+add('N2-422-email');
+const edit = route('PUT /users/:id', true);
+edit('200', { firstName: 'Jo' }, { ...user, firstName: 'Jo' });
+edit('401', {});
+edit('403', {}, undefined, '', '2');
+edit('N2-422');
+edit('N2-422-email');
+route('GET /app-config')('200', undefined, { maintenance: { enabled: false }, flags: {}, storeUrls: {}, latestVersion: {}, minSupportedVersion: {} });
+const list = route('GET /products');
+list('200', undefined, page, '?skip=0&limit=1&sortBy=price&order=desc&category=office');
+list('N2-422');
+const search = route('GET /products/search');
+search('200', undefined, page, '?q=Pen');
+search('N2-422');
+const get = route('GET /products/:id');
+get('200', undefined, item);
+get('404', undefined, undefined, '', '99');
+get('N4-422');
+const create = route('POST /products/add', true);
+create('201', product, { ...item, id: 3 });
+create('401', product);
+create('N2-422');
+const remove = route('DELETE /products/:id', true);
+remove('401');
+remove('404', undefined, undefined, '', '99');
+remove('200', undefined, item);
+const content = route('GET /content/:type');
+content('200', undefined, { items: [entry], nextCursor: null }, '?locale=en', 'help');
+content('404');
+content('N2-422');
+const detail = route('GET /content/:type/:idOrSlug');
+detail('200', undefined, entry, '', 'help/start');
+detail('404', undefined, undefined, '', 'help/missing');
+detail('N2-422');
+const change = route('POST /auth/change-password', true);
+change('401', {});
+change('N2-422');
+change('200', { currentPassword: login.password, password: 'newpass1' }, tokens);
+
+function pending(name: string, outcomes: string) {
+  for (const outcome of outcomes.split(' ')) route(name)(outcome);
+}
+pending('POST /auth/logout', 'N3-200 N3-200-unknown N3-422');
+pending('POST /auth/reset-password', 'N3-200 N3-200-wrong N3-200-used N3-200-expired N3-422');
+pending('POST /auth/delete-account', 'N3-200 N3-401 N3-422');
+pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-422 N3-413');
+pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-422');
+pending('GET /notifications/unread-count', 'N4-200 N4-401');
+pending('POST /notifications/:id/read', 'N4-200 N4-401 N4-404');
+pending('POST /notifications/read-all', 'N4-200 N4-401');
+pending('DELETE /notifications/:id', 'N4-200 N4-401 N4-404');
+pending('GET /notifications/settings', 'N4-200 N4-401');
+pending('PUT /notifications/settings', 'N4-200 N4-401 N4-422');
+pending('POST /support/messages', 'N4-201 N4-401 N4-422');
+pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-422');
+pending('GET /products/category-list', 'N4-200');
+
+for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password'].entries()) {
+  const key = 'POST ' + path + ' 429';
+  cases.push(key);
+  it('N1: ' + key, async () => {
+    const limited = await serve({ ...fixture, faults: { rateLimit: { requests: 1, perSeconds: 60 } } }, { port: 8662 + index, adminListener: false });
+    try {
+      const hit = () => fetch(limited.url + path, { method: 'POST' });
+      await hit();
+      expect((await hit()).status).toBe(429);
+    } finally {
+      await limited.backend.stop();
+    }
+  });
+}
+pending('POST /auth/reset-password', 'N3-429');
+pending('POST /auth/delete-account', 'N3-429');

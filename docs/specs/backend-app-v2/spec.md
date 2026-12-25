@@ -955,7 +955,7 @@ template.
 **Order:** N1, N2, N3, N4, N5, N6 run beside phase W, because they stay inside `engine/`. N7 changes the route form, so it
 starts after W3c. N8 is last.
 
-- [ ] **T17.N1** The list of needs, and a test that holds it.
+- [x] **T17.N1** The list of needs, and a test that holds it.
   - `mobile-app-contract.md` beside this file: each request with its method, path, who may send it, the good answer and
     every bad one, what Mockrain says today, and the task that closes the gap. Its sources are the template's
     `backend/backend.json`, the contract of its server and the contract table of its spec for everyday features.
@@ -963,6 +963,7 @@ starts after W3c. N8 is last.
     each one over HTTP. Rows that are not possible yet are `it.todo` with the task's name.
   - **Done when** the test has one case for each good and bad answer in the list, and a second test fails when the list
     and the cases differ.
+  - Done as (2026-12-25): [Mobile app contract](mobile-app-contract.md) pairs each client response with an HTTP case or a named task. Server rules win, so product writes require sign-in. Local examples without client calls stay separate.
 - [ ] **T17.N2** The right status.
   - Inside Jest a taken username answers 500. Jest gives test files their own globals, so `error instanceof Error` in
     `uniqueViolation` (`engine/src/store.ts`) is false for an error made by Node. Look for the same check elsewhere.
