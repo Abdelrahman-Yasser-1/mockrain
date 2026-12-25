@@ -42,5 +42,5 @@ function OpenPopover({ anchorRef, label, children, onClose, container = document
   }, [anchorRef]);
   return createPortal(<div ref={root} className="md-popover" role="dialog" aria-label={label} tabIndex={-1}
     onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}
-    onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onClose(); }}>{children}</div>, container);
+    onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !anchorRef.current?.contains(event.relatedTarget)) onClose(); }}>{children}</div>, container);
 }

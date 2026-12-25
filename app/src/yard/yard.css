@@ -579,8 +579,8 @@
   color: var(--md-failed);
 }
 
-/* The simulation notice (S3, X5): amber, under the title bar on every place while the backend simulates anything. */
-.yard-simbar {
+/* The folder trust notice (M1): amber, under the header on every place while the folder is not trusted. */
+.yard-trustbar {
   display: flex;
   align-items: center;
   gap: var(--md-s3);
@@ -591,12 +591,12 @@
   color: var(--md-warn);
   font-size: var(--md-fs-sm);
 }
-.yard-simbar p {
+.yard-trustbar p {
   flex: 1;
   margin: 0;
   min-width: 0;
 }
-.yard-simbar strong {
+.yard-trustbar strong {
   font-weight: 600;
 }
 .yard-trustbar code {
@@ -610,7 +610,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.yard-simbar-act {
+.yard-trustbar-act {
   flex: none;
   min-height: 0;
   padding: 0;
