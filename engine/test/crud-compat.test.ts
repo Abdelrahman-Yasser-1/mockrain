@@ -107,6 +107,8 @@ it('N4: the parsed file, its OpenAPI export and its types stay as they were', ()
       "unknownFields": "reject",
     }
   `);
-  expect(hash(JSON.stringify(buildOpenApi(parsed)))).toMatchInlineSnapshot(`"b71d89b98c253a41"`);
-  expect(hash(generateTypes(parsed))).toMatchInlineSnapshot(`"d0dccc6f9eba0630"`);
+  // T17.N7 corrected the descriptions on purpose: hidden fields are gone, `sortBy`, `order` and the delete marks are named,
+  // and a PATCH requires no field. The responses above did not change.
+  expect(hash(JSON.stringify(buildOpenApi(parsed)))).toMatchInlineSnapshot(`"01a861311cfd0a3f"`);
+  expect(hash(generateTypes(parsed))).toMatchInlineSnapshot(`"6c02c880c33c96ca"`);
 });
