@@ -9,6 +9,7 @@ import { cookieJarIn } from './runner/cookies.ts';
 import { CurlError, parseCurl } from './runner/curl.ts';
 import { GraphqlSchemaUnreadable, introspectionRequest, schemaFromResponse } from './runner/graphql.ts';
 import { RunnerFileConflict, RunnerFileNotFound, RunnerFiles, SENSITIVE_HEADER } from './runner/files.ts';
+import { isHistorySource } from './runner/history.ts';
 import { LiveLimit, LiveNotFound, parseLiveOpen, type LiveClients } from './runner/live.ts';
 import { bodySchemaOf } from './runner/body-schema.ts';
 import { sameServer, tokenActionOf, tokensOf } from './runner/local-token.ts';
@@ -16,7 +17,7 @@ import { OauthRunnerError } from './oauth.ts';
 import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
-import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerOauthToken, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerHistoryRow, RunnerHistorySource, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerOauthToken, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
 
 const HIDDEN = '[REDACTED]';
 
@@ -63,6 +64,13 @@ function fileReply(run: () => Reply): Reply {
 const withJson = (ctx: RequestCtx, run: (value: unknown) => Reply): Reply => {
   const parsed = readJson(ctx);
   return parsed.ok ? fileReply(() => run(parsed.value)) : parsed.reply;
+};
+
+/** The `source` a call of the history asks for; without one it is about every entry. */
+const withSource = (ctx: RequestCtx, run: (source: RunnerHistorySource | undefined) => Reply): Reply => {
+  const source = ctx.query.get('source') ?? undefined;
+  if (source !== undefined && !isHistorySource(source)) return problemReply(400, { detail: 'source is request, route or draft.' });
+  return run(source);
 };
 
 const isTarget = (value: unknown): value is CodeTarget => typeof value === 'string' && (CODE_TARGETS as readonly string[]).includes(value);
@@ -166,11 +174,11 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           throw error;
         }
         const { request, settings, written, environment } = prepared;
-        const entry: RunnerHistoryEntry = { at: new Date().toISOString(), request: written, ...(environment === undefined ? {} : { environment }) };
+        const entry: RunnerHistoryEntry = { at: new Date().toISOString(), source: 'request', request: written, ...(environment === undefined ? {} : { environment }) };
         try {
           const response: RunnerResponse = local ? await sendOverNetwork(request, settings, engine.outbound, jar, files.bodyFiles) : await sendInProcess(engine, request);
           if (local) {
-            files.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
+            engine.history.record({ ...entry, status: response.status, totalMs: response.timing.totalMs, size: response.size });
             const localToken = keepLocalToken(request, response);
             if (localToken !== undefined) response.localToken = localToken;
           }
@@ -178,7 +186,7 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         } catch (error) {
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
           if (error instanceof RunnerNetworkError) {
-            if (local) files.record({ ...entry, error: error.message });
+            if (local) engine.history.record({ ...entry, error: error.message });
             return problemReply(502, { detail: error.message });
           }
           throw error;
@@ -498,14 +506,20 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
       },
     },
     // ---- history: requests sent from a local engine (a team server keeps none)
-    { method: 'GET', pattern: '/runner/history', handler: () => jsonReply(200, files.history() satisfies RunnerHistoryEntry[]) },
+    { method: 'GET', pattern: '/runner/history', handler: (ctx) => withSource(ctx, (source) => jsonReply(200, engine.history.list(source) satisfies RunnerHistoryRow[])) },
     {
       method: 'DELETE',
       pattern: '/runner/history',
-      handler: () => {
-        files.clearHistory();
-        return jsonReply(200, { ok: true });
-      },
+      handler: (ctx) =>
+        withSource(ctx, (source) => {
+          engine.history.clear(source);
+          return jsonReply(200, { ok: true });
+        }),
+    },
+    {
+      method: 'DELETE',
+      pattern: '/runner/history/:id',
+      handler: (_ctx, params) => (engine.history.remove(params.id ?? '') ? jsonReply(200, { ok: true }) : problemReply(404, { detail: 'This entry is not in the history any more.' })),
     },
   ];
 }

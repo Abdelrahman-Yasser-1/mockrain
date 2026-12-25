@@ -103,6 +103,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   'DELETE /runner/local-token': 'editor',
   'GET /runner/history': 'viewer',
   'DELETE /runner/history': 'editor',
+  'DELETE /runner/history/:id': 'editor',
   'GET /users': 'viewer',
   'POST /users': 'editor',
   'GET /users/:id': 'viewer',
