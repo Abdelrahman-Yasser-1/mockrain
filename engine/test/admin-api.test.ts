@@ -2,7 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
+
+import type { AuthEndpoint, Backend, CrudEndpoint } from '../src/schema.ts';
+import type { AccountAction, ErrorStatusSettings, TableAction, TableRouteSettings } from '../src/shared/admin-api.ts';
 
 const root = resolve(import.meta.dirname, '../..');
 const SOURCE = 'engine/src/shared/admin-api.ts';
@@ -60,6 +63,15 @@ describe('T17.D0a one type contract for the admin API', () => {
     const text = readFileSync(join(root, SOURCE), 'utf8');
     expect(text).not.toMatch(/^\s*import\b/m);
     expect(text).not.toMatch(/^\s*export\s+(?:const|let|var|function|class|enum|default)\b/m);
+  });
+
+  // `tsc` checks these. A new action or setting in the schema has to reach the contract, and so the app's copy.
+  it('N7: the contract names every table and account ability of backend.json', () => {
+    expectTypeOf<TableAction>().toEqualTypeOf<CrudEndpoint['action']>();
+    expectTypeOf<AccountAction>().toEqualTypeOf<AuthEndpoint['action']>();
+    expectTypeOf<Required<TableRouteSettings>>().toEqualTypeOf<Required<Pick<CrudEndpoint, keyof TableRouteSettings>>>();
+    expectTypeOf<Exclude<ErrorStatusSettings['invalidStatus'], null>>().toEqualTypeOf<Backend['invalidStatus']>();
+    expectTypeOf<Exclude<ErrorStatusSettings['loginFailureStatus'], null>>().toEqualTypeOf<Backend['auth']['loginFailureStatus']>();
   });
 
   it('AC-6: an unknown option is refused', () => {

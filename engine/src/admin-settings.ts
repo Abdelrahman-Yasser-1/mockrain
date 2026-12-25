@@ -25,7 +25,9 @@ export function adminSettingsRoutes(manager: Manager, errorReply: (error: unknow
       definition.listenOnNetwork ??= true;
       definition.publicAccess ??= 'open';
     }
-    return jsonReply(200, Object.fromEntries(SETTINGS_PAGES[page].filter((key) => definition[key] !== undefined).map((key) => [key, definition[key]])));
+    const found = Object.fromEntries(SETTINGS_PAGES[page].filter((key) => definition[key] !== undefined).map((key) => [key, definition[key]]));
+    const login = page === 'responses' ? asObject(definition.auth)?.loginFailureStatus : undefined;
+    return jsonReply(200, login === undefined ? found : { ...found, loginFailureStatus: login });
   };
   const write = (page: Page): AdminRoute['handler'] => async (ctx) => {
     const parsed = readJson(ctx);
@@ -33,8 +35,10 @@ export function adminSettingsRoutes(manager: Manager, errorReply: (error: unknow
     const body = asObject(parsed.value);
     if (body === undefined) return problemReply(400, { detail: 'Send a JSON object.' });
     const keys: readonly string[] = SETTINGS_PAGES[page];
-    const unknown = Object.keys(body).find((key) => !keys.includes(key));
-    if (unknown !== undefined) return problemReply(400, { detail: `"${unknown}" is not a ${page} setting. Use ${keys.join(', ')}.` });
+    // `loginFailureStatus` belongs to the statuses of this page, though it lives inside `auth`.
+    const allowed = page === 'responses' ? [...keys, 'loginFailureStatus'] : keys;
+    const unknown = Object.keys(body).find((key) => !allowed.includes(key));
+    if (unknown !== undefined) return problemReply(400, { detail: `"${unknown}" is not a ${page} setting. Use ${allowed.join(', ')}.` });
     try {
       await manager.edit((draft: RawDefinition) => {
         const target = draft as Record<string, unknown>;
@@ -51,6 +55,10 @@ export function adminSettingsRoutes(manager: Manager, errorReply: (error: unknow
           if (body[key] === undefined) delete target[key];
           else target[key] = body[key];
         }
+        // Left out it keeps its value, as `invalidStatus` does, and null resets it.
+        const { loginFailureStatus: login } = body;
+        if (login === null) delete asObject(target.auth)?.loginFailureStatus;
+        else if (login !== undefined) target.auth = { ...asObject(target.auth), loginFailureStatus: login };
       });
       return read(page);
     } catch (error) {
