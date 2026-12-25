@@ -9,10 +9,8 @@ import { Write } from '../hooks/team';
 import { ExportMenu } from '../tabs/ExportMenu';
 import { Checkbox } from '../ui/controls';
 import './route-tree.css';
-import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, type RouteFacts, type RouteFilter, type StatusFilter } from './folders';
+import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, TREE_WIDTH, type RouteFacts, type RouteFilter, type StatusFilter } from './folders';
 
-/** The width of the tree in pixels: the design's, and how far it goes (T17.W3a). */
-export const TREE_WIDTH = { usual: 234, min: 170, max: 345 } as const;
 const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
   ['all', 'Any status'],
   ['2xx', '2xx success'],
