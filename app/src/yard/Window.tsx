@@ -98,6 +98,7 @@ function SignalWindow() {
   const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
   const routesPane: RoutesPane = {
     hidden: routesHidden,
+    onShow: () => { if (narrow) setRoutesOver(true); else setRoutesHidden(false); },
     ...(narrow ? { over: { open: routesOver, onClose: () => { setRoutesOver(false); } } } : {}),
   };
   const toggleRoutes = () => {

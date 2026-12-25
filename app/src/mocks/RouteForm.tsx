@@ -1,12 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useState, type SetStateAction } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { Definition, EndpointDef, EndpointType } from '../api/types';
 import { blankForm, changeType, endpointFrom, formFrom, newId, problemsOf, type EndpointForm } from '../lib/endpointForm';
+import { mergeDraft } from '../hooks/draftMerge';
+import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { draftKeys, newRouteKey, type FormKept } from './drafts';
 import { RouteFields } from './RouteFields';
 import { Radio } from '../ui/controls';
 
@@ -45,11 +48,19 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
   const collections = definition.collections ?? [];
   const endpoint = mode.kind === 'add' ? undefined : mode.endpoint;
   const editing = mode.kind === 'edit';
-  const [form, setForm] = useState<EndpointForm>(() => {
-    if (endpoint === undefined) return blankForm('crud', collections);
-    const loaded = formFrom(endpoint, collections);
-    return mode.kind === 'copy' ? { ...loaded, path: `${loaded.path}-copy` } : loaded;
-  });
+  const saved: EndpointForm =
+    endpoint === undefined
+      ? blankForm('crud', collections)
+      : { ...formFrom(endpoint, collections), ...(mode.kind === 'copy' ? { path: `${endpoint.path}-copy` } : {}) };
+  /** The edits wait here while another tab is open (T17.W3a). The screen drops them after a save or Cancel. */
+  const [kept, setKept] = useKeptDraft<FormKept>(editing ? draftKeys(backend, mode.endpoint.id).form : newRouteKey(backend, endpoint?.id));
+  const form = kept === null ? saved : mergeDraft(kept.base, kept.edited, saved);
+  const setForm = (next: SetStateAction<EndpointForm>) => {
+    setKept((existing) => {
+      const now = existing === null ? saved : mergeDraft(existing.base, existing.edited, saved);
+      return { base: saved, edited: typeof next === 'function' ? next(now) : next };
+    });
+  };
   const [shown, setShown] = useState(false);
   const problems = problemsOf(form);
   const problem = (field: string) => (shown ? problems.find((item) => item.field === field)?.message : undefined);

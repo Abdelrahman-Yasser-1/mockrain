@@ -171,7 +171,7 @@ describe('Mocks', () => {
       expect(screen.queryByRole('treeitem', { name: /^POST \/orders/ })).toBeNull();
     });
     expect(calls.deletes).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 2, name: 'GET /live/orders' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /products' })).toBeInTheDocument();
     const notice = await screen.findByText('Deleted POST /orders.');
     await userEvent.click(within(notice.parentElement ?? document.body).getByRole('button', { name: 'Undo' }));
     await waitFor(() => {
