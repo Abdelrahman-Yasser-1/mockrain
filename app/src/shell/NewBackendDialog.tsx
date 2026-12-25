@@ -142,16 +142,10 @@ function ImportAfterCreate({
 }
 
 /** Web: no folder dialog. The backend is a new folder, named after it, inside the server's backends directory. */
-function NewWebBackendDialog({
-  onClose,
-  onCreated,
-}: {
-  onClose: () => void;
-  onCreated: (backend: BackendStatus) => void;
-}) {
+function NewWebBackendDialog({ startWith = 'mobile-app', onClose, onCreated }: NewBackendProps) {
   const api = useApi();
   const { addToast } = useToast();
-  const [start, setStart] = useState<Start>('mobile-app');
+  const [start, setStart] = useState<Start>(startWith);
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
   const [created, setCreated] = useState<BackendStatus | null>(null);
@@ -236,11 +230,15 @@ function NewWebBackendDialog({
   );
 }
 
-/** Two steps: pick an empty folder, then pick what the backend starts with. */
-export function NewBackendDialog(props: {
+type NewBackendProps = {
+  /** What is chosen first: Import opens the dialog on "From OpenAPI". */
+  startWith?: Start;
   onClose: () => void;
   onCreated: (backend: BackendStatus) => void;
-}) {
+};
+
+/** Two steps: pick an empty folder, then pick what the backend starts with. */
+export function NewBackendDialog(props: NewBackendProps) {
   return useCapabilities().folderPicker ? (
     <NewDesktopBackendDialog {...props} />
   ) : (
@@ -248,17 +246,11 @@ export function NewBackendDialog(props: {
   );
 }
 
-function NewDesktopBackendDialog({
-  onClose,
-  onCreated,
-}: {
-  onClose: () => void;
-  onCreated: (backend: BackendStatus) => void;
-}) {
+function NewDesktopBackendDialog({ startWith = 'mobile-app', onClose, onCreated }: NewBackendProps) {
   const api = useApi();
   const { addToast } = useToast();
   const [folder, setFolder] = useState<FolderPick | null>(null);
-  const [start, setStart] = useState<Start>('mobile-app');
+  const [start, setStart] = useState<Start>(startWith);
   const [name, setName] = useState('');
   const [port, setPort] = useState('');
   const [created, setCreated] = useState<BackendStatus | null>(null);

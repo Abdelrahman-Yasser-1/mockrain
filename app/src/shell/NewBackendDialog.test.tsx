@@ -29,3 +29,13 @@ it('AC-M23: UX-4 says nothing when the port was free', async () => {
   await waitFor(() => { expect(onCreated).toHaveBeenCalled(); });
   expect(screen.queryByText(/was taken/)).toBeNull();
 });
+
+it('W2: Import opens the dialog with the API file chosen', () => {
+  renderWithApi(
+    <ToastProvider label="Notices" dismissLabel="Dismiss">
+      <NewBackendDialog startWith="openapi" onClose={vi.fn()} onCreated={vi.fn()} />
+    </ToastProvider>,
+    makeApi({ capabilities: WEB_CAPABILITIES }),
+  );
+  expect(screen.getByRole('radio', { name: /^From OpenAPI/ })).toBeChecked();
+});

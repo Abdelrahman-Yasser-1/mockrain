@@ -13,7 +13,6 @@ import { useUsage, type UsageFlag } from '../guide/usage';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { ContextMenu, menuPosition, type MenuPosition } from '../components/ContextMenu';
-import { revealTitle } from '../commands/registry';
 import { useBackends } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusChip } from '../components/StatusChip';
@@ -23,6 +22,7 @@ import { NetworkLine } from './NetworkLine';
 import { UsePort } from './UsePort';
 import { ShareSummary } from '../share/ShareSummary';
 import type { Place } from './signalStore';
+import { useBackendMenu } from './useBackendMenu';
 import { Skeleton } from '../ui/Skeleton';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
@@ -32,6 +32,8 @@ export type HomeProps = Readonly<{
   onOpen: (path: string, place?: Place) => void;
   onCreate: () => void;
   onOpenFolder: () => void;
+  /** Makes a backend from an OpenAPI or Swagger file. */
+  onImport: () => void;
   onForget: (backend: BackendStatus) => void;
   /** Opens Share a link for a backend on this computer (T17.I3). */
   onShare?: (backend: BackendStatus) => void;
@@ -79,6 +81,7 @@ export function Home({
   onOpen,
   onCreate,
   onOpenFolder,
+  onImport,
   onForget,
   onShare,
   onConnect,
@@ -109,6 +112,7 @@ export function Home({
   const report = (error: unknown) => {
     setError(error instanceof Error ? error.message : String(error));
   };
+  const menuOf = useBackendMenu({ canManage, onOpen, onForget, onError: report, ...(onShare ? { onShare } : {}) });
   const demo = useMutation({
     mutationFn: () => createDemo(api),
     onSuccess: (created) => {
@@ -160,11 +164,27 @@ export function Home({
               {list.length - running.length} stopped
             </p>
           </div>
-          {!setupShown && (
-            <button type="button" className="signal-quiet" onClick={() => { saveOnboarding({ step: 0, done: false }); }}>
-              Set up
-            </button>
-          )}
+          <div className="yard-page-actions">
+            {!setupShown && (
+              <button type="button" className="signal-quiet" onClick={() => { saveOnboarding({ step: 0, done: false }); }}>
+                Set up
+              </button>
+            )}
+            {/* An empty Workspace offers these in the middle of the page instead. */}
+            {canCreate && list.length > 0 && (
+              <>
+                <button type="button" onClick={onOpenFolder}>
+                  Open folder
+                </button>
+                <button type="button" onClick={onImport}>
+                  Import…
+                </button>
+                <button type="button" className="primary" onClick={onCreate}>
+                  New backend
+                </button>
+              </>
+            )}
+          </div>
         </div>
         {setupShown && (
           <Suspense fallback={null}>
@@ -320,49 +340,7 @@ export function Home({
               onClose={() => {
                 setMenu(null);
               }}
-              items={
-                menu
-                  ? [
-                      {
-                        id: 'traffic',
-                        label: 'Traffic',
-                        onSelect: () => {
-                          onOpen(menu.backend.path, 'traffic');
-                        },
-                      },
-                      ...(canManage(menu.backend.path)
-                        ? [
-                            {
-                              id: 'settings',
-                              label: 'Settings',
-                              onSelect: () => {
-                                onOpen(menu.backend.path, 'settings');
-                              },
-                            },
-                          ]
-                        : []),
-                      ...(api.capabilities.mode === 'desktop'
-                        ? [
-                            {
-                              id: 'reveal',
-                              label: revealTitle(),
-                              onSelect: () => {
-                                void api.reveal(menu.backend.path, 'folder').catch(report);
-                              },
-                            },
-                          ]
-                        : []),
-                      {
-                        id: 'remove',
-                        label: 'Remove from list',
-                        disabledReason: canManage(menu.backend.path) ? undefined : 'An admin role is required',
-                        onSelect: () => {
-                          onForget(menu.backend);
-                        },
-                      },
-                    ]
-                  : []
-              }
+              items={menu ? menuOf(menu.backend) : []}
             />
             {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Click a backend to open its mocks. Its ⋮ menu opens Traffic and Settings.</Tip>}
           </>
