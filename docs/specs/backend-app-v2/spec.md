@@ -1020,7 +1020,7 @@ starts after W3c. N8 is last.
     empty folders and uses it there: `create`, `serve`, `web`, `types`, `mcp`, the test kit in Jest and in Vitest, and the
     types with `bundler` and `node16`. It takes about 45 seconds and never publishes. The workflow "npm package" runs it.
     What may be in the package is a list in `engine/scripts/package-rules.ts`: a new kind of file fails until it has a line
-    there. Today it is 2.52 MB packed and 9.26 MB unpacked, 75 files; the limits are 2.75 and 10 MB. Choices: Yarn packs,
+    there. Today it is 2.53 MB packed and 9.26 MB unpacked, 87 files; the limits are 2.75 and 10 MB. Choices: Yarn packs,
     because npm does not use `publishConfig.exports` and its package would point at source files that are not in it, so
     the owner publishes the file that the check writes with `--out`. The LICENSE was missing and is now in the package. Two
     thirds of the size is the dashboard's code editor, and it stays: `mockrain web` needs it.
