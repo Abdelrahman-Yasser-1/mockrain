@@ -313,6 +313,9 @@ describe('AC-LP-2 role tables', () => {
       ['DELETE', '/media/abc', undefined],
       ['PUT', '/scenarios/x', { name: 'slow' }],
       ['POST', '/reload', undefined],
+      // The dashboard's Try it (below) is open to a viewer. The same send over the admin API can write, also with an API key, so it is not.
+      ['POST', '/try', { method: 'GET', path: '/products' }],
+      ['DELETE', '/runner/history/some-id', undefined],
     ];
     for (const [method, path, body] of writes) expect((await viewer.admin('demo', method, path, body)).status, `${method} ${path}`).toBe(403);
     expect((await viewer.admin('demo', 'GET', '/snapshot')).status).toBe(403);
