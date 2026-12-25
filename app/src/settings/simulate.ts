@@ -150,6 +150,16 @@ export function simulationOff(form: SimulateForm): SimulateForm {
 
 const NETWORK_WORDS: Record<NetworkDef['preset'], string> = { instant: 'speed limit', wifi: 'Fast Wi-Fi', '4g': '4G', '3g-slow': 'Slow 3G', timeout: 'Timeouts', custom: 'Custom network' };
 
+const delayWords = (delay: LatencyDef): string =>
+  'fixedMs' in delay ? `${String(delay.fixedMs)} ms delay` : `${String(delay.minMs)} to ${String(delay.maxMs)} ms delay`;
+
+/** The delay of every request in a few words. A set delay wins over the one of a network preset, as in the engine. */
+export function delayOf({ latency, network }: Pick<Simulated, 'latency' | 'network'>): string {
+  const delay = latency?.default;
+  if (delay !== undefined) return 'fixedMs' in delay && delay.fixedMs === 0 ? 'No delay' : delayWords(delay);
+  return network === undefined || network.preset === 'instant' || network.preset === 'custom' ? 'No delay' : NETWORK_WORDS[network.preset];
+}
+
 /** What is simulated, one short phrase each, in the order the notice reads them. Empty when nothing is. */
 export function simulationOf(simulated: Omit<Simulated, 'faults'> & { faults?: unknown }): string[] {
   const parts: string[] = [];
@@ -158,7 +168,7 @@ export function simulationOf(simulated: Omit<Simulated, 'faults'> & { faults?: u
   const network = simulated.network;
   if (network !== undefined && (network.preset !== 'instant' || Object.keys(network).length > 1)) parts.push(NETWORK_WORDS[network.preset]);
   const delay = simulated.latency?.default;
-  if (delay !== undefined) parts.push('fixedMs' in delay ? `${String(delay.fixedMs)} ms delay` : `${String(delay.minMs)} to ${String(delay.maxMs)} ms delay`);
+  if (delay !== undefined) parts.push(delayWords(delay));
   if ((faults.failureRate ?? 0) > 0) {
     const status = faults.failureStatus ?? 500;
     parts.push(`${percent(faults.failureRate)}% ${status === 500 ? 'server errors (500)' : `errors (${String(status)})`}`);

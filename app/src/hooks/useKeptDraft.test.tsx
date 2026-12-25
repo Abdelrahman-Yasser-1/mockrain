@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 
-import { clearDrafts, useKeptDraft } from './useKeptDraft';
+import { clearDrafts, useDraftCount, useKeptDraft } from './useKeptDraft';
 
 function windowOf() {
   const client = new QueryClient();
@@ -47,4 +47,25 @@ it('S8-AC-10: clearDrafts drops the kept drafts for a window, so one account lea
   act(() => { clearDrafts(client); });
   expect(a.result.current[0]).toBeNull();
   expect(b.result.current[0]).toBeNull();
+});
+
+it('W2: counts the unsaved edits of one backend', () => {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const count = renderHook(() => useDraftCount('C:\\work\\shop'), { wrapper });
+  const keep = (key: string, value: unknown) => {
+    const { result } = renderHook(() => useKeptDraft<unknown>(key), { wrapper });
+    act(() => { result.current[1](value); });
+  };
+  expect(count.result.current).toBe(0);
+  keep('settings:C:\\work\\shop', { base: { port: 1 }, edited: { port: 2 } });
+  keep('responses:C:\\work\\shop:get.products', { base: {}, edited: { status: 404 } });
+  expect(count.result.current).toBe(2);
+  // Another backend whose folder starts the same, the message box of a live route, and an edit put back by hand.
+  keep('settings:C:\\work\\shop2', { base: { port: 1 }, edited: { port: 2 } });
+  keep('connect:C:\\work\\shop:get.live', { text: 'hi', format: 'text' });
+  keep('simulate:C:\\work\\shop', { base: { rate: ['0'] }, edited: { rate: ['0'] } });
+  expect(count.result.current).toBe(2);
+  keep('settings:C:\\work\\shop', null);
+  expect(count.result.current).toBe(1);
 });

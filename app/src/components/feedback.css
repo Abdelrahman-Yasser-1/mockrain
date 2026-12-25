@@ -2,7 +2,7 @@
   color: var(--md-chalk); background: var(--md-panel); border: 1px solid var(--md-control-border);
   border-radius: var(--md-r2); box-shadow: var(--md-shadow-popover); font: var(--md-fs-md)/var(--md-lh-ui) var(--md-ui);
 }
-.md-toasts { position: fixed; z-index: 40; bottom: var(--md-s9); inset-inline: var(--md-s8); display: grid; justify-items: center; gap: var(--md-s4); pointer-events: none; }
+.md-toasts { position: fixed; z-index: 40; bottom: calc(var(--md-statusBar) + var(--md-s5)); inset-inline: var(--md-s8); display: grid; justify-items: center; gap: var(--md-s4); pointer-events: none; }
 .md-toast { display: flex; align-items: center; flex-wrap: wrap; gap: var(--md-s6); padding: var(--md-s3) var(--md-s5); pointer-events: auto; overflow-wrap: anywhere; }
 .md-toast button, .md-confirm button { font: inherit; color: var(--md-live); background: var(--md-panel); border: 1px solid var(--md-control-border); border-radius: var(--md-r1); padding: var(--md-s2) var(--md-s4); cursor: pointer; }
 .md-toast button:focus-visible, .md-confirm button:focus-visible { outline: none; box-shadow: var(--md-focus); }

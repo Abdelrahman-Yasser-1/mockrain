@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Definition } from '../api/types';
 
 import { changesOf, definitionFrom, formFrom, problemsOf } from './draft';
-import { simulatedFrom, simulationOf, simulationOff } from './simulate';
+import { delayOf, simulatedFrom, simulationOf, simulationOff } from './simulate';
 
 const definition: Definition = {
   name: 'shop',
@@ -61,5 +61,16 @@ describe('Simulate in the Settings draft (T17.D4, S3)', () => {
     expect(simulationOf(definition)).toEqual(['Slow 3G', '100 to 900 ms delay', '5% errors (503)', '2% dropped connections', 'rate limit 10 per 60 s', 'slow transfers']);
     expect(simulationOf({ faults: { offline: true, failureRate: 0.05 }, network: { preset: 'instant' } })).toEqual(['Offline', '5% server errors (500)']);
     expect(simulationOf({ network: { preset: 'instant' }, testMode: true, faults: { failureBody: {} } })).toEqual([]);
+  });
+
+  it('W2: names the delay of every request in a few words, a preset by its name', () => {
+    expect(delayOf({})).toBe('No delay');
+    expect(delayOf({ network: { preset: 'instant' } })).toBe('No delay');
+    expect(delayOf({ network: { preset: 'custom', downloadKbps: 100 } })).toBe('No delay');
+    expect(delayOf({ latency: { default: { fixedMs: 0 } } })).toBe('No delay');
+    expect(delayOf({ latency: { default: { fixedMs: 1500 } } })).toBe('1500 ms delay');
+    expect(delayOf({ latency: { default: { minMs: 100, maxMs: 900 } }, network: { preset: '3g-slow' } })).toBe('100 to 900 ms delay');
+    expect(delayOf({ network: { preset: '3g-slow' } })).toBe('Slow 3G');
+    expect(delayOf({ network: { preset: 'timeout' } })).toBe('Timeouts');
   });
 });
