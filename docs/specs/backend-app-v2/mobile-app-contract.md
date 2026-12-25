@@ -1,11 +1,12 @@
 # What a mobile app needs
 
 These are the calls in the app client, its backend definition, the public server contract and the planned features.
-The server decides the response when they differ. Each code below is one HTTP case. A prefix names the task
-that must make it pass. The fixture selects `"invalidStatus": 422`. Cases marked 400 also run with the setting omitted. N3 cases run over HTTP. N4 cases are still pending. The fixture requires sign-in
-for writes to products, as the server does. The old local route allowed guests.
+The server decides the response when they differ. Each code below is one HTTP case, and every case passes. A prefix names
+the task that made it pass. The fixture selects `"invalidStatus": 422`. Cases marked 400 run with the setting omitted, and
+`GET /products/:id` with it set to 400, because an id that is no number responds 404 without the setting. The fixture
+requires sign-in for writes to products, as the server does. The old local route allowed guests.
 
-| Request | Caller and input | Cases | Response and current gaps |
+| Request | Caller and input | Cases | Response |
 | --- | --- | --- | --- |
 | POST /auth/login | public, username, password, optional expiresInMins | 200 N3-401 400 422 429 | User with tokens. Wrong credentials give 401 with loginFailureStatus set to 401, otherwise 400. |
 | POST /auth/refresh | public, refreshToken | 200 401 400 422 | New tokens. An ended session gives 401. |
@@ -25,19 +26,19 @@ for writes to products, as the server does. The old local route allowed guests.
 | GET /content/:type/:idOrSlug | public, locale | 200 404 400 422 | Published entry with translated fields |
 | GET /products | public, limit, skip, sortBy, order, category | 200 400 422 | Page. Sorting and filtering already work. |
 | GET /products/search | public, q, limit, skip | 200 400 422 | Page of title matches |
-| GET /products/:id | public | 200 404 N4-400 | Item. Invalid id gives 404 today. |
+| GET /products/:id | public | 200 404 N4-400 N4-422 | Item. An id that is no number names `params.id`. |
 | POST /products/add | user, title, description, category, price, optional quantity | 201 401 400 422 | Item. The local alias POST /products drops quantity. |
-| PUT /products/:id | user, changed fields | N4-200 N4-401 N4-404 N4-400 | Item. PUT replaces omitted fields today. |
+| PUT /products/:id | user, changed fields | N4-200 N4-401 N4-404 N4-400 N4-422 | Item. `partial` keeps the fields that are not sent. |
 | DELETE /products/:id | user | 200 401 404 | Deleted item with deleteMarkers off |
-| GET /products/category-list | public | N4-200 | Sorted distinct strings. Currently matches the id route. |
-| GET /notifications | user, limit, before | N4-200 N4-200-last N4-401 N4-400 | notifications and next, null on last page. No cursor yet. |
-| GET /notifications/unread-count | user | N4-200 N4-401 | unread count. Missing. |
-| POST /notifications/:id/read | user | N4-200 N4-401 N4-404 | Success. POST update fails to load. |
-| POST /notifications/read-all | user | N4-200 N4-401 | Success. No bulk update. |
-| DELETE /notifications/:id | user | N4-200 N4-401 N4-404 | Success. Returns a row today. |
-| GET /notifications/settings | user | N4-200 N4-401 | news boolean with defaults. No single row mode. |
-| PUT /notifications/settings | user, news boolean | N4-200 N4-401 N4-400 | Saved news. No single row mode. |
-| POST /support/messages | user, topic, message | N4-201 N4-401 N4-400 | Success. Returns a row today. |
+| GET /products/category-list | public | N4-200 | Sorted distinct strings, from the action `values`. |
+| GET /notifications | user, limit, before | N4-200 N4-200-last N4-401 N4-400 N4-422 | notifications and next, null on the last page. List shape `cursor`. |
+| GET /notifications/unread-count | user | N4-200 N4-401 | unread, from the action `count`. |
+| POST /notifications/:id/read | user | N4-200 N4-401 N4-404 | Success. An `update` by POST with `set`. |
+| POST /notifications/read-all | user | N4-200 N4-401 | Success, from the action `updateAll`. |
+| DELETE /notifications/:id | user | N4-200 N4-401 N4-404 | Success, from `reply`. |
+| GET /notifications/settings | user | N4-200 N4-401 | news boolean, true until something is saved. A `single` row. |
+| PUT /notifications/settings | user, news boolean | N4-200 N4-401 N4-400 N4-422 | Saved news |
+| POST /support/messages | user, topic, message | N4-201 N4-401 N4-400 N4-422 | Success |
 
 User includes id, username, email, firstName, lastName, gender and image. Tokens are accessToken and refreshToken.
 Success means `{"success":true}`. False means `{"success":false}`. A page includes products, total, skip and limit.
@@ -57,7 +58,7 @@ we assume normal create (201), other success (200), validation, size and missing
 
 - The server maps quantity to stock, checks stricter password and profile rules, sends registration codes and
   reports the requested page limit even on short pages. A status setting alone cannot do these things.
-- N4 needs a choice for invalid numeric ids. Keep existing backends compatible.
+- The server refuses a `limit` outside 1 to 100 on every list. Only the `cursor` shape does so here.
 - A shared notification needs separate receipts and a sign-up cutoff. Seed one copy per recipient for now.
 - The local examples for media upload, download and stats and the server health probe have no mobile client
   call. They are outside this list. N3 tests photo downloads and file removal.
