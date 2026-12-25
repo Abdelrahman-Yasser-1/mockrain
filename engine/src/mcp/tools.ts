@@ -5,6 +5,7 @@ import { untrusted } from './guard.ts';
 import { listRunning } from './home.ts';
 import { logRow } from './log-view.ts';
 import { DATA_TOOLS } from './tools-data.ts';
+import { STRUCTURE_TOOLS } from './tools-structure.ts';
 import { RUNNER_TOOLS } from './tools-runner.ts';
 import { DEFINITION_TOOLS } from './tools-definition.ts';
 import { z } from 'zod';
@@ -13,6 +14,8 @@ export { admin, annotationsFor, defineTool, ToolError, type McpTool, type Reques
 
 interface EndpointSummary {
   id?: unknown;
+  type?: unknown;
+  action?: unknown;
   method?: unknown;
   path?: unknown;
   scenarios?: unknown;
@@ -69,13 +72,15 @@ const CORE_TOOLS: readonly McpTool[] = [
   defineTool({
     name: 'list_endpoints',
     title: 'List endpoints',
-    description: 'Every endpoint of the backend with its id, method, path, scenario names and whether a handler answers it.',
+    description: 'Every endpoint of the backend with its id, type, action, method, path, scenario names and whether a handler answers it.',
     scope: 'read',
     input: {},
     async run({ api }) {
       const endpoints = (await admin(api, 'GET', '/endpoints')) as EndpointSummary[];
       const rows = endpoints.map((endpoint) => ({
         id: endpoint.id,
+        type: endpoint.type,
+        ...(endpoint.action === undefined ? {} : { action: endpoint.action }),
         method: endpoint.method,
         path: endpoint.path,
         scenarios: typeof endpoint.scenarios === 'object' && endpoint.scenarios !== null ? Object.keys(endpoint.scenarios) : [],
@@ -142,4 +147,4 @@ const CORE_TOOLS: readonly McpTool[] = [
 ];
 
 /** Every tool, in the order an agent sees them. Phase G2 adds the rest of research §2.2. */
-export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS, ...DATA_TOOLS, ...RUNNER_TOOLS];
+export const MCP_TOOLS: readonly McpTool[] = [...CORE_TOOLS, ...DEFINITION_TOOLS, ...STRUCTURE_TOOLS, ...DATA_TOOLS, ...RUNNER_TOOLS];

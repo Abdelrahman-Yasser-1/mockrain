@@ -81,11 +81,14 @@ export function annotationsFor(scope: ToolScope, title: string): ToolAnnotations
 
 const text = (value: unknown): CallToolResult['content'] => [{ type: 'text', text: JSON.stringify(value) }];
 
-/** The problem+json detail of a failed admin call, or a plain sentence when there is none. */
+/** The problem+json detail of a failed admin call with each wrong field, or a plain sentence when there is none. */
 function failure(answer: AdminAnswer): string {
-  const body = answer.body;
-  if (typeof body === 'object' && body !== null && typeof (body as { detail?: unknown }).detail === 'string') return (body as { detail: string }).detail;
-  return `The backend answered ${String(answer.status)}.`;
+  const body = (typeof answer.body === 'object' && answer.body !== null ? answer.body : {}) as { detail?: unknown; errors?: unknown };
+  if (typeof body.detail !== 'string') return `The backend answered ${String(answer.status)}.`;
+  const errors = (Array.isArray(body.errors) ? (body.errors as { path?: unknown; message?: unknown }[]) : []).map((issue) => `${String(issue.path)}: ${String(issue.message)}`);
+  // Many replies already repeat their first field in `detail`.
+  const more = errors.slice(0, 20).filter((line) => line !== body.detail);
+  return [body.detail, ...more].join('\n');
 }
 
 /** Calls the admin API and returns the body, or throws a `ToolError` with the backend's own reason. */
