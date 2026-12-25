@@ -3,6 +3,7 @@ import { openApiPath, sortKeys, type Json } from './shared/json.ts';
 
 import { builtinRequestOf } from './builtin-request.ts';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
+import { invalidRequestsMode, missingHeadersMode } from './import/request-validation.ts';
 import { wrapperOf } from './responses.ts';
 import type { Backend, Collection, ContentField, CrudEndpoint, Endpoint, Field, RequestSchemasValue } from './schema.ts';
 
@@ -45,7 +46,7 @@ const BUILTIN_SCHEMAS: Readonly<Record<string, JsonObject>> = {
 
 const STATUS_TEXT: Readonly<Record<number, string>> = {
   200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden',
-  404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 429: 'Too Many Requests', 500: 'Internal Server Error',
+  404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 422: 'Unprocessable Content', 429: 'Too Many Requests', 500: 'Internal Server Error',
   501: 'Not Implemented', 503: 'Service Unavailable',
 };
 
@@ -130,7 +131,14 @@ function scenarioResponses(endpoint: Endpoint, responses: JsonObject, success: n
   }
 }
 
-function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: string): JsonObject {
+function fieldProblems(responses: JsonObject, status: Backend['invalidStatus'], unique: boolean): void {
+  if (unique && status === undefined) responses['409'] = problem('A unique field already holds that value.');
+  responses[String(status ?? 400)] = problem(unique && status !== undefined
+    ? 'A field is invalid or a value is taken.'
+    : 'The body failed validation. `errors` names every invalid field.');
+}
+
+function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: string, status: Backend['invalidStatus']): JsonObject {
   const record: Json = { $ref: `#/components/schemas/${name}` };
   const input: Json = { $ref: `#/components/schemas/${name}Input` };
   const responses: JsonObject = {};
@@ -160,7 +168,7 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
           ? { type: 'object', properties: { items: { type: 'array', items: record }, total: { type: 'integer' }, page: { type: 'integer' }, pageSize: { type: 'integer' } }, required: ['items', 'total', 'page', 'pageSize'] }
           : { type: 'object', properties: { [collection.name]: { type: 'array', items: record }, total: { type: 'integer' }, skip: { type: 'integer' }, limit: { type: 'integer' } }, required: [collection.name, 'total', 'skip', 'limit'] };
       responses['200'] = { description: STATUS_TEXT[200] ?? 'OK', content: json(list) };
-      responses['400'] = problem('A query parameter is invalid.');
+      responses[String(status ?? 400)] = problem('A query parameter is invalid.');
       break;
     }
     case 'get':
@@ -172,16 +180,14 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
       success = endpoint.successStatus ?? 201;
       requestBody = { required: true, content: json(input) };
       responses[String(success)] = { description: STATUS_TEXT[success] ?? 'Created', content: json(record) };
-      responses['400'] = problem('The body failed validation. `errors` names every invalid field.');
-      responses['409'] = problem('A unique field already holds that value.');
+      fieldProblems(responses, status, true);
       break;
     case 'update':
       parameters.push(idParam);
       requestBody = { required: true, content: json(input) };
       responses['200'] = { description: 'OK', content: json(record) };
-      responses['400'] = problem('The body failed validation.');
       responses['404'] = problem('No record with that id.');
-      responses['409'] = problem('A unique field already holds that value.');
+      fieldProblems(responses, status, true);
       break;
     case 'delete':
       parameters.push(idParam);
@@ -223,13 +229,14 @@ const jsonContent = (schema: Json): JsonObject => ({ 'application/json': { schem
 const answer = (status: number, schema: Json): JsonObject => ({ description: STATUS_TEXT[status] ?? 'Response', content: jsonContent(schema) });
 
 /** The operation of an `auth`, `users`, `upload`, `download` or `handler` endpoint. */
-function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' }>, definition: Pick<Backend, 'auth'>): JsonObject {
+function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' }>, definition: Pick<Backend, 'auth' | 'invalidStatus'>): JsonObject {
   const responses: JsonObject = {};
   const request = builtinRequestOf(endpoint, definition);
   let requestBody: JsonObject | undefined = request === undefined ? undefined : { required: request.bodyRequired, content: { 'application/json': { schema: request.body, example: request.example } } };
   let description: string | undefined;
   switch (endpoint.type) {
     case 'auth':
+      if (endpoint.action !== 'me') fieldProblems(responses, definition.invalidStatus, endpoint.action === 'register' || endpoint.action === 'updateMe');
       switch (endpoint.action) {
         case 'login':
           responses['200'] = answer(200, ref('LoginResult'));
@@ -244,32 +251,27 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           break;
         case 'register':
           responses['201'] = answer(201, ref('User'));
-          responses['409'] = problem('The username or email is taken.');
           break;
         case 'updateMe':
           responses['200'] = answer(200, ref('User'));
-          responses['400'] = problem('The body failed validation.');
           break;
         case 'logout':
           responses['200'] = answer(200, ref('Success'));
           break;
         case 'forgotPassword':
           responses['200'] = answer(200, ref('Success'));
-          responses['400'] = problem('The body failed validation.');
           break;
         case 'otpVerify':
           responses['200'] = answer(200, ref('Success'));
-          responses['400'] = problem('The body failed validation.');
           break;
         case 'otpResend':
           responses['200'] = answer(200, ref('OtpResendResult'));
-          responses['400'] = problem('The body failed validation.');
           break;
       }
       break;
     case 'users':
+      if (endpoint.action !== 'get') fieldProblems(responses, definition.invalidStatus, true);
       responses[endpoint.action === 'add' ? '201' : '200'] = answer(endpoint.action === 'add' ? 201 : 200, ref('User'));
-      responses['400'] = problem('The body failed validation.');
       if (endpoint.action !== 'add') {
         responses['403'] = problem('Only the signed-in user may read or change their own profile.');
         responses['404'] = problem('No user with that id.');
@@ -383,7 +385,7 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
   let body: JsonObject;
   if (endpoint.type === 'crud') {
     const collection = collections.get(endpoint.collection);
-    body = collection === undefined ? { responses: {} } : crudOperation(endpoint, collection, pascal(collection.name));
+    body = collection === undefined ? { responses: {} } : crudOperation(endpoint, collection, pascal(collection.name), definition.invalidStatus);
   } else if (endpoint.type === 'static') {
     const documented = (status: number): Json | undefined => Object.values(endpoint.scenarios).find((scenario) => (scenario.status ?? 200) === status && scenario.schema !== undefined)?.schema as Json | undefined;
     const schema = documented(endpoint.status) ?? (endpoint.body === undefined ? undefined : inferSchema(endpoint.body));
@@ -427,6 +429,14 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
     }
   }
   const responses = body.responses as JsonObject;
+  const invalid = String(definition.invalidStatus ?? 400);
+  if (endpoint.type === 'static' && endpoint.request !== undefined) {
+    const request = endpoint.request;
+    if (invalidRequestsMode(request, definition.invalidRequests) === 'reject' ||
+        (request.headers?.some(header => header.required) && missingHeadersMode(request, definition.missingHeaders) === 'reject')) {
+      responses[invalid] ??= problem('The request failed validation.');
+    }
+  }
   if (endpoint.auth === 'bearer') responses['401'] = problem('The access token is missing or wrong.');
   // A GraphQL answer is `{ data, errors }` and is never put inside the success wrapper.
   if (endpoint.type !== 'graphql') wrapResponses(responses, wrapperOf(definition, endpoint));
@@ -512,8 +522,8 @@ function contentPaths(definition: Backend, schemas: JsonObject, paths: JsonObjec
         ? { '200': answer(200, ref(name)), '404': notFound }
         : {
             '200': answer(200, object({ items: { type: 'array', items: ref(name) }, total: { type: 'integer' }, limit: { type: 'integer' }, skip: { type: 'integer' }, nextCursor: nullable(str) }, ['items', 'total', 'limit', 'skip', 'nextCursor'])),
-            '400': problem('A query parameter is invalid.'),
           };
+    listAnswer[String(definition.invalidStatus ?? 400)] = problem('A query parameter is invalid.');
     paths[`${mount}/${type.name}`] = {
       get: {
         operationId: `content_${type.name}`,
@@ -530,7 +540,7 @@ function contentPaths(definition: Backend, schemas: JsonObject, paths: JsonObjec
         summary: `One published ${label} entry, by id or slug`,
         tags: ['content'],
         parameters: [{ name: 'idOrSlug', in: 'path', required: true, schema: { type: 'string' } }, locale],
-        responses: { '200': answer(200, ref(name)), '404': notFound },
+        responses: { '200': answer(200, ref(name)), '404': notFound, [String(definition.invalidStatus ?? 400)]: problem('The locale is invalid.') },
       },
     };
   }
