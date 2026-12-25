@@ -204,6 +204,7 @@ export type HttpMethod = (typeof HTTP_METHODS)[number];
 
 export const CRUD_ACTIONS = ['list', 'get', 'create', 'update', 'delete'] as const;
 export type CrudAction = (typeof CRUD_ACTIONS)[number];
+export const CRUD_REPLIES = ['row', 'success'] as const;
 
 const EndpointPath = z
   .string()
@@ -347,6 +348,12 @@ const CrudEndpoint = z.strictObject({
   set: z.record(identifier, z.unknown()).optional().meta({
     description:
       'Fixed values that a create or update always writes, for example `{ "read": true }`. They win over the same fields of the request, and the request needs no body.',
+  }),
+  partial: z.boolean().optional().meta({
+    description: 'For an update by PUT: change and check only the fields the request sends. Without it a PUT replaces the whole row. PATCH and POST are always partial.',
+  }),
+  reply: z.enum(CRUD_REPLIES).optional().meta({
+    description: 'What a write responds with: `row` (the default) is the row, `success` is `{ "success": true }` with the usual status.',
   }),
 });
 
@@ -926,11 +933,11 @@ export const BackendSchema = z
         list: ['GET'],
         get: ['GET'],
         create: ['POST'],
-        update: ['PUT', 'PATCH'],
+        update: ['PUT', 'PATCH', 'POST'],
         delete: ['DELETE'],
       };
       if (!allowed[endpoint.action].includes(endpoint.method)) {
-        ctx.addIssue({ code: 'custom', path: at('method'), message: `A crud "${endpoint.action}" endpoint uses ${allowed[endpoint.action].join(' or ')}.` });
+        ctx.addIssue({ code: 'custom', path: at('method'), message: `A crud "${endpoint.action}" endpoint uses ${allowed[endpoint.action].join(', ').replace(/, (?=[A-Z]+$)/, ' or ')}.` });
       }
       const needsId = endpoint.action === 'get' || endpoint.action === 'update' || endpoint.action === 'delete';
       for (const path of [endpoint.path, ...(endpoint.aliases ?? [])]) {

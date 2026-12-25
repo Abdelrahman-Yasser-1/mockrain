@@ -8,6 +8,7 @@ export interface CrudProblem {
 }
 
 const WRITES: readonly string[] = ['create', 'update'];
+const REPLIES: readonly string[] = [...WRITES, 'delete'];
 
 /** What is wrong with the row settings of a crud route (T17.N4). Only settings that newer files have are refused here. */
 export function crudProblems(endpoint: CrudEndpoint, collection: Collection): CrudProblem[] {
@@ -43,6 +44,13 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
       if (value === null) return field.required ? `"${field.name}" is required and cannot be emptied.` : undefined;
       return checkShape(field, value);
     });
+  }
+  if (endpoint.partial !== undefined) {
+    if (endpoint.action !== 'update') add('partial', 'Only an update can be partial. Remove "partial".');
+    else if (!endpoint.partial && endpoint.method !== 'PUT') add('partial', `${endpoint.method} always changes only the fields it gets. Use PUT to replace the whole row, or remove "partial".`);
+  }
+  if (endpoint.reply !== undefined && !REPLIES.includes(endpoint.action)) {
+    add('reply', `A "${endpoint.action}" route has to respond with data. Use "reply" on a route that writes, or remove it.`);
   }
   return problems;
 }

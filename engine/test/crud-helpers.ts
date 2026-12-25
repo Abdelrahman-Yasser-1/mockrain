@@ -8,7 +8,7 @@ type RouteInput = NonNullable<BackendInput['endpoints']>[number];
 
 /** A route of the `alerts` table that only its owner sees. */
 export const mine = (route: Record<string, unknown>): RouteInput =>
-  ({ id: String(route.path), type: 'crud', collection: 'alerts', auth: 'bearer', ownerField: 'owner', ...route }) as RouteInput;
+  ({ id: `${String(route.method)} ${String(route.path)}`, type: 'crud', collection: 'alerts', auth: 'bearer', ownerField: 'owner', ...route }) as RouteInput;
 /** The same without an owner or a sign-in. */
 export const open = (route: Record<string, unknown>): RouteInput => ({ id: `${String(route.method)} ${String(route.path)}`, type: 'crud', collection: 'alerts', ...route }) as RouteInput;
 

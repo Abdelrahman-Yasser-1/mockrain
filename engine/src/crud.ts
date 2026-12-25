@@ -42,6 +42,8 @@ function filterValue(field: Field, raw: string): string | number | undefined {
 export interface CrudServices {
   mediaRecord(id: string): { id: string; originalName: string; mime: string; size: number } | undefined;
   mediaUrl(id: string, origin?: string): string;
+  /** The backend sets `invalidStatus`, so an id that is no number is a wrong request and not a missing row. */
+  checkIds: boolean;
 }
 
 /** Builds the request handler of one crud endpoint. It captures the definition it was built from. */
@@ -65,6 +67,8 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
     for (const field of visibleFields) out[field.name] = field.type === 'media' ? showMedia(row[field.name], origin) : row[field.name];
     return out;
   };
+  /** What a write responds with. */
+  const written = (status: number, body: Record<string, unknown>): Reply => jsonReply(status, endpoint.reply === 'success' ? { success: true } : body);
   const mediaExists = (id: string): boolean => services.mediaRecord(id) !== undefined;
   const exists = (name: string, id: number): boolean => store.has(name, id);
   /** Checks what a write sends. The fixed values and the caller as owner replace what the request says about those fields. */
@@ -147,42 +151,44 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
       const userId = ctx.user?.id;
       if (owner !== undefined && userId === undefined) return problemReply(401, { detail: 'Invalid or expired token' });
       /** The row of the path. One that belongs to someone else, or that `where` leaves out, does not exist for this caller. */
-      const find = (): Row | undefined => {
+      const find = (): { row: Row } | { reply: Reply } => {
         const id = parseId(params.id);
-        return id === undefined ? undefined : store.first(collection.name, [{ field: 'id', value: id }, ...scope(userId)]);
+        if (id === undefined && services.checkIds) return { reply: invalid([{ path: 'params.id', message: 'Must be the id of a record: a whole number, 1 or more.' }]) };
+        const row = id === undefined ? undefined : store.first(collection.name, [{ field: 'id', value: id }, ...scope(userId)]);
+        return row === undefined ? { reply: notFound(params.id) } : { row };
       };
       switch (endpoint.action) {
         case 'list':
           return list(ctx.query, userId, ctx.origin);
         case 'get': {
-          const row = find();
-          return row === undefined ? notFound(params.id) : jsonReply(200, show(row, ctx.origin));
+          const found = find();
+          return 'reply' in found ? found.reply : jsonReply(200, show(found.row, ctx.origin));
         }
         case 'create': {
           const body = readJson(ctx);
           if (!body.ok) return body.reply;
           const checked = check(body.value, 'create', userId);
           if (checked.issues.length > 0) return invalid(checked.issues);
-          return jsonReply(endpoint.successStatus ?? 201, show(store.insert(collection.name, checked.values), ctx.origin));
+          return written(endpoint.successStatus ?? 201, show(store.insert(collection.name, checked.values), ctx.origin));
         }
         case 'update': {
-          const id = find()?.id;
-          if (id === undefined) return notFound(params.id);
+          const found = find();
+          if ('reply' in found) return found.reply;
           const body = readJson(ctx);
           if (!body.ok) return body.reply;
           // Without a body only the fixed values change: there is nothing to replace the row with.
-          const mode = endpoint.method === 'PATCH' || body.value === undefined ? 'patch' : 'replace';
+          const mode = endpoint.method === 'PUT' && endpoint.partial !== true && body.value !== undefined ? 'replace' : 'patch';
           const checked = check(body.value, mode, userId);
           if (checked.issues.length > 0) return invalid(checked.issues);
-          const row = store.update(collection.name, id, checked.values);
-          return row === undefined ? notFound(params.id) : jsonReply(endpoint.successStatus ?? 200, show(row, ctx.origin));
+          const row = store.update(collection.name, found.row.id, checked.values);
+          return row === undefined ? notFound(params.id) : written(endpoint.successStatus ?? 200, show(row, ctx.origin));
         }
         case 'delete': {
-          const row = find();
-          if (row === undefined) return notFound(params.id);
-          store.remove(collection.name, row.id);
-          const shown = show(row, ctx.origin);
-          return jsonReply(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? { ...shown, isDeleted: true, deletedOn: now().toISOString() } : shown);
+          const found = find();
+          if ('reply' in found) return found.reply;
+          store.remove(collection.name, found.row.id);
+          const shown = show(found.row, ctx.origin);
+          return written(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? { ...shown, isDeleted: true, deletedOn: now().toISOString() } : shown);
         }
       }
     } catch (error) {

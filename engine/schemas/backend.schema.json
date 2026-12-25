@@ -1231,6 +1231,18 @@
                   "type": "string"
                 },
                 "additionalProperties": {}
+              },
+              "partial": {
+                "description": "For an update by PUT: change and check only the fields the request sends. Without it a PUT replaces the whole row. PATCH and POST are always partial.",
+                "type": "boolean"
+              },
+              "reply": {
+                "description": "What a write responds with: `row` (the default) is the row, `success` is `{ \"success\": true }` with the usual status.",
+                "type": "string",
+                "enum": [
+                  "row",
+                  "success"
+                ]
               }
             },
             "required": [
