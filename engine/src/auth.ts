@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { publicUser, type Accounts, type AuthUser, type NewUser, type UserPatch, type UserRecord } from './accounts.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
+import { plainIssue } from './plain-issues.ts';
 import type { Handler } from './router.ts';
 import type { AuthConfigValue, AuthEndpoint, UsersEndpoint } from './schema.ts';
 import { UniqueViolationError } from './store.ts';
@@ -47,7 +48,7 @@ const UpdateMeBody = z.looseObject({ username: username.optional(), ...profile, 
 export const UserFieldsBody = z.looseObject({ username: username.optional(), ...profile });
 export const PasswordBody = z.looseObject({ password });
 const DeleteBody = z.looseObject({ password: z.string().min(1).max(MAX_PASSWORD_LENGTH) });
-const PhotoBody = z.looseObject({ data: z.string().nullable() });
+const PhotoBody = z.looseObject({ data: z.string({ error: 'Send a picture as base64, or null to remove the photo.' }).nullable() });
 const ResetBody = z.looseObject({ email: email.min(1), code: z.string().min(1).max(64), password });
 const ForgotBody = z.looseObject({ email: z.string().min(1).max(254) });
 const OtpVerifyBody = z.looseObject({ target: z.string().max(254), code: z.string().max(64), purpose: z.string().max(32).optional() });
@@ -63,7 +64,7 @@ const invalid = (errors: FieldIssue[]): Reply =>
 export function parseBody<T extends z.ZodType>(ctx: RequestCtx, schema: T): { ok: true; value: z.infer<T> } | { ok: false; reply: Reply } {
   const body = readJson(ctx);
   if (!body.ok) return body;
-  const parsed = schema.safeParse(body.value ?? {});
+  const parsed = schema.safeParse(body.value ?? {}, { error: plainIssue });
   return parsed.success ? { ok: true, value: parsed.data } : { ok: false, reply: invalid(issuesOf(parsed.error)) };
 }
 
