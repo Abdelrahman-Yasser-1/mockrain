@@ -22,6 +22,7 @@ function Over() {
       <button ref={button} type="button" onClick={() => { setOpen(!open); }}>Show</button>
       <SidePane id="pane" labelledBy="title" separatorLabel="Width" width={234} min={170} max={345} defaultWidth={234} onWidth={saved} over={{ open, onClose: () => { setOpen(false); } }}>
         <h2 id="title">Routes</h2>
+        <button type="button">Add</button>
         <input aria-label="Filter" onKeyDown={(event) => { if (event.key === 'x') event.preventDefault(); }} />
       </SidePane>
     </>

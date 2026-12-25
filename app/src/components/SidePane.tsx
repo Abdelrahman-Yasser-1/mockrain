@@ -22,7 +22,9 @@ export type SidePaneProps = Readonly<{
 
 /** How far one press of an arrow key moves the edge. */
 const STEP = 10;
-const FIRST = 'input:not(:disabled), button:not(:disabled), [tabindex="0"]';
+/** Where the focus goes when the pane opens over the page: its field, such as a filter, else its first control. */
+const first = (pane: HTMLElement | null) =>
+  pane?.querySelector<HTMLElement>('input:not(:disabled)') ?? pane?.querySelector<HTMLElement>('button:not(:disabled), [tabindex="0"]') ?? pane;
 
 /** A pane beside the page with an edge that can be dragged, or over the page where there is no room for both. */
 export function SidePane({ id, labelledBy, separatorLabel, width, min, max, defaultWidth, onWidth, over, hidden = false, children }: SidePaneProps) {
@@ -101,7 +103,7 @@ function OverPane({ id, labelledBy, onClose, children }: Pick<SidePaneProps, 'id
   const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
   useEffect(() => {
     const element = pane.current;
-    if (!element?.contains(document.activeElement)) (element?.querySelector<HTMLElement>(FIRST) ?? element)?.focus();
+    if (!element?.contains(document.activeElement)) first(element)?.focus();
     return () => {
       // Only when the focus went away with the pane. What was opened from it may have taken the focus already.
       if (opener?.isConnected && (document.activeElement === document.body || element?.contains(document.activeElement))) opener.focus();
