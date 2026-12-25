@@ -16,4 +16,4 @@ Each row also shows whether the device trusts the local CA: Trusted, Installed b
 
 Nothing changes until you press a button. Install CA adds the CA to a simulator; restart your app afterwards. Copy CA to device puts it in an Android device's Download folder, and Open security settings takes you to where you install it. Only builds whose network security config trusts user CAs, usually debug builds, accept it. Trust on this Mac asks first and needs your password.
 
-For a phone on Wi-Fi, scan the QR code to download the CA, then follow the steps under it. Home shows the same list, apart from devices on your network.
+For a phone on Wi-Fi, scan the QR code to download the CA, then follow the steps under it. The Workspace shows the same list, apart from devices on your network.

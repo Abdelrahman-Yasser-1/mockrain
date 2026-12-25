@@ -8,7 +8,7 @@ questions: [How do I call my backend from React Native?, How do I reach my backe
 ---
 # Connect a React Native or Expo app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet and set Framework to React Native / Expo. Then set Runs on to where your app runs. The address changes with it:
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to React Native / Expo. Then set Runs on to where your app runs. The address changes with it:
 
 - **iOS Simulator** uses `localhost`.
 - **Android emulator** uses `10.0.2.2`, the emulator's name for this computer. `localhost` there means the emulator itself.

@@ -8,7 +8,7 @@ questions: [How do I let an AI agent edit my mocks safely?, How do I undo what a
 ---
 # Let an AI agent edit my mocks safely
 
-1. Start the backend and open Agents in the sidebar. If several backends are running, pick one under Backend.
+1. Start the backend and open Agents from More. If several backends are running, pick one under Backend.
 2. Under Agent access, tick Let coding agents connect over MCP. Read only is the default on a new installation. Keep Read only while the agent only needs to look, or Standard to let it make changes. Full also lets it delete, write handler code and call other hosts.
 3. Under Connect an agent, pick Claude Code, Codex or Cursor and choose its Copy button. Paste the setup where the line under the tabs says. The copy holds a token, so keep it out of files you commit. AGENTS.md copies a note for your project.
 4. Ask the agent for the change, such as a new endpoint or an error scenario.

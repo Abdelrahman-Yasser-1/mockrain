@@ -8,7 +8,7 @@ questions: [How do I call my backend from Android?, How do I allow cleartext HTT
 ---
 # Connect a Kotlin app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet and set Framework to Kotlin. Runs on starts at Android emulator, which uses `10.0.2.2`. That is how the emulator reaches this computer; `localhost` there means the emulator itself. For a real phone, pick Phone on Wi-Fi and keep the phone on the same Wi-Fi.
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Kotlin. Runs on starts at Android emulator, which uses `10.0.2.2`. That is how the emulator reaches this computer; `localhost` there means the emulator itself. For a real phone, pick Phone on Wi-Fi and keep the phone on the same Wi-Fi.
 
 The snippet reads an example route with `java.net.URL`, off the main thread. With OkHttp or Retrofit, use the same address. Retrofit needs a base URL that ends in `/`.
 
