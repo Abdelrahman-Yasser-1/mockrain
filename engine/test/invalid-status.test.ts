@@ -42,7 +42,11 @@ it('N2-AC-2: response settings change field problems and conflicts together', as
   expect(await json(await save({ invalidStatus: 422 }))).toMatchObject({ invalidStatus: 422 });
   await check(422, 422);
   expect(settingsChanged({}, { invalidStatus: 422 })).toBe(true);
-  await save({});
+  // Existing clients only send the response fields they know.
+  expect(await json(await save({ responseTemplates: {} }))).toMatchObject({ invalidStatus: 422 });
+  await save({ invalidStatus: 400 });
+  await check(400, 400);
+  await save({ invalidStatus: null });
   await check(400, 409);
 });
 
