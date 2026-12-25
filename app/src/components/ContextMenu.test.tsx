@@ -93,3 +93,34 @@ it('AC-M23: UX-16 the click that opens a menu does not close it, when the menu c
   expect(onClose).toHaveBeenCalledOnce();
   opener.remove();
 });
+
+describe('W2: menus of the window', () => {
+  it('W2: marks the current item, and says the detail and the state beside a name', async () => {
+    render(<ContextMenu label="Backends" position={{ x: 0, y: 0 }} onClose={vi.fn()} items={[
+      { id: 'blog', label: 'blog', detail: 'Stopped', onSelect: selected },
+      { id: 'shop', label: 'shop', detail: 'Running · :8556', icon: <i data-testid="shape" />, current: true, onSelect: selected },
+    ]} />);
+    expect(screen.getByRole('menuitem', { current: true })).toHaveAccessibleName('shop, Running · :8556');
+    expect(screen.getByRole('menuitem', { name: 'blog, Stopped' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('menuitem', { current: true })).toContainElement(screen.getByTestId('shape'));
+    // The menu opens on the current item, and letters still find a name.
+    expect(screen.getByRole('menuitem', { current: true })).toHaveFocus();
+    await userEvent.keyboard('b');
+    expect(screen.getByRole('menuitem', { name: 'blog, Stopped' })).toHaveFocus();
+  });
+  it('W2: the button that opened the menu closes it again', async () => {
+    function Toggle() {
+      const [button, setButton] = useState<HTMLElement | null>(null);
+      const [open, setOpen] = useState(false);
+      return <><button ref={setButton} onClick={() => { setOpen(!open); }}>More</button>
+        <ContextMenu label="More" anchor={button} position={open ? { x: 0, y: 0 } : null} onClose={() => { setOpen(false); }} items={[{ id: 'a', label: 'About', onSelect: selected }]} /></>;
+    }
+    render(<Toggle />);
+    await userEvent.click(screen.getByText('More'));
+    // The listeners for a click outside start on the next task.
+    await new Promise((done) => setTimeout(done, 0));
+    await userEvent.click(screen.getByText('More'));
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByText('More')).toHaveFocus();
+  });
+});

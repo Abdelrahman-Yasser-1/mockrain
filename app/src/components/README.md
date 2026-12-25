@@ -67,8 +67,11 @@ to the viewport, scroll if needed, and close on outside pointer/click, Escape,
 Tab or window resize. Focus returns on dismissal unless an action moved focus
 elsewhere or the trigger was removed.
 
+A button that opens and closes a menu passes itself as `anchor`, so a second press closes it.
+
 Items are actions (`id`, `label`, `onSelect`, optional `shortcut`, `danger`,
-`disabledReason`), separators (`id`, `separator: true`), or submenus (`id`,
+`disabledReason`, `detail` beside the name, `icon` before it, and `current` for the open page or
+the backend in use, which the menu marks and opens on), separators (`id`, `separator: true`), or submenus (`id`,
 `label`, `children` of actions). Disabled actions remain focusable so their
 reason tooltip can be read, but never execute. Up/Down wrap, Home/End jump,
 type-ahead matches labels (700 ms reset; repeated characters cycle), Right/Enter

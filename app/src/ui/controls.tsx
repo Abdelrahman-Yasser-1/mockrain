@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 import { ContextMenu, menuPosition } from '../components/ContextMenu';
@@ -151,12 +151,12 @@ export type MenuButtonProps = Readonly<{
 
 /** A button that opens a menu of actions (replaces a `select` used as a command list). */
 export function MenuButton({ label, children, items, onSelect, disabled, className }: MenuButtonProps) {
-  const button = useRef<HTMLButtonElement>(null);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const [position, setPosition] = useState<MenuPosition | null>(null);
   return (
     <>
       <button
-        ref={button}
+        ref={setButton}
         type="button"
         className={join('md-menu-button', className)}
         aria-label={label}
@@ -164,7 +164,7 @@ export function MenuButton({ label, children, items, onSelect, disabled, classNa
         aria-expanded={position !== null}
         disabled={disabled}
         onClick={() => {
-          if (button.current !== null) setPosition(position === null ? menuPosition(button.current) : null);
+          if (button !== null) setPosition(position === null ? menuPosition(button) : null);
         }}
       >
         <span>{children ?? label}</span>
@@ -174,6 +174,7 @@ export function MenuButton({ label, children, items, onSelect, disabled, classNa
       </button>
       <ContextMenu
         label={label}
+        anchor={button}
         position={position}
         onClose={() => {
           setPosition(null);
