@@ -46,6 +46,8 @@ export interface RequestCtx {
   csrfRefused?: boolean;
   /** Aborts when the client goes away, so waiting stops at once. */
   signal?: AbortSignal;
+  /** The token of the app's own send, which wants to know the name of its response (`own-sends.ts`). */
+  ownSend?: string;
   /** The request came through the backend's share link (ADR-019). */
   source?: 'shared';
 }
