@@ -23,4 +23,4 @@ A taken username now gives 422, and the errors list names the field: `body.usern
 
 **It leaves alone** a body that is not valid JSON, a wrong password at sign-in, and every status you wrote yourself.
 
-**Over the admin API** it is part of the response settings at `/__admin/settings/responses`. GET reads them. PUT replaces them, so send your other response settings too. A PUT without `invalidStatus` keeps the value, and `"invalidStatus": null` removes it.
+**Over the admin API** it is part of the response settings at `/__admin/settings/responses`. GET reads them. PUT replaces them, so send your other response settings too. A PUT without `invalidStatus` keeps the value, and `"invalidStatus": null` removes it. `loginFailureStatus`, for a wrong sign-in, works the same way there.

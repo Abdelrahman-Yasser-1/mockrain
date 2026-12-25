@@ -16,4 +16,4 @@ The Agents page copies a ready setup for Claude Code, Codex or Cursor over stdio
 
 With MCP off, the page shows Turn on MCP. Then it picks the profile. Standard lets the agent read and make changes, read only keeps it to reading, and full lets it delete and call other hosts. A snapshot is saved before each batch, and every tool call is listed with Undo. Request logs reach the agent marked as data, with sign-in headers hidden.
 
-With those tools an agent can change endpoints and records, import an OpenAPI file, add test users, send requests and slow the network. Writing handler code needs the full profile.
+With those tools an agent can add tables, content types and endpoints, change records, import an OpenAPI file, add test users, send requests and slow the network. Writing handler code needs the full profile.
