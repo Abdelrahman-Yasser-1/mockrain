@@ -27,6 +27,7 @@
     {"id": "auth.otpResend", "type": "auth", "action": "otpResend", "method": "POST", "path": "/auth/otp/resend"},
     {"id": "auth.resetPassword", "type": "auth", "action": "resetPassword", "method": "POST", "path": "/auth/reset-password"},
     {"id": "auth.photo", "type": "auth", "action": "photo", "method": "PUT", "path": "/auth/me/photo", "auth": "bearer"},
+    {"id": "auth.deleteMe", "type": "auth", "action": "deleteMe", "method": "POST", "path": "/auth/delete-account", "auth": "bearer"},
     {"id": "auth.changePassword", "type": "auth", "action": "updateMe", "method": "POST", "path": "/auth/change-password", "auth": "bearer"},
     {"id": "users.add", "type": "users", "action": "add", "method": "POST", "path": "/users/add"},
     {"id": "users.update", "type": "users", "action": "update", "method": "PUT", "path": "/users/:id", "auth": "bearer"},

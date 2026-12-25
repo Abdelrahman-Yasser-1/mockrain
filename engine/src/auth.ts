@@ -46,6 +46,7 @@ export const AddUserBody = z.looseObject({ username, password: password.optional
 const UpdateMeBody = z.looseObject({ username: username.optional(), ...profile, currentPassword: z.string().max(MAX_PASSWORD_LENGTH).optional(), password: password.optional() });
 export const UserFieldsBody = z.looseObject({ username: username.optional(), ...profile });
 export const PasswordBody = z.looseObject({ password });
+const DeleteBody = z.looseObject({ password: z.string().min(1).max(MAX_PASSWORD_LENGTH) });
 const PhotoBody = z.looseObject({ data: z.string().nullable() });
 const ResetBody = z.looseObject({ email: email.min(1), code: z.string().min(1).max(64), password });
 const ForgotBody = z.looseObject({ email: z.string().min(1).max(254) });
@@ -308,6 +309,7 @@ export interface AuthContext {
   /** The `Path` of the session cookie: `/b/<id>/` on the team server, else the base path (or `/`). */
   path: () => string;
   resets: () => boolean;
+  deleteAccount: (id: number) => void;
   media: MediaService;
   mediaUrl: (id: string, origin?: string) => string;
   maxBytes: () => number;
@@ -395,6 +397,18 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, option
           service.accounts.revokeUser(updated.id);
           const fresh = service.accounts.byId(updated.id) ?? updated;
           return jsonReply(200, { ...publicUser(fresh), ...service.signIn(fresh) });
+        }
+        case 'deleteMe': {
+          const who = signedIn(ctx);
+          if ('reply' in who) return who.reply;
+          const body = parseBody(ctx, DeleteBody);
+          if (!body.ok) return body.reply;
+          if (!(await verifyPassword(body.value.password, who.user.passwordHash))) {
+            return invalid([{ path: 'body.password', message: 'The password is wrong.' }]);
+          }
+          if (service.accounts.byId(who.user.id)?.tokenVersion !== who.user.tokenVersion) return unauthorized();
+          options.deleteAccount(who.user.id);
+          return jsonReply(200, { success: true });
         }
         case 'photo': {
           const who = signedIn(ctx);

@@ -347,6 +347,13 @@ export class Engine {
           media: this.media,
           mediaUrl: (id, origin) => this.mediaUrl(id, origin),
           maxBytes: () => this.state.definition.media.maxBytes,
+          deleteAccount: (id) => this.store.transaction(() => {
+            for (const route of this.state.definition.endpoints) {
+              if (route.type === 'crud' && route.ownerField) this.store.removeOwned(route.collection, route.ownerField, id);
+            }
+            this.media.replacePhoto(id);
+            this.auth.accounts.remove(id);
+          }),
           resets: () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'resetPassword'),
           path: () => (this.publicPrefix === '' ? (this.state.definition.basePath ?? '/') : `${this.publicPrefix}/`) });
       case 'users':
