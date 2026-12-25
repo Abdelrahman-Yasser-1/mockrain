@@ -5,9 +5,9 @@
 //   --out   also writes the checked package to this file, which is the one to publish
 //   --keep  leaves the temporary folder for a look inside
 import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
@@ -25,16 +25,17 @@ const home = join(temp, 'home');
 const children: ChildProcess[] = [];
 const say = (line: string): void => void process.stdout.write(`${line}\n`);
 
-/** The commands get a home of their own, so they never touch this person's backends, tokens or settings. */
-const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home, NODE_OPTIONS: '', CI: '1' };
-/** npm keeps this person's cache. Install reports of dependencies (`@scarf/scarf`) are off. */
-const npmEnv: NodeJS.ProcessEnv = { ...process.env, SCARF_ANALYTICS: 'false', DO_NOT_TRACK: '1' };
-for (const name of Object.keys(npmEnv)) if (/^npm_/i.test(name)) delete npmEnv[name]; // set by `yarn run`, and not meant for npm
+/**
+ * What the commands see of this computer: a home of their own, so they never touch this person's backends or settings, and
+ * only these variables, so no token of the shell reaches a package from the registry.
+ */
+const PASSED_ON = ['PATH', 'Path', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'LC_ALL', 'SystemRoot', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy', 'NODE_EXTRA_CA_CERTS'];
+const env: NodeJS.ProcessEnv = { ...Object.fromEntries(PASSED_ON.flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name]]]))), HOME: home, USERPROFILE: home, CI: '1' };
 
 /** Runs a command to its end. A failure carries what it printed. */
-async function command(file: string, argv: string[], cwd: string, environment = env): Promise<string> {
+async function command(file: string, argv: string[], cwd: string): Promise<string> {
   try {
-    const { stdout } = await run(file, argv, { cwd, env: environment, maxBuffer: 64 * 1024 * 1024, timeout: 240_000 });
+    const { stdout } = await run(file, argv, { cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: 240_000 });
     return stdout;
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
@@ -112,12 +113,12 @@ function checkContents(tarball: string): void {
   if (problems.length > 0) throw new Error(problems.join('\n'));
 }
 
-/** An empty project with these packages from npm, as a person would install them. */
+/** An empty project with these packages from npm. No package may run a script while it is installed: ours needs none. */
 async function install(name: string, packages: string[]): Promise<string> {
   const folder = join(temp, name);
   mkdirSync(folder);
   writeFileSync(join(folder, 'package.json'), '{ "name": "check", "private": true }\n');
-  await command('npm', ['install', '--save-exact', '--no-audit', '--no-fund', ...packages], folder, npmEnv);
+  await command('npm', ['install', '--save-exact', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', join(homedir(), '.npm'), ...packages], folder);
   return folder;
 }
 
@@ -191,7 +192,7 @@ async function checkCommands(tarball: string): Promise<void> {
     }),
     step('mockrain types', async () => {
       await command(cli, ['types', 'shop', '--out', 'api.d.ts'], folder);
-      expect(/export interface Product\b/.test(readFileSync(join(folder, 'api.d.ts'), 'utf8')), 'The types have no Product.');
+      expect(/export interface Products\b/.test(readFileSync(join(folder, 'api.d.ts'), 'utf8')), 'The types have no Products.');
     }),
     step('mockrain mcp answers initialize', async () => {
       const hello = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check-package', version: '1.0.0' } } };
@@ -220,12 +221,12 @@ test('answers over HTTP, switches a scenario and sees the request', async () => 
 /** What an app imports from the package. Every one has to have a real type: `any` would make the last line fail. */
 const TYPES_USE = `import { createBackend, startBackend, type BackendInput, type RunningBackend } from 'mockrain';
 import { setupMockrainBackend, type MockrainBackend } from 'mockrain/test';
-import type { Product } from './api';
+import type { Products } from './api.js';
 
 export const definition: BackendInput = { name: 'shop' };
 export const start: (dir: string) => Promise<RunningBackend> = (dir) => startBackend(dir);
 export const kit: MockrainBackend = setupMockrainBackend({ source: './backend' });
-export const title = (product: Product): string => product.title;
+export const title = (product: Products): string => product.title;
 export { createBackend };
 type IsAny<T> = 0 extends 1 & T ? true : false;
 export const real: [IsAny<RunningBackend>, IsAny<MockrainBackend>, IsAny<BackendInput>] = [false, false, false];
@@ -267,7 +268,8 @@ async function checkInProjects(tarball: string): Promise<void> {
       await command(bin('vitest'), ['run'], target);
     }),
     step('the types with moduleResolution bundler and node16', async () => {
-      const options = (module: string, moduleResolution: string): string => JSON.stringify({ compilerOptions: { target: 'es2023', lib: ['es2023'], module, moduleResolution, types: ['node'], strict: true, noEmit: true }, files: moduleResolution === 'node16' ? ['use.ts', 'use-cjs.cts'] : ['use.ts'] });
+      // `dom`: the types of the MCP SDK name `HeadersInit`. Library files are checked too, so an import that leads nowhere fails.
+      const options = (module: string, moduleResolution: string): string => JSON.stringify({ compilerOptions: { target: 'es2023', lib: ['es2023', 'dom'], module, moduleResolution, types: ['node'], strict: true, noEmit: true }, files: moduleResolution === 'node16' ? ['use.ts', 'use-cjs.cts'] : ['use.ts'] });
       const target = project(join(folder, 'types'), {
         'package.json': '{ "name": "types", "private": true, "type": "module" }',
         'use.ts': TYPES_USE,
@@ -285,11 +287,13 @@ async function main(): Promise<void> {
   mkdirSync(home);
   say('Packing the last commit...');
   const tarball = pack();
+  // Kept from here on, so the file that is written below is the one that was checked, whatever runs in between.
+  const checked = readFileSync(tarball);
   checkContents(tarball);
   say('Installing it with npm in empty folders and using it there:');
   await together(checkCommands(tarball), checkInProjects(tarball));
   if (out !== undefined) {
-    copyFileSync(tarball, out);
+    writeFileSync(out, checked);
     say(`\nWrote ${out}. This is the file to publish.`);
   }
   say('\nThe package works. Nothing was published.');
