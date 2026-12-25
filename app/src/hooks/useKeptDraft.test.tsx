@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 
-import { clearDrafts, useDraftCount, useKeptDraft } from './useKeptDraft';
+import { clearDrafts, useChangedDrafts, useDraftCount, useDrafts, useKeptDraft } from './useKeptDraft';
 
 function windowOf() {
   const client = new QueryClient();
@@ -68,4 +68,28 @@ it('W2: counts the unsaved edits of one backend', () => {
   expect(count.result.current).toBe(2);
   keep('settings:C:\\work\\shop', null);
   expect(count.result.current).toBe(1);
+});
+
+it('W3a: says which of some drafts are changed, takes them away and puts them back', () => {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const request = renderHook(() => useKeptDraft<unknown>('request:C:\\work:a'), { wrapper });
+  const form = renderHook(() => useKeptDraft<unknown>('form:C:\\work:a'), { wrapper });
+  const keys = ['request:C:\\work:a', 'form:C:\\work:a', 'request:C:\\work:b'];
+  const changed = renderHook(() => useChangedDrafts(keys), { wrapper });
+  const drafts = renderHook(() => useDrafts(), { wrapper });
+  expect(changed.result.current.size).toBe(0);
+  act(() => {
+    request.result.current[1]({ text: 'x' });
+    form.result.current[1]({ base: { path: '/a' }, edited: { path: '/a' } });
+  });
+  expect([...changed.result.current]).toEqual(['request:C:\\work:a']);
+  let taken: ReadonlyMap<string, unknown> = new Map();
+  act(() => { taken = drafts.result.current.take(keys); });
+  expect(request.result.current[0]).toBeNull();
+  expect(changed.result.current.size).toBe(0);
+  act(() => { drafts.result.current.put(taken); });
+  expect(request.result.current[0]).toEqual({ text: 'x' });
+  expect(drafts.result.current.read('request:C:\\work:a')).toEqual({ text: 'x' });
+  expect(drafts.result.current.read('request:C:\\work:b')).toBeNull();
 });

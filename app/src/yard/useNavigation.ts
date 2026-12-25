@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import type { BackendStatus } from '../api/types';
 import type { HandedEntry } from '../requests/model';
@@ -12,6 +12,7 @@ import {
   type Area,
   type Destination,
   type Place,
+  type RoutesView,
   type SignalAction,
 } from './signalStore';
 
@@ -32,9 +33,15 @@ export function useNavigation(list: readonly BackendStatus[]) {
   const [request, setRequest] = useState<PlaceRequest | null>(null);
   const [editors] = useState(createEditors);
   const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
+  const saved = useRef(state);
   useEffect(() => {
-    saveSignalState(state);
+    saveSignalState(state, undefined, saved.current);
+    saved.current = state;
   }, [state]);
+
+  const changeRoutes = useCallback((backend: string, update: (view: RoutesView | undefined) => RoutesView) => {
+    move({ type: 'routes', backend, update });
+  }, []);
 
   const { route } = state;
   const backend = route.kind === 'place' ? list.find((item) => item.path === route.backend) : undefined;
@@ -108,6 +115,8 @@ export function useNavigation(list: readonly BackendStatus[]) {
     openRequest: (handed: HandedEntry) => {
       if (backend) travel({ type: 'open', backend: backend.path, place: 'runner' }, { place: 'runner', handed });
     },
+    /** Changes what is open in Routes of a backend: its tabs, its folded folders and the width of its tree. */
+    changeRoutes,
     /** The backend was removed from the list, so there is nothing left to ask about. */
     forget: (path: string) => {
       move({ type: 'forget', backend: path });
