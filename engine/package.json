@@ -63,6 +63,7 @@
     "build:sea": "node scripts/build-sea.ts",
     "smoke:sea": "node scripts/smoke-sea.ts",
     "smoke:dist": "node scripts/smoke-dist.ts",
+    "check:package": "node scripts/check-package.ts",
     "prepack": "npm run build:dashboard && npm run build",
     "test:kit": "node scripts/run-kit-fixture.ts",
     "brand:apply": "node ../scripts/brand.mjs --apply",
