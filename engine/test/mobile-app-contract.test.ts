@@ -60,8 +60,7 @@ function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
-    if (/^N4-/.test(outcome)) return it.todo('N1: ' + key);
-    const code = outcome.replace(/^N3-/, '');
+    const code = outcome.replace(/^N[34]-/, '');
     it('N1: ' + key, async () => {
       const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && code !== '401', code === '400' ? defaults : configured);
       const data = await json(res);
@@ -133,7 +132,16 @@ search('422', undefined, issue('query.limit'), '?limit=-1');
 const get = route('GET /products/:id');
 get('200', undefined, item);
 get('404', undefined, undefined, '', '99');
-get('N4-400');
+get('N4-422', undefined, issue('params.id'), '', 'pen');
+cases.push('GET /products/:id N4-400');
+it('N1: GET /products/:id N4-400', async () => {
+  const strict = await serve({ ...fixture, invalidStatus: 400 }, { port: 8651, adminListener: false });
+  const res = await send('GET /products/pen', undefined, false, strict);
+  expect(res.status).toBe(400);
+  expect(await json(res)).toMatchObject(issue('params.id', 400));
+  // Without the setting it stays 404, as before it existed.
+  expect((await send('GET /products/pen', undefined, false, defaults)).status).toBe(404);
+});
 const create = route('POST /products/add', true);
 create('201', product, { ...item, id: 3 });
 create('401', product);
@@ -143,6 +151,62 @@ const remove = route('DELETE /products/:id', true);
 remove('401');
 remove('404', undefined, undefined, '', '99');
 remove('200', undefined, item);
+const update = route('PUT /products/:id', true);
+update('N4-200', { price: 9 }, { title: 'Cup', description: 'Red', category: 'home', price: 9 }, '', '2');
+update('N4-401', { price: 9 }, undefined, '', '2');
+update('N4-404', { price: 9 }, undefined, '', '99');
+update('N4-400', { price: 'free' }, issue('body.price', 400), '', '2');
+update('N4-422', { price: 'free' }, issue('body.price'), '', '2');
+route('GET /products/category-list')('N4-200', undefined, ['home', 'office']);
+
+// River has the notifications 1 (read), 2 and 3. Number 4 is for another person.
+const news = (id: number, read: boolean) => ({ id, title: expect.any(String), body: expect.any(String), read });
+const notifications = route('GET /notifications', true);
+notifications('N4-200', undefined, { notifications: [news(3, false), news(2, false)], next: 2 }, '?limit=2');
+notifications('N4-200-last', undefined, { notifications: [news(1, true)], next: null }, '?limit=2&before=2');
+notifications('N4-401');
+notifications('N4-400', undefined, issue('query.before', 400), '?before=first');
+notifications('N4-422', undefined, issue('query.limit'), '?limit=0');
+const unread = route('GET /notifications/unread-count', true);
+unread('N4-200', undefined, { unread: 2 });
+unread('N4-401');
+const markRead = route('POST /notifications/:id/read', true);
+markRead('N4-200', undefined, success, '/read', '3');
+markRead('N4-401', undefined, undefined, '/read', '3');
+markRead('N4-404', undefined, undefined, '/read', '4');
+const readAll = route('POST /notifications/read-all', true);
+readAll('N4-200', undefined, success);
+readAll('N4-401');
+const dismiss = route('DELETE /notifications/:id', true);
+dismiss('N4-200', undefined, success, '', '3');
+dismiss('N4-401', undefined, undefined, '', '2');
+dismiss('N4-404', undefined, undefined, '', '4');
+it('N4: reading and deleting notifications changes the count and only the own ones', async () => {
+  expect(await json(await send('GET /notifications/unread-count', undefined, true))).toEqual({ unread: 0 });
+  const ocean = { ...configured, accessToken: (await json(await send('POST /auth/login', { ...login, username: 'ocean' }))).accessToken };
+  expect(await json(await send('GET /notifications/unread-count', undefined, true, ocean))).toEqual({ unread: 1 });
+  expect(await json(await send('GET /notifications', undefined, true))).toMatchObject({ notifications: [news(2, true), news(1, true)], next: null });
+});
+const settings = route('GET /notifications/settings', true);
+settings('N4-200', undefined, { news: true });
+settings('N4-401');
+const saveSettings = route('PUT /notifications/settings', true);
+saveSettings('N4-200', { news: false }, { news: false });
+saveSettings('N4-401', { news: false });
+saveSettings('N4-400', { news: 'no' }, issue('body.news', 400));
+saveSettings('N4-422', { news: 'no' }, issue('body.news'));
+it('N4: settings hold nothing but what the app knows, and stay saved', async () => {
+  expect(await json(await send('GET /notifications/settings', undefined, true))).toEqual({ news: false });
+});
+const support = route('POST /support/messages', true);
+support('N4-201', { topic: 'order', message: 'Where is my pen?' }, success);
+support('N4-401', { topic: 'order', message: 'Hi' });
+support('N4-400', { topic: 'order' }, issue('body.message', 400));
+support('N4-422', { topic: 'order' }, issue('body.message'));
+it('N4-AC-3: no case of the list is skipped or still to do', () => {
+  expect(read('./mobile-app-contract.test.ts')).not.toMatch(/\bit\.(todo|skip)\b/);
+});
+
 const content = route('GET /content/:type');
 content('200', undefined, { items: [entry], nextCursor: null }, '?locale=en', 'help');
 content('404');
@@ -291,20 +355,6 @@ for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].
     }
   });
 }
-
-function pending(name: string, outcomes: string) {
-  for (const outcome of outcomes.split(' ')) route(name)(outcome);
-}
-pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
-pending('GET /notifications/unread-count', 'N4-200 N4-401');
-pending('POST /notifications/:id/read', 'N4-200 N4-401 N4-404');
-pending('POST /notifications/read-all', 'N4-200 N4-401');
-pending('DELETE /notifications/:id', 'N4-200 N4-401 N4-404');
-pending('GET /notifications/settings', 'N4-200 N4-401');
-pending('PUT /notifications/settings', 'N4-200 N4-401 N4-400');
-pending('POST /support/messages', 'N4-201 N4-401 N4-400');
-pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-400');
-pending('GET /products/category-list', 'N4-200');
 
 for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password', '/auth/reset-password', '/auth/delete-account'].entries()) {
   const key = 'POST ' + path + (index >= 6 ? ' N3-429' : ' 429');

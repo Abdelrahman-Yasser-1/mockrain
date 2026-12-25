@@ -16,6 +16,26 @@
   ],"seed":[
     {"title":"Pen","description":"Blue","price":3,"category":"office"},
     {"title":"Cup","description":"Red","price":5,"category":"home"}
+  ]},
+  {"name":"notifications","fields":[
+    {"name": "person", "type": "number", "required": true},
+    {"name": "title", "type": "string", "required": true},
+    {"name": "body", "type": "string", "required": true, "default": ""},
+    {"name": "read", "type": "boolean", "required": true, "default": false}
+  ],"seed":[
+    {"person":1,"title":"Welcome","body":"Good to see you","read":true},
+    {"person":1,"title":"Sale","body":"Pens are cheaper"},
+    {"person":1,"title":"Sent","body":"Your order is on its way"},
+    {"person":2,"title":"Welcome","body":"Good to see you"}
+  ]},
+  {"name":"notificationSettings","fields":[
+    {"name": "person", "type": "number", "required": true, "unique": true},
+    {"name": "news", "type": "boolean", "required": true, "default": true}
+  ]},
+  {"name":"supportMessages","fields":[
+    {"name": "person", "type": "number", "required": true},
+    {"name": "topic", "type": "string", "required": true},
+    {"name": "message", "type": "string", "required": true}
   ]}],
   "endpoints": [
     {"id": "auth.login", "type": "auth", "method": "POST", "path": "/auth/login", "auth": "none", "action": "login"},
@@ -35,6 +55,16 @@
     {"type": "crud", "collection": "products", "id": "products.list", "action": "list", "method": "GET", "path": "/products"},
     {"type": "crud", "collection": "products", "id": "products.get", "action": "get", "method": "GET", "path": "/products/:id"},
     {"type": "crud", "collection": "products", "id": "products.create", "action": "create", "method": "POST", "path": "/products", "aliases": ["/products/add"], "unknownFields": "strip", "auth": "bearer"},
+    {"type": "crud", "collection": "products", "id": "products.update", "action": "update", "method": "PUT", "path": "/products/:id", "auth": "bearer", "partial": true},
+    {"type": "crud", "collection": "products", "id": "products.categories", "action": "values", "field": "category", "method": "GET", "path": "/products/category-list"},
+    {"type": "crud", "collection": "notifications", "id": "notifications.list", "action": "list", "listShape": "cursor", "method": "GET", "path": "/notifications", "auth": "bearer", "ownerField": "person", "hiddenFields": ["person"]},
+    {"type": "crud", "collection": "notifications", "id": "notifications.unread", "action": "count", "countName": "unread", "where": {"read": false}, "method": "GET", "path": "/notifications/unread-count", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "notifications", "id": "notifications.read", "action": "update", "set": {"read": true}, "reply": "success", "method": "POST", "path": "/notifications/:id/read", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "notifications", "id": "notifications.readAll", "action": "updateAll", "where": {"read": false}, "set": {"read": true}, "reply": "success", "method": "POST", "path": "/notifications/read-all", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "notifications", "id": "notifications.delete", "action": "delete", "reply": "success", "method": "DELETE", "path": "/notifications/:id", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "notificationSettings", "id": "settings.get", "action": "get", "single": true, "method": "GET", "path": "/notifications/settings", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "notificationSettings", "id": "settings.save", "action": "update", "single": true, "method": "PUT", "path": "/notifications/settings", "auth": "bearer", "ownerField": "person"},
+    {"type": "crud", "collection": "supportMessages", "id": "support.create", "action": "create", "reply": "success", "method": "POST", "path": "/support/messages", "auth": "bearer", "ownerField": "person"},
     {"id": "appConfig.get", "type": "static", "method": "GET", "path": "/app-config", "body": {"minSupportedVersion": {"ios": "0.0.0", "android": "0.0.0"}, "latestVersion": {"ios": "1.0.0", "android": "1.0.0"}, "maintenance": {"enabled": false}, "flags": {}, "storeUrls": {"ios": "", "android": ""}}},
     {"id": "media.upload", "type": "upload", "method": "POST", "path": "/media/upload"},
     {"id": "media.download", "type": "download", "method": "GET", "path": "/media/:id"},
