@@ -30,7 +30,7 @@ const ALLOWED: readonly RegExp[] = [
   /^(package\.json|README\.md|LICENSE)$/,
   /^dist\/[\w-]+\.(mjs|cjs|d\.mts|d\.cts)$/,
   /^dashboard\/index\.html$/,
-  /^dashboard\/assets\/[\w-]+\.(js|css|svg|ttf|woff2|png|webp)$/,
+  /^dashboard\/assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css|svg|ttf|woff2|png|webp)$/,
   /^assets\/mockrain-mark\.svg$/,
   /^schemas\/backend\.schema\.json$/,
 ];

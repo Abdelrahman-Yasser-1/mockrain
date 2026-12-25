@@ -25,6 +25,7 @@ const good = (change: Record<string, unknown> = {}): PackedFile[] => [
   ...['cli.mjs', 'index.mjs', 'index.d.mts', 'test.mjs', 'test.d.mts', 'test.cjs', 'test.d.cts'].map((name) => file(`dist/${name}`, 'export {};')),
   file('dashboard/index.html', '<!doctype html>'),
   file('dashboard/assets/index-Ab_1.js', '1'),
+  file('dashboard/assets/json.worker-Ab-1.js', '1'),
   file('assets/mockrain-mark.svg', '<svg/>'),
   file('schemas/backend.schema.json', '{}'),
 ];
