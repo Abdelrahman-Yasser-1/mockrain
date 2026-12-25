@@ -3,6 +3,7 @@ import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { join } from 'node:path';
 
+import { RunnerHistory } from './runner/history.ts';
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
 import { BUILTIN_SCENARIOS, DRAFT_HEADER, DRAFT_TTL_MS, MAX_DRAFTS, SCENARIO_HEADER } from './shared/scenarios.ts';
@@ -124,6 +125,8 @@ function refuseSignIn(socket: Duplex, ctx: RequestCtx): void {
 export class Engine {
   readonly folder: BackendFolder;
   readonly folderTrust: FolderTrust;
+  /** The requests a person sent from the app (T17.N5). A backend on a team server keeps none. */
+  readonly history: RunnerHistory;
   readonly accessKey: AccessKey;
   readonly store: Store;
   readonly requests = new RequestLog();
@@ -212,6 +215,7 @@ export class Engine {
       return origins === undefined || origins === '*' ? [] : origins;
     }, options.testMode === true ? options.testTokens : undefined,
     () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'logout' && route.auth === 'none'));
+    this.history = new RunnerHistory(folder.dataDir, (err) => options.logger?.warn({ err }, 'the history of sent requests could not be written'));
     this.media = new MediaService(folder.dataDir, store.db, now);
     this.content = content;
     this.handlers = new HandlerPool(options.logger, () => this.folderTrust.allowed);
