@@ -982,13 +982,14 @@ starts after W3c. N8 is last.
     be set, seen by its address, replaced (the old file is gone) and removed; a file that is not a picture and one
     over the limit are refused.
   - Done as (2026-12-25): Reuse `updateMe` for password changes. A reset route enables ten-minute codes with five shared tries. Public logout accepts either token so a mobile app can sign out after access expires. Bearer-only logout keeps its old rules. Set `auth.loginFailureStatus` to 401 separately from field errors. Photos use the first public download route and a stored file id so a profile URL cannot delete another user's file.
-- [ ] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `partial`, `where`, `set`, `single`, `reply`, and
+- [x] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `partial`, `where`, `set`, `single`, `reply`, and
   `update` by `POST`.
   - They respect `ownerField`, hidden fields, events and webhooks as the existing actions do, and the schema refuses
     combinations without a meaning, with a message that says what to change.
   - **Done when** N4-AC-1: a list of notifications can be read to its end while rows arrive and disappear, without a
     repeated or missing row. N4-AC-2: one user can never read or change another user's row with any of them.
     N4-AC-3: all rows of `mobile-app-contract.test.ts` pass and none is `todo`.
+  - Done as (2026-12-25): The names of the contract stay, with `field` for `values` and `countName` for `count`. A cursor is a row id, because ids only grow and are never used twice. So a cursor list has one order, newest first, refuses `sort`, `skip` and page numbers, and takes a `limit` from 1 to 100, as the server does. `updateAll` responds `{"updated": n}`, or `success`, and refuses an empty change. An `update` by POST is always partial, because a route such as `/:id/read` must not empty the row. With `set` and no body a PUT is partial too. `set` wins over the request and refuses the owner field and a `unique` field. `single` works on `get` and `update`, needs a default for each required field, and saves in one transaction. Removing a field that a route's `where`, `set` or `field` names is refused, because the route would then reach other rows. An id that is no number follows `invalidStatus`, and stays 404 without it. Every setting is optional, and `crud-compat.test.ts` holds the responses of an older file.
 - [ ] **T17.N5** The history of sent requests knows where they came from.
   - The engine saves a request sent from a route and a draft test too, not only those of Requests. Each entry has its
     source (`request`, `route`, `draft`) and the name of the response it got. Old history files stay readable. The
