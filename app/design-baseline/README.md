@@ -1,6 +1,8 @@
 # Design baselines
 
-The PNG files here are what the design check compares each screen with (`scripts/design-shots.mjs --compare`, run by `.github/workflows/design-check.yml` on every pull request that changes the app or the engine source). A shot fails the check when more than 0.1% of its pixels differ.
+T17.W1 removes the old pictures while the workspace changes. CI still takes pictures on every pull request. T17.W9 reviews them and takes new baselines to restart comparisons.
+
+The PNG files are what the design check compares each screen with (`scripts/design-shots.mjs --compare`, run by `.github/workflows/design-check.yml` on every pull request that changes the app or the engine source). A shot fails the check when more than 0.1% of its pixels differ.
 
 Each file is named `<visit>-<size>-<tone>.png`, for example `agents-1180-dark.png`.
 
