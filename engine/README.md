@@ -71,8 +71,9 @@ rewrites it, a test keeps it in sync).
   `unique`, `default`, `enumValues`, `relationTo`), optional `seed` (rows, or a file in `seed/`). Names match
   `^[a-z][a-zA-Z0-9_]{0,62}$`; they are the only text that becomes an SQL identifier, and always quoted.
 - `endpoints[]`: `id`, `method`, `path`, `type`, `auth`, `scenarios`, plus type settings.
-  - `crud`: `collection`, `action` (`list get create update delete`), `listShape` (`dummyjson` or `paged`),
-    `searchFields`, `hiddenFields`, `unknownFields`, `deleteMarkers`, `aliases` (for example `/products/add`).
+  - `crud`: `collection`, `action` (`list get create update delete values count updateAll`), `listShape` (`dummyjson`,
+    `paged` or `cursor`), `searchFields`, `hiddenFields`, `unknownFields`, `deleteMarkers`, `aliases` (for example
+    `/products/add`), `where`, `set`, `partial`, `single`, `reply`. See "Table routes" below.
   - `static`: `status`, `headers`, `body`.
   - `auth`: `action` is `login refresh me logout register updateMe forgotPassword resetPassword deleteMe photo otpVerify otpResend`; see
     "App users and auth" below.
@@ -87,6 +88,32 @@ rewrites it, a test keeps it in sync).
 
 List queries: `limit`/`skip` or `page`/`pageSize`, `sort=field` / `-field` (also `sortBy`+`order`), equality
 filters `?field=value`, `q` search. Errors are `application/problem+json` naming the field.
+
+## Table routes
+
+Each setting below is optional, and a file without them works as before. A combination without a meaning is refused when
+the file loads, with what to change.
+
+- **`listShape: "cursor"`**: `{ <collection>: [...], next }`, newest first, with `limit` (1 to 100) and `before`. `next` is
+  the `before` of the following page, or `null` on the last one. The place in the list is a row id. Ids only grow and are
+  never used twice, so new rows, deleted rows (also the one `before` names) and rows made in the same millisecond never
+  repeat or skip a row. For the same reason there is no other order: `sort`, `sortBy`, `order`, `skip`, `page` and
+  `pageSize` respond 400. "Newest" is the row that was added last, so write a seed with the oldest row first. Filters and
+  `q` work.
+- **`action: "values"`** with `field`: the different values of one field, sorted, as a list. Empty ones (`null` and `""`)
+  are left out. **`action: "count"`**: `{ "count": 3 }`, or the name in `countName`. Both ignore the query string.
+- **`action: "updateAll"`** (POST, PUT or PATCH): changes only the fields it gets, in every matching row, in one
+  transaction, and responds `{ "updated": 3 }`. Each changed row sends its own `updated` event after the commit.
+- **`update`** by PUT replaces the row, or with `partial: true` changes only the fields it gets. PATCH and POST always do.
+- **`where`**: fixed filters. A row that does not match does not exist for the route (404). `null` stands for an empty
+  field; an empty boolean is not `false`, so give such a field a default.
+- **`set`**: fixed values of a `create`, `update` or `updateAll`. They win over the request, which needs no body. Without a
+  body a PUT changes only these fields. A `unique` field and the owner field cannot be set.
+- **`single: true`** on `get` and `update`: one row for each signed-in user (`ownerField`), without `:id` in the path. The
+  response has no `id` and no owner. `get` shows the defaults until something is saved, and a save changes only what was
+  sent.
+- **`reply: "success"`** on a write: `{ "success": true }` with the usual status.
+- **An id that is no number** responds 404, or `invalidStatus` with `params.id` in `errors` when the backend sets it.
 
 ## Scenarios
 
