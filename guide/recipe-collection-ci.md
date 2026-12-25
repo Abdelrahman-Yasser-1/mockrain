@@ -9,7 +9,7 @@ questions: [How do I run my collection in CI?, How do I run saved requests from 
 # Run my collection in CI
 
 1. In Requests, save your requests into one folder. Add checks under Tests where it matters. A request with no checks passes when its status is below 400.
-2. Choose Run beside the folder in the sidebar, or open the folder and choose its Run button. The report lists each request with its status, checks and time. Re-run failed sends only the ones that failed.
+2. Choose Run beside the folder in the list, or open the folder and choose its Run button. The report lists each request with its status, checks and time. Re-run failed sends only the ones that failed.
 3. Choose Copy CLI command. It gives something like `mockrain run ./shop Shop --junit report.xml`, with `--env` when you ran in an environment other than Local.
 4. Commit the backend folder. Saved requests live under `requests/` and environments under `environments/`. Secret values stay in `.data` and are not committed, so pass them in CI with `--var name=value`.
 5. In CI, start the backend first, for example `mockrain serve ./shop --test-mode`, which turns delays off. The `mockrain` command comes from the `mockrain` package, so install it or run it with `npx`.

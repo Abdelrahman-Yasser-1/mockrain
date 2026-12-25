@@ -10,7 +10,7 @@ questions: [How do I fix a port that is in use?]
 
 Could not start means the backend process failed to become ready. Read the error shown with the backend: a port conflict is one possible cause, rather than the meaning of every startup error. If another process already uses the configured port, only one of them can listen there.
 
-Stop the other backend or process if you know what it is and no longer need it. Then choose Start again. Home shows the configured port for a backend that is not running, which helps you compare backend rows.
+Stop the other backend or process if you know what it is and no longer need it. Then choose Start again. The Workspace shows the configured port for a backend that is not running, which helps you compare backend rows.
 
 For a running backend, open Settings, change Port in Server and HTTPS and choose Save and restart in the save bar. Update your app's API address afterward.
 

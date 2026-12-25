@@ -8,7 +8,7 @@ questions: [How do I call my backend from Next.js?]
 ---
 # Connect a Next.js app
 
-Start the backend and choose Connect in the toolbar. On the Your app tab, find Snippet and set Framework to Web (Next.js). Runs on stays on This Mac.
+Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Web (Next.js). Runs on stays on This Mac.
 
 Copy the `.env.local` line into your project. It sets `NEXT_PUBLIC_API_URL` to the `localhost` address. The Usage block shows a `fetch` to an example route of your backend. Restart `next dev` after you edit `.env.local`.
 

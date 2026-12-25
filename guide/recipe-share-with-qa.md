@@ -8,11 +8,11 @@ questions: [How do I let a tester use my backend?, How do I give QA a copy of my
 ---
 # Share my backend with QA
 
-The Share screen in the sidebar can't make a share link yet. These ways work today.
+The Share page in More can't make a share link yet. These ways work today.
 
 **On the same Wi-Fi**
 
-1. Start the backend and open Connect in the toolbar.
+1. Start the backend and open Connect in the header.
 2. Copy the Phone on Wi-Fi address and send it to the tester, or let them scan the QR code in Connect.
 3. They set that address as the API address in the app build they test. Their requests show in Traffic, so you can see what they hit.
 4. Keep the backend running while they test. If their device can't reach it, see the Phone can't reach the computer on Wi-Fi page.

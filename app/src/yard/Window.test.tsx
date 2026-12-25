@@ -158,10 +158,10 @@ it.each([
 
 it('AC-5 exposes ordered landmarks', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  const toolbar = screen.getByRole('banner');
+  const header = screen.getByRole('banner');
   const rail = bar();
   const main = screen.getByRole('main');
-  expect(toolbar.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(header.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(rail.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(barButton('More')).toHaveAttribute('aria-current', 'true');
@@ -266,7 +266,7 @@ it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the
   await userEvent.click(help);
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(within(panel).getByRole('region', { name: 'Home' })).toBeInTheDocument();
+  expect(within(panel).getByRole('region', { name: 'Workspace' })).toBeInTheDocument();
   expect(within(panel).getByRole('searchbox', { name: 'Search help' })).toHaveFocus();
   expect(within(panel).getByRole('button', { name: 'Show tips' })).toHaveAttribute('aria-pressed', 'true');
   expect(within(panel).getByRole('button', { name: 'Reset tips and tours' })).toBeInTheDocument();
@@ -286,7 +286,7 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
   await userEvent.click(within(panel).getByRole('button', { name: 'Port already in use' }));
   expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
   await openPlace('Workspace');
-  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Home' })).toBeInTheDocument();
+  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Workspace' })).toBeInTheDocument();
 });
 it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
   localStorage.setItem('mockrain.tours.seen', '["responses"]');
@@ -515,7 +515,7 @@ describe('W2: the routes column', () => {
     ['macos', { key: 'b', metaKey: true }],
     ['windows', { key: 'b', ctrlKey: true }],
     ['linux', { key: 'b', ctrlKey: true }],
-  ] as const)('the %s shortcut and the title bar button hide it and bring it back', async (os, keys) => {
+  ] as const)('the %s shortcut and the header button hide it and bring it back', async (os, keys) => {
     document.documentElement.dataset.os = os;
     await openRoutes();
     const toggle = screen.getByRole('button', { name: 'Show or hide the routes' });
