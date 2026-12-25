@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { OwnSends } from './own-sends.ts';
+import { directDraft } from './try-it.ts';
 import { RunnerHistory } from './runner/history.ts';
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
@@ -972,7 +973,10 @@ export class Engine {
     );
     this.stats.record(endpointId, reply.status, ms, reply.operation);
     this.options.onRequest?.(entry, endpointId);
-    if (ctx.ownSend !== undefined) this.ownSends.answered(ctx.ownSend, draft === undefined ? reply.scenario : draft.name);
+    const name = draft === undefined ? reply.scenario : draft.name;
+    if (ctx.ownSend !== undefined) this.ownSends.answered(ctx.ownSend, name);
+    // The desktop app sends a draft test straight to this port. Only the app has the token of a draft, so it is known by that.
+    else if (draft !== undefined && this.publicPrefix === '') this.history.record(directDraft(this.auth, { ctx, reply, name, ms, at: this.options.now() }));
     return reply;
   }
 
