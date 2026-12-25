@@ -801,9 +801,23 @@ environments/
   backend's endpoint at the request's method and URL expects: `endpoint` (like `POST /api/todos/{id}`), `required`,
   `schema` with its references put in place, and `example`, read from the OpenAPI document. Variables are filled as a send
   fills them; a request to another server, or with a variable that has no value, gets `{}`.
-- **History:** a local engine keeps the last 200 sent requests in `.data/runner-history.json`, as written (variables not
-  filled in), with the status, time and size or the error: `GET /runner/history`, `DELETE /runner/history`. A team
-  server keeps none.
+- **History:** a local engine keeps what a person sends in `.data/runner-history.json`, newest first, with the status,
+  the time and size or the error, and the name of the scenario that answered (`response`). `source` says where the
+  request was sent from: `request` (`POST /runner/send`, kept as written, variables not filled in), `route`
+  (`POST /try`) or `draft` (a request with the token of `POST /drafts`).
+  - `GET /runner/history` (viewer) and `DELETE /runner/history` (editor) take `?source=` for one source.
+    `DELETE /runner/history/:id` (editor) removes one entry. The request log (`GET /requests`) keeps every call.
+  - The newest 200 of each source stay, at most 4 MB together, and the oldest go first. An entry over 1 MB is kept
+    without its body (`bodyLeftOut`).
+  - An entry of a route or a draft has no token: the one of an app user is written as `{{$appUser:<name>}}`, and any
+    other `Authorization` value is `[REDACTED]`.
+  - An entry from before sources counts as `request`. A source that only a newer version knows is listed as `other`. A
+    file that cannot be read counts as empty and is replaced by the next send. A team server keeps no history.
+- **Send from a route:** `POST /try` (editor) with
+  `{ "method": "GET", "path": "/products?limit=1", "headers": [["accept", "application/json"]] }` sends to this
+  backend's public API and answers `{ status, body, ms, contentType }`. Only `Accept`, `Authorization`, `Content-Type`,
+  `x-mockrain-scenario` and `x-mockrain-draft` are sent on. `POST /drafts` takes an optional `name`, which the history
+  shows as the draft's response.
 - The audit of a team server hides the values of sensitive headers, of `variables` and of secret variables in runner
   requests.
 
