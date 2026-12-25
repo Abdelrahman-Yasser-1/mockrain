@@ -19,7 +19,7 @@ import { observeWidth } from '../test/resize';
 
 import { RequestsScreen } from './RequestsScreen';
 import { requestEnvironmentMenu } from './EnvironmentMenu';
-import { handToRequests } from './handover';
+import { loadEnvironment, type HandedEntry } from './model';
 
 const BACKEND = '/work/shop';
 const tree: RunnerTree = {
@@ -74,7 +74,11 @@ const okResponse: RunnerResponse = {
 };
 const json = (request: HttpRequest): unknown => JSON.parse(request.body ?? '{}');
 
-function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owner' = 'owner') {
+function setup(
+  routes: Record<string, RouteHandler> = {},
+  role: 'viewer' | 'owner' = 'owner',
+  handed?: HandedEntry,
+) {
   const history: RunnerHistoryEntry[] = [];
   const admin = adminRoutes({
     'GET /runner/requests': () => tree,
@@ -88,7 +92,7 @@ function setup(routes: Record<string, RouteHandler> = {}, role: 'viewer' | 'owne
   const api = makeApi({ admin });
   renderWithApi(
     <RoleProvider role={role}>
-      <RequestsScreen backend={BACKEND} />
+      <RequestsScreen backend={BACKEND} {...(handed === undefined ? {} : { handed })} />
     </RoleProvider>,
     api,
   );
@@ -553,42 +557,28 @@ describe('Requests', () => {
     ).toBeInTheDocument();
   });
 
-  it('W2: opens the request that History hands over, once, with its environment', async () => {
+  describe('W2: a request from the History place', () => {
     const entry: RunnerHistoryEntry = {
       at: '2026-12-25T10:00:00.000Z',
       request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
       environment: 'Staging',
       status: 200,
     };
-    handToRequests({ backend: BACKEND, entry, save: false });
-    setup();
-    const tab = await screen.findByRole('tab', { name: /orders/ });
-    expect(tab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('button', { name: /Environment: Staging/ })).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getAllByRole('tab', { name: /orders/ })).toHaveLength(1);
-  });
-
-  it('W2: saves the request that History hands over', async () => {
-    const entry: RunnerHistoryEntry = {
-      at: '2026-12-25T10:00:00.000Z',
-      request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
-      status: 200,
-    };
-    handToRequests({ backend: BACKEND, entry, save: true });
-    setup();
-    expect(await screen.findByRole('dialog', { name: /Save/ })).toBeInTheDocument();
-  });
-
-  it('W2: leaves a request that was handed to another backend', async () => {
-    const entry: RunnerHistoryEntry = {
-      at: '2026-12-25T10:00:00.000Z',
-      request: { method: 'GET', url: 'https://staging.example.com/v1/orders', headers: [] },
-    };
-    handToRequests({ backend: '/work/blog', entry, save: false });
-    setup();
-    await screen.findByRole('button', { name: /Local/ });
-    expect(screen.queryByRole('tab', { name: /orders/ })).toBeNull();
+    it('W2: opens in a new tab with its environment, which stays for the next visit', async () => {
+      setup({}, 'owner', { entry, save: false });
+      expect(screen.getByRole('tab', { name: /orders/ })).toHaveAttribute('aria-selected', 'true');
+      expect(await screen.findByRole('button', { name: 'Environment: Staging' })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(loadEnvironment(BACKEND)).toBe('Staging');
+    });
+    it('W2: opens with the question where to save it', async () => {
+      setup({}, 'owner', { entry, save: true });
+      expect(await screen.findByRole('dialog', { name: /Save/ })).toBeInTheDocument();
+    });
+    it('W2: uses Local when its environment is gone', async () => {
+      setup({}, 'owner', { entry: { ...entry, environment: 'Old' }, save: false });
+      expect(await screen.findByRole('button', { name: 'Environment: Local' })).toBeInTheDocument();
+    });
   });
 
   it('restores a send from History into the editor with its environment', async () => {

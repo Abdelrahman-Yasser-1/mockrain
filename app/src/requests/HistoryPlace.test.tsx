@@ -35,9 +35,9 @@ it('W2: History lists what was sent, and opens or saves a row in Requests', asyn
   expect(within(history).getByText('1 of 200 kept · newest first')).toBeInTheDocument();
   expect(within(history).queryByRole('button', { name: 'Close' })).toBeNull();
   await userEvent.click(within(history).getByRole('button', { name: 'Restore into editor' }));
-  expect(onOpen).toHaveBeenLastCalledWith({ backend: BACKEND, entry: sent, save: false });
+  expect(onOpen).toHaveBeenLastCalledWith({ entry: sent, save: false });
   await userEvent.click(within(history).getByRole('button', { name: 'Save as request' }));
-  expect(onOpen).toHaveBeenLastCalledWith({ backend: BACKEND, entry: sent, save: true });
+  expect(onOpen).toHaveBeenLastCalledWith({ entry: sent, save: true });
 });
 
 it('W2: History copies a row as cURL and clears the list after asking', async () => {

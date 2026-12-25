@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useEffectEvent, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
@@ -49,7 +49,6 @@ import { authSummary, FolderHeadersNote } from './FolderSettings';
 import { FolderView } from './FolderView';
 import { findFolder, folderPaths, isUnder, lastName, movedPath, parentOf } from './folders';
 import { shortcutLabel } from '../commands/registry';
-import { takeHandover } from './handover';
 import { HistoryView } from './HistoryView';
 import { useHistory } from './useHistory';
 import { RunReport } from './RunReport';
@@ -62,16 +61,16 @@ import { liveHides, liveKind, liveOpenBody } from './live';
 import {
   fingerprint,
   isDirty,
-  loadDrafts,
-  loadEnvironment,
   loadLayout,
   newTab,
+  opening,
   saveDrafts,
   saveEnvironment,
   saveLayout,
   suggestedName,
   warningsFor,
   type Drafts,
+  type HandedEntry,
   type PaneLayout,
   type RequestTab,
   type Row,
@@ -179,8 +178,11 @@ export function withFolderVariables(
   return { ...(environment ?? { name }), variables: [...own, ...added] };
 }
 
-/** Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response. */
-export function RequestsScreen({ backend }: { backend: string }) {
+/**
+ * Requests (R1): saved collections on the left, the open requests as tabs, the request line, its parts and the response.
+ * `handed` is a request from the History place, which opens in a new tab when the screen opens.
+ */
+export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; handed?: HandedEntry }>) {
   const api = useApi();
   const capabilities = useCapabilities();
   const queries = useQueryClient();
@@ -188,8 +190,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
   const environments = useAdminQuery<EnvironmentList>(backend, '/runner/environments');
   const history = useHistory(backend);
-  const [drafts, setDrafts] = useState<Drafts>(() => loadDrafts(backend));
-  const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
+  const [start] = useState(() => opening(backend, handed));
+  const [drafts, setDrafts] = useState<Drafts>(start.drafts);
+  const [environmentName, pickEnvironment] = useState(start.environment);
   const [section, setSection] = useState<Section>('params');
   const [split, setSplit] = useState(55);
   const [layout, setLayout] = useState<PaneLayout>(() => loadLayout());
@@ -204,7 +207,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
     saveLayout(next);
   };
   const [outcomes, setOutcomes] = useState<Readonly<Record<string, Outcome>>>({});
-  const [saving, setSaving] = useState<string | null>(null);
+  const [saving, setSaving] = useState<string | null>(start.saving);
   const [closing, setClosing] = useState<readonly string[] | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
   const [managing, setManaging] = useState(false);
@@ -218,6 +221,9 @@ export function RequestsScreen({ backend }: { backend: string }) {
   useEffect(() => {
     saveDrafts(backend, drafts);
   }, [backend, drafts]);
+  useEffect(() => {
+    saveEnvironment(backend, environmentName);
+  }, [backend, environmentName]);
 
   const list = environments.data?.environments ?? [];
   const environment =
@@ -492,17 +498,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
       pickEnvironment(entry.environment);
     return next.id;
   };
-  const takeHanded = useEffectEvent(() => {
-    const handed = takeHandover(backend);
-    if (handed === null) return;
-    const id = restore(handed.entry);
-    if (handed.save) setSaving(id);
-  });
-  // A request from the History place opens once the environments are here, because it brings the one it was sent with.
-  const environmentsRead = !environments.isPending;
-  useEffect(() => {
-    if (environmentsRead) takeHanded();
-  }, [environmentsRead]);
   const showHistory = () => {
     setManaging(false);
     setRun(null);
@@ -671,11 +666,6 @@ export function RequestsScreen({ backend }: { backend: string }) {
               return `Saved to ${environment.name}: ${parts.join(', ')}.`;
             },
           };
-  const pickEnvironment = (name: string) => {
-    setEnvironmentName(name);
-    saveEnvironment(backend, name);
-  };
-
   const live = useLive(backend);
   const send = useMutation({
     mutationFn: (target: RequestTab) =>
