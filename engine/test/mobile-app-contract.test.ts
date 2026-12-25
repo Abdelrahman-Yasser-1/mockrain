@@ -46,7 +46,7 @@ function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
-    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout'))) return it.todo('N1: ' + key);
+    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout') && !name.endsWith('reset-password'))) return it.todo('N1: ' + key);
     outcome = outcome.replace(/^N3-/, '');
     it('N1: ' + key, async () => {
       const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
@@ -166,7 +166,46 @@ change('200', { currentPassword: login.password, password: 'newpass1' }, tokens)
 function pending(name: string, outcomes: string) {
   for (const outcome of outcomes.split(' ')) route(name)(outcome);
 }
-pending('POST /auth/reset-password', 'N3-200 N3-200-wrong N3-200-used N3-200-expired N3-400');
+const resetPath = 'POST /auth/reset-password';
+route(resetPath)('N3-400', {}, issue('body.email', 400));
+const resetBody = { email, password: 'Pass1234!', code: '123456' };
+for (const [offset, outcome] of ['200', '200-wrong', '200-used', '200-expired'].entries()) {
+  cases.push(resetPath + ' N3-' + outcome);
+  it('N3-AC-1: reset password ' + outcome, async () => {
+    let now = Date.now();
+    const client = await serve(fixture, { port: 8681 + offset, adminListener: false, now: () => new Date(now) });
+    try {
+      const post = async (path: string, body: unknown) => json(await send('POST /auth/' + path, body, false, client));
+      const reset = (code = resetBody.code) => post('reset-password', { ...resetBody, code });
+      const check = (code: string) => post('otp/verify', { ...otp, code });
+      const sessions = [await post('login', login), await post('login', login)];
+      await post('forgot-password', { email });
+      if (outcome === '200-expired') {
+        now += 600_000;
+        expect(await reset()).toEqual({ success: false });
+        return;
+      }
+      if (outcome === '200-wrong') {
+        for (let i = 0; i < 4; i++) expect(await check('999999')).toEqual({ success: false });
+        expect(await reset('999999')).toEqual({ success: false });
+        expect(await check(resetBody.code)).toEqual({ success: false });
+        expect(await reset()).toEqual({ success: false });
+        await post('otp/resend', otp);
+      }
+      expect(await check(resetBody.code)).toEqual(success);
+      expect(await reset()).toEqual(success);
+      expect(await reset()).toEqual({ success: false });
+      expect(await post('login', login)).toMatchObject({ status: 401 });
+      expect(await post('login', { ...login, password: resetBody.password })).toMatchObject(tokens);
+      for (const session of sessions) {
+        expect(await post('refresh', { refreshToken: session.refreshToken })).toMatchObject({ status: 401 });
+        expect((await send('GET /auth/me', undefined, true, { ...client, accessToken: session.accessToken })).status).toBe(401);
+      }
+    } finally {
+      await client.backend.stop();
+    }
+  });
+}
 pending('POST /auth/delete-account', 'N3-200 N3-401 N3-400 N3-422');
 pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-400 N3-413');
 pending('GET /notifications', 'N4-200 N4-200-last N4-401 N4-400');
@@ -180,8 +219,8 @@ pending('POST /support/messages', 'N4-201 N4-401 N4-400');
 pending('PUT /products/:id', 'N4-200 N4-401 N4-404 N4-400');
 pending('GET /products/category-list', 'N4-200');
 
-for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password'].entries()) {
-  const key = 'POST ' + path + ' 429';
+for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/verify', '/auth/otp/resend', '/users/add', '/auth/change-password', '/auth/reset-password'].entries()) {
+  const key = 'POST ' + path + (index >= 6 ? ' N3-429' : ' 429');
   cases.push(key);
   it('N1: ' + key, async () => {
     const limited = await serve({ ...fixture, faults: { rateLimit: { requests: 1, perSeconds: 60 } } }, { port: 8662 + index, adminListener: false });
@@ -194,5 +233,5 @@ for (const [index, path] of ['/auth/login', '/auth/forgot-password', '/auth/otp/
     }
   });
 }
-pending('POST /auth/reset-password', 'N3-429');
+
 pending('POST /auth/delete-account', 'N3-429');

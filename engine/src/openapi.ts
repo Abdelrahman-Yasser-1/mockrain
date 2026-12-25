@@ -253,12 +253,13 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['201'] = answer(201, ref('User'));
           break;
         case 'updateMe':
-          responses['200'] = answer(200, ref('User'));
+          responses['200'] = answer(200, { anyOf: [ref('User'), ref('LoginResult')] });
           break;
         case 'logout':
           description = 'Send an access token or a refreshToken to end a session. Bearer-only routes require an access token.';
           responses['200'] = answer(200, ref('Success'));
           break;
+        case 'resetPassword':
         case 'forgotPassword':
           responses['200'] = answer(200, ref('Success'));
           break;
