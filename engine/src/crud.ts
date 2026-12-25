@@ -3,8 +3,8 @@ import type { FieldIssue } from './shared/problem.ts';
 import { jsonReply, problemReply, readJson, type Reply } from './http.ts';
 import type { Handler } from './router.ts';
 import type { Collection, CrudEndpoint, Field } from './schema.ts';
-import { Store, UniqueViolationError, type ListQuery, type Row } from './store.ts';
-import { validateRecord } from './values.ts';
+import { Store, UniqueViolationError, type Filter, type Row } from './store.ts';
+import { isPlainObject, validateRecord, type Validated, type WriteMode } from './values.ts';
 
 /** Query parameters with a meaning of their own; a field with one of these names cannot be filtered on. */
 const RESERVED = new Set(['limit', 'skip', 'page', 'pageSize', 'sort', 'sortBy', 'order', 'q']);
@@ -66,10 +66,18 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
     return out;
   };
   const mediaExists = (id: string): boolean => services.mediaRecord(id) !== undefined;
-  /** The body with the owner field forced to the caller, so a client cannot write rows for someone else. */
-  const withOwner = (value: unknown, userId: number | undefined): unknown =>
-    owner === undefined || userId === undefined || typeof value !== 'object' || value === null || Array.isArray(value) ? value : { ...value, [owner]: userId };
   const exists = (name: string, id: number): boolean => store.has(name, id);
+  /** Checks what a write sends. The fixed values and the caller as owner replace what the request says about those fields. */
+  const check = (sent: unknown, mode: WriteMode, userId: number | undefined): Validated => {
+    const body = sent === undefined && endpoint.set !== undefined ? {} : sent;
+    const forced = { ...endpoint.set, ...(owner === undefined || userId === undefined ? {} : { [owner]: userId }) };
+    return validateRecord(collection, isPlainObject(body) ? { ...body, ...forced } : body, { mode, unknownFields: endpoint.unknownFields, exists, mediaExists });
+  };
+  /** The rows this route may see: its fixed filters, and only the caller's own. */
+  const scope = (userId: number | undefined): Filter[] => [
+    ...Object.entries(endpoint.where ?? {}).map(([field, value]) => ({ field, value })),
+    ...(owner === undefined || userId === undefined ? [] : [{ field: owner, value: userId }]),
+  ];
   const notFound = (raw: string | undefined): Reply =>
     problemReply(404, { detail: `${collection.name} with id '${raw ?? ''}' not found.` });
 
@@ -106,7 +114,7 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
       }
     }
 
-    const where: NonNullable<ListQuery['where']> = [];
+    const where: Filter[] = [];
     for (const [key, raw] of query) {
       if (RESERVED.has(key)) continue;
       const field = visibleNames.get(key);
@@ -116,7 +124,7 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
       else where.push({ field: key, value });
     }
     if (errors.length > 0) return invalid(errors);
-    if (owner !== undefined && userId !== undefined) where.push({ field: owner, value: userId });
+    where.push(...scope(userId));
 
     const text = query.get('q');
     const result = store.list(collection.name, {
@@ -138,39 +146,41 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
     try {
       const userId = ctx.user?.id;
       if (owner !== undefined && userId === undefined) return problemReply(401, { detail: 'Invalid or expired token' });
-      /** A row that belongs to someone else does not exist for this caller. */
-      const mine = (row: Row | undefined): Row | undefined => (row === undefined || owner === undefined || row[owner] === userId ? row : undefined);
+      /** The row of the path. One that belongs to someone else, or that `where` leaves out, does not exist for this caller. */
+      const find = (): Row | undefined => {
+        const id = parseId(params.id);
+        return id === undefined ? undefined : store.first(collection.name, [{ field: 'id', value: id }, ...scope(userId)]);
+      };
       switch (endpoint.action) {
         case 'list':
           return list(ctx.query, userId, ctx.origin);
         case 'get': {
-          const id = parseId(params.id);
-          const row = id === undefined ? undefined : mine(store.get(collection.name, id));
+          const row = find();
           return row === undefined ? notFound(params.id) : jsonReply(200, show(row, ctx.origin));
         }
         case 'create': {
           const body = readJson(ctx);
           if (!body.ok) return body.reply;
-          const checked = validateRecord(collection, withOwner(body.value, userId), { mode: 'create', unknownFields: endpoint.unknownFields, exists, mediaExists });
+          const checked = check(body.value, 'create', userId);
           if (checked.issues.length > 0) return invalid(checked.issues);
           return jsonReply(endpoint.successStatus ?? 201, show(store.insert(collection.name, checked.values), ctx.origin));
         }
         case 'update': {
-          const id = parseId(params.id);
-          if (id === undefined || mine(store.get(collection.name, id)) === undefined) return notFound(params.id);
+          const id = find()?.id;
+          if (id === undefined) return notFound(params.id);
           const body = readJson(ctx);
           if (!body.ok) return body.reply;
-          const mode = endpoint.method === 'PATCH' ? 'patch' : 'replace';
-          const checked = validateRecord(collection, withOwner(body.value, userId), { mode, unknownFields: endpoint.unknownFields, exists, mediaExists });
+          // Without a body only the fixed values change: there is nothing to replace the row with.
+          const mode = endpoint.method === 'PATCH' || body.value === undefined ? 'patch' : 'replace';
+          const checked = check(body.value, mode, userId);
           if (checked.issues.length > 0) return invalid(checked.issues);
           const row = store.update(collection.name, id, checked.values);
           return row === undefined ? notFound(params.id) : jsonReply(endpoint.successStatus ?? 200, show(row, ctx.origin));
         }
         case 'delete': {
-          const id = parseId(params.id);
-          const row = id === undefined ? undefined : mine(store.get(collection.name, id));
-          if (id === undefined || row === undefined) return notFound(params.id);
-          store.remove(collection.name, id);
+          const row = find();
+          if (row === undefined) return notFound(params.id);
+          store.remove(collection.name, row.id);
           const shown = show(row, ctx.origin);
           return jsonReply(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? { ...shown, isDeleted: true, deletedOn: now().toISOString() } : shown);
         }

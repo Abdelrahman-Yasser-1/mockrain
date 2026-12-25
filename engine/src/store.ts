@@ -91,9 +91,14 @@ export class UniqueViolationError extends Error {
   }
 }
 
+/** An equality filter on a field or on `id`. `null` matches an empty field. */
+export interface Filter {
+  field: string;
+  value: string | number | boolean | null;
+}
+
 export interface ListQuery {
-  /** Equality filters on fields. */
-  where?: { field: string; value: string | number }[];
+  where?: Filter[];
   /** Case-insensitive substring search over these fields. */
   search?: { fields: string[]; text: string };
   sort?: { field: string; desc: boolean }[];
@@ -462,22 +467,41 @@ export class Store {
     return raw === undefined ? undefined : this.decode(collection, raw);
   }
 
-  list(collectionName: string, query: ListQuery = {}): { rows: Row[]; total: number } {
-    const collection = this.collection(collectionName);
-    const table = quoteIdent(collection.name);
+  /** The ` WHERE ...` of a query, with its parameters. */
+  private filter(collection: Collection, query: Pick<ListQuery, 'where' | 'search'>): { where: string; params: SQLInputValue[] } {
     const clauses: string[] = [];
     const params: SQLInputValue[] = [];
     for (const filter of query.where ?? []) {
       const field = filter.field === 'id' ? undefined : this.field(collection, filter.field);
-      clauses.push(`${quoteIdent(filter.field === 'id' ? 'id' : filter.field)} = ?`);
-      params.push(field === undefined ? filter.value : field.type === 'boolean' ? (filter.value === 1 || filter.value === 'true' ? 1 : 0) : filter.value);
+      const column = quoteIdent(filter.field);
+      if (filter.value === null) {
+        clauses.push(`${column} IS NULL`);
+        continue;
+      }
+      clauses.push(`${column} = ?`);
+      if (field?.type === 'boolean' || typeof filter.value === 'boolean') params.push(filter.value === true || filter.value === 1 || filter.value === 'true' ? 1 : 0);
+      else params.push(filter.value);
     }
     if (query.search !== undefined && query.search.fields.length > 0 && query.search.text !== '') {
       const like = `%${escapeLike(query.search.text)}%`;
       clauses.push(`(${query.search.fields.map((name) => `${quoteIdent(this.field(collection, name).name)} LIKE ? ESCAPE '\\'`).join(' OR ')})`);
       for (const _ of query.search.fields) params.push(like);
     }
-    const where = clauses.length === 0 ? '' : ` WHERE ${clauses.join(' AND ')}`;
+    return { where: clauses.length === 0 ? '' : ` WHERE ${clauses.join(' AND ')}`, params };
+  }
+
+  /** The first row (lowest id) that matches every filter. */
+  first(collectionName: string, filters: Filter[]): Row | undefined {
+    const collection = this.collection(collectionName);
+    const { where, params } = this.filter(collection, { where: filters });
+    const raw = this.db.prepare(`SELECT * FROM ${quoteIdent(collection.name)}${where} ORDER BY id LIMIT 1`).get(...params);
+    return raw === undefined ? undefined : this.decode(collection, raw);
+  }
+
+  list(collectionName: string, query: ListQuery = {}): { rows: Row[]; total: number } {
+    const collection = this.collection(collectionName);
+    const table = quoteIdent(collection.name);
+    const { where, params } = this.filter(collection, query);
     const total = Number(this.db.prepare(`SELECT COUNT(*) AS n FROM ${table}${where}`).get(...params)?.n ?? 0);
     const order = (query.sort ?? [])
       .map((sort) => `${quoteIdent(sort.field === 'id' ? 'id' : this.field(collection, sort.field).name)} ${sort.desc ? 'DESC' : 'ASC'}`)

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { BRAND } from './brand.ts';
 import { FORBIDDEN_HEADERS, MAX_DELAY_MS, MAX_TIMEOUT_MS } from './constants.ts';
+import { crudProblems } from './crud-rules.ts';
 import { isIdentifier } from './names.ts';
 import { buildGraphqlModel, GraphqlSchemaError } from './graphql-schema.ts';
 import { parseJsonPath } from './ws-rules.ts';
@@ -338,6 +339,14 @@ const CrudEndpoint = z.strictObject({
   }),
   media: z.enum(['id', 'url', 'object']).default('id').meta({
     description: 'How `media` fields appear in responses: the stored id, a download URL, or `{ id, url, name, mime, size }`.',
+  }),
+  where: z.record(identifier, z.union([z.string(), z.number(), z.boolean(), z.null()])).optional().meta({
+    description:
+      'Fixed filters, for example `{ "read": false }`: the route only sees rows with these values, whatever the request says. Any other row responds 404. `null` stands for an empty field.',
+  }),
+  set: z.record(identifier, z.unknown()).optional().meta({
+    description:
+      'Fixed values that a create or update always writes, for example `{ "read": true }`. They win over the same fields of the request, and the request needs no body.',
   }),
 });
 
@@ -928,6 +937,7 @@ export const BackendSchema = z
         const hasId = path.split('/').includes(':id');
         if (needsId !== hasId) ctx.addIssue({ code: 'custom', path: at('path'), message: needsId ? 'This action needs an ":id" segment in the path.' : 'This action takes no ":id" segment.' });
       }
+      for (const { path, message } of crudProblems(endpoint, collection)) ctx.addIssue({ code: 'custom', path: ['endpoints', index, ...path], message });
     });
   })
   .meta({ title: 'backend.json', description: `A ${BRAND.product.name} definition.` });
