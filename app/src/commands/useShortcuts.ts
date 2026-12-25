@@ -6,16 +6,14 @@ export function matchesShortcut(
   shortcut: Shortcut,
   platform: Platform = currentPlatform(),
 ): boolean {
-  // ⌘ on macOS (⌃⌘ when the shortcut asks for Control too), Ctrl alone on Windows and Linux.
+  // ⌘ alone on macOS, Ctrl alone on Windows and Linux.
   // Option can change event.key on macOS (Option+B becomes ∫); code retains the physical key.
   const keyMatches =
     event.key.toLowerCase() === shortcut.key.toLowerCase() ||
     (shortcut.key === '/' && event.code === 'Slash') ||
     (shortcut.alt && event.code === `Key${shortcut.key.toUpperCase()}`);
   const modifier =
-    platform === 'macos'
-      ? event.metaKey && event.ctrlKey === Boolean(shortcut.control)
-      : event.ctrlKey && !event.metaKey && !shortcut.control;
+    platform === 'macos' ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
   return (
     modifier &&
     event.shiftKey === Boolean(shortcut.shift) &&

@@ -6,16 +6,10 @@
 .signal-window {
   height: 100dvh;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   color: var(--md-chalk);
   font: var(--md-fs-base)/1.45 var(--md-ui);
   overflow: hidden;
-}
-.signal-window[data-sidebar='false'] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.signal-window[data-sidebar='false'] > .signal-sidebar {
-  display: none;
 }
 .signal-main {
   min-width: 0;
@@ -29,43 +23,6 @@
   min-height: 0;
   overflow: auto;
 }
-.signal-sidebar {
-  background: var(--md-panel);
-  border-right: 1px solid var(--md-line);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.signal-side-list {
-  padding: 0 10px 10px;
-  overflow: auto;
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 1px;
-}
-.signal-side-heading {
-  padding: 14px 8px 4px;
-  font-size: var(--md-fs-xs);
-  font-weight: 600;
-  color: var(--md-dim);
-}
-.signal-side-list .signal-side-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  height: 28px;
-  min-height: var(--md-control);
-  border-radius: var(--md-r1);
-  color: var(--md-chalk);
-  width: 100%;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  text-align: left;
-  font-weight: 400;
-}
 .signal-icon {
   width: 16px;
   height: 16px;
@@ -77,13 +34,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.signal-side-list .signal-side-item[aria-current='page'] {
-  background: var(--md-elev);
-  color: var(--md-chalk);
-}
-.signal-side-item[aria-current='page'] .signal-icon {
-  color: inherit;
 }
 .signal-state {
   white-space: nowrap;
@@ -425,9 +375,6 @@
   padding: 1px 5px;
 }
 
-.signal-sidebar[hidden] {
-  display: none;
-}
 .signal-sr-only {
   position: absolute;
   width: 1px;
@@ -440,20 +387,10 @@
   border: 0;
 }
 
-/*
- * The Studio 2 shell (T17.S2): the sidebar runs the full height on the left, the title bar spans the rest, then
- * Workspace's backend list and the place. The list hides with the sidebar toggle; the sidebar always shows, and
- * below 1020 px it keeps only its icons.
- */
+/* The rail runs the full height on the left, the title bar spans the rest, then the place. */
 .yard-window {
-  grid-template-columns: var(--yard-rail, 236px) 248px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   grid-template-rows: var(--md-titleBar) minmax(0, 1fr);
-  grid-template-areas:
-    'rail title title'
-    'rail list main';
-}
-.yard-window[data-sidebar='false'] {
-  grid-template-columns: var(--yard-rail, 236px) minmax(0, 1fr);
   grid-template-areas:
     'rail title'
     'rail main';
@@ -465,9 +402,6 @@
 }
 .yard-window > .yard-rail {
   grid-area: rail;
-}
-.yard-window > .signal-sidebar {
-  grid-area: list;
 }
 .yard-window > .signal-main {
   grid-area: main;
@@ -564,17 +498,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   .yard-mark {
     display: block;
   }
-}
-.yard-window[data-rail='compact'] .yard-mark {
-  display: block;
-}
-.signal-window .yard-rail-compact {
-  margin-left: auto;
-  min-height: var(--md-control);
-  padding: 0 6px;
-}
-.yard-rail-compact .signal-icon {
-  color: inherit;
 }
 .yard-project {
   display: flex;
@@ -697,9 +620,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 /* Below 1020 px the sidebar keeps its icons, each named by its title and accessible name. */
 @media (max-width: 1019px) {
   .yard-window {
-    grid-template-columns: var(--md-rail) 220px minmax(0, 1fr);
-  }
-  .yard-window[data-sidebar='false'] {
     grid-template-columns: var(--md-rail) minmax(0, 1fr);
   }
   .yard-rail {
@@ -712,7 +632,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   .yard-brand {
     padding: 2px 0 10px;
   }
-  .yard-window .yard-rail-compact,
   .yard-brand-name,
   .yard-project,
   .yard-rail-label,
@@ -732,68 +651,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
   .yard-rail-foot {
     justify-items: center;
   }
-}
-/* Show sidebar icons only (⌘B or Ctrl+Shift+B, T17.S2b): the same icon rail as below 1020 px. */
-@media (min-width: 1020px) {
-  .yard-window[data-rail='compact'] {
-    grid-template-columns: var(--md-rail) 220px minmax(0, 1fr);
-  }
-  .yard-window[data-rail='compact'][data-sidebar='false'] {
-    grid-template-columns: var(--md-rail) minmax(0, 1fr);
-  }
-  .yard-window[data-rail='compact'] .yard-rail {
-    align-items: center;
-    padding: 12px 8px;
-  }
-  html[data-platform='desktop'][data-os='macos'] .yard-window[data-rail='compact'] .yard-rail {
-    padding-top: 40px;
-  }
-  .yard-window[data-rail='compact'] .yard-brand {
-    flex-direction: column;
-    padding: 2px 0 10px;
-  }
-  .yard-window[data-rail='compact'] .yard-rail-compact {
-    margin: 0;
-  }
-  .yard-window[data-rail='compact'] .yard-brand-name,
-  .yard-window[data-rail='compact'] .yard-project,
-  .yard-window[data-rail='compact'] .yard-rail-label,
-  .yard-window[data-rail='compact'] .yard-rail-item span,
-  .yard-window[data-rail='compact'] .yard-rail-guide span {
-    display: none;
-  }
-  .yard-window[data-rail='compact'] .yard-rail-group {
-    justify-items: center;
-  }
-  .yard-window[data-rail='compact'] .yard-rail-item,
-  .yard-window[data-rail='compact'] .yard-rail-guide {
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-  .yard-window[data-rail='compact'] .yard-rail-foot {
-    justify-items: center;
-  }
-}
-.yard-list-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 12px 4px 18px;
-}
-.yard-list-head h2 {
-  font-size: var(--md-fs-base);
-  font-weight: 600;
-  margin: 0;
-}
-.yard-count {
-  margin-right: auto;
-  font-size: var(--md-fs-xs);
-  color: var(--md-dim);
-  font-variant-numeric: tabular-nums;
-}
-.signal-side-list .yard-backend-row[aria-current='true'] {
-  background: var(--md-elev);
 }
 .yard-port {
   font: var(--md-fs-xs) var(--md-mono);
@@ -1253,31 +1110,6 @@ html[data-platform='desktop'][data-os='macos'] .yard-rail {
 .yard-switcher-row .yard-network {
   flex-basis: 100%;
   margin: 0;
-}
-
-/* The sidebar's edge (T17.S2b): a thin strip that drags the width, with a line on hover and focus. */
-.yard-rail {
-  position: relative;
-}
-.yard-rail-resize {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 5px;
-  cursor: col-resize;
-  touch-action: none;
-  z-index: 2;
-}
-.yard-rail-resize:hover,
-.yard-rail-resize:focus-visible {
-  outline: none;
-  background: linear-gradient(to right, transparent 3px, var(--md-live) 3px);
-}
-@media (max-width: 1019px) {
-  .yard-rail-resize {
-    display: none;
-  }
 }
 
 /*

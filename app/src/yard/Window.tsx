@@ -6,8 +6,7 @@ import { tourById, tourFor, type TourDef } from '../guide/tours';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useState, type CSSProperties } from 'react';
-import { useRailLayout } from './railLayout';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import { atLeast, type Role } from '../api/team';
@@ -37,7 +36,6 @@ import { ShareScreen } from '../share/ShareScreen';
 import { canShare } from '../share/useShare';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
-import { Sidebar } from './Sidebar';
 import { Toolbar } from './Toolbar';
 import { UsePort } from './UsePort';
 import { TrustNotice } from './TrustNotice';
@@ -105,11 +103,10 @@ function SignalWindow() {
         move(action);
       });
   };
-  const rail = useRailLayout();
   const [dialog, setDialog] = useState<'create' | 'import' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
-  /** Mocks' routes column, folded with the sidebar shortcut inside Mocks (UX-11). */
+  /** Whether Routes shows only the open route, without the list beside it (UX-11). */
   const [routesHidden, setRoutesHidden] = useState(false);
   /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
   const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
@@ -124,11 +121,6 @@ function SignalWindow() {
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
   /** A section Settings should open (the simulation notice's Open Simulate), until the place or backend changes. */
   const [settingsRequest, setSettingsRequest] = useState<{ backend: string; section: SectionId; seq: number } | null>(null);
-  const [narrow, setNarrow] = useState(
-    () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 959px)').matches,
-  );
-  /** The Backends column belongs to Home only (UX-1); inside a backend the title bar's crumb switches backends. */
-  const sidebarVisible = state.route.kind === 'home' && (state.sidebarVisible ?? !narrow);
   const list = backends.data ?? [];
   const route = state.route;
   const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
@@ -149,30 +141,15 @@ function SignalWindow() {
   const report = (error: unknown) => {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
-  const toggle = () => {
-    // Inside Mocks there is no Backends column; the same shortcut folds the routes column (UX-11).
-    if (state.route.kind === 'place' && state.route.place === 'mocks') {
-      setRoutesHidden((hidden) => !hidden);
-      return;
-    }
-    if (sidebarVisible && document.activeElement?.closest('#signal-backends'))
-      document.getElementById('signal-sidebar-toggle')?.focus();
-    dispatch({ type: 'toggleSidebar', automaticVisible: !narrow });
+  const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
+  const toggleRoutes = () => {
+    // The list takes the focused row with it, so the focus goes to the button that brings it back.
+    if (!routesHidden && document.activeElement?.closest('#mocks-routes')) document.getElementById('yard-routes-toggle')?.focus();
+    setRoutesHidden(!routesHidden);
   };
   useEffect(() => {
     saveSignalState(state);
   }, [state]);
-  useEffect(() => {
-    if (typeof matchMedia === 'undefined') return;
-    const media = matchMedia('(max-width: 959px)');
-    const change = () => {
-      setNarrow(media.matches);
-    };
-    media.addEventListener('change', change);
-    return () => {
-      media.removeEventListener('change', change);
-    };
-  }, []);
   const open = (path: string, place?: Place) => {
     // Simulate is the Settings page with one section, so asking for Settings has to leave it (T17.S8).
     if (place === 'settings' && settingsRequest?.section === 'simulate') setSettingsRequest(null);
@@ -285,6 +262,7 @@ function SignalWindow() {
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
     availablePlaces: backend ? PLACES : [],
+    onRoutes,
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
     busy: engine.isPending,
@@ -350,8 +328,7 @@ function SignalWindow() {
       area: (area) => {
         dispatch({ type: 'area', area });
       },
-      toggleSidebar: toggle,
-      toggleRail: rail.toggle,
+      toggleRoutes,
       environment: () => {
         leave(() => {
           move({ type: 'place', place: 'runner' });
@@ -419,15 +396,9 @@ function SignalWindow() {
     <GuideContext value={showGuide}>
     <LeavingContext value={leavingContext}>
     <div className="signal-app">
-      <div
-        className="signal-window yard-window"
-        data-sidebar={sidebarVisible}
-        data-guide={guideOpen}
-        data-rail={rail.compact ? 'compact' : 'full'}
-        style={{ '--yard-rail': `${String(rail.width)}px` } as CSSProperties}
-      >
+      <div className="signal-window yard-window" data-guide={guideOpen}>
         <Toolbar
-          sidebarVisible={route.kind === 'home' ? sidebarVisible : undefined}
+          {...(onRoutes ? { routesShown: !routesHidden } : {})}
           backend={backend}
           backends={list}
           onSwitch={switchTo}
@@ -436,7 +407,7 @@ function SignalWindow() {
           area={route.kind === 'area' ? route.area : undefined}
           canCreate={canCreate}
           canManage={backend ? canManage(backend.path) : false}
-          onToggle={toggle}
+          onToggleRoutes={toggleRoutes}
           onCreate={() => {
             setDialog('create');
           }}
@@ -459,24 +430,7 @@ function SignalWindow() {
           backend={backend}
           backends={list}
           onSwitch={switchTo}
-          compact={rail.compact}
-          onCompact={rail.toggle}
           onGuide={toggleGuide}
-          {...(rail.compact ? {} : { width: rail.width, onResize: rail.setWidth })}
-        />
-        <Sidebar
-          hidden={!sidebarVisible}
-          state={{ ...state, route: route.kind === 'place' ? { ...route, place } : route }}
-          dispatch={dispatch}
-          backends={list}
-          roleFor={roleFor}
-          canCreate={canCreate}
-          onCreate={() => {
-            setDialog('create');
-          }}
-          onConnect={setConnecting}
-          onShare={setSharing}
-          onForget={setRemoving}
         />
         <div className="signal-main">
           {backend && route.kind === 'place' && (
@@ -582,9 +536,6 @@ function SignalWindow() {
                         <MocksScreen
                           backend={backend}
                           routesHidden={routesHidden}
-                          onToggleRoutes={() => {
-                            setRoutesHidden((hidden) => !hidden);
-                          }}
                           onOpenTable={(name) => {
                             setContentTable({ backend: backend.path, name });
                             open(backend.path, 'content');

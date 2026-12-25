@@ -950,21 +950,9 @@
   background: var(--md-panel);
 }
 
-/* The routes column never stacks over the route (UX-11): it narrows to 240 px, and ⌃⌘S folds it to a strip. */
+/* The routes column never stacks over the route (UX-11): it narrows to 240 px, and ⌘B hides it. */
 .mocks[data-routes='hidden'] {
-  grid-template-columns: 32px minmax(0, 1fr);
-}
-.mocks-routes-strip {
-  display: flex;
-  justify-content: center;
-  padding-top: var(--md-s4);
-  background: var(--md-panel);
-  border-right: 1px solid var(--md-line);
-}
-.mocks-routes-strip button,
-.mocks-fold {
-  min-width: 24px;
-  padding: 0 var(--md-s2);
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 1179px) {
   .mocks {

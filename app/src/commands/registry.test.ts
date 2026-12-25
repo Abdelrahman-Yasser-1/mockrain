@@ -30,8 +30,7 @@ describe('Signal commands', () => {
         'go:simulate',
         'app:about',
         'app:whats-new',
-        'view:toggle-sidebar',
-        'view:compact-rail',
+        'view:toggle-routes',
         'requests:environment',
         'backend:start-stop',
         'backend:restart',
@@ -140,6 +139,16 @@ describe('Signal commands', () => {
     await executeCommand(commands, 'requests:environment', { ...context, availablePlaces: ['runner'] });
     expect(actions.environment).toHaveBeenCalled();
   });
+  it('W2: ⌘B shows or hides the routes on Routes, and elsewhere says to open Routes first', async () => {
+    const actions = makeActions();
+    const commands = createRegistry(actions, projects, context);
+    const command = commands.find((c) => c.id === 'view:toggle-routes');
+    expect(command?.title).toBe('Show or hide routes');
+    expect(await executeCommand(commands, 'view:toggle-routes', { ...context, onRoutes: false })).toBe(false);
+    expect(command && disabledReason(command, { ...context, onRoutes: false })).toBe('Open Routes of a running backend first');
+    expect(await executeCommand(commands, 'view:toggle-routes', { ...context, onRoutes: true })).toBe(true);
+    expect(actions.toggleRoutes).toHaveBeenCalledOnce();
+  });
   it('AC-2 native Settings alias leaves Command 8 owned by the keyboard handler', () => {
     const commands = createRegistry(makeActions(), projects, context);
     const owned = menuCommandIds(buildMenu(commands, context), commands);
@@ -243,9 +252,9 @@ describe('commands per platform (T17.C16, amendment 64)', () => {
     expect(label('macos', 'app:search')).toBe('⌘K');
     expect(label('windows', 'app:search')).toBe('Ctrl+K');
     expect(label('linux', 'backend:start-stop')).toBe('Ctrl+Shift+S');
-    expect(label('macos', 'view:toggle-sidebar')).toBe('⌃⌘S');
-    expect(label('windows', 'view:toggle-sidebar')).toBe('Ctrl+B');
-    expect(label('linux', 'view:toggle-sidebar')).toBe('Ctrl+B');
+    expect(label('macos', 'view:toggle-routes')).toBe('⌘B');
+    expect(label('windows', 'view:toggle-routes')).toBe('Ctrl+B');
+    expect(label('linux', 'view:toggle-routes')).toBe('Ctrl+B');
   });
   it('builds the native menu each platform can show', () => {
     const menu = (platform: Platform) => {

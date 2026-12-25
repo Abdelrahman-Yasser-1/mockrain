@@ -7,8 +7,7 @@ Start/Stop and Restart titles include the selected backend's name.
 
 Shortcuts come from one map per platform, `SHORTCUTS` (amendment 64): ⌘ on macOS,
 Ctrl on Windows and Linux. The platform is the window chrome's OS (`data-os`), or the
-browser's in the web build. The only key that differs is the sidebar: macOS keeps ⌃⌘S,
-which has no Ctrl form, so Windows and Linux use Ctrl+B.
+browser's in the web build. Every platform has the same keys.
 
 | Id                       | Title                      | macOS                       | Windows and Linux          |
 | ------------------------ | -------------------------- | --------------------------- | -------------------------- |
@@ -21,8 +20,7 @@ which has no Ctrl form, so Windows and Linux use Ctrl+B.
 | `go:traffic`             | Traffic                    | ⌘7                          | Ctrl+7                     |
 | `go:settings`            | Settings                   | ⌘8; Backend menu: ⌘,        | Ctrl+8; Backend menu: Ctrl+, |
 | `go:simulate`            | Simulate                   | ⌘9                          | Ctrl+9                     |
-| `view:toggle-sidebar`    | Show or hide sidebar       | ⌃⌘S                         | Ctrl+B                     |
-| `view:compact-rail`      | Show sidebar icons only    | ⌘B                          | Ctrl+Shift+B               |
+| `view:toggle-routes`     | Show or hide routes        | ⌘B                          | Ctrl+B                     |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
 | `backend:connect`        | Connect a device (QR)…     | —                           | —                          |
@@ -57,8 +55,8 @@ Native roles are not in the palette; the OS gives them their keys.
 ⌘1 to ⌘8 kept their keys when Studio 2 reordered the sidebar (T17.S2); Simulate has ⌘9 (T17.S8). Import and Export are absent until Endpoints exposes command actions. The Help
 menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
 
-Home, sidebar visibility, Search, Appearance and backend destinations are always
-available. Places require an open backend and `available()` access. Start/Stop
+Home, Search, Appearance and backend destinations are always
+available. Show or hide routes needs Routes of a running backend. Places require an open backend and `available()` access. Start/Stop
 requires management permission and no pending engine operation; Restart also
 requires a running backend. Connect (the one QR entry) requires an open backend, Copy address a
 running backend, and Show in Finder the desktop app. Stop all stops running
@@ -81,7 +79,7 @@ Help uses the current route, or Connect while its sheet is open. ⌘K
 keeps action ranking and appends a Guide group with page summaries; choosing a
 page opens Help. Help can open above Connect and yields to other dialogs.
 
-On macOS a shortcut needs ⌘ (and ⌃ only when it asks for Control); on Windows and
+On macOS a shortcut needs ⌘ without ⌃; on Windows and
 Linux it needs Ctrl and not the Windows or Super key. Dialogs, IME composition and key
 repeats yield to their owner.
 

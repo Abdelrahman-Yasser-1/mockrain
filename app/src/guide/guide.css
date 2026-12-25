@@ -13,18 +13,12 @@
 .guide-footer { display: flex; flex-wrap: wrap; gap: var(--md-s4); border-top: 1px solid var(--md-line); padding-top: var(--md-s6); }
 .guide-sheet .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; }
 
-/* The Guide panel (A6): a fourth column beside the place. Narrow windows lay it over the place's right edge. */
+/* The Guide panel (A6): a third column beside the place. Narrow windows lay it over the place's right edge. */
 @media (min-width: 960px) {
   .yard-window[data-guide='true'] {
-    grid-template-columns: 64px 248px minmax(0, 1fr) 320px;
+    grid-template-columns: 236px minmax(0, 1fr) 320px;
     grid-template-areas:
-      'title title title title'
-      'rail list main guide';
-  }
-  .yard-window[data-guide='true'][data-sidebar='false'] {
-    grid-template-columns: 64px minmax(0, 1fr) 320px;
-    grid-template-areas:
-      'title title title'
+      'rail title title'
       'rail main guide';
   }
   .yard-window > .guide-panel { grid-area: guide; }

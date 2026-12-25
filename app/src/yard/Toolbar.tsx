@@ -11,11 +11,11 @@ export function Toolbar({
   backend,
   backends = [],
   onSwitch,
-  sidebarVisible,
+  routesShown,
   place,
   placeName,
   area,
-  onToggle,
+  onToggleRoutes,
   onConnect,
   onCreate,
   onOpenFolder,
@@ -31,13 +31,13 @@ export function Toolbar({
   backends?: readonly BackendStatus[];
   /** Opens another backend in the same place (UX-1). */
   onSwitch?: (path: string) => void;
-  /** Whether the Backends column shows; undefined where there is none (inside a backend). */
-  sidebarVisible?: boolean;
+  /** Whether the list of routes shows; undefined away from Routes, where there is no button for it. */
+  routesShown?: boolean;
   place?: Place;
   /** The title of the place when it is not its usual name: Simulate shows the Settings page with one section (T17.S5). */
   placeName?: string;
   area?: Area;
-  onToggle: () => void;
+  onToggleRoutes: () => void;
   onConnect: () => void;
   onCreate: () => void;
   onOpenFolder: () => void;
@@ -57,16 +57,16 @@ export function Toolbar({
   };
   return (
     <header className="signal-toolbar yard-titlebar" data-tauri-drag-region="deep">
-      {sidebarVisible !== undefined && (
+      {routesShown !== undefined && (
         <button
           type="button"
           className="signal-quiet"
-          onClick={onToggle}
-          id="signal-sidebar-toggle"
-          aria-controls="signal-backends"
-          aria-expanded={sidebarVisible}
-          aria-label="Show or hide the sidebar"
-          title={`Sidebar (${keysFor('view:toggle-sidebar')})`}
+          onClick={onToggleRoutes}
+          id="yard-routes-toggle"
+          aria-controls="mocks-routes"
+          aria-expanded={routesShown}
+          aria-label="Show or hide the routes"
+          title={`${routesShown ? 'Hide' : 'Show'} the routes (${keysFor('view:toggle-routes')})`}
         >
           <Icon name="sidebar" />
         </button>

@@ -24,8 +24,8 @@ describe('registry keyboard handling', () => {
       fireEvent.keyDown(document, { key, metaKey: true });
       expect(run).toHaveBeenLastCalledWith(id);
     }
-    fireEvent.keyDown(document, { key: 's', ctrlKey: true, metaKey: true });
-    expect(run).toHaveBeenLastCalledWith('view:toggle-sidebar');
+    fireEvent.keyDown(document, { key: 'b', metaKey: true });
+    expect(run).toHaveBeenLastCalledWith('view:toggle-routes');
     fireEvent.keyDown(document, { key: 's', metaKey: true, shiftKey: true });
     expect(run).toHaveBeenLastCalledWith('backend:start-stop');
     cleanup();
@@ -84,13 +84,7 @@ describe('registry keyboard handling', () => {
     const key = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
     expect(matchesShortcut(key({ key: 'k', metaKey: true }), { key: 'k' }, 'macos')).toBe(true);
     expect(matchesShortcut(key({ key: 'k', ctrlKey: true }), { key: 'k' }, 'macos')).toBe(false);
-    expect(
-      matchesShortcut(
-        key({ key: 's', metaKey: true, ctrlKey: true }),
-        { key: 's', control: true },
-        'macos',
-      ),
-    ).toBe(true);
+    expect(matchesShortcut(key({ key: 'k', metaKey: true, ctrlKey: true }), { key: 'k' }, 'macos')).toBe(false);
     for (const platform of ['windows', 'linux'] as const) {
       expect(matchesShortcut(key({ key: 'k', ctrlKey: true }), { key: 'k' }, platform)).toBe(true);
       expect(matchesShortcut(key({ key: 'k', metaKey: true }), { key: 'k' }, platform)).toBe(false);
@@ -102,7 +96,7 @@ describe('registry keyboard handling', () => {
     const linux = createRegistry(makeActions(), projects, { ...context, platform: 'linux' });
     const cleanup = installShortcuts(linux, run, new Set(), 'linux');
     fireEvent.keyDown(document, { key: 'b', ctrlKey: true });
-    expect(run).toHaveBeenLastCalledWith('view:toggle-sidebar');
+    expect(run).toHaveBeenLastCalledWith('view:toggle-routes');
     cleanup();
   });
 });

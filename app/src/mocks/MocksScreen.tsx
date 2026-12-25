@@ -50,13 +50,11 @@ export function MocksScreen({
   backend,
   onOpenTable,
   routesHidden = false,
-  onToggleRoutes,
 }: {
   backend: BackendStatus;
   onOpenTable?: (collection: string) => void;
-  /** The routes column folds away (⌃⌘S or its button) instead of stacking above the route (UX-11). */
+  /** The title bar's button and ⌘B hide the routes, so the open one gets the whole width (UX-11). */
   routesHidden?: boolean;
-  onToggleRoutes?: () => void;
 }) {
   const path = backend.path;
   const api = useApi();
@@ -253,14 +251,7 @@ export function MocksScreen({
 
   return (
     <div className="mocks" data-routes={routesHidden ? 'hidden' : 'shown'} onPaste={onPaste}>
-      {routesHidden && onToggleRoutes ? (
-        <div className="mocks-routes-strip">
-          <button type="button" className="ghost" aria-label="Show routes" title="Show routes (⌃⌘S)" onClick={onToggleRoutes}>
-            ›
-          </button>
-        </div>
-      ) : null}
-      <aside className="mocks-routes" aria-labelledby="mocks-routes-title" hidden={routesHidden}>
+      <aside className="mocks-routes" id="mocks-routes" aria-labelledby="mocks-routes-title" hidden={routesHidden}>
         <div className="mocks-routes-head">
           <h2 id="mocks-routes-title">Routes</h2>
           {/* The counts the place header used to repeat (UX-7). */}
@@ -271,11 +262,6 @@ export function MocksScreen({
             {pinnedCount === 0 ? '' : ` · ${String(pinnedCount)} pinned`}
           </span>
           <span className="mocks-head-tools">
-            {onToggleRoutes ? (
-              <button type="button" className="ghost mocks-fold" aria-label="Hide routes" title="Hide routes (⌃⌘S)" onClick={onToggleRoutes}>
-                ‹
-              </button>
-            ) : null}
             {endpoints.length === 0 ? null : (
               <ExportMenu
                 backend={path}
