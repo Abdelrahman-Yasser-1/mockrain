@@ -9,6 +9,9 @@
   is the same file, and `app/src-tauri/icons/` holds the sizes made from it with `yarn workspace mockrain-app tauri icon`.
 - `draw-icon.py`: the earlier Pillow redraw, kept for reference; the SVG supersedes it.
 
+- `familiar/`: the artwork of the Familiar design (2026-12-25), a folded ribbon over separate rain strokes: the app
+  icon, the ribbon alone, and the wordmark for light and for dark. T17.W1 replaces the mark above with it.
+
 To change the mark, edit the SVG (or regenerate it), copy it to the three locations above, render a 1024 px PNG from it
 (any SVG rasteriser, or headless Chromium) to `app/src-tauri/app-icon.png` and `mockrain-icon-1024.png`, then run
 `yarn workspace mockrain-app tauri icon app-icon.png` to refresh the icon set.

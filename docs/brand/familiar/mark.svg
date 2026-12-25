@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 76 124 110" width="496" height="440" role="img" aria-label="Mockrain mark">
+<defs>
+<linearGradient id="left-fold" gradientUnits="userSpaceOnUse" x1="159" y1="124" x2="182" y2="141">
+  <stop offset="0" stop-color="#050579" stop-opacity="1"/>
+  <stop offset="0.5" stop-color="#2112db" stop-opacity="1"/>
+  <stop offset="1" stop-color="#433bfd" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="right-fold" gradientUnits="userSpaceOnUse" x1="255" y1="99" x2="267" y2="145">
+  <stop offset="0" stop-color="#0b0568" stop-opacity="1"/>
+  <stop offset="0.3333333333333333" stop-color="#3113cd" stop-opacity="1"/>
+  <stop offset="0.6666666666666666" stop-color="#8642fa" stop-opacity="1"/>
+  <stop offset="1" stop-color="#e093ff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="rise" gradientUnits="userSpaceOnUse" x1="158" y1="93" x2="195" y2="115">
+  <stop offset="0" stop-color="#b3cfff" stop-opacity="1"/>
+  <stop offset="0.3333333333333333" stop-color="#f7fbff" stop-opacity="1"/>
+  <stop offset="0.6666666666666666" stop-color="#d9e7ff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#809cff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="197" y1="95" x2="217" y2="129">
+  <stop offset="0" stop-color="#2414cf" stop-opacity="1"/>
+  <stop offset="0.3333333333333333" stop-color="#5053fa" stop-opacity="1"/>
+  <stop offset="0.6666666666666666" stop-color="#9eacff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#eafaff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="crest" gradientUnits="userSpaceOnUse" x1="256" y1="72" x2="267" y2="106">
+  <stop offset="0" stop-color="#4c90ff" stop-opacity="1"/>
+  <stop offset="0.3333333333333333" stop-color="#75d7ff" stop-opacity="1"/>
+  <stop offset="0.6666666666666666" stop-color="#729cff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#4746f0" stop-opacity="1"/>
+</linearGradient>
+<radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="216" cy="98" r="37">
+  <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="shower" gradientUnits="userSpaceOnUse" x1="195" y1="129" x2="206" y2="181">
+  <stop offset="0" stop-color="#10066e" stop-opacity="1"/>
+  <stop offset="0.3333333333333333" stop-color="#3532ef" stop-opacity="1"/>
+  <stop offset="0.6666666666666666" stop-color="#3380ff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#2dc2ff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="short" gradientUnits="userSpaceOnUse" x1="229" y1="153" x2="238" y2="131">
+  <stop offset="0" stop-color="#ae66ff" stop-opacity="1"/>
+  <stop offset="0.5" stop-color="#7237ff" stop-opacity="1"/>
+  <stop offset="1" stop-color="#3313ca" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="drop" gradientUnits="userSpaceOnUse" x1="216" y1="171" x2="227" y2="182">
+  <stop offset="0" stop-color="#5922de" stop-opacity="1"/>
+  <stop offset="0.5" stop-color="#9c44fb" stop-opacity="1"/>
+  <stop offset="1" stop-color="#d579ff" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="213" y1="95" x2="247" y2="104">
+  <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+  <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+</linearGradient>
+<mask id="blend"><rect x="200" y="70" width="80" height="60" fill="url(#fade)"/></mask>
+</defs>
+<g id="ribbon">
+<path fill="url(#left-fold)" d="M151 137C152 145 161 147 168 143C178 138 181 123 189 114L178 111Z"/>
+<path fill="url(#right-fold)" d="M244 98C245 112 244 123 249 130L258 141C263 147 273.2 144 273.2 135V104Q270 88 244 102Z"/>
+<path fill="url(#rise)" d="M151 138C150.5 136 150.6 134 151.4 131.5L164.5 90C168.2 77.1 182 73 191.8 81L207.5 94.3Q213 98.8 218.4 96.2L207 108L188.7 114C177 118.2 156 130 151 138Z"/>
+<path fill="url(#sweep)" d="M187 114.7C194 107 205 102.2 218.4 96.2C225.8 92.6 236.7 76.9 249.6 76.9C264.2 76.9 273.2 89.1 273.2 105.9C270.5 96.1 258.4 96 248.1 102.6C236 110.4 226.4 125.4 214.6 125.4C203.7 125.4 196.8 112.2 187 114.7Z"/>
+<path fill="url(#crest)" d="M187 114.7C194 107 205 102.2 218.4 96.2C225.8 92.6 236.7 76.9 249.6 76.9C264.2 76.9 273.2 89.1 273.2 105.9C270.5 96.1 258.4 96 248.1 102.6C236 110.4 226.4 125.4 214.6 125.4C203.7 125.4 196.8 112.2 187 114.7Z" mask="url(#blend)"/>
+<path fill="none" stroke="url(#glint)" stroke-width=".9" d="M152 136Q169 121 187 114.5C194 107 205 102.2 218.4 96.2Q222 94 235 83"/>
+</g>
+<g id="rain">
+<path fill="none" stroke="url(#shower)" stroke-width="8.4" stroke-linecap="round" d="M197 132.2L185.6 157.5M215 139.2L197.3 177.8"/>
+<path fill="none" stroke="url(#short)" stroke-width="8.3" stroke-linecap="round" d="M236 135L229.2 150.4"/>
+<path fill="url(#drop)" d="M224.4 164C225 170.5 228.3 178.4 224 182.7C218.9 188 210.6 184 213 177.2Q215 171.5 224.4 164Z"/>
+</g>
+</svg>
