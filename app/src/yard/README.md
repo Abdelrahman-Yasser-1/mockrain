@@ -1,9 +1,10 @@
-# Night Yard shell
+# The window
 
-The Night Yard shell (T17.C14, A1 and A2) replaced Signal's source list: a title bar across the window, a six-place rail, the Backends list and the place. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
+The window (T17.W2) has a header, a bar of places at the left, the open place, and a status bar. `shell/App` renders `Window`; `main` still wraps it in `WebGate`.
 
-- `signalStore.ts`: version 2 navigation (Home, a backend's place, or a rail area), automatic or explicit sidebar visibility, expanded backend paths, eight recent backends and each backend's last place. Validated local storage uses `mockrain.signal.v2`. The first load migrates `studio.ui.v1`, distinguishing `studio://home` from a backend named `home`. Failed storage reads or writes never block navigation. C14 kept version 2: the loader renames the saved places Endpoints to Mocks, Data to Content and Requests to Mocks.
-- `places.ts`: place labels (Mocks, Content, Traffic, Settings), existing-page mapping, the guide's page ids, the rail and the plain lines for Requests, Agents and Share, which are not built yet. Local modes supply the owner role; every role opens every place, and `canEditSettings` makes Settings view-only below admin (T17.D4).
+- `signalStore.ts`: where the window is: the Workspace, a place of a backend, or a page of More; with the recent backends and each backend's last place. It is kept in local storage as version 3. Version 2 and `studio.ui.v1` are read once, so a window saved before opens the same place of the same backend. Failed storage reads or writes never block navigation.
+- `places.ts`: `BAR` and `MORE` are the lists of places, each with its name, icon and key. The bar, More, Quick open, the menu and the shortcuts are all made of them, so a place is added there and in `PlaceView.tsx`. `PLACE_GUIDE` names the guide page of each. `canEditSettings` makes Settings view-only below admin (T17.D4).
+- `useNavigation.ts`: every way to go somewhere (`go`, `open`, `openSettings`), and the question about unsaved work before a screen closes.
 - `bar/Bar.tsx`: the bar of places (T17.W2), 80 px wide, with an icon over each name. It holds `BAR` from `places.ts`, a line after Simulate, then More and Help. More is a menu made of `MORE` and the registry's commands (`commands/commandMenu.ts`). The arrow keys, Home and End move focus. In a window lower than 720 px the buttons get smaller, so all nine fit in 600 px. Up to 740 px wide it is a row under the header that scrolls sideways.
 - `WindowMenu.tsx`: a button of the header or the bar that opens a menu, and closes it when pressed again.
 - `header/Header.tsx`: the header (T17.W2): the wordmark, Show or hide the routes (only where there is a list to hide), the backend's name (`BackendMenu`), its state (`StatePill`), the simulation, Quick open, Connect, light or dark, and in the web dashboard with accounts the person (`AccountMenu`). Every button runs a command of the registry through the window's `run`, so an error shows in one place, and what cannot run now says why. Its empty parts drag the window. On macOS it leaves 86 px for the window buttons. On the Workspace and the pages of More no backend is open, so it says "All backends" and has no state and no Connect. When room is short Quick open gives way first, then the name.
@@ -11,11 +12,11 @@ The Night Yard shell (T17.C14, A1 and A2) replaced Signal's source list: a title
 - `BackendState.tsx`: the word and the shape of each state, and `stateLine`, "Running · :8443".
 - `Home.tsx`: the Workspace, one card per backend with its port, state, folder, Start or Stop, Open, Traffic and Settings, and a More actions menu; a three-step checklist derived from actual backend/recent state, and available simulators. The list omits CA trust until phase F adds detection.
 - `ConnectSheet.tsx`: Your app addresses, Copy controls and the phone address QR. Local addresses reuse `lib/addresses`; team mode uses its public origin. Stopped backends have no live addresses. No tab strip or framework snippet is shown.
-- `Window.tsx`: queries, navigation, notices, confirmation, create/open dialogs, profile/sign-out, and role context. Team is a section of Settings (`settings/SettingsPage`), shown on a team server to admins and the owner. The existing palette and native/web menu plumbing are reused; unsupported destinations are filtered. C11 owns the command/menu redesign.
+- `Window.tsx`: puts the parts together: the queries, the commands and what they do, the notices, the dialogs, profile and sign-out, and the role. Parts that ask the engine again and again are small components of their own, so the window does not draw again with them.
 - `header/SimulationPill.tsx`: the second pill of the header (S3, X5), there while a running backend simulates anything (`settings/simulate` says what). `header/useSimulation.ts` reads `GET /settings/network` and `/settings/faults` every five seconds; the status bar uses it too. The pill opens a panel with what is simulated, Open Simulate and, for admins, Turn off with Undo. It cannot be hidden. Below 960 px it is an icon and a number, with the full text as its name.
 - `BackendOnly.tsx`: wraps a place that reads the engine's admin API; a stopped backend gets one sentence instead.
 - `coverage.ts`: where each tab of the old `shell/BackendView` and each old Settings section lives now (T17.D5; the view and most of `tabs/` are deleted, so each old file named there is a record), with its Night Yard screen ID, the features still without a home and the screens that wait for later phases. `coverage.test.tsx` opens the window and finds each home.
-- `yard.css`: Night Yard tokens (C12), an opaque window with the traffic-light inset only in the macOS chrome (C13), and the Night Yard grid (C14): title bar, rail, list and place, with filled selections and Home cards. The title bar uses `data-tauri-drag-region="deep"` and carries the macOS traffic-light inset. No traffic lights are drawn by React.
+- `yard.css`: the grid of the window (`head`, `bar`, `main`, `status`) and the styles of the pages. Each part has its own file: `header/header.css`, `bar/bar.css`, `status/status.css`. No window buttons are drawn by React.
 
 ## Interim page boundary
 
@@ -25,13 +26,13 @@ C10 removes the Studio shell and its tests. The v1 storage key and parsing remai
 
 ## Verification
 
-Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo check` and fleet tests; and `node scripts/{brand.mjs --check,check-boundary.mjs}` from the root. Shell tests cover navigation/persistence/migration, place roles, source-list keyboard/context access, toolbar state copy, Home row actions, Connect addresses and window notices/account permissions.
+Run app `typecheck`, `lint`, `test`, and `build:web`; engine `test`; Rust `cargo check` and fleet tests; and `node scripts/{brand.mjs --check,check-boundary.mjs}` from the root. Shell tests cover navigation/persistence/migration, place roles, the header, the bar and the status bar, Home row actions, Connect addresses and window notices/account permissions.
 
 ## Accessibility
 
-The rail is a `nav` named Places and the list a `nav` named Backends; the current rail place uses `aria-current="page"`.
-Focus order follows title bar (`header`) → rail → Backends list → page (`main`), with one `h1` per page.
-A closed sidebar uses `hidden`, removing its controls from keyboard navigation and assistive technology.
+The bar is a `nav` named Places; the open place uses `aria-current="page"`. The status bar is a `footer` named Status.
+Focus order follows header → bar → page (`main`) → status bar, with one `h1` per page.
+The backend's name, the state, More and the account are menus: arrow keys, Home, End and a letter move, Escape closes.
 State shapes have names; notices use `status`, and errors use `alert`.
 Icon buttons and inputs require accessible labels; placeholders alone are insufficient.
 Every interactive control uses the token `:focus-visible` ring in both themes, including portalled overlays.
