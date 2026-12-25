@@ -77,10 +77,16 @@ function Traffic({ backend, run }: Part) {
 function Delay({ backend, run }: Part) {
   const now = useSimulation(backend);
   if (now === undefined) return null;
+  const delay = delayOf(now.network);
+  const asks = now.network.testMode === true && delay !== 'No delay';
   return (
-    <Go id="go:simulate" title="The delay before each answer. Open Simulate" run={run}>
+    <Go
+      id="go:simulate"
+      title={`${asks ? 'Test mode is on, so only a request that asks for this delay gets it.' : 'The delay before each answer.'} Open Simulate`}
+      run={run}
+    >
       <Icon name="sliders" />
-      {delayOf(now.network)}
+      {delay}
     </Go>
   );
 }

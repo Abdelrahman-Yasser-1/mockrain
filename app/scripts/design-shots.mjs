@@ -286,6 +286,7 @@ const VISITS = [
     ],
     probe: { role: 'tabpanel', name: 'Share a link' },
   },
+  { id: 'history', screens: 'R11', place: 'History', probe: { role: 'heading', name: 'History', level: 1 } },
   {
     id: 'traffic-live',
     screens: 'T1',
