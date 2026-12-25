@@ -33,6 +33,11 @@ describe('W2: the status bar', () => {
     expect(run.mock.calls).toEqual([['go:traffic'], ['go:simulate']]);
   });
 
+  it('says that test mode keeps the delay for the requests that ask for it', async () => {
+    open({ backend: RUNNING }, answers({ total: 3 }, { latency: { default: { fixedMs: 1500 } }, testMode: true }));
+    expect(await status().findByRole('button', { name: '1500 ms delay' })).toHaveAttribute('title', 'Test mode is on, so only a request that asks for this delay gets it. Open Simulate');
+  });
+
   it('says No delay, and leaves the number out while there is none', async () => {
     open({ backend: RUNNING }, answers({}));
     expect(await status().findByRole('button', { name: 'No delay' })).toBeInTheDocument();
