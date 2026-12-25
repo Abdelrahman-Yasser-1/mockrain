@@ -308,6 +308,10 @@ export class Accounts {
     return raw === undefined ? undefined : { userId: Number(raw.userId), family: String(raw.family) };
   }
 
+  activeFamily(family: string): boolean {
+    return this.db.prepare('SELECT 1 FROM _refresh_tokens WHERE family = ? AND revokedAt IS NULL').get(family) !== undefined;
+  }
+
   revokeFamily(family: string): number {
     return Number(this.db.prepare('UPDATE _refresh_tokens SET revokedAt = ? WHERE family = ? AND revokedAt IS NULL').run(this.stamp(), family).changes);
   }

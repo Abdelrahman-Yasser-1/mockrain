@@ -240,7 +240,7 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
       switch (endpoint.action) {
         case 'login':
           responses['200'] = answer(200, ref('LoginResult'));
-          responses['400'] = problem('Invalid credentials.');
+          responses[String(definition.auth.loginFailureStatus ?? 400)] = problem('Invalid credentials.');
           break;
         case 'refresh':
           responses['200'] = answer(200, ref('Tokens'));
@@ -256,6 +256,7 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['200'] = answer(200, ref('User'));
           break;
         case 'logout':
+          description = 'Send an access token or a refreshToken to end a session. Bearer-only routes require an access token.';
           responses['200'] = answer(200, ref('Success'));
           break;
         case 'forgotPassword':

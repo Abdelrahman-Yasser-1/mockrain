@@ -46,7 +46,8 @@ function route(name: string, signed = false) {
   return (outcome: string, body?: unknown, shape?: object, suffix = '', id = '1') => {
     const key = name + ' ' + outcome;
     cases.push(key);
-    if (/^N[234]-/.test(outcome)) return it.todo('N1: ' + key);
+    if (/^N4-/.test(outcome) || (outcome.startsWith('N3-') && !name.endsWith('login') && !name.endsWith('logout'))) return it.todo('N1: ' + key);
+    outcome = outcome.replace(/^N3-/, '');
     it('N1: ' + key, async () => {
       const res = await send(name.split(':')[0] + (name.includes(':') ? id : '') + suffix, body === 'token' ? { refreshToken } : body, signed && outcome !== '401', outcome === '400' ? defaults : configured);
       const data = await json(res);
@@ -68,7 +69,7 @@ it('N1: the list and HTTP cases agree in both directions', () => {
 const issue = (path: string, status = 422) => ({ status, errors: expect.arrayContaining([expect.objectContaining({ path })]) });
 const signIn = route('POST /auth/login');
 signIn('200', login, { ...user, ...tokens });
-signIn('N3-401');
+signIn('N3-401', { ...login, password: 'wrong' });
 signIn('400', {}, issue('body.username', 400));
 signIn('422', {}, issue('body.username'));
 const refresh = route('POST /auth/refresh');
@@ -138,6 +139,24 @@ detail('200', undefined, entry, '', 'help/start');
 detail('404', undefined, undefined, '', 'help/missing');
 detail('400', undefined, issue('locale', 400), '?locale=xx', 'help/start');
 detail('422', undefined, issue('locale'), '?locale=xx', 'help/start');
+const logout = route('POST /auth/logout');
+logout('N3-200-unknown', { refreshToken: 'unknown' }, success);
+logout('N3-400', {}, issue('body.refreshToken', 400));
+cases.push('POST /auth/logout N3-200');
+it('N3: logout ends only the given session and is safe to repeat', async () => {
+  const other = { ...configured, accessToken: (await json(await send('POST /auth/login', login))).accessToken };
+  for (const mode of ['refresh', 'access', 'both']) {
+    const session = await json(await send('POST /auth/login', login));
+    const client = { ...configured, accessToken: session.accessToken };
+    const body = { refreshToken: session.refreshToken };
+    for (let i = 0; i < 2; i++) {
+      expect(await json(await send('POST /auth/logout', mode === 'access' ? {} : body, mode !== 'refresh', client))).toEqual(success);
+    }
+    expect((await send('GET /auth/me', undefined, true, client)).status).toBe(401);
+    expect((await send('POST /auth/refresh', body)).status).toBe(401);
+    expect((await send('GET /auth/me', undefined, true, other)).status).toBe(200);
+  }
+});
 const change = route('POST /auth/change-password', true);
 change('401', {});
 change('400', { currentPassword: login.password, password: 'x' }, issue('body.password', 400));
@@ -147,7 +166,6 @@ change('200', { currentPassword: login.password, password: 'newpass1' }, tokens)
 function pending(name: string, outcomes: string) {
   for (const outcome of outcomes.split(' ')) route(name)(outcome);
 }
-pending('POST /auth/logout', 'N3-200 N3-200-unknown N3-400');
 pending('POST /auth/reset-password', 'N3-200 N3-200-wrong N3-200-used N3-200-expired N3-400');
 pending('POST /auth/delete-account', 'N3-200 N3-401 N3-400 N3-422');
 pending('PUT /auth/me/photo', 'N3-200 N3-200-remove N3-401 N3-400 N3-413');

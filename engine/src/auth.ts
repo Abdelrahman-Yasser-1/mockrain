@@ -188,7 +188,7 @@ export class AuthService {
       return owner === undefined ? undefined : ({ id: owner.id, username: owner.username } satisfies AuthUser);
     }
     const verified = verifyAccessToken(this.secret, token, this.now().getTime());
-    if (!verified.ok) return undefined;
+    if (!verified.ok || (verified.claims.sid !== undefined && !this.accounts.activeFamily(verified.claims.sid))) return undefined;
     const id = Number(verified.claims.sub);
     const user = Number.isInteger(id) ? this.accounts.byId(id) : undefined;
     if (user === undefined || user.disabled || user.tokenVersion !== verified.claims.ver) return undefined;
@@ -238,10 +238,10 @@ export class AuthService {
     return { accessToken: this.accessFor(user, undefined), expiresInMins: Math.min(this.settings().accessTtlMin, this.settings().maxAccessTtlMin, MAX_EXPIRES_IN_MIN) };
   }
 
-  private accessFor(user: UserRecord, requestedMinutes: number | undefined): string {
+  private accessFor(user: UserRecord, requestedMinutes: number | undefined, refresh?: string): string {
     const settings = this.settings();
     const minutes = Math.min(requestedMinutes ?? settings.accessTtlMin, settings.maxAccessTtlMin, MAX_EXPIRES_IN_MIN);
-    return signAccessToken(this.secret, String(user.id), minutes * 60, this.now().getTime(), user.tokenVersion);
+    return signAccessToken(this.secret, String(user.id), minutes * 60, this.now().getTime(), user.tokenVersion, refresh === undefined ? undefined : this.accounts.tokenOwner(refresh)?.family);
   }
 
   private refreshTtlMs(): number {
@@ -250,13 +250,14 @@ export class AuthService {
 
   /** A new sign-in: an access token and a refresh token that starts a new family. */
   signIn(user: UserRecord, requestedMinutes?: number): { accessToken: string; refreshToken: string } {
-    return { accessToken: this.accessFor(user, requestedMinutes), refreshToken: this.accounts.issueRefresh(user.id, this.refreshTtlMs()) };
+    const refreshToken = this.accounts.issueRefresh(user.id, this.refreshTtlMs());
+    return { accessToken: this.accessFor(user, requestedMinutes, refreshToken), refreshToken };
   }
 
   async login(login: string, passwordText: string, requestedMinutes?: number): Promise<{ ok: true; user: UserRecord; accessToken: string; refreshToken: string } | { ok: false; reply: Reply }> {
     const user = this.accounts.byLogin(login);
     const good = await verifyPassword(passwordText, user?.passwordHash ?? null);
-    if (user === undefined || !good) return { ok: false, reply: problemReply(400, { detail: 'Invalid credentials' }) };
+    if (user === undefined || !good) return { ok: false, reply: problemReply(this.settings().loginFailureStatus ?? 400, { detail: 'Invalid credentials' }) };
     if (user.disabled) return { ok: false, reply: problemReply(403, { detail: 'This account is disabled.' }) };
     if (this.fixed !== undefined && user.username.toLowerCase() === this.fixed.username.toLowerCase()) {
       // A new sign-in starts the fixed tokens again from the user's current token version.
@@ -272,7 +273,21 @@ export class AuthService {
     if (!result.ok) {
       return { ok: false, reply: problemReply(result.reason === 'disabled' ? 403 : 401, { detail: result.reason === 'disabled' ? 'This account is disabled.' : 'Invalid refresh token' }) };
     }
-    return { ok: true, accessToken: this.accessFor(result.user, requestedMinutes), refreshToken: result.refreshToken };
+    return { ok: true, accessToken: this.accessFor(result.user, requestedMinutes, result.refreshToken), refreshToken: result.refreshToken };
+  }
+
+  logout(ctx: RequestCtx, refresh?: string): Reply | undefined {
+    const access = this.tokenOf(ctx);
+    if (!refresh && !access) return invalid([{ path: 'body.refreshToken', message: 'Send a refresh token or sign in.' }]);
+    if (access && this.authenticate(ctx)) {
+      const verified = verifyAccessToken(this.secret, access.token, this.now().getTime());
+      if (verified.ok && verified.claims.sid) this.accounts.revokeFamily(verified.claims.sid);
+    }
+    if (ctx.csrfRefused) return notSignedIn(ctx);
+    if (this.fixed && (access?.token === this.fixed.accessToken || refresh === this.fixed.refreshToken)) this.fixedVersion = -1;
+    const owner = refresh ? this.accounts.tokenOwner(refresh) : undefined;
+    if (owner) this.accounts.revokeFamily(owner.family);
+    return undefined;
   }
 
   otpCode(): string {
@@ -332,14 +347,18 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           return 'reply' in who ? who.reply : jsonReply(200, publicUser(who.user));
         }
         case 'logout': {
-          const who = signedIn(ctx);
-          if ('reply' in who) return who.reply;
           const body = parseBody(ctx, LogoutBody);
           if (!body.ok) return body.reply;
-          const owner = body.value.refreshToken === undefined ? undefined : service.accounts.tokenOwner(body.value.refreshToken);
-          // A refresh token of this user signs out that one session; none given signs out everywhere.
-          if (owner !== undefined && owner.userId === who.user.id) service.accounts.revokeFamily(owner.family);
-          else service.accounts.revokeUser(who.user.id);
+          if (endpoint.auth === 'bearer') {
+            const who = signedIn(ctx);
+            if ('reply' in who) return who.reply;
+            const owner = body.value.refreshToken === undefined ? undefined : service.accounts.tokenOwner(body.value.refreshToken);
+            if (owner?.userId === who.user.id) service.accounts.revokeFamily(owner.family);
+            else service.accounts.revokeUser(who.user.id);
+          } else {
+            const refused = service.logout(ctx, body.value.refreshToken);
+            if (refused) return refused;
+          }
           if (service.mode === 'bearer') return jsonReply(200, { success: true });
           const secure = ctx.origin?.startsWith('https:') === true;
           return { ...jsonReply(200, { success: true }), cookies: [sessionCookie('', cookies.path(), 0, secure), csrfCookie('', cookies.path(), 0, secure)] };
