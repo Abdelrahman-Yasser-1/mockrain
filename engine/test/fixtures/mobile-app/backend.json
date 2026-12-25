@@ -1,0 +1,37 @@
+{
+  "name": "Mobile app",
+  "auth": {"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"}]},
+  "contentTypes": [{"name":"help","fields":[{"name":"title","type":"string"}],"seed":[{"slug":"start","values":{"en":{"title":"Start"}}}]}],
+  "collections": [{"name":"products","fields":[
+    {"name": "title", "type": "string", "required": true},
+    {"name": "description", "type": "string", "required": true, "default": ""},
+    {"name": "price", "type": "number", "required": true, "default": 0},
+    {"name": "category", "type": "string", "required": true, "default": ""},
+    {"name": "thumbnail", "type": "string", "required": true, "default": ""},
+    {"name": "rating", "type": "number", "required": true, "default": 0},
+    {"name": "stock", "type": "number", "required": true, "default": 0}
+  ],"seed":[
+    {"title":"Pen","description":"Blue","price":3,"category":"office"},
+    {"title":"Cup","description":"Red","price":5,"category":"home"}
+  ]}],
+  "endpoints": [
+    {"id": "auth.login", "type": "auth", "method": "POST", "path": "/auth/login", "auth": "none", "action": "login"},
+    {"id": "auth.refresh", "type": "auth", "action": "refresh", "method": "POST", "path": "/auth/refresh"},
+    {"id": "auth.logout", "type": "auth", "action": "logout", "method": "POST", "path": "/auth/logout", "auth": "bearer"},
+    {"id": "auth.me", "type": "auth", "action": "me", "method": "GET", "path": "/auth/me", "auth": "bearer"},
+    {"id": "auth.forgotPassword", "type": "auth", "action": "forgotPassword", "method": "POST", "path": "/auth/forgot-password"},
+    {"id": "auth.otpVerify", "type": "auth", "action": "otpVerify", "method": "POST", "path": "/auth/otp/verify"},
+    {"id": "auth.otpResend", "type": "auth", "action": "otpResend", "method": "POST", "path": "/auth/otp/resend"},
+    {"id": "auth.changePassword", "type": "auth", "action": "updateMe", "method": "POST", "path": "/auth/change-password", "auth": "bearer"},
+    {"id": "users.add", "type": "users", "action": "add", "method": "POST", "path": "/users/add"},
+    {"id": "users.update", "type": "users", "action": "update", "method": "PUT", "path": "/users/:id", "auth": "bearer"},
+    {"type": "crud", "collection": "products", "id": "products.search", "action": "list", "method": "GET", "path": "/products/search", "searchFields": ["title"]},
+    {"type": "crud", "collection": "products", "id": "products.list", "action": "list", "method": "GET", "path": "/products"},
+    {"type": "crud", "collection": "products", "id": "products.get", "action": "get", "method": "GET", "path": "/products/:id"},
+    {"type": "crud", "collection": "products", "id": "products.create", "action": "create", "method": "POST", "path": "/products", "aliases": ["/products/add"], "unknownFields": "strip", "auth": "bearer"},
+    {"id": "appConfig.get", "type": "static", "method": "GET", "path": "/app-config", "body": {"minSupportedVersion": {"ios": "0.0.0", "android": "0.0.0"}, "latestVersion": {"ios": "1.0.0", "android": "1.0.0"}, "maintenance": {"enabled": false}, "flags": {}, "storeUrls": {"ios": "", "android": ""}}},
+    {"id": "media.upload", "type": "upload", "method": "POST", "path": "/media/upload"},
+    {"id": "media.download", "type": "download", "method": "GET", "path": "/media/:id"},
+    {"type": "crud", "id": "delete", "collection": "products", "method": "DELETE", "path": "/products/:id", "action": "delete", "auth": "bearer", "deleteMarkers": false}
+  ]
+}
