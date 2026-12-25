@@ -88,6 +88,9 @@
   --md-syntax-number: #ffc07b;
   --md-tabStrip: 41px;
   --md-tree: 234px;
+  --md-shadow-before: inset 0 2px 0 var(--md-live);
+  --md-shadow-edge: inset 0 0 0 1px var(--md-live);
+  --md-check: 13px;
   --md-shadow-tab: inset 0 -2px 0 var(--md-live);
   --md-shadow-selected: inset 2px 0 0 var(--md-live);
   --md-shadow-focus: inset 0 0 0 2px var(--md-live);
@@ -183,6 +186,9 @@
   --md-syntax-number: #ad540c;
   --md-tabStrip: 41px;
   --md-tree: 234px;
+  --md-shadow-before: inset 0 2px 0 var(--md-live);
+  --md-shadow-edge: inset 0 0 0 1px var(--md-live);
+  --md-check: 13px;
   --md-shadow-tab: inset 0 -2px 0 var(--md-live);
   --md-shadow-selected: inset 2px 0 0 var(--md-live);
   --md-shadow-focus: inset 0 0 0 2px var(--md-live);

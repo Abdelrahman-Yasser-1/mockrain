@@ -11,7 +11,7 @@
   padding: var(--md-s2);
   border: 1px solid var(--md-control-border);
   border-radius: var(--md-r2);
-  background: var(--md-ink);
+  background: var(--md-panel);
   color: var(--md-chalk);
   box-shadow: var(--md-shadow-popover);
   font-family: var(--md-ui);
@@ -28,14 +28,14 @@
   padding: var(--md-s2) var(--md-s4);
   border: none;
   border-radius: var(--md-r1);
-  background: var(--md-ink);
+  background: var(--md-panel);
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
 .md-context-menu > button > span:first-child { flex: 1; overflow-wrap: anywhere; }
-.md-context-menu > button:hover, .md-context-menu > button:focus { background: var(--md-elev2); }
+.md-context-menu > button:hover, .md-context-menu > button:focus { background: var(--md-live-dim); color: var(--md-live); }
 .md-context-menu > button:focus-visible { outline: none; box-shadow: var(--md-focus); }
 .md-context-menu > button[aria-disabled='true'] { color: var(--md-dim); cursor: default; }
 .md-context-menu > .md-menu-danger { color: var(--md-failed); }

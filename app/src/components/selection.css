@@ -6,7 +6,7 @@
   font-weight: var(--md-fw-regular);
 }
 .md-list-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--md-line); }
-.md-list-row[data-selected='true'] { background: var(--md-elev2); }
+.md-list-row[data-selected='true'] { background: var(--md-live-dim); color: var(--md-live); }
 .md-list-row > [role='option'] {
   display: flex;
   align-items: center;
