@@ -836,7 +836,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - The simulation pill opens a small panel (what is simulated, Open Simulate, Turn off with Undo), because Turn off
       must stay one step away.
     - "⌘ Enter to send" shows on Requests only. Try it in Routes gets that key with the address line of W3b, and the
-      hint must come with it.
+      hint must come with it. The hint also shows while no request is open, when the key has nothing to send.
     - A network preset shows by its name in the status bar ("Slow 3G"), since its delay is not one number.
     - On the Workspace and the pages of More the header says "All backends", without a state or Connect.
     - Up to 740 px the header keeps every button, as an icon with its full name for a screen reader.
