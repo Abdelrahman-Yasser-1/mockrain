@@ -24,6 +24,15 @@
 
 ### Engine and package
 
+- Table routes can do more: lists that page with `next` and `before` (`listShape: "cursor"`), the different values of a
+  field (`values`), a number of rows (`count`), a change of every matching row (`updateAll`), a PUT that changes only what
+  it gets (`partial`), an `update` by POST, fixed filters and values (`where`, `set`), one row for each signed-in user
+  (`single`) and a plain `{ "success": true }` (`reply`). See
+  [Actions of a table route](guide/reference-table-actions.md).
+- An id that is no number responds with `invalidStatus` and names `params.id` when you set it. Without it: 404, as before.
+- Renaming a field also renames it in a route's `ownerField`. The OpenAPI export names the `successStatus` of an update or
+  delete.
+
 - Reset passwords, delete accounts and set profile photos. See [Account actions](guide/reference-account-actions.md) and
   [Profile photo](guide/reference-account-photo.md).
   Public logout accepts a refresh token. Set `auth.loginFailureStatus` to 401 for a wrong username or password.
