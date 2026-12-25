@@ -23,6 +23,8 @@
 
 ### Engine and package
 
+- Added a [mobile app contract](docs/specs/backend-app-v2/mobile-app-contract.md) with HTTP tests for supported calls.
+
 - The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
   casual reading and patching; the source stays public and MIT. Its main entry (`import { Engine } from 'mockrain'`)
   now carries types too, and the logo ships as `mockrain/logo.svg`.
