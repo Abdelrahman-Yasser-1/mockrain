@@ -810,7 +810,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done as** The compact rail uses 80 px. The wide sidebar keeps its labels until W2 adds the new bar and
     status row. Filled actions stay white on violet in both tones. The ribbon stays clear with rain at 16 and 32 px.
     W9 takes new picture baselines after the screens change.
-- [ ] **T17.W2** The shell: header, bar, More, status bar.
+- [x] **T17.W2** The shell: header, bar, More, status bar.
   - **Header:** the wordmark, Show or hide routes, the backend's name, its state, Quick open in the middle, Connect,
     light or dark. On macOS it leaves room for the window buttons, and its empty parts drag the window on every OS.
   - **The backend's name** opens the list of backends with their state, Workspace, New backend and Import.
@@ -828,6 +828,19 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     checks that the five lists agree. W2-AC-2: a window saved by the version before opens the same place of the same
     backend. W2-AC-3: at 800 × 600 every button of the bar is visible. W2-AC-4: no feature of `coverage.ts` lost its
     home.
+  - **Done as** `app/src/yard/header/`, `bar/` and `status/`; `useNavigation.ts` is the one way to go somewhere, and
+    `places.ts` the one list of places. `Rail`, `Toolbar`, `BackendSwitcher` and `SimulationNotice` are gone.
+    - Every button of the header runs a command of the registry, so its error shows where the others do and what cannot
+      run now says why. New commands: Change port and Import an API file. "Copy address" is now "Copy base URL".
+    - The name's list also has Open folder and Stop all backends, which the old Backends list had.
+    - The simulation pill opens a small panel (what is simulated, Open Simulate, Turn off with Undo), because Turn off
+      must stay one step away.
+    - "⌘ Enter to send" shows on Requests only. Try it in Routes gets that key with the address line of W3b, and the
+      hint must come with it.
+    - A network preset shows by its name in the status bar ("Slow 3G"), since its delay is not one number.
+    - On the Workspace and the pages of More the header says "All backends", without a state or Connect.
+    - Up to 740 px the header keeps every button, as an icon with its full name for a screen reader.
+    - `design-shots.mjs` measures the bar in every picture, so the design check in CI fails when a button is hidden.
 - [ ] **T17.W3a** Routes: the tree and the tabs.
   - **The tree:** folders come from the route's first tag, else from the first part of its path. A folder shows its
     count and folds; what is folded is remembered per backend. The filter matches method, path and summary and opens
