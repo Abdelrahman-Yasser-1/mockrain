@@ -1,19 +1,18 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, expect, it } from 'vitest';
 
 import { parseBackend, type BackendInput } from '../src/schema.ts';
 
 import { ExportCheck } from './export-check.ts';
 import { serve, stopAll } from './helpers.ts';
+import { MOBILE_APP_BACKENDS } from './mobile-app-backends.ts';
 
 afterEach(stopAll);
 
-const fixture = JSON.parse(readFileSync(new URL('./fixtures/mobile-app/backend.json', import.meta.url), 'utf8')) as BackendInput;
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 const LOGIN = { username: 'river', password: 'pass1234' };
 const EMAIL = 'river@example.test';
 
-/** Sends every request of the mobile app fixture, good and wrong, and returns the check with what differs. */
+/** Sends every request of a mobile app backend, good and wrong, and returns the check with what differs. */
 async function callEverything(definition: BackendInput): Promise<ExportCheck> {
   const { url } = await serve(definition, { adminListener: false });
   const check = new ExportCheck(parseBackend(definition), url);
@@ -48,6 +47,11 @@ async function callEverything(definition: BackendInput): Promise<ExportCheck> {
   await guest('PUT /auth/me/photo', 401, { data: null });
 
   await guest('GET /app-config', 200);
+  // Only the preset has announcements.
+  if (definition.contentTypes?.some((type) => type.name === 'announcement')) {
+    await guest('GET /content/announcement?locale=ar', 200);
+    await guest('GET /content/announcement/welcome', 200);
+  }
   await guest('GET /products?skip=0&limit=1&sortBy=price&order=desc&category=office', 200);
   await guest('GET /products?sort=-price&page=1&pageSize=1', 200);
   await guest('GET /products?limit=-1', wrong);
@@ -124,12 +128,16 @@ async function callEverything(definition: BackendInput): Promise<ExportCheck> {
   return check;
 }
 
-const { invalidStatus: _invalidStatus, ...standard } = fixture;
-for (const [name, definition] of [['422 for a wrong field', fixture], ['the usual statuses', standard]] as const) {
-  it(`N7: every reply of the mobile app backend fits its OpenAPI export and its types, with ${name}`, async () => {
-    const check = await callEverything(definition);
-    expect(check.problems).toEqual([]);
-    expect(check.missed()).toEqual([]);
-    expect(check.typeErrors()).toBe('');
-  });
+for (const { name: backend, definition: all } of MOBILE_APP_BACKENDS) {
+  // A handler is code, so the export cannot know its reply.
+  const own = { ...all, endpoints: all.endpoints?.filter((endpoint) => endpoint.type !== 'handler') };
+  const { invalidStatus: _invalidStatus, ...standard } = own;
+  for (const [name, definition] of [['422 for a wrong field', own], ['the usual statuses', standard]] as const) {
+    it(`N7: every reply of ${backend} fits its OpenAPI export and its types, with ${name}`, async () => {
+      const check = await callEverything(definition);
+      expect(check.problems).toEqual([]);
+      expect(check.missed()).toEqual([]);
+      expect(check.typeErrors()).toBe('');
+    });
+  }
 }
