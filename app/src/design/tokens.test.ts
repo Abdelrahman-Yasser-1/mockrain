@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +7,7 @@ import { type DesignTokens, darkTokens, lightTokens } from './tokens';
 
 const css = readFileSync('src/design/tokens.css', 'utf8');
 const design = JSON.parse(
-  readFileSync('../docs/specs/backend-app-v2/designs/7-studio-2-tokens.json', 'utf8'),
+  readFileSync('../docs/specs/backend-app-v2/designs/8-familiar-tokens.json', 'utf8'),
 ) as { color: { dark: Record<string, string>; light: Record<string, string> } };
 
 function declarations(block: string): Record<string, string> {
@@ -38,12 +38,12 @@ const harborOnly = [
   'type-body-size', 'weight-600',
 ];
 
-describe('T17.C12 and T17.S1 design tokens', () => {
-  it('S2b-AC-1: uses the Studio 2 type scale and radii: 13 to 14 px text, 29 px page titles, 8 px controls, 12 px panels', () => {
+describe('T17.W1 design tokens', () => {
+  it('W1-AC-1: uses the Familiar scale', () => {
     for (const tokens of [darkTokens, lightTokens]) {
-      expect([tokens['fs-base'], tokens['fs-md'], tokens['fs-lg']]).toEqual(['13px', '13.5px', '14px']);
-      expect(tokens['fs-page']).toBe('clamp(22px, 2.3vw, 29px)');
-      expect([tokens.r2, tokens.r5]).toEqual(['8px', '12px']);
+      expect([tokens.rail, tokens.titleBar, tokens.statusBar]).toEqual(['80px', '56px', '34px']);
+      expect([tokens['fs-base'], tokens['fs-title'], tokens['fs-page']]).toEqual(['13px', '18px', '22px']);
+      expect(tokens.ui).toMatch(/^system-ui/);
     }
   });
 
@@ -58,7 +58,7 @@ describe('T17.C12 and T17.S1 design tokens', () => {
     expect(Object.keys(lightTokens).sort()).toEqual(Object.keys(darkTokens).sort());
   });
 
-  it('S1-AC-1: takes every colour in both themes from the Studio 2 design file', () => {
+  it('W1-AC-1: takes every colour in both themes from the Familiar design file', () => {
     for (const [theme, tokens] of [
       ['dark', darkTokens],
       ['light', lightTokens],
@@ -70,12 +70,17 @@ describe('T17.C12 and T17.S1 design tokens', () => {
     }
   });
 
-  it('S1-AC-2: uses the Studio 2 indigo as the accent and keeps amber for warnings', () => {
-    expect(lightTokens.live).toBe('#4944d4');
-    expect(darkTokens.live).toBe('#b2b4ff');
-    expect(lightTokens.warn).toBe('#8f5d09');
-    expect(darkTokens.warn).toBe('#ffce76');
-    expect(css).not.toMatch(/255, 180, 60/);
+  it('W1-AC-2: only Familiar colours and shared shadows appear in app CSS', () => {
+    for (const file of readdirSync('src', { recursive: true })) {
+      if (!file.endsWith('.css')) continue;
+      const sheet = readFileSync('src/' + file, 'utf8');
+      if (file === 'design/tokens.css') {
+        const allowed = Object.values(design.color).flatMap((tone) => Object.values(tone));
+        for (const hex of sheet.match(/#[\da-f]{3,8}/gi) ?? []) expect(allowed).toContain(hex);
+      } else {
+        expect(sheet, file).not.toMatch(/#[\da-f]{3,8}\b|rgba?\(|hsla?\(/i);
+      }
+    }
   });
 
   it('AC-3: deletes the Harbor-only tokens', () => {
@@ -89,36 +94,23 @@ describe('T17.C12 and T17.S1 design tokens', () => {
     ['dark', darkTokens],
     ['light', lightTokens],
   ] as const) {
-    const tint = (name: keyof DesignTokens) => composite(tokens[name], tokens.panel);
-    const pairs: (readonly [keyof DesignTokens, string, string, number])[] = [
-      ...(['ink', 'panel', 'elev', 'elev2', 'input'] as const).map(
-        (surface) => ['chalk', surface, tokens[surface], 4.5] as const,
-      ),
-      ...(['ink', 'panel', 'elev'] as const).map(
-        (surface) => ['dim', surface, tokens[surface], 4.5] as const,
-      ),
-      ['live', 'ink', tokens.ink, 4.5],
-      ['on-live', 'live', tokens.live, 4.5],
-      ...(['live', 'machine', 'healthy', 'failed', 'mock', 'warn'] as const).flatMap((status) => [
-        [status, 'panel', tokens.panel, 4.5] as const,
-        [status, `${status}-dim on panel`, tint(`${status}-dim`), 4.5] as const,
-      ]),
-      // Faint is text too (hit counts, list counts): AA on the lightest dark surface (UX-21).
-      ...(['ink', 'panel', 'elev', 'elev2'] as const).map(
-        (surface) => ['faint', surface, tokens[surface], 4.5] as const,
-      ),
-      ['control-border', 'ink', tokens.ink, 3],
-      ['control-border', 'panel', tokens.panel, 3],
-    ];
-    for (const [foreground, label, background, minimum] of pairs) {
-      it(`AC-4: ${theme} ${foreground} on ${label} meets ${String(minimum)}:1`, () => {
-        const ratio = contrastRatio(tokens[foreground], background);
-        expect(
-          ratio,
-          `${theme} ${foreground} on ${label}: ${ratio.toFixed(4)}:1`,
-        ).toBeGreaterThanOrEqual(minimum);
+    const surfaces = ['ink', 'panel', 'elev', 'elev2', 'input'] as const;
+    const signals = ['live', 'machine', 'healthy', 'failed', 'mock', 'warn'] as const;
+    function check(fg: keyof DesignTokens, bg: keyof DesignTokens, minimum = 4.5) {
+      it(`W1-AC-1: ${theme} ${fg} on ${bg} meets ${String(minimum)}:1`, () => {
+        expect(contrastRatio(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(minimum);
       });
     }
+    for (const bg of surfaces) {
+      check('control-border', bg, 3);
+      for (const key of ['syntax-key', 'syntax-string', 'syntax-number'] as const) check(key, bg);
+    }
+    for (const bg of [...surfaces, ...signals.map((key) => `${key}-dim` as const)]) {
+      for (const key of ['chalk', 'dim', 'faint', ...signals] as const) check(key, bg);
+    }
+    check('on-live', 'live');
+    check('on-solid', 'solid');
+    check('on-solid', 'solid-hover');
   }
 });
 

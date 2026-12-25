@@ -192,9 +192,8 @@
   color: var(--md-chalk);
 }
 .md-seg-item.on {
-  background: var(--md-elev2);
-  color: var(--md-chalk);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  background: var(--md-live-dim);
+  color: var(--md-live);
 }
 .md-seg-item:has(:focus-visible) {
   box-shadow: var(--md-focus);

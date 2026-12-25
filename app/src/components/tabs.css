@@ -51,7 +51,7 @@
   border-radius: var(--md-r2);
 }
 .md-tabs-segmented .md-tab-wrap[data-active='true'] {
-  background: var(--md-elev2);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  background: var(--md-live-dim);
+  color: var(--md-live);
   font-weight: 600;
 }
