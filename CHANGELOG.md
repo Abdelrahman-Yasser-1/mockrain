@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Planned: the Familiar workspace, the new look and layout of the app (`docs/adr/023-familiar-workspace.md`).
 - New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
 - The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
   casual reading and patching; the source stays public and MIT. Its main entry (`import { Engine } from 'mockrain'`)

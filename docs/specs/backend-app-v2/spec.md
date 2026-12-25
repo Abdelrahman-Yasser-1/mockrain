@@ -2,6 +2,8 @@
 
 Status: **Phase A done. Phase B done. Phase C is built and merged on the round 4 design, Signal (amendment 63). On 2026-12-11 the owner replaced Signal with round 5, Night Yard (amendment 64): Night Yard is the design of record, phase C is reworked to it by T17.C12–C16, and phases D–L are planned against it. 1.0 targets macOS, Windows and Linux, unsigned, on free services only.**
 
+**Since 2026-12-25 the design of record is Familiar (`designs/8-familiar.html`, [ADR-023](../../adr/023-familiar-workspace.md)). The work left for 1.0 is phases W, N and K, then the usability check J9.**
+
 ## Goal
 Turn the Local Backend into **Mockyard** (renamed **Mockrain** on 2026-12-19), a standalone, production-ready desktop app that any developer can use with any framework. Mockyard runs local backends, mocks and CMS content. It sends requests like Postman. AI agents drive it over MCP. Backends can be shared with a public link. It lives in this monorepo until it moves to its own repository.
 
@@ -56,11 +58,18 @@ Turn the Local Backend into **Mockyard** (renamed **Mockrain** on 2026-12-19), a
   - **Repository:** it may be created before the final name is chosen and renamed later. The frozen identifiers above still wait for T17.K0.
   - **Remaining screens (2026-12-12):** the 51 screens Night Yard named but did not draw are in `designs/6-night-yard-screens.html` (IDs in `designs/screen-ids-night-yard.md`); I2 and I3 wait with phase I.
 
+- **2026-12-25 (owner): Familiar replaces Studio 2** (`designs/8-familiar.html`, [ADR-023](../../adr/023-familiar-workspace.md)).
+  - Every place stays and gets the new look. The bar holds Routes, History, Traffic, Simulate, Data, Content, Requests
+    and Help. Workspace, Agents, Share, Settings, What's new and About open from More and from Quick open.
+  - Routes open in tabs. The rule "one place and one item at a time" ends for them.
+  - Mockrain will replace the fake backend of the React Native template, once it is on npm (phase N). It does not
+    replace the template's real server.
+
 ## Product rules (every phase)
-- **Native desktop UI (Night Yard):** desktop density (13 px base text, 28 px rows), the Night Yard tokens in dark and light, WCAG AA contrast, visible focus, and each platform's own controls. The design ships its own display and text faces, so SF Pro is never required for correct layout; Windows and Linux fall back to `Segoe UI` and `Cantarell`/`Ubuntu`. Familiar API-client habits stay: request above or beside response, method labels, and ⌘↵ on macOS (⌃↵ on Windows and Linux) to send.
+- **Native desktop UI:** desktop density (13 px base text), the design's tokens in dark and light, WCAG AA contrast, visible focus, and each platform's own controls. The design ships its own display and text faces, so SF Pro is never required for correct layout; Windows and Linux fall back to `Segoe UI` and `Cantarell`/`Ubuntu`. Familiar API-client habits stay: request above or beside response, method labels, and ⌘↵ on macOS (⌃↵ on Windows and Linux) to send.
 - **Free only:** a feature that would need a paid service, a paid signing certificate or paid hosting does not ship in 1.0 unless the owner says otherwise (amendment 64).
 - **Actions:** selection-based actions, plus a context menu, keyboard shortcuts and Undo toasts. No hover-only controls.
-- **No tab piles:** one place and one item at a time. The sidebar remembers each backend's last place. Features that are not built yet are not shown (no "soon" placeholders).
+- **Tabs only for routes:** each open route has a tab that can be closed (Familiar, 2026-12-25). Nothing else opens tabs. Every backend remembers its last place and its open tabs. Features that are not built yet are not shown (no "soon" placeholders).
 - **Words:** "response", never "answer". Labels say what is true (for example a stopped backend shows its configured port).
 - **Compatible:** the existing backend folders (`backend.json`, `handlers/`, `seed/`, `.data/`) and the engine's admin and public APIs stay compatible. Existing users' backends open without changes.
 - **Safe for agents:** every AI-agent write goes through the same permission and snapshot rules as the UI.
@@ -731,7 +740,7 @@ home; this phase changes how screens look and are laid out, not what the engine 
     One fix came out of it: in-text links (help links, Open Settings, Add a target) were plain text, and now show in
     the accent colour, underlined; a table cell that opens its row still reads as its text. Each S PR took the
     baselines again, so they are current. Known and left as is: below 900 px the Settings sections scroll sideways.
-- [ ] **T17.S8** Finish Studio 2: the gaps left between the app and `designs/7-studio-2.html`, What's new and About as
+- [x] **T17.S8** Finish Studio 2: the gaps left between the app and `designs/7-studio-2.html`, What's new and About as
   places, and a check of the main flows in a real browser.
   - Part done (2026-12-22): What's new and About sit at the sidebar's foot; the backend card switches backends; pages
     use the panel tone as their canvas; New backend and New route use the accent; the palette, menus and sidebar share
@@ -741,6 +750,242 @@ home; this phase changes how screens look and are laid out, not what the engine 
   - Until K4 sets a version, About says "Development build" and the release notes carry a name and a date.
   - Left: new design baselines from CI. Not built, for the owner to decide: the design's pinned routes and the counts
     beside Routes and Traffic. Routes keeps its list beside the route (owner's choice, S3b).
+  - Closed (2026-12-25): the owner replaced Studio 2 with the Familiar workspace. New baselines come with T17.W9; counts
+    beside places and routes are part of T17.W2 and T17.W3.
+
+### Phase W: the Familiar workspace (`ws17/w-<slug>`, 2026-12-25)
+
+The owner drew a new workspace, `designs/8-familiar.html`, and it is the design of record now
+([ADR-023](../../adr/023-familiar-workspace.md)). It replaces the look and the layout of Studio 2. The engine and the
+features stay as they are. Open the file in a browser: it is a working sample, and how it behaves is part of the
+design. Its colours are in `designs/8-familiar-tokens.json`, its logo in `docs/brand/familiar/`.
+
+The file's data and some of its words belong to the sample. "Demo", "Simulated", "This preview runs entirely in your
+browser", "Sample local address" and "Reset demo" never ship.
+
+**Where everything lives.** The owner decided that every place stays:
+
+| Place | Opens from | What is in it |
+| --- | --- | --- |
+| Routes | bar, ⌘1 | the route tree, a tab per open route, the request, the mock response, the last response |
+| History | bar, ⌘2 | every request sent from Mockrain: from Requests, from a route, and draft tests |
+| Traffic | bar, ⌘3 | every call the backend received, the server log, Send to app |
+| Simulate | bar, ⌘4 | delays, network, faults, test mode |
+| Data | bar, ⌘5 | tables, users and tokens |
+| Content | bar, ⌘6 | entries, content types, languages, media |
+| Requests | bar, ⌘7 | collections, environments, the request editor, runs |
+| Help | bar foot, F1 | how to do the common things, the guide, shortcuts, the tour |
+| Workspace | the backend's name, More, ⌘0 | every backend, Start, New backend, Import |
+| Settings | More, ⌘, | as today, with its section list |
+| Agents, Share, What's new, About | More | as today |
+
+All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS uses ⌘.
+
+**Rules for every task of this phase**
+- Nothing is lost. `yard/coverage.ts` stays green; when a feature moves, its entry moves with it. An entry is never
+  deleted.
+- Every screen works at 1280 × 800, 1180 × 760 and 800 × 600, and the web dashboard also at 740 and 390 px wide:
+  nothing overlaps, nothing is cut off, the page does not scroll sideways (`design-shots --layout`).
+- Both tones. Text meets WCAG AA. A status always has a word or a number beside its colour.
+- Everything works with the keyboard. The tree is an ARIA tree, the route tabs and the request tabs are tab lists, an
+  expandable row is a button with `aria-expanded`. Focus is always visible. Reduced motion is respected.
+- The guide pages, tours, picture scripts and changelog change in the same pull request.
+- W1 removes the picture baselines, because every screen changes. The design check goes on taking the pictures and
+  showing them on each pull request. W9 takes the baselines once and turns the comparison on again.
+- Order: W1, W2, W3. After W3 the shared styles (`styles.css`, `design/`, `ui/`, `components/`) are frozen, and W4 with
+  W5 can run beside W6 with W7. Then W8 and W9.
+
+- [ ] **T17.W1** Colours, type and logo.
+  - The `--md-*` tokens take the values of `8-familiar-tokens.json` in both tones, with the new names `solid`,
+    `solid-hover`, `on-solid` and `syntax-key`, `syntax-string`, `syntax-number`. The bar is 80 px, the header 56 px and
+    the status bar 34 px. The system's own font comes first.
+  - Buttons as in the file: filled (`solid`, white text in both tones), outlined, and quiet. Hover and selection use
+    the tint with the accent as text.
+  - The ribbon logo replaces the old mark in the app, the npm package, the docs site, the web dashboard's tab icon and
+    the app icons, with a wordmark for light and one for dark. `docs/brand/README.md` says how each is made.
+  - **Done when** W1-AC-1: `tokens.test.ts` takes every colour from the new file, checks AA on every surface and tint
+    it is used on, and 3:1 for control borders. W1-AC-2: a test finds no Studio 2 colour left in the app's CSS.
+    W1-AC-3: the app icon is readable at 16, 32 and 1024 px on a light and a dark background.
+- [ ] **T17.W2** The shell: header, bar, More, status bar.
+  - **Header:** the wordmark, Show or hide routes, the backend's name, its state, Quick open in the middle, Connect,
+    light or dark. On macOS it leaves room for the window buttons, and its empty parts drag the window on every OS.
+  - **The backend's name** opens the list of backends with their state, Workspace, New backend and Import.
+  - **The state pill** says "Running · :8443", "Stopped", "Starting" or "Could not start", with a shape for each. It
+    opens Start, Stop, Restart, Change port, Copy base URL and API documentation. The simulation notice of X5 becomes a
+    second pill, "Simulating: 1500 ms delay", which opens Simulate.
+  - **The bar** as in the table above, in this order, with a thin line between Simulate and Data. In a window lower
+    than 720 px its buttons get smaller, so that all of them fit in 600 px without scrolling. Below 740 px (web only)
+    it becomes a row under the header.
+  - **The status bar:** "Traffic · 3" (calls since the backend started, opens Traffic), the delay (opens Simulate),
+    unsaved drafts when there are some, "⌘ Enter to send" on Routes and Requests, Help.
+  - A stopped or failed backend still opens. Each place then says what is wrong, with Start or the fix, as today.
+  - ⌘B (Ctrl+B) shows and hides the routes. The old commands for the sidebar's names and the Backends list are gone.
+  - **Done when** W2-AC-1: every place opens from the bar, More, Quick open, the menu and its shortcut, and a test
+    checks that the five lists agree. W2-AC-2: a window saved by the version before opens the same place of the same
+    backend. W2-AC-3: at 800 × 600 every button of the bar is visible. W2-AC-4: no feature of `coverage.ts` lost its
+    home.
+- [ ] **T17.W3** Routes.
+  - **The tree:** folders come from the route's first tag, else from the first part of its path. A folder shows its
+    count and folds; what is folded is remembered per backend. The filter matches method, path and summary and opens
+    folders with a match. Method, last status and "Pinned response" stay as filters behind one button. A route whose
+    response is not Normal shows that status. The menu keeps Send, Duplicate, Copy URL, Copy as cURL and Delete with
+    Undo. The width is 170 to 345 px, by dragging or with the arrow keys, and is remembered.
+  - **Below 940 px** the tree is hidden, and the button in the header opens it over the page.
+  - **Tabs:** opening a route opens a tab, or goes to the tab it has. "+" opens a route or makes a new one. A tab with
+    unsaved edits has a dot, and closing it asks first. ⌘W closes a tab. The open tabs are remembered per backend.
+  - **The address line:** method, the full address with the values of Params filled in, Copy, Send (⌘ Enter).
+  - **Active response:** one button per response with its status and name, Normal first, then the route's own, then
+    Not found, Rate limited and Server error. Choosing one changes what the app gets at once, with Undo. Then
+    "New response" and the choice between Matching, In turn and Random.
+  - **Request tabs:** Params · n, Headers · n, Body, Mock response, Rules, Checks, Settings. Rules is what a request
+    must look like, with the wrong and missing fields. Settings is everything about the route itself: path, method,
+    kind, table, sign-in, delay, faults, folder. A tab with nothing in it says so in one line; there are no empty
+    tables.
+  - **Mock response:** the editor for the active response, with Format, Reset, Test draft and Save, and its state:
+    Saved, Unsaved draft, Invalid JSON. One line above holds status, delay, headers, conditions and what happens
+    after. When Normal is made from a table, a handler or the sign-in, it says so, shows an example and links to it.
+  - **Last response:** status, time, size, Copy, Open in Traffic; Body, Headers and Request; where it came from ("Try
+    it · Normal", "Draft · Server error"). Before the first call: "Send a request to inspect the result." The line
+    between the request and the response can be dragged.
+  - GraphQL, WebSocket, server-sent events and captured webhooks keep their own views under the same tabs and address
+    line.
+  - **Done when** W3-AC-1: a person opens a route, sends it, picks Server error, sends again and sees 500, without
+    leaving the screen (Playwright). W3-AC-2: two routes keep their unsaved drafts while the person moves between
+    their tabs, and closing one asks. W3-AC-3: an invalid JSON cannot be saved, and the message says where it breaks.
+    W3-AC-4: with 500 routes the tree filters and scrolls without a delay a person can see. W3-AC-5: the address line
+    is at least 360 px wide at 1180 px, and never cut without a way to read it.
+- [ ] **T17.W4** Traffic and History.
+  - One table for both: time, method and path, status, source, and in Traffic also the response's name and the
+    duration. Newest first. A filter for words, one for the status, Reset filters, and the count.
+  - A row opens in place, with the request and the response side by side, headers and bodies, Copy response, Open
+    route, Send again, Copy as cURL and Save as response. Everything the request details show today stays: what did not
+    match the rules, which response was chosen and why, and the agent or device that sent it.
+  - Traffic has Requests, Server log and Send to app at its top. Clear traffic asks nothing, offers Undo and keeps
+    History.
+  - History gets every request a person sends from Mockrain. The engine's saved history learns the source (`request`,
+    `route`, `draft`) and the response's name. Old history files stay readable.
+  - **Done when** W4-AC-1: a request from Requests, one from a route and a draft test are three rows in History with
+    their sources. W4-AC-2: after Clear traffic, History still has them. W4-AC-3: 10,000 rows scroll smoothly, and an
+    open row stays open while new calls arrive.
+- [ ] **T17.W5** Simulate, Help, Quick open and Connect.
+  - **Simulate** starts with the delay: No delay, 250 ms, 1500 ms, 3000 ms or your own. Then "Check the effect", with
+    Open Routes and View Traffic. Then network, faults and test mode, folded until used. A change works at once and
+    says so.
+  - **Help** is a page: "Show an error in your app", "Test a draft", "Connect your app", the shortcuts of this
+    computer, then the guide with its search, the tour and What's new.
+  - **Quick open** lists routes first, then places and actions, then the guide. New route is always its last line.
+  - **Connect** opens on the address with Copy base URL, then Your app, Devices, Share a link and AI agents.
+  - **Done when** W5-AC-1: a delay set here shows in the status bar and in the next call's duration. W5-AC-2: every
+    guide page can be found by its title and opens inside Help. W5-AC-3: Quick open finds a route by any part of its
+    path and opens it with Enter.
+- [ ] **T17.W6** Data, Content and Requests in the new look.
+  - Data holds Tables, and Users and tokens. Content holds Entries, Content types, Languages and Media. Both use the
+    page of the design: title, count, one quiet line, filters, a table, rows that open.
+  - Requests uses the tree, the tabs, the address line and the response of Routes, with the same components.
+    Collections and Environments are at the top of its tree. At 800 px "Saved requests" is a button with its name, not
+    a bare icon, and the section picker fits.
+  - **Done when** W6-AC-1: Requests and Routes draw their address line, tabs and response with the same components.
+    W6-AC-2: at 800 × 600 every section of the three places can be opened, and its name can be read.
+- [ ] **T17.W7** Workspace, Settings, Agents, Share, What's new and About.
+  - **Workspace:** one row per backend with its state, its address and one clear next step: Start, then "Send a sample
+    request", then Connect your app. Folder, export, remove and the other rare actions are in the row's menu. Tasks for
+    specialists move to the guide.
+  - Settings, Agents, Share, What's new and About take the page of the design, 760 px wide where there is only text and
+    forms. They keep every function.
+  - **Done when** W7-AC-1: from an empty Workspace a person creates a backend, starts it and sees a 200 in three
+    clicks after naming it (Playwright). W7-AC-2: the settings that need an admin are read-only for others, as today.
+- [ ] **T17.W8** The guide and the docs site.
+  - Every page uses the new names of places and buttons, in numbered steps, with links that work in the app and on the
+    site. A test checks each link and each name of a place or button against the app.
+  - The docs site opens with one thing to do that proves it works: start a backend and send one GET, with the answer to
+    expect. The list of pages is in the order of the tasks a person has: start, connect an app, show an error, save a
+    response, inspect calls, send requests, then the reference.
+  - Corrected on the way: `quickstart-web-vite` and `troubleshoot-cors` name a section that does not exist (it is
+    Settings, Server and HTTPS, CORS), and `recipe-offline-slow` and `reference-settings-faults` name the old Simulate
+    sections.
+  - **Done when** W8-AC-1: the link and name tests pass. W8-AC-2: the pictures on the site come from the new app.
+- [ ] **T17.W9** The final look at everything.
+  - Every screen at 1280, 1180 and 800 px in both tones, beside the design file, and every state: empty, loading,
+    failed, read-only, long names, Arabic and German text. What differs without a reason is fixed.
+  - The main flows by keyboard only, and with a screen reader's tree. The owner's UX review of 2026-12-23 is checked
+    point by point.
+  - New baselines from CI, and the comparison is on again. This closes the design checks still open in M5, M7, M13 and
+    M19, and the second look at the built app in D5.
+
+### Phase N: everything a mobile app asks for (`ws17/n-<slug>`, 2026-12-25)
+
+The first app that will take Mockrain from npm is the React Native template this app came from (RN-TEMPO, its own
+repository). The owner decided that Mockrain replaces its fake backend only; its real server with a portal stays. So
+Mockrain must answer every request the template sends, also the ones it is about to get: notifications, messages to
+support, a profile photo, editing and deleting items, setting a new password and closing an account. Today two of them
+are answers written by hand that change nothing.
+
+Everything here is a general ability that any app can use. Nothing in the engine, the app or the guide names the
+template.
+
+**Contracts.** The names may change when the work shows a better one; ADR-024 records what was built.
+
+| Ability | What it does |
+| --- | --- |
+| auth action `resetPassword` | `{email, code, password}`: with the right code it sets the password and ends every session; `{success: false}` for a wrong or used code. It never says whether the email is known |
+| auth action `deleteMe` | `{password}`: removes the account with its sessions, its photo and the rows it owns; a wrong password is a validation error on `body.password` |
+| auth action `photo` | `PUT {data}` with a base64 picture, or `null` to remove it: stores it as media and answers the user with the new `image` address |
+| auth action `logout` | also works for whoever holds the refresh token, without an access token |
+| crud list shape `cursor` | `{<table>: [...], next}` with `limit` and `before`; `next` is the `before` of the following page, or `null`. New and deleted rows never make a page skip or repeat a row |
+| crud action `values` | the different values of one field, sorted, as a list |
+| crud action `count` | how many rows match, under a name you choose, for example `{"unread": 3}` |
+| crud action `updateAll` | changes every row that matches |
+| `where` and `set` on a crud route | fixed filters, and fixed values that a write always gets, for example `set: {"read": true}` |
+| `single` on a crud route | one row per signed-in user, for settings: reading gives the defaults until something is saved |
+| `reply` on a crud route | `row` (as today) or `success`, which answers `{"success": true}` |
+| `invalidStatus` on the backend | the status for a request that breaks the rules: 400 (as today) or 422 |
+
+- [ ] **T17.N1** The list of needs, and a test that holds it.
+  - `mobile-app-contract.md` beside this file: each request with its method, path, who may send it, the good answer and
+    every bad one, what Mockrain says today, and the task that closes the gap. Its sources are the template's
+    `backend/backend.json`, the contract of its server (`server/api/src/contract/`) and the contract table of
+    `specs/ws18-everyday-features/spec.md`.
+  - `engine/test/fixtures/mobile-app/` is a backend that answers all of them, and `mobile-app-contract.test.ts` sends
+    each one over HTTP. Rows that are not possible yet are `it.todo` with the task's name.
+  - **Done when** the test has one case for each good and bad answer in the list, and a second test fails when the list
+    and the cases differ.
+- [ ] **T17.N2** The right status.
+  - Inside Jest a taken username answers 500. Jest gives test files their own globals, so `error instanceof Error` in
+    `uniqueViolation` (`engine/src/store.ts`) is false for an error made by Node. Look for the same check elsewhere.
+  - `invalidStatus` for the backend, in the settings, the OpenAPI export and the guide.
+  - **Done when** N2-AC-1: the test kit's Jest run gets 409 with `body.username` for a taken name. N2-AC-2: a backend
+    with 422 answers it for every kind of route, and 400 stays the default.
+- [ ] **T17.N3** Account actions: `resetPassword`, `deleteMe`, `photo`, and `logout` by refresh token.
+  - A code can be checked with `otpVerify` first and used by `resetPassword` after. Five wrong tries end it. Asking
+    for a code again starts over. In test mode the code stays the fixed one.
+  - **Done when** N3-AC-1: after `resetPassword` the old password and the old sessions fail and the new password works.
+    N3-AC-2: after `deleteMe` nothing of the person is left in the database or the media folder. N3-AC-3: a photo can
+    be set, seen by its address, replaced (the old file is gone) and removed; a file that is not a picture and one
+    over the limit are refused.
+- [ ] **T17.N4** Row actions: `cursor`, `values`, `count`, `updateAll`, `where`, `set`, `single`, `reply`.
+  - They respect `ownerField`, hidden fields, events and webhooks as the existing actions do, and the schema refuses
+    combinations without a meaning, with a message that says what to change.
+  - **Done when** N4-AC-1: a list of notifications can be read to its end while rows arrive and disappear, without a
+    repeated or missing row. N4-AC-2: one user can never read or change another user's row with any of them.
+    N4-AC-3: all rows of `mobile-app-contract.test.ts` pass and none is `todo`.
+- [ ] **T17.N5** The same abilities in the app and in the docs.
+  - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
+    OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.
+  - The Mobile app preset uses them: notifications with enough rows for a second page, unread count, settings, messages
+    to support, help articles in English and Arabic, photo, editing, deleting, sorting and categories of products.
+  - Guide pages with an example that can be copied for each: notifications, one settings row per person, a new password
+    with a code, deleting an account, a profile photo.
+  - **Done when** N5-AC-1: each ability can be made in the app without opening `backend.json`. N5-AC-2: a new backend
+    from the preset passes `mobile-app-contract.test.ts` too.
+- [ ] **T17.N6** Ready for npm, without publishing.
+  - From a clean checkout the package is packed and installed in an empty folder; `mockrain create`, `serve`,
+    `web`, `types` and `mcp` run, `mockrain/test` works in Jest and in Vitest, the types resolve, and it holds nothing that
+    is not needed. CI does this on every pull request that changes the engine.
+  - **Done when** the CI job is green, and its log lists the files and the size of the package. Publishing, the version
+    and the tag stay the owner's decision.
+- [ ] **T17.N7** Proof with the template (made in the template's repository).
+  - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
+    suites pass. What had to be worked around there comes back here as a fix.
 
 ### Phase K: production readiness (`ws17/k-release`)
 - [x] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `MOCKRAIN_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `mkr_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
@@ -757,8 +1002,10 @@ home; this phase changes how screens look and are laid out, not what the engine 
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 
 ### Phase L: prepare the repository move (`ws17/l-extract`)
-- [ ] **T17.L1** Make `apps/local-backend` self-contained: its own lint, tsconfig and prettier configs (copied or published), its own CI workflow, a README, a LICENSE, CONTRIBUTING, and a changelog.
-- [ ] **T17.L2** Move dry run: `git subtree split` (or `filter-repo`) into a scratch repo, then build, test and package it there. Record the steps.
+- [x] **T17.L1** Make `apps/local-backend` self-contained: its own lint, tsconfig and prettier configs (copied or published), its own CI workflow, a README, a LICENSE, CONTRIBUTING, and a changelog.
+  - Done as (2026-12-22): this repository has its own configs, workflows, README, LICENSE, CONTRIBUTING and changelog.
+- [x] **T17.L2** Move dry run: `git subtree split` (or `filter-repo`) into a scratch repo, then build, test and package it there. Record the steps.
+  - Done as (2026-12-22): the move itself is made, with the history, so there is nothing left to try out.
 - [ ] **T17.L3** After the owner creates the new repo and runs the move, this monorepo consumes Mockrain from npm: the template's backend scripts and test kit come from `mockrain` and `@mockrain/testing`. Remove the in-repo copy.
 
 ## Phase A: design selection (`ws17/a-design`), done
