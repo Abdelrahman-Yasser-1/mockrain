@@ -2,7 +2,7 @@ import type { AdminRoute } from './admin.ts';
 import { jsonReply, problemReply, readJson, type Reply } from './http.ts';
 import type { Manager, RawDefinition } from './manager.ts';
 
-/** The keys of `backend.json` each settings page owns. A PUT replaces all of them: a key left out is removed. */
+/** The keys of `backend.json` each settings page owns. A PUT replaces all of them: older clients can omit newer settings. */
 export const SETTINGS_PAGES = {
   network: ['network', 'latency', 'testMode', 'listenOnNetwork', 'publicAccess'],
   responses: ['invalidStatus', 'responses', 'responseTemplates'],
@@ -39,6 +39,14 @@ export function adminSettingsRoutes(manager: Manager, errorReply: (error: unknow
       await manager.edit((draft: RawDefinition) => {
         const target = draft as Record<string, unknown>;
         for (const key of keys) {
+          if (key === 'invalidStatus') {
+            // Older clients omit this field. Only an explicit null resets the default.
+            if (body[key] === undefined) continue;
+            if (body[key] === null) {
+              delete target[key];
+              continue;
+            }
+          }
           if (body[key] === undefined && (key === 'listenOnNetwork' || key === 'publicAccess')) continue;
           if (body[key] === undefined) delete target[key];
           else target[key] = body[key];
