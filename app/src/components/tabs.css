@@ -9,7 +9,7 @@
   font-weight: var(--md-fw-regular);
   border-bottom: 1px solid var(--md-line);
 }
-.md-tab-scroll { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+.md-tab-scroll { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .md-tab-wrap { display: flex; align-items: stretch; flex: none; min-width: 0; border-inline-end: 1px solid var(--md-line); }
 .md-tab-wrap[data-active='true'] { background: var(--md-panel); }
 .md-tab, .md-tab-close, .md-tabs-more {
@@ -29,6 +29,7 @@
 .md-tab-title { max-width: calc(var(--md-s9) * 10); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-tab-running, .md-tab-unsaved { display: inline-block; flex: none; width: var(--md-s4); height: var(--md-s4); border-radius: var(--md-full); background: var(--md-healthy); }
 .md-tab-unsaved { background: var(--md-warn); }
+.md-tabs-more { margin-inline-start: auto; }
 .md-tab-close:hover, .md-tabs-more:hover { background: var(--md-elev); }
 .md-tabs button:focus-visible, .md-tab-panel:focus-visible { outline: none; box-shadow: var(--md-focus); }
 /* The tab strip scrolls sideways and clips anything drawn outside a tab, so a tab's ring sits inside it (UX-22). */

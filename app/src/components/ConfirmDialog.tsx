@@ -5,12 +5,15 @@ import './feedback.css';
 
 export type ConfirmDialogProps = Readonly<{
   open: boolean; title: string; description: string; confirmLabel: string; cancelLabel: string;
-  danger?: boolean; onConfirm: () => void; onCancel: () => void;
+  danger?: boolean;
+  /** A third way on, between Cancel and the main action, such as Discard beside Save. */
+  alternative?: Readonly<{ label: string; danger?: boolean; onSelect: () => void }>;
+  onConfirm: () => void; onCancel: () => void;
 }>;
 export function ConfirmDialog({ open, ...props }: ConfirmDialogProps) {
   return open ? <OpenConfirmation {...props} /> : null;
 }
-function OpenConfirmation({ title, description, confirmLabel, cancelLabel, danger, onConfirm, onCancel }: Omit<ConfirmDialogProps, 'open'>) {
+function OpenConfirmation({ title, description, confirmLabel, cancelLabel, danger, alternative, onConfirm, onCancel }: Omit<ConfirmDialogProps, 'open'>) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -35,6 +38,7 @@ function OpenConfirmation({ title, description, confirmLabel, cancelLabel, dange
     }}>
     <h2 id={`${id}-title`}>{title}</h2><p id={`${id}-description`}>{description}</p>
     <div className="md-confirm-actions"><button ref={cancel} type="button" onClick={onCancel}>{cancelLabel}</button>
+      {alternative && <button type="button" className={alternative.danger ? 'md-confirm-danger' : undefined} onClick={alternative.onSelect}>{alternative.label}</button>}
       <button type="button" className={danger ? 'md-confirm-danger' : 'md-confirm-primary'} onClick={onConfirm}>{confirmLabel}</button></div>
   </div></div>, document.body);
 }

@@ -52,3 +52,16 @@ describe('ConfirmDialog', () => {
   it('AC-11: a removed opener is safe on dialog unmount', () => { const opener = document.createElement('button'); document.body.append(opener); opener.focus(); const view = render(<ConfirmDialog open title="Confirm" description="Check" confirmLabel="Yes" cancelLabel="No" onConfirm={() => undefined} onCancel={() => undefined} />); opener.remove(); view.unmount(); expect(document.activeElement).toBe(document.body); });
   it('AC-8: danger is styled and external focus is contained', async () => { render(<Confirmation danger />); await userEvent.click(screen.getByText('Open')); expect(screen.getByText('Delete')).toHaveClass('md-confirm-danger'); act(() => { screen.getByText('Outside').focus(); }); expect(screen.getByText('Cancel')).toHaveFocus(); });
 });
+
+describe('ConfirmDialog with a third choice (W3a)', () => {
+  it('offers it between Cancel and the main action, and keeps the focus on Cancel', async () => {
+    const [save, discard, cancel] = [vi.fn(), vi.fn(), vi.fn()];
+    render(<ConfirmDialog open title="Save the changes?" description="GET /a has unsaved changes." confirmLabel="Save" cancelLabel="Cancel"
+      alternative={{ label: 'Discard', danger: true, onSelect: discard }} onConfirm={save} onCancel={cancel} />);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Cancel', 'Discard', 'Save']);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(discard).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
+  });
+});
