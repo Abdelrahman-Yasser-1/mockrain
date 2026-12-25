@@ -343,7 +343,9 @@ export class Engine {
         });
       }
       case 'auth':
-        return authHandler(endpoint, this.auth, { path: () => (this.publicPrefix === '' ? (this.state.definition.basePath ?? '/') : `${this.publicPrefix}/`) });
+        return authHandler(endpoint, this.auth, {
+          resets: () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'resetPassword'),
+          path: () => (this.publicPrefix === '' ? (this.state.definition.basePath ?? '/') : `${this.publicPrefix}/`) });
       case 'users':
         return usersHandler(endpoint, this.auth);
       case 'upload':

@@ -26,6 +26,12 @@ export function migrateBuiltins(db: DatabaseSync): void {
       extra TEXT,
       tokenVersion INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS _password_resets (
+      userId INTEGER PRIMARY KEY REFERENCES _users(id) ON DELETE CASCADE,
+      email TEXT COLLATE NOCASE,
+      expires INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0
+    );
     CREATE TABLE IF NOT EXISTS _refresh_tokens (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       userId INTEGER NOT NULL REFERENCES _users(id) ON DELETE CASCADE,
@@ -231,6 +237,35 @@ export class Accounts {
       throw uniqueViolation(error) ?? error;
     }
     return this.byId(id);
+  }
+
+  requestReset(email: string): void {
+    this.db.prepare(`INSERT OR REPLACE INTO _password_resets (userId, email, expires)
+      SELECT id, email, ? FROM _users WHERE email = ?`).run(this.now().getTime() + 600_000, email);
+  }
+
+  checkReset(email: string, matches: boolean, passwordHash?: string): boolean {
+    const row = this.db.prepare(`SELECT userId FROM _password_resets JOIN _users ON id = userId
+      WHERE _password_resets.email = ? AND _users.email = ? AND expires > ? AND attempts < 5`).get(email, email, this.now().getTime());
+    if (!row) return false;
+    const id = Number(row.userId);
+    if (!matches) {
+      this.db.prepare('UPDATE _password_resets SET attempts = attempts + 1 WHERE userId = ?').run(id);
+      return false;
+    }
+    if (passwordHash !== undefined) {
+      this.db.exec('BEGIN');
+      try {
+        this.db.prepare('DELETE FROM _password_resets WHERE userId = ?').run(id);
+        this.setPasswordHash(id, passwordHash);
+        this.revokeUser(id);
+        this.db.exec('COMMIT');
+      } catch (error) {
+        this.db.exec('ROLLBACK');
+        throw error;
+      }
+    }
+    return true;
   }
 
   setPasswordHash(id: number, passwordHash: string): boolean {

@@ -44,6 +44,7 @@ export const AddUserBody = z.looseObject({ username, password: password.optional
 const UpdateMeBody = z.looseObject({ username: username.optional(), ...profile, currentPassword: z.string().max(MAX_PASSWORD_LENGTH).optional(), password: password.optional() });
 export const UserFieldsBody = z.looseObject({ username: username.optional(), ...profile });
 export const PasswordBody = z.looseObject({ password });
+const ResetBody = z.looseObject({ email: email.min(1), code: z.string().min(1).max(64), password });
 const ForgotBody = z.looseObject({ email: z.string().min(1).max(254) });
 const OtpVerifyBody = z.looseObject({ target: z.string().max(254), code: z.string().max(64), purpose: z.string().max(32).optional() });
 const OtpResendBody = z.looseObject({ target: z.string().max(254), purpose: z.string().max(32).optional() });
@@ -303,6 +304,7 @@ export class AuthService {
 export interface CookieSettings {
   /** The `Path` of the session cookie: `/b/<id>/` on the team server, else the base path (or `/`). */
   path: () => string;
+  resets?: () => boolean;
 }
 
 const sessionCookie = (token: string, path: string, maxAge: number, secure: boolean): string =>
@@ -388,17 +390,29 @@ export function authHandler(endpoint: AuthEndpoint, service: AuthService, cookie
           const fresh = service.accounts.byId(updated.id) ?? updated;
           return jsonReply(200, { ...publicUser(fresh), ...service.signIn(fresh) });
         }
+        case 'resetPassword': {
+          const body = parseBody(ctx, ResetBody);
+          if (!body.ok) return body.reply;
+          const matches = sameText(body.value.code, service.otpCode());
+          const hash = matches ? await hashPassword(body.value.password) : undefined;
+          return jsonReply(200, { success: service.accounts.checkReset(body.value.email, matches, hash) });
+        }
         case 'forgotPassword': {
           const body = parseBody(ctx, ForgotBody);
+          if (body.ok && cookies.resets?.()) service.accounts.requestReset(body.value.email);
           // Like the mock: the same answer whether or not the email belongs to a user.
           return body.ok ? jsonReply(200, { success: true }) : body.reply;
         }
         case 'otpVerify': {
           const body = parseBody(ctx, OtpVerifyBody);
-          return body.ok ? jsonReply(200, { success: sameText(body.value.code, service.otpCode()) }) : body.reply;
+          if (!body.ok) return body.reply;
+          const matches = sameText(body.value.code, service.otpCode());
+          const reset = cookies.resets?.() && (body.value.purpose ?? 'reset-password') === 'reset-password';
+          return jsonReply(200, { success: reset ? service.accounts.checkReset(body.value.target, matches) : matches });
         }
         case 'otpResend': {
           const body = parseBody(ctx, OtpResendBody);
+          if (body.ok && cookies.resets?.() && (body.value.purpose ?? 'reset-password') === 'reset-password') service.accounts.requestReset(body.value.target);
           return body.ok ? jsonReply(200, { success: true, retryAfterSec: service.otpResendSec() }) : body.reply;
         }
       }

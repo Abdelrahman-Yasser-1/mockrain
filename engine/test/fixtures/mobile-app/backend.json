@@ -24,6 +24,7 @@
     {"id": "auth.forgotPassword", "type": "auth", "action": "forgotPassword", "method": "POST", "path": "/auth/forgot-password"},
     {"id": "auth.otpVerify", "type": "auth", "action": "otpVerify", "method": "POST", "path": "/auth/otp/verify"},
     {"id": "auth.otpResend", "type": "auth", "action": "otpResend", "method": "POST", "path": "/auth/otp/resend"},
+    {"id": "auth.resetPassword", "type": "auth", "action": "resetPassword", "method": "POST", "path": "/auth/reset-password"},
     {"id": "auth.changePassword", "type": "auth", "action": "updateMe", "method": "POST", "path": "/auth/change-password", "auth": "bearer"},
     {"id": "users.add", "type": "users", "action": "add", "method": "POST", "path": "/users/add"},
     {"id": "users.update", "type": "users", "action": "update", "method": "PUT", "path": "/users/:id", "auth": "bearer"},

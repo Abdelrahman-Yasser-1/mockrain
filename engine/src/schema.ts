@@ -380,7 +380,7 @@ const StaticEndpoint = z.strictObject({
   body: z.unknown().optional(),
 });
 
-export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'otpVerify', 'otpResend'] as const;
+export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'resetPassword', 'otpVerify', 'otpResend'] as const;
 const AuthEndpoint = z.strictObject({
   ...common,
   type: z.literal('auth'),
