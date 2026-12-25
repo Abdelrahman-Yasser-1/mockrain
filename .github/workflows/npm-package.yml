@@ -1,0 +1,39 @@
+name: npm package
+
+# Packs the engine as npm would get it, installs that file in empty folders and uses it there: the commands, the test
+# kit in Jest and in Vitest, and the types. The log lists the files and the size. It never publishes.
+on:
+  pull_request:
+    paths: &package-paths
+      - 'engine/**'
+      # The package carries the web dashboard, which is built from the app and the guide.
+      - 'app/**'
+      - '!app/src-tauri/**'
+      - '!app/design-baseline/**'
+      - 'guide/**'
+      - 'yarn.lock'
+      - '.github/workflows/npm-package.yml'
+      - '.github/actions/setup-yarn/**'
+  push:
+    branches: [main]
+    paths: *package-paths
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: npm-package-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Pack, install and use
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn install --immutable
+      - run: yarn workspace mockrain check:package
