@@ -283,10 +283,15 @@ function SignalWindow() {
   const run = (id: string) => {
     void executeCommand(commands, id, context).catch(report);
   };
+  /** A key, also one of the native menu, never acts on the tabs behind a dialog. Quick open runs its choice itself. */
+  const runKey = (id: string) => {
+    if (id.startsWith('tab:') && document.querySelector('[aria-modal="true"]') !== null) return;
+    run(id);
+  };
   const menus = { commands, context, run };
   const menu = buildMenu(commands, context);
-  const nativeReady = useNativeMenu(api, menu, run, report);
-  useShortcuts(commands, run, nativeReady ? menuCommandIds(menu) : undefined);
+  const nativeReady = useNativeMenu(api, menu, runKey, report);
+  useShortcuts(commands, runKey, nativeReady ? menuCommandIds(menu) : undefined);
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;

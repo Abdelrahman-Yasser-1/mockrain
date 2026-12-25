@@ -79,6 +79,24 @@ describe('W3a: the keys of the tabs in the desktop app', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent('1 unsaved');
   });
 
+  it('the menu key leaves the tabs behind a dialog alone, also when the page opened the dialog', async () => {
+    const { choose } = await openWindow();
+    await open('/b');
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.append(dialog);
+    choose('tab:close');
+    choose('tab:next');
+    expect(tabs()).toEqual(['GET /a', 'GET /b*']);
+    dialog.remove();
+    choose('app:search');
+    choose('tab:close');
+    expect(tabs()).toEqual(['GET /a', 'GET /b*']);
+    // Quick open itself can still close the tab.
+    await userEvent.type(screen.getByRole('combobox'), '>Close tab{Enter}');
+    expect(tabs()).toEqual(['GET /a*']);
+  });
+
   it('⌃Tab and ⌃⇧Tab go round the tabs', async () => {
     await openWindow();
     await open('/b');
