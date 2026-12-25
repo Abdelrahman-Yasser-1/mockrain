@@ -101,9 +101,8 @@ A tab whose title is not enough gives `name` ("GET /products" for the title "/pr
 name in its menu, its close button and the list of all tabs. Leave `onPin` out where nothing can be pinned. `action` is a
 control after the last tab that stays in view when the tabs scroll. Delete closes the focused tab.
 
-Middle-click, close buttons and Ctrl/Meta+W request `onClose(ids)`. The shortcut
-is scoped to this group's tabs and active panel, avoiding duplicate closes in
-project/editor groups. The owner handles unsaved confirmation, removal and the
+Middle-click and the close buttons request `onClose(ids)`. ⌘W and ⌃Tab are commands of the window: a page gives them its
+tabs with `useTabCommands` (`hooks/tabCommands.ts`). The owner handles unsaved confirmation, removal and the
 next active ID. Pinned tabs cannot close until unpinned; bulk close preserves
 them. Pinning does not change order automatically.
 Right-click or Shift+F10/ContextMenu activates the target before showing Close,

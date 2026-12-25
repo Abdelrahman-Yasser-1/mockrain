@@ -7,7 +7,9 @@ Start/Stop and Restart titles include the selected backend's name.
 
 Shortcuts come from one map per platform, `SHORTCUTS` (amendment 64): ⌘ on macOS,
 Ctrl on Windows and Linux. The platform is the window chrome's OS (`data-os`), or the
-browser's in the web build. Every platform has the same keys.
+browser's in the web build. Every platform has the same keys. A browser needs the keys of `tab:…` and `window:close` for
+its own tabs, so only the desktop app has them (T17.W3a). A shortcut with `ctrl` takes the Control key on macOS too; the
+window handles it, not the native menu.
 
 | Id                       | Title                      | macOS                       | Windows and Linux          |
 | ------------------------ | -------------------------- | --------------------------- | -------------------------- |
@@ -23,6 +25,10 @@ browser's in the web build. Every platform has the same keys.
 | `go:agents`              | Agents                     | —                           | —                          |
 | `go:share`               | Share                      | —                           | —                          |
 | `view:toggle-routes`     | Show or hide routes        | ⌘B                          | Ctrl+B                     |
+| `tab:close`              | Close tab                  | ⌘W (desktop app)            | Ctrl+W (desktop app)       |
+| `tab:next`               | Next tab                   | ⌃Tab (desktop app)          | Ctrl+Tab (desktop app)     |
+| `tab:previous`           | Previous tab               | ⌃⇧Tab (desktop app)         | Ctrl+Shift+Tab (desktop app) |
+| `window:close`           | Close window (desktop app) | ⇧⌘W                         | Ctrl+Shift+W               |
 | `backend:start-stop`     | Start {name} / Stop {name} | ⇧⌘S                         | Ctrl+Shift+S               |
 | `backend:restart`        | Restart {name}             | —                           | —                          |
 | `backend:change-port`    | Change port…               | —                           | —                          |
@@ -55,6 +61,9 @@ Native roles are not in the palette; the OS gives them their keys.
 | `native.cut` … `selectAll` | Cut, Copy, Paste, Select all | the same            | the same                 |
 | `native.minimize`   | Minimize (⌘M)                  | Minimize                 | —                        |
 | `native.maximize`   | Zoom                           | Maximize                 | —                        |
+
+`tab:…` act on the tabs of the page that shows: Routes and Requests say how many they have, and what to do, with
+`useTabCommands` (`hooks/tabCommands.ts`). While a page asks about unsaved edits it says 0, so a second ⌘W does nothing.
 
 The places take their keys from `yard/places.ts`: ⌘1 to ⌘7 in the bar's order, ⌘0 and ⌘, for two pages of More (T17.W2). `commandMenu.ts` turns commands into the menus of the header and the bar. The Help
 menu contains contextual Help, the API documentation link and Keyboard shortcuts. Documentation uses `openDocs(path, 'swagger')` on a running backend.
