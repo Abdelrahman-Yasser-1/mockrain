@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--md-panel);
+  background: var(--md-ink);
   border-right: 1px solid var(--md-line);
 }
 .mocks-routes-head {
@@ -74,7 +74,6 @@
   font-size: var(--md-fs-xl);
 }
 .mocks-list {
-  background: var(--md-ink);
   overflow: auto;
   padding: 0 var(--md-s4) var(--md-s6);
 }

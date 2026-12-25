@@ -37,3 +37,7 @@ it('W1-AC-1: selected routes and list rows use the accent tint', () => {
     expect(read(file)).toMatch(/selected='true'\] \{\s*background: var\(--md-live-dim\)/);
   }
 });
+
+it('W1-AC-1: the route column keeps its soft background below a short list', () => {
+  expect(read('mocks/mocks.css')).toMatch(/\.mocks-routes \{[^}]*background: var\(--md-ink\)/);
+});
