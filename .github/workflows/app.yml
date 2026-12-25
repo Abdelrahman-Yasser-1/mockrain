@@ -5,24 +5,32 @@ name: Mockrain app
 # single executable is built on the machine it runs on, so an Intel build would need a `macos-15-intel` runner
 # and its own artifact; it is left out to keep this job cheap.
 on:
+  # A Mac can be hours away on a busy day, so a pull request asks for one only when something changes that Linux cannot
+  # judge: the Rust shell, how the engine is packed, or a dependency. The CI workflow tests everything else there, and
+  # `main` runs all of this after every merge. For any other branch, start this workflow by hand.
   pull_request:
-    paths: &app-paths
+    paths:
+      - 'app/src-tauri/**'
+      - 'engine/scripts/**'
+      - 'engine/tsdown*.config.ts'
+      - 'app/package.json'
+      - 'engine/package.json'
+      - 'yarn.lock'
+  push:
+    branches: [main]
+    paths:
       - '**'
-      # Guide pages are Markdown the app imports as plain text; their tests run in the CI workflow. Docs and the other
-      # workflows never change the app or engine, so they skip this slow macOS build too.
+      # Guide pages are Markdown the app imports as plain text; their tests run in the CI workflow. Docs, the changelog
+      # and the other workflows never change the app or engine, so they skip this slow macOS build too.
       - '!guide/**'
       - '!docs/**'
       - '!docs-site/**'
+      - '!*.md'
       - '!.github/workflows/docs-site.yml'
       - '!.github/workflows/ci.yml'
       - '!.github/workflows/design-check.yml'
       - '!.github/workflows/screenshots.yml'
       - '!.github/workflows/team-server-image.yml'
-      - '.github/workflows/app.yml'
-      - '.github/actions/setup-yarn/**'
-  push:
-    branches: [main]
-    paths: *app-paths
   workflow_dispatch:
 
 # Runs on main always finish, so they save the Rust and Yarn caches that pull requests restore. A new push to a
