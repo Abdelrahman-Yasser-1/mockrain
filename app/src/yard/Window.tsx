@@ -31,6 +31,7 @@ import { Home } from './Home';
 import { Bar } from './bar/Bar';
 import { Header } from './header/Header';
 import { SimulationPill } from './header/SimulationPill';
+import { StatusBar } from './status/StatusBar';
 import { ConnectSheet } from './ConnectSheet';
 import { ShareDialog } from '../share/ShareDialog';
 import { ShareScreen } from '../share/ShareScreen';
@@ -165,8 +166,9 @@ function SignalWindow() {
     setGuidePick(null);
     setGuideOpen((value) => !value);
   };
+  const platform = currentPlatform();
   const context: CommandContext = {
-    platform: currentPlatform(),
+    platform,
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
     canOpenPlaces: nav.target !== undefined,
@@ -231,7 +233,7 @@ function SignalWindow() {
           paths: list.filter((b) => b.state === 'running' && canManage(b.path)).map((b) => b.path),
         });
       },
-      // ⌘K's Open <backend> switches like the title bar's name: it keeps the place you are in (UX-1).
+      // ⌘K's Open <backend> switches like the name in the header: it keeps the place you are in (UX-1).
       activate: nav.switchTo,
       toggleRoutes,
       environment: () => {
@@ -399,6 +401,15 @@ function SignalWindow() {
             )}
           </main>
         </div>
+        <StatusBar
+          backend={backend}
+          platform={platform}
+          // Only Requests sends with ⌘ Enter today, and a viewer cannot send.
+          sends={route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor')}
+          run={run}
+          helpOpen={guideOpen}
+          onHelp={toggleGuide}
+        />
         {guideOpen && (
           <GuidePanel
             screen={helpScreen}

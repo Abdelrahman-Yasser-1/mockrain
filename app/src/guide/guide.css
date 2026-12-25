@@ -19,7 +19,8 @@
     grid-template-columns: var(--md-rail) minmax(0, 1fr) 320px;
     grid-template-areas:
       'head head head'
-      'bar main guide';
+      'bar main guide'
+      'status status status';
   }
   .yard-window > .guide-panel { grid-area: guide; }
 }
