@@ -1010,12 +1010,20 @@ starts after W3c. N8 is last.
   - **Done when** N5-AC-1: the three ways of sending make three entries with their sources, over the admin API.
     N5-AC-2: a history file from before opens, and its entries count as `request`.
   - Done as (2026-12-25): `POST /try` is the send from a route over the admin API, and the web dashboard uses the same code. The desktop app sends to the public port itself. The engine keeps its draft tests, because only the app has a draft's token, but a plain send from a route looks like any other call there. So the desktop's `try_it` has to call `POST /try` before W4-AC-1 can pass on the desktop. The newest 200 of each source stay, so that many sends from routes never push out those of Requests, and at most 4 MB together, oldest dropped first. Every entry has an id, also two in the same millisecond. An entry of a route never holds a token: the one of an app user becomes `{{$appUser:name}}`, so sending it again works. A source from a newer version is listed as `other` and stays in the file. A damaged file counts as empty and never stops a send. `POST /drafts` takes an optional `name` for the history; without one, a draft equal to a saved response has the name of that one. Requests asks for `source=request` when it lists and when it clears, so it never clears what it does not show.
-- [ ] **T17.N6** Ready for npm, without publishing.
+- [x] **T17.N6** Ready for npm, without publishing.
   - From a clean checkout the package is packed and installed in an empty folder; `mockrain create`, `serve`,
     `web`, `types` and `mcp` run, `mockrain/test` works in Jest and in Vitest, the types resolve, and it holds nothing that
     is not needed. CI does this on every pull request that changes the engine.
   - **Done when** the CI job is green, and its log lists the files and the size of the package. Publishing, the version
     and the tag stay the owner's decision.
+  - Done as (2026-12-25): `yarn workspace mockrain check:package` packs the last commit, installs the file with npm in two
+    empty folders and uses it there: `create`, `serve`, `web`, `types`, `mcp`, the test kit in Jest and in Vitest, and the
+    types with `bundler` and `node16`. It takes about 45 seconds and never publishes. The workflow "npm package" runs it.
+    What may be in the package is a list in `engine/scripts/package-rules.ts`: a new kind of file fails until it has a line
+    there. Today it is 2.52 MB packed and 9.26 MB unpacked, 75 files; the limits are 2.75 and 10 MB. Choices: Yarn packs,
+    because npm does not use `publishConfig.exports` and its package would point at source files that are not in it, so
+    the owner publishes the file that the check writes with `--out`. The LICENSE was missing and is now in the package. Two
+    thirds of the size is the dashboard's code editor, and it stays: `mockrain web` needs it.
 - [ ] **T17.N7** The same abilities in the app and in the docs.
   - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
     OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.
