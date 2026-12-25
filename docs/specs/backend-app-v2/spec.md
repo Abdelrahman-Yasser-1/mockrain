@@ -796,7 +796,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   and two lines of work can run side by side: W4 then W6, and W5 then W7. Then W8 and W9.
 - Only phase N changes the engine, and only it regenerates `app/src/api/admin-api.gen.ts`.
 
-- [ ] **T17.W1** Colours, type and logo.
+- [x] **T17.W1** Colours, type and logo.
   - The `--md-*` tokens take the values of `8-familiar-tokens.json` in both tones, with the new names `solid`,
     `solid-hover`, `on-solid` and `syntax-key`, `syntax-string`, `syntax-number`. The bar is 80 px, the header 56 px and
     the status bar 34 px. The system's own font comes first.
@@ -807,6 +807,9 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W1-AC-1: `tokens.test.ts` takes every colour from the new file, checks AA on every surface and tint
     it is used on, and 3:1 for control borders. W1-AC-2: a test finds no Studio 2 colour left in the app's CSS.
     W1-AC-3: the app icon is readable at 16, 32 and 1024 px on a light and a dark background.
+  - **Done as** The compact rail uses 80 px. The wide sidebar keeps its labels until W2 adds the new bar and
+    status row. Filled actions stay white on violet in both tones. The ribbon stays clear with rain at 16 and 32 px.
+    W9 takes new picture baselines after the screens change.
 - [ ] **T17.W2** The shell: header, bar, More, status bar.
   - **Header:** the wordmark, Show or hide routes, the backend's name, its state, Quick open in the middle, Connect,
     light or dark. On macOS it leaves room for the window buttons, and its empty parts drag the window on every OS.

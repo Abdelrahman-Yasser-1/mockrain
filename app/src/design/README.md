@@ -1,56 +1,33 @@
-# Night Yard tokens
+# Familiar styles
 
-Use `var(--md-ink)`, `var(--md-chalk)` and the other `--md-*` properties in
-components. All custom properties use the `--md-` prefix, so they never clash with
-the old UI's `--bg`, `--panel` and related names. Import `darkTokens` or
-`lightTokens` from `tokens.ts` when JS needs values; keys omit the prefix. The
-tests parse the CSS and compare every value to both typed palettes.
+Use `var(--md-…)` in CSS. In TypeScript use `darkTokens` or `lightTokens` without the prefix.
+Dark is the default. The app sets `data-tone="light"` on the root for light mode.
+The tests compare both files with `docs/specs/backend-app-v2/designs/8-familiar-tokens.json`.
 
-The values come from `docs/specs/backend-app-v2/designs/5-night-yard-tokens.json`
-(amendment 64), with the design's own names. Note that `ink` is the page surface
-and `chalk` is the main text; this is the reverse of the old Harbor naming.
+## Choose a colour
 
-Dark is the default. `data-tone="light"` on the root switches to the light
-mapping; there is no OS media query in the stylesheet. `useAppearance` sets
-`data-tone` from the saved choice (Dark when nothing is saved), and System sets it
-from the OS.
+- Use `panel` for the canvas, dialog or card and `ink` for the sidebar, tree, tab strip and table headings.
+- Use `chalk` for text and `dim` or `faint` for hints. Keep `ghost` for decoration.
+- Use `live` on `live-dim` for hover and selection. Give each status a word or number.
+  Use `healthy`, `failed`, `warn`, `machine` or `mock` on its matching tint.
+- Use `syntax-key`, `syntax-string` and `syntax-number` on neutral editor surfaces.
+- Use `control-border` for fields on neutral surfaces. On a selected tint use `live` for the border.
+  Use `line` for separators. Text needs 4.5:1 contrast and control outlines need 3:1.
 
-- **Surfaces:** `ink` (page), `panel`, `elev`, `elev2` (hover and selected rows),
-  `input`; lines `line`, `line2`, `line3`.
-- **Text:** `chalk`, `dim` (secondary), `faint` (counts and hints; raised from
-  the design file so it meets 4.5:1 on `elev2`, UX-21), `ghost` (placeholders
-  only; it does not meet AA for text).
-- **Signals, one meaning each:** `live` (you, local, live, the primary action),
-  `machine` (agents and machine-written data), `healthy` (2xx, passing), `failed`
-  (errors, 4xx/5xx, blocked), `mock` (mock origin, fixtures). Each has a `-dim`
-  tint for chip and row backgrounds. Status colours always come with a word and a
-  shape. Warnings use `live`, as the design's warning toast does.
-- **Type:** `ui`, `mono`, `ar` font stacks; sizes `fs-xs` 11 to `fs-title` 17;
-  line heights `lh-tight`, `lh-ui`, `lh-ar`; weights `fw-regular`, `fw-medium`,
-  `fw-semibold`.
-- **Space, radius, motion, sizes:** `s1`–`s10` (2 to 28 px), `r1`–`r6` and `full`,
-  `d1`–`d3` and `ease`, plus the design's fixed sizes (`row`, `control`,
-  `titleBar` and so on) and `shadow-popover`, `shadow-modal`.
-- **Focus:** apply `box-shadow: var(--md-focus)` with `outline: none` in a
-  component's `:focus-visible` rule.
+## Use a control
 
-Three values differ from the design file so both themes pass WCAG AA. The owner
-chose these on 2026-12-11:
+A plain button has an outline. Add `primary` for the filled action, `ghost` for a quiet action,
+`danger` for a destructive action or `sm` for a smaller size. Filled actions use `solid` and
+`solid-hover` with `on-solid` in both tones. Use `on-live` only on a `live` fill.
 
-- `control-border` is the faint grey, for control outlines that need 3:1 (the
-  design's `line` tokens are 1.2 to 1.8:1 and stay for quiet separators).
-- Light `live` is `#A05D00` instead of `#A86200`, which was 4.45:1 on the page.
-- `on-live`, the text on amber fills, is the design's `#221703` in dark and white
-  in light, where `#221703` is 3.7:1.
+Use `focus` as a box shadow. Where a scrolling parent clips an outer ring, use `shadow-focus` inside.
+Mark animated elements with `data-md-motion` for reduced motion.
 
-The light `-dim` tints are not in the design file; they are each light signal
-colour at 10%, which keeps the signal text above 4.5:1 on its own tint.
+## Size a screen
 
-The design ships Inter, JetBrains Mono and Noto Sans Arabic. They are not bundled
-yet, so the stacks fall back to the system faces (`-apple-system`, `Segoe UI`,
-`Cantarell` or `Ubuntu`).
+The system font comes first. Use `fs-base` (13 px), `fs-sm` (12 px) for quiet text and chips,
+`fs-xs` (11 px) for methods and short labels, `fs-page` (22 px) and `fs-title` (18 px) for dialogs.
+Use `r1` for buttons, `r2` for fields and tables, `r3` or `r4` for cards and `r5` for dialogs.
 
-Mark new animated elements with `data-md-motion` to disable their animations,
-transitions and smooth scrolling when reduced motion is requested.
-
-Buttons use the base styles in `ui/base.css`: a plain `<button>` is the secondary style, and the class `primary`, `ghost` or `danger` picks a variant (`sm` makes it small).
+The compact rail uses `rail` (80 px) and the header uses `titleBar` (56 px). W2 adds the
+`statusBar` (34 px). W3 uses `tree` (234 px), `tabStrip` and `urlBar` (41 px each).

@@ -1,5 +1,7 @@
 # Guide kit
 
+The guide follows the app tone. Use the [shared styles](../design/README.md) for buttons, panels and focus rings.
+
 The Guide panel is the app's contextual guide (A6, T17.J1). It opens beside the
 place with Help for this screen (⌘? on macOS, Ctrl+Shift+/ on Windows and Linux)
 or any Learn more link, never over it. It shows the page for the current screen

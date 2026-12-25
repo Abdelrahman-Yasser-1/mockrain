@@ -7,7 +7,8 @@
 - Added **What's new** and **About** to the foot of the sidebar, the palette and the Help menu.
 - The sidebar's backend card switches backends, a button beside the logo keeps only the icons, and Simulate opens
   with ⌘9 (Ctrl+9).
-- Pages have the Studio 2 white canvas (the lighter tone in dark mode), and New backend and New route use the accent.
+- The app has a ribbon logo, new light and dark colours and the system font. Main actions have white text on violet.
+  A visible ring shows which control has keyboard focus.
 - Fixed: Settings could not be saved on a backend whose allowed origins use any port (`http://localhost:*`), which
   every new backend except Mobile app starts with. Check an origin understands them too.
 - Fixed: leaving Settings, or a route's Request or Responses, dropped unsaved edits without asking. They now wait
