@@ -256,7 +256,9 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           responses['200'] = answer(200, { anyOf: [ref('User'), ref('LoginResult')] });
           break;
         case 'logout':
-          description = 'Send an access token or a refreshToken to end a session. Bearer-only routes require an access token.';
+          description = endpoint.auth === 'bearer'
+            ? 'Send an access token. Without a refreshToken this ends all sessions.'
+            : 'Send an access token, a refreshToken or both to end a session.';
           responses['200'] = answer(200, ref('Success'));
           break;
         case 'photo':
@@ -322,7 +324,7 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
       responses['504'] = problem('The handler ran longer than its timeout.');
       break;
   }
-  return { ...(requestBody === undefined ? {} : { requestBody }), ...(description === undefined ? {} : { description, 'x-graphql': true }), responses };
+  return { ...(requestBody === undefined ? {} : { requestBody }), ...(description === undefined ? {} : { description, ...(endpoint.type === 'graphql' ? { 'x-graphql': true } : {}) }), responses };
 }
 
 const BODY_TOKEN = /^\{\{\s*body\s*\}\}$/;
@@ -454,6 +456,7 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
     description: `Scenarios: ${['notFound', 'unauthorized', 'forbidden', 'rateLimited', 'serverError', 'unavailable', 'slow', ...Object.keys(endpoint.scenarios)].map((n) => `\`${n}\``).join(', ')}.`,
     ...body,
     ...(params.length > 0 ? { parameters: params } : {}),
+    ...(endpoint.type === 'auth' && endpoint.action === 'logout' && endpoint.auth === 'none' ? { security: [{}, { bearerAuth: [] }] } : {}),
     ...(endpoint.auth === 'bearer' ? { security: [{ bearerAuth: [] }] } : {}),
   };
 }

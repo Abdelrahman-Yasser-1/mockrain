@@ -1,3 +1,4 @@
+import { startBackend } from '../src/app.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -421,4 +422,22 @@ describe('access tokens die with the user\'s tokenVersion', () => {
     expect(await meStatus(url, session.accessToken)).toBe(401);
     expect(claims(session.accessToken)).toMatchObject({ ver: 0 });
   });
+});
+
+it('N3: an old backend and database keep accounts, sessions and fixed OTP checks', async () => {
+  const { dir, backend, url } = await serve(base, { port: 8687, adminListener: false });
+  const credentials = { username: 'emilys', password: 'emilyspass' };
+  const session = await json(await post(url + '/auth/login', credentials));
+  backend.engine.store.db.exec('DROP TABLE _photos; DROP TABLE _password_resets');
+  await backend.stop();
+  const reopened = await startBackend(dir, { port: 8688, host: '127.0.0.1', https: false, adminListener: false });
+  try {
+    const root = 'http://127.0.0.1:8688/auth/';
+    expect((await post(root + 'login', { ...credentials, password: 'wrong' })).status).toBe(400);
+    expect((await post(root + 'refresh', { refreshToken: session.refreshToken })).status).toBe(200);
+    expect(await json(await post(root + 'otp/verify', { target: 'someone@example.test', purpose: 'reset-password', code: '123456' }))).toEqual({ success: true });
+    expect((await post(root + 'logout', {})).status).toBe(401);
+  } finally {
+    await reopened.stop();
+  }
 });
