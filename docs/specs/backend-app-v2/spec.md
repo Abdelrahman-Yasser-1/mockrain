@@ -967,12 +967,13 @@ starts after W3c. N8 is last.
   - **Done when** the test has one case for each good and bad answer in the list, and a second test fails when the list
     and the cases differ.
   - Done as (2026-12-25): [Mobile app contract](mobile-app-contract.md) pairs each client response with an HTTP case or a named task. Server rules win, so product writes require sign-in. Local examples without client calls stay separate.
-- [ ] **T17.N2** The right status.
+- [x] **T17.N2** The right status.
   - Inside Jest a taken username answers 500. Jest gives test files their own globals, so `error instanceof Error` in
     `uniqueViolation` (`engine/src/store.ts`) is false for an error made by Node. Look for the same check elsewhere.
   - `invalidStatus` for the backend, in the settings, the OpenAPI export and the guide.
   - **Done when** N2-AC-1: the test kit's Jest run gets 409 with `body.username` for a taken name. N2-AC-2: a backend
     with 422 answers it for every kind of route, also for a taken value, and nothing changes without the setting.
+  - Done as (2026-12-25): `invalidStatus` accepts 400 or 422 for field errors, including taken values. Omit it for 400 and 409. This keeps login and protocol failures separate so clients can tell them apart. The settings API keeps an omitted value for older clients and resets it on null. OpenAPI and the guide show the setting. SQLite checks use the error code across Jest globals for accounts, collections and content.
 - [ ] **T17.N3** Account actions: `resetPassword`, `deleteMe`, `photo`, and `logout` by refresh token.
   - A code can be checked with `otpVerify` first and used by `resetPassword` after. Five wrong tries end it. Asking
     for a code again starts over. In test mode the code stays the fixed one.

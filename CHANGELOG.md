@@ -24,6 +24,9 @@
 
 ### Engine and package
 
+- Set `invalidStatus` to 422 to use one status for invalid fields and taken values. Without it, the defaults stay 400 and 409.
+- Fixed a taken username returning 500 in Jest. The response now names `body.username`.
+
 - Added a [mobile app contract](docs/specs/backend-app-v2/mobile-app-contract.md) with HTTP tests for supported calls.
 
 - The npm package ships a minified build (its public API and its types are unchanged), a lighter deterrent against
