@@ -9,6 +9,7 @@ import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'n
 
 import type { Engine } from '../engine.ts';
 import { sniffMime } from '../media.ts';
+import type { OwnSend } from '../own-sends.ts';
 import { checkOutboundUrl, safeAddresses, type OutboundPolicy } from '../outbound.ts';
 import { publicPathOk } from '../public-path.ts';
 import type { RunnerFolderAuth, RunnerHeader, RunnerInherited, RunnerRedirect, RunnerRequest, RunnerResponse, RunnerSendSettings, RunnerTiming } from '../shared/admin-api.ts';
@@ -498,7 +499,7 @@ function withJarCookies(own: string | undefined, jar: string | undefined): strin
  * its response sets, so a login's session cookie reaches the next hop and the next send. With `files`, the request can
  * send files from the backend folder.
  */
-export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy, jar?: SendCookies, files?: BodyFiles): Promise<RunnerResponse> {
+export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSendSettings, policy: OutboundPolicy, jar?: SendCookies, files?: BodyFiles, mark?: OwnSend['mark']): Promise<RunnerResponse> {
   const cookies = settings.cookies === false ? undefined : jar;
   const startedAt = performance.now();
   const deadline = Date.now() + clampTimeout(settings.timeoutMs);
@@ -519,6 +520,9 @@ export async function sendOverNetwork(request: RunnerRequest, settings: RunnerSe
       sent = headers.filter((header) => header.name.toLowerCase() !== 'cookie');
       if (merged !== undefined) sent = [...sent, { name: 'Cookie', value: merged }];
     }
+    // A proxy between here and the server would see the mark, so a send through one goes without.
+    const marked = route.proxy === undefined ? mark?.(url) : undefined;
+    if (marked !== undefined) sent = [...sent, marked];
     const hop = await exchange(url, method, nodeHeaders(sent), method === 'GET' || method === 'HEAD' ? (bytes?.length === 0 ? undefined : bytes) : bytes, policy, settings.insecureTls === true, deadline, route);
     cookies?.store(hop.headers.filter((entry) => entry.name.toLowerCase() === 'set-cookie').map((entry) => entry.value), url);
     const location = hop.headers.find((entry) => entry.name.toLowerCase() === 'location')?.value;

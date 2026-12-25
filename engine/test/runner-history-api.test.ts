@@ -1,4 +1,6 @@
 import { writeFileSync } from 'node:fs';
+import { createServer, type IncomingHttpHeaders } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -75,5 +77,46 @@ describe('T17.N5 the history over the admin API', () => {
       expect(refused.json.detail).toBe('source is request, route or draft.');
     }
     expect(await history()).toHaveLength(1);
+  });
+});
+
+describe('T17.N5 the name of the response', () => {
+  it('names the scenario that answered, and nothing for the normal response', async () => {
+    const { admin, history, send } = await open();
+    await send('/job');
+    await send('/job', { request: { method: 'GET', url: '{{baseUrl}}/job', headers: [{ name: 'x-mockrain-scenario', value: 'done' }] } });
+    await admin('PUT', '/scenarios/job', { name: 'serverError' });
+    await send('/job');
+    expect((await history()).map((entry) => [entry.status, entry.response])).toEqual([[500, 'serverError'], [200, 'done'], [200, undefined]]);
+  });
+
+  it('gives every send its own name when several run at once', async () => {
+    const { history, send } = await open();
+    const one = (name: string) => send('/job', { request: { method: 'GET', url: `{{baseUrl}}/job?as=${name}`, headers: name === 'normal' ? [] : [{ name: 'x-mockrain-scenario', value: name }] } });
+    await Promise.all(['done', 'normal', 'notFound', 'forbidden', 'normal', 'done'].map(one));
+    for (const entry of await history()) expect(entry.request.url).toBe(`{{baseUrl}}/job?as=${entry.response ?? 'normal'}`);
+  });
+
+  it('shows no trace of it in Traffic, and sends none to another server, also after a redirect', async () => {
+    const seen: IncomingHttpHeaders[] = [];
+    const other = createServer((req, res) => {
+      seen.push(req.headers);
+      res.end('ok');
+    });
+    await new Promise<void>((done) => other.listen(0, '127.0.0.1', done));
+    try {
+      const away = `http://127.0.0.1:${String((other.address() as AddressInfo).port)}/`;
+      const { admin, history, send, traffic } = await open();
+      await admin('POST', '/endpoints', { id: 'away', type: 'static', method: 'GET', path: '/away', body: {}, scenarios: { moved: { status: 302, headers: { location: away } } } });
+      await send('/away', { request: { method: 'GET', url: '{{baseUrl}}/away', headers: [{ name: 'x-mockrain-scenario', value: 'moved' }] } });
+      await send('', { request: { method: 'GET', url: away, headers: [] } });
+      expect(seen).toHaveLength(2);
+      for (const headers of [...seen, ...(await traffic()).map((entry) => entry.req.headers)]) expect(JSON.stringify(headers)).not.toMatch(/own-send/);
+      // The last response came from the other server, so no scenario of this backend is named.
+      expect((await history()).map((entry) => [entry.status, entry.response])).toEqual([[200, undefined], [200, undefined]]);
+    } finally {
+      other.closeAllConnections();
+      other.close();
+    }
   });
 });

@@ -3,6 +3,7 @@ import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { join } from 'node:path';
 
+import { OwnSends } from './own-sends.ts';
 import { RunnerHistory } from './runner/history.ts';
 import { redactUrl } from './shared/redact.ts';
 import { RequestLog } from './shared/request-log.ts';
@@ -127,6 +128,7 @@ export class Engine {
   readonly folderTrust: FolderTrust;
   /** The requests a person sent from the app (T17.N5). A backend on a team server keeps none. */
   readonly history: RunnerHistory;
+  readonly ownSends = new OwnSends();
   readonly accessKey: AccessKey;
   readonly store: Store;
   readonly requests = new RequestLog();
@@ -965,6 +967,7 @@ export class Engine {
     );
     this.stats.record(endpointId, reply.status, ms, reply.operation);
     this.options.onRequest?.(entry, endpointId);
+    if (ctx.ownSend !== undefined) this.ownSends.answered(ctx.ownSend, reply.scenario);
     return reply;
   }
 

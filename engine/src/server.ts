@@ -183,6 +183,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
           return;
         }
       }
+      const ownSend = engine.ownSends.claim(req.headers);
       const method = req.method === 'HEAD' ? 'GET' : (req.method ?? 'GET');
       const streaming = engine.streamsBody(method, path);
       // Delay and throttle are worked out first, from the headers, so a slow upload is slowed while it is read.
@@ -205,6 +206,7 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       const ctx = toCtx(req, body.text, meta?.scheme, meta?.ip);
       ctx.plan = plan;
       ctx.signal = gone.signal;
+      if (ownSend !== undefined) ctx.ownSend = ownSend;
       if (meta?.source !== undefined) ctx.source = meta.source;
       if (streaming) ctx.stream = req;
       if (head) ctx.method = 'GET';
