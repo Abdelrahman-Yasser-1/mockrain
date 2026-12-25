@@ -74,7 +74,7 @@ rewrites it, a test keeps it in sync).
   - `crud`: `collection`, `action` (`list get create update delete`), `listShape` (`dummyjson` or `paged`),
     `searchFields`, `hiddenFields`, `unknownFields`, `deleteMarkers`, `aliases` (for example `/products/add`).
   - `static`: `status`, `headers`, `body`.
-  - `auth`: `action` is `login refresh me logout register updateMe forgotPassword otpVerify otpResend`; see
+  - `auth`: `action` is `login refresh me logout register updateMe forgotPassword resetPassword deleteMe photo otpVerify otpResend`; see
     "App users and auth" below.
   - `users`: `action` `add` (`POST /users/add`), `update` (`PUT /users/:id`), `get`: the C13 user routes on
     the built-in app users.
@@ -157,11 +157,14 @@ Built-in tables (their names start with `_`, which no collection name can) live 
   new password also revokes all refresh tokens and answers with a fresh `accessToken`/`refreshToken` pair.
 - **Refresh tokens** are opaque random strings, stored as a sha256. Every refresh rotates: the old token is
   revoked and a new one issued in the same family. Using a revoked token revokes the whole family and answers
-  401. A sign-in starts a new family. `logout` revokes the given token's family, or every session of the caller.
+  401. A sign-in starts a new family. Public `logout` accepts either token to end that session.
+  Bearer-only logout without a refresh token ends all sessions.
 - **Answers match C13**: `login` is `User & { accessToken, refreshToken }`, `refresh` is `{ accessToken, refreshToken }`,
-  `me` is `User`. Wrong credentials are `400 { message: "Invalid credentials" }`; a disabled user is 403.
+  `me` is `User`. Wrong credentials default to `400 { message: "Invalid credentials" }`; `auth.loginFailureStatus` can select 401. A disabled user gets 403.
 - **Mocks kept**: `forgotPassword` always answers `{ success: true }`; `otpVerify` accepts `auth.otpCode`
   (default `123456`); `otpResend` answers `retryAfterSec` from `auth.otpResendSec` (60).
+  With `resetPassword`, reset codes expire after ten minutes, five wrong tries or one successful reset.
+  `photo` stores PNG, JPEG or WebP in media. `deleteMe` removes the account, its sessions, codes, photo and owned rows.
 - **Seeding**: `auth.seedUsers` (`username`, `password`, optional profile fields). Passwords are hashed on
   seed. A username is seeded once; deleting a seeded user keeps it deleted.
 - **`ownerField`** on a `crud` endpoint (needs `auth: "bearer"`): lists show only the caller's rows, other rows

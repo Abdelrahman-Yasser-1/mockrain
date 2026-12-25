@@ -2,22 +2,22 @@
 
 These are the calls in the app client, its backend definition, the public server contract and the planned features.
 The server decides the response when they differ. Each code below is one HTTP case. A prefix names the task
-that must make it pass. The fixture selects `"invalidStatus": 422`. Cases marked 400 also run with the setting omitted. The last column describes the starting point before N2. The fixture requires sign-in
+that must make it pass. The fixture selects `"invalidStatus": 422`. Cases marked 400 also run with the setting omitted. N3 cases run over HTTP. N4 cases are still pending. The fixture requires sign-in
 for writes to products, as the server does. The old local route allowed guests.
 
 | Request | Caller and input | Cases | Response and current gaps |
 | --- | --- | --- | --- |
-| POST /auth/login | public, username, password, optional expiresInMins | 200 N3-401 400 422 429 | User with tokens. Wrong credentials give 400 today. |
+| POST /auth/login | public, username, password, optional expiresInMins | 200 N3-401 400 422 429 | User with tokens. Wrong credentials give 401 with loginFailureStatus set to 401, otherwise 400. |
 | POST /auth/refresh | public, refreshToken | 200 401 400 422 | New tokens. An ended session gives 401. |
 | GET /auth/me | user | 200 401 | User |
-| POST /auth/logout | refreshToken holder | N3-200 N3-200-unknown N3-400 | Success even for unknown tokens. Requires access today. |
+| POST /auth/logout | refreshToken holder | N3-200 N3-200-unknown N3-400 | Success even for unknown tokens. Use auth none for either token. |
 | POST /auth/forgot-password | public, email | 200 200-unknown 400 422 429 | Success for every address |
 | POST /auth/otp/verify | public, target, purpose, code | 200 200-wrong 400 422 429 | Success or false. Fixed code today. N3 shares five tries with reset. |
 | POST /auth/otp/resend | public, target, purpose | 200 400 422 429 | Success with retryAfterSec |
-| POST /auth/reset-password | public, email, code, password | N3-200 N3-200-wrong N3-200-used N3-200-expired N3-400 N3-429 | Success ends all sessions. Bad codes give false. Static success today. |
-| POST /auth/change-password | user, currentPassword, password | 200 401 400 422 429 | New tokens. Wrong current password gives 400 today. |
-| POST /auth/delete-account | user, password | N3-200 N3-401 N3-400 N3-422 N3-429 | Success removes the account. Wrong password gives 422. Static success today. |
-| PUT /auth/me/photo | user, base64 data or null | N3-200 N3-200-remove N3-401 N3-400 N3-413 | User with new image or no image. Missing today. |
+| POST /auth/reset-password | public, email, code, password | N3-200 N3-200-wrong N3-200-used N3-200-expired N3-400 N3-429 | Success ends all sessions. Bad codes give false. Ends all sessions. |
+| POST /auth/change-password | user, currentPassword, password | 200 401 400 422 429 | New tokens. Use updateMe. Wrong current password gives a field error. |
+| POST /auth/delete-account | user, password | N3-200 N3-401 N3-400 N3-422 N3-429 | Success removes the account. Wrong password gives 422. Deletes owned rows and the photo. |
+| PUT /auth/me/photo | user, base64 data or null | N3-200 N3-200-remove N3-401 N3-400 N3-413 | User with a downloadable image URL or an empty image. |
 | POST /users/add | public, names, username, email, password | 201 400 422 422-name 422-email 429 | User. Taken username or email gives 409, sometimes 500 in Jest. |
 | PUT /users/:id | user, profile fields | 200 401 403 400 422 422-email | User. Another profile gives 403. Taken email gives 409. |
 | GET /app-config | public | 200 | minSupportedVersion, latestVersion, maintenance, flags and storeUrls |
@@ -57,7 +57,7 @@ we assume normal create (201), other success (200), validation, size and missing
 
 - The server maps quantity to stock, checks stricter password and profile rules, sends registration codes and
   reports the requested page limit even on short pages. A status setting alone cannot do these things.
-- N3 needs a choice for login failures and N4 for invalid numeric ids. Keep existing backends compatible.
+- N4 needs a choice for invalid numeric ids. Keep existing backends compatible.
 - A shared notification needs separate receipts and a sign-up cutoff. Seed one copy per recipient for now.
 - The local examples for media upload, download and stats and the server health probe have no mobile client
-  call. They are outside this list. Photo URLs still need a download test in N3.
+  call. They are outside this list. N3 tests photo downloads and file removal.
