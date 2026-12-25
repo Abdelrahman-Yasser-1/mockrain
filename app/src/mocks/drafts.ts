@@ -19,6 +19,9 @@ export const draftKeys = (backend: string, id: string) => ({
   responses: `responses:${backend}:${id}`,
 });
 
+/** The draft of a route that does not exist yet: a new one, or a copy of another. */
+export const newRouteKey = (backend: string, copyOf?: string): string => (copyOf === undefined ? `add:${backend}` : `copy:${backend}:${copyOf}`);
+
 /**
  * The route with all its unsaved edits, for one save (T17.W3a). Each part goes on top of the one before, so a path from
  * the form and a status from Responses are both kept. When an edit cannot be saved: the view that has it, and why.
