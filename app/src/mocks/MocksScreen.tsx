@@ -44,7 +44,7 @@ const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
 /**
  * The Mocks place (E1, E2, E8): the routes of a running backend with their hits and last status, and the selected route
  * beside them, or Add routes (E6) in its place. Pasting a cURL command in Mocks opens Add routes on Paste cURL, already
- * read. `onOpenTable` opens a collection's table in the Content place.
+ * read. `onOpenTable` opens a collection's table in the Data place.
  */
 export function MocksScreen({
   backend,

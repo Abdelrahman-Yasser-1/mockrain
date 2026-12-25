@@ -14,15 +14,14 @@ export const context: CommandContext = {
   desktop: false,
   modalOpen: false,
   anyRunning: false,
-  availablePlaces: ['mocks', 'content', 'traffic', 'settings'],
+  canOpenPlaces: true,
   onRoutes: true,
 };
 export function makeActions(): CommandActions {
   return {
     create: vi.fn(),
     open: vi.fn(),
-    home: vi.fn(),
-    simulate: vi.fn(),
+    go: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
     restart: vi.fn(),
@@ -32,8 +31,6 @@ export function makeActions(): CommandActions {
     reveal: vi.fn(),
     stopAll: vi.fn(),
     activate: vi.fn(),
-    place: vi.fn(),
-    area: vi.fn(),
     toggleRoutes: vi.fn(),
     environment: vi.fn(),
     theme: vi.fn(),

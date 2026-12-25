@@ -1,49 +1,43 @@
 import { atLeast, type Role } from '../api/team';
 import type { GuideScreen } from '../guide';
-import type { Area, Place } from './signalStore';
+import type { Destination, Place } from './signalStore';
 
-export const PLACE_NAMES: Record<Place, string> = {
-  mocks: 'Routes',
-  content: 'Data and content',
-  runner: 'Requests',
-  traffic: 'Traffic',
-  settings: 'Settings',
-};
-/** The guide keeps its own page ids, which still use Signal's place names. */
-export const PLACE_GUIDE: Record<Place, GuideScreen> = {
-  mocks: 'endpoints',
-  content: 'data',
-  runner: 'requests',
-  traffic: 'traffic',
-  settings: 'settings',
-};
-export const AREA_NAMES: Record<Area, string> = {
-  agents: 'Agents',
-  share: 'Share',
-  'whats-new': "What's new",
-  about: 'About',
-};
+type Entry = Readonly<{ id: Destination; label: string; icon: string; key?: string }>;
 /**
- * The Studio 2 sidebar (T17.S2), in the design's order: Workspace, the Develop group, then Agents, Share and Settings.
- * Routes, Requests, Traffic, Data and content, Simulate and Settings belong to a backend.
+ * The bar, in its order (T17.W2), with the digit that opens each place together with ⌘ or Ctrl. The bar, More, Quick
+ * open, the menu and the shortcuts are all made from this list and the next one.
  */
-export const RAIL = [
-  { id: 'home', label: 'Workspace', icon: 'home' },
-  { id: 'mocks', label: 'Routes', icon: 'box', group: 'Develop' },
-  { id: 'requests', label: 'Requests', icon: 'console', group: 'Develop' },
-  { id: 'traffic', label: 'Traffic', icon: 'traffic', group: 'Develop' },
-  { id: 'content', label: 'Data and content', icon: 'data', group: 'Develop' },
-  { id: 'simulate', label: 'Simulate', icon: 'sliders', group: 'Develop' },
+export const BAR = [
+  { id: 'mocks', label: 'Routes', icon: 'box', key: '1' },
+  { id: 'history', label: 'History', icon: 'history', key: '2' },
+  { id: 'traffic', label: 'Traffic', icon: 'traffic', key: '3' },
+  { id: 'simulate', label: 'Simulate', icon: 'sliders', key: '4' },
+  { id: 'data', label: 'Data', icon: 'data', key: '5' },
+  { id: 'content', label: 'Content', icon: 'file', key: '6' },
+  { id: 'runner', label: 'Requests', icon: 'console', key: '7' },
+] as const satisfies readonly Entry[];
+/** What opens from More. */
+export const MORE = [
+  { id: 'home', label: 'Workspace', icon: 'home', key: '0' },
+  { id: 'settings', label: 'Settings', icon: 'gear', key: ',' },
   { id: 'agents', label: 'Agents', icon: 'agent' },
   { id: 'share', label: 'Share', icon: 'share' },
-  { id: 'settings', label: 'Settings', icon: 'gear' },
-] as const;
-/** The places at the sidebar's foot, under Quick guide (T17.S8). */
-export const RAIL_FOOT = [
-  { id: 'whats-new', label: AREA_NAMES['whats-new'], icon: 'bell' },
-  { id: 'about', label: AREA_NAMES.about, icon: 'info' },
-] as const;
-export type RailId = (typeof RAIL | typeof RAIL_FOOT)[number]['id'];
+  { id: 'whats-new', label: "What's new", icon: 'bell' },
+  { id: 'about', label: 'About', icon: 'info' },
+] as const satisfies readonly Entry[];
+/** The name of every place and page. */
+export const NAMES = Object.fromEntries([...BAR, ...MORE].map(({ id, label }) => [id, label])) as Readonly<Record<Destination, string>>;
+/** The guide page of each place. The guide has its own page ids. */
+export const PLACE_GUIDE: Readonly<Record<Place, GuideScreen>> = {
+  mocks: 'endpoints',
+  history: 'requests',
+  traffic: 'traffic',
+  simulate: 'settings',
+  data: 'data',
+  content: 'data',
+  runner: 'requests',
+  settings: 'settings',
+};
 /** Local modes supply owner; team modes supply the membership role. Changing settings needs admin, as the engine's routes do. */
 export function canEditSettings(role: Role): boolean {
   return atLeast(role, 'admin');

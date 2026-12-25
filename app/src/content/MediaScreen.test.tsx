@@ -232,14 +232,13 @@ describe('Media (T17.D2, design D6)', () => {
       }),
       mediaPreview: vi.fn(() => Promise.resolve(new ArrayBuffer(4))),
     });
-    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} /></ToastProvider>, api);
+    const onOpenTable = vi.fn();
+    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} onOpenTable={onOpenTable} /></ToastProvider>, api);
     await userEvent.click(await screen.findByRole('button', { name: 'Media' }));
     const side = await screen.findByRole('complementary', { name: 'File tee-front.jpg' });
     await userEvent.click(await within(side).findByRole('button', { name: 'Open the banners table, record 3' }));
-    expect(screen.getByRole('button', { name: 'banners, 1 record' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('heading', { level: 2, name: 'banners' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Media' }));
-    await userEvent.click(await within(await screen.findByRole('complementary', { name: 'File tee-front.jpg' })).findByRole('button', { name: 'Open the content entries, product entry 4' }));
-    expect(screen.getByRole('button', { name: 'Content' })).toHaveAttribute('aria-current', 'page');
+    expect(onOpenTable).toHaveBeenCalledExactlyOnceWith('banners');
+    await userEvent.click(within(side).getByRole('button', { name: 'Open the content entries, product entry 4' }));
+    expect(screen.getByRole('button', { name: 'Entries' })).toHaveAttribute('aria-current', 'page');
   });
 });

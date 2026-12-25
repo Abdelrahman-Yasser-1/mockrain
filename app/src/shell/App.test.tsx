@@ -32,19 +32,15 @@ describe('App', () => {
 
   it('opens distinct backend sections from the keyboard without nested tabs', async () => {
     renderWithApi(<App />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-    await userEvent.click(
-      await within(screen.getByRole('navigation', { name: 'Backends' })).findByRole('button', {
-        name: 'shop, Stopped',
-      }),
-    );
+    await userEvent.click(within(await screen.findByRole('listitem', { name: 'shop' })).getByRole('button', { name: 'Open shop' }));
     expect(screen.queryByRole('tablist', { name: 'Backend sections' })).toBeNull();
     const rail = within(screen.getByRole('navigation', { name: 'Places' }));
     expect(rail.getByRole('button', { name: 'Routes' })).toHaveAttribute('aria-current', 'page');
     rail.getByRole('button', { name: 'Routes' }).focus();
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
-    expect(rail.getByRole('button', { name: 'Data and content' })).toHaveFocus();
-    expect(rail.getByRole('button', { name: 'Data and content' })).toHaveAttribute('aria-current', 'page');
-    expect(await screen.findByText('Tables, users, media and content are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    expect(rail.getByRole('button', { name: 'Data' })).toHaveFocus();
+    expect(rail.getByRole('button', { name: 'Data' })).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByText('Tables and users are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
   });
 
   it('New backend is two steps: the folder, then the starting point', async () => {

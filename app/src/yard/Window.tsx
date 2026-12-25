@@ -6,7 +6,7 @@ import { tourById, tourFor, type TourDef } from '../guide/tours';
 import { HelpSheet } from '../guide/HelpSheet';
 import { useTips } from '../guide/Tip';
 import { pageFor, type GuideScreen } from '../guide';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import { atLeast, type Role } from '../api/team';
@@ -19,15 +19,14 @@ import { useNativeMenu } from '../commands/useNativeMenu';
 import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
-import { RoleProvider, useMe } from '../hooks/team';
+import { useMe } from '../hooks/team';
 import { LeavingContext } from '../hooks/unsaved';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { NewBackendDialog } from '../shell/NewBackendDialog';
 import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
-import type { SectionId } from '../settings/SettingsPage';
 import { AgentsScreen } from './AgentsScreen';
-import { BackendOnly } from './BackendOnly';
+import { BackendNotice } from './BackendNotice';
 import { Home } from './Home';
 import { Rail } from './Rail';
 import { ConnectSheet } from './ConnectSheet';
@@ -37,26 +36,11 @@ import { canShare } from '../share/useShare';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { SimulationNotice } from './SimulationNotice';
 import { Toolbar } from './Toolbar';
-import { UsePort } from './UsePort';
 import { TrustNotice } from './TrustNotice';
-import {
-  canEditSettings,
-  PLACE_GUIDE,
-  PLACE_NAMES,
-  type RailId,
-} from './places';
-import { loadSignalState, PLACES, saveSignalState, signalReducer, type Place, type SignalAction } from './signalStore';
+import { PlaceView } from './PlaceView';
+import { canEditSettings, PLACE_GUIDE } from './places';
+import { useNavigation } from './useNavigation';
 import { Skeleton } from '../ui/Skeleton';
-
-/** Requests is the largest place, so it loads when first opened and keeps the entry chunk small. */
-const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
-// Each place loads when it first opens, so the first download stays small (AC-LP-6).
-const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
-/** What each place's first-load skeleton looks like. */
-const PLACE_SKELETONS: Record<Place, 'list' | 'table' | 'settings'> = { mocks: 'list', content: 'list', runner: 'list', traffic: 'table', settings: 'settings' };
-const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
-const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
-const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
 const Tour = lazy(() => import('../guide/Tour').then((module) => ({ default: module.Tour })));
@@ -79,37 +63,14 @@ function SignalWindow() {
   const engine = useEngineActions();
   const { addToast } = useToast();
   const theme = useAppearance();
-  const [state, move] = useReducer(signalReducer, undefined, () => loadSignalState());
-  const [editors] = useState(() => new Set<object>());
-  const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
-  /** Runs a step that closes the current screen, asking first when a record or an entry in it is not saved (T17.S8). */
-  const leave = useCallback(
-    (then: () => void) => {
-      if (editors.size > 0) setLeaving({ then });
-      else then();
-    },
-    [editors],
-  );
-  const leavingContext = useMemo(() => ({ editors, leave }), [editors, leave]);
-  const dispatch = (action: SignalAction) => {
-    const next = signalReducer(state, action).route;
-    const now = state.route;
-    const stays =
-      next.kind === now.kind &&
-      (next.kind !== 'place' || (now.kind === 'place' && next.place === now.place && next.backend === now.backend));
-    if (stays) move(action);
-    else
-      leave(() => {
-        move(action);
-      });
-  };
+  const list = backends.data ?? [];
+  const nav = useNavigation(list);
+  const { route, backend } = nav;
   const [dialog, setDialog] = useState<'create' | 'import' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
   /** Whether Routes shows only the open route, without the list beside it (UX-11). */
   const [routesHidden, setRoutesHidden] = useState(false);
-  /** The table a Mocks route asked Content to open ("Fields from …"), until the rail is used. */
-  const [contentTable, setContentTable] = useState<Readonly<{ backend: string; name: string }> | null>(null);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -119,20 +80,7 @@ function SignalWindow() {
   const tips = useTips();
   const [shortcuts, setShortcuts] = useState(false);
   const [palette, setPalette] = useState<'search' | 'commands' | null>(null);
-  /** A section Settings should open (the simulation notice's Open Simulate), until the place or backend changes. */
-  const [settingsRequest, setSettingsRequest] = useState<{ backend: string; section: SectionId; seq: number } | null>(null);
-  const list = backends.data ?? [];
-  const route = state.route;
-  const backend = route.kind === 'place' ? list.find((b) => b.path === route.backend) : undefined;
-  /** The Simulate place: the backend's Settings page showing only Simulate (T17.S5). */
-  const simulating =
-    backend !== undefined &&
-    route.kind === 'place' &&
-    route.place === 'settings' &&
-    settingsRequest?.section === 'simulate' &&
-    settingsRequest.backend === backend.path;
   const canCreate = api.team === null || me.data?.account.owner === true;
-  if (settingsRequest !== null && !(route.kind === 'place' && route.place === 'settings' && route.backend === settingsRequest.backend)) setSettingsRequest(null);
   const roleFor = (path: string): Role =>
     api.team === null || me.data?.account.owner
       ? 'owner'
@@ -147,59 +95,13 @@ function SignalWindow() {
     if (!routesHidden && document.activeElement?.closest('#mocks-routes')) document.getElementById('yard-routes-toggle')?.focus();
     setRoutesHidden(!routesHidden);
   };
-  useEffect(() => {
-    saveSignalState(state);
-  }, [state]);
-  const open = (path: string, place?: Place) => {
-    // Simulate is the Settings page with one section, so asking for Settings has to leave it (T17.S8).
-    if (place === 'settings' && settingsRequest?.section === 'simulate') setSettingsRequest(null);
-    dispatch({ type: 'open', backend: path, place });
-  };
-  /** Another place of the backend the window is in. */
-  const goPlace = (place: Place) => {
-    if (route.kind === 'place') open(route.backend, place);
-  };
-  const openSimulate = (path: string) => {
-    leave(() => {
-      move({ type: 'open', backend: path, place: 'settings' });
-      setSettingsRequest({ backend: path, section: 'simulate', seq: (settingsRequest?.seq ?? 0) + 1 });
-    });
-  };
-  /** Opens another backend in the same place, Simulate included (UX-1). */
-  const switchTo = (path: string) => {
-    if (simulating) openSimulate(path);
-    else open(path, route.kind === 'place' ? route.place : undefined);
-  };
-  /** Every place but Workspace and the areas belongs to a backend: the open one, else the last one used, else the first. */
-  const select = (id: RailId) => {
-    setContentTable(null);
-    if (id === 'home') {
-      dispatch({ type: 'home' });
-      return;
-    }
-    if (id === 'agents' || id === 'share' || id === 'whats-new' || id === 'about') {
-      dispatch({ type: 'area', area: id });
-      return;
-    }
-    const target =
-      backend?.path ??
-      state.recentBackends.find((path) => list.some((b) => b.path === path)) ??
-      list[0]?.path;
-    if (!target) {
-      dispatch({ type: 'home' });
-      return;
-    }
-    // Simulate is its own place (T17.S5): the Settings page shows only its Simulate section, under its own title.
-    if (id === 'simulate') openSimulate(target);
-    else open(target, id === 'requests' ? 'runner' : id);
-  };
   const opened = (value: BackendStatus) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
       ...(previous ?? []).filter((b) => b.path !== value.path),
       value,
     ]);
     setDialog(null);
-    open(value.path);
+    nav.open(value.path);
     void queries.invalidateQueries({ queryKey: keys.backends });
   };
   const openFolder = () => {
@@ -228,26 +130,24 @@ function SignalWindow() {
     setGuidePick({ page, screen: helpScreen });
     setGuideOpen(true);
   };
-  /** A tour runs where it belongs (J5): on Home, in an area, or in a place of the backend Show me would pick. */
-  const startTour = (found: TourDef, target: string | undefined) => {
-    if (found.home) dispatch({ type: 'home' });
-    else if (found.area) dispatch({ type: 'area', area: found.area });
-    else if (found.place && target) open(target, found.place);
-    setGuideOpen(false);
-    setTour(found);
+  /** A tour runs where it belongs (J5): on the Workspace, on a page of its own, or in a place of a backend. */
+  const startTour = (found: TourDef) => {
+    nav.go(found.home ? 'home' : (found.area ?? found.place ?? nav.current), () => {
+      setGuideOpen(false);
+      setTour(found);
+    });
   };
-  /** "Show me" from Get started: the place (on the backend select() would pick) or area, with its guide page beside it. */
+  /** "Show me" from Get started: the place or the page, with its guide page beside it. */
   const showMe = ({ page, place, area }: ShowTarget) => {
-    const target = backend?.path ?? state.recentBackends.find((path) => list.some((b) => b.path === path)) ?? list[0]?.path;
     const found = tourFor(page);
     if (found) {
-      startTour(found, target);
+      startTour(found);
       return;
     }
-    if (area) dispatch({ type: 'area', area });
-    else if (place && target) open(target, place);
-    setGuidePick({ page, screen: place && target ? PLACE_GUIDE[place] : 'home' });
-    setGuideOpen(true);
+    nav.go(area ?? place ?? nav.current, () => {
+      setGuidePick({ page, screen: place && nav.target ? PLACE_GUIDE[place] : 'home' });
+      setGuideOpen(true);
+    });
   };
   const toggleGuide = () => {
     if (connecting) {
@@ -261,7 +161,7 @@ function SignalWindow() {
     platform: currentPlatform(),
     name: backend?.name ?? '',
     anyRunning: list.some((b) => b.state === 'running' && canManage(b.path)),
-    availablePlaces: backend ? PLACES : [],
+    canOpenPlaces: nav.target !== undefined,
     onRoutes,
     running: backend?.state === 'running',
     starting: backend?.state === 'starting',
@@ -282,9 +182,7 @@ function SignalWindow() {
         setDialog('create');
       },
       open: openFolder,
-      home: () => {
-        dispatch({ type: 'home' });
-      },
+      go: nav.go,
       start: () => {
         if (backend) engine.mutate({ kind: 'start', paths: [backend.path] });
       },
@@ -319,21 +217,11 @@ function SignalWindow() {
           paths: list.filter((b) => b.state === 'running' && canManage(b.path)).map((b) => b.path),
         });
       },
-      // ⌘K's Open <backend> switches like the title bar crumb: it keeps the place you are in (UX-1).
-      activate: switchTo,
-      place: goPlace,
-      simulate: () => {
-        if (backend) openSimulate(backend.path);
-      },
-      area: (area) => {
-        dispatch({ type: 'area', area });
-      },
+      // ⌘K's Open <backend> switches like the title bar's name: it keeps the place you are in (UX-1).
+      activate: nav.switchTo,
       toggleRoutes,
       environment: () => {
-        leave(() => {
-          move({ type: 'place', place: 'runner' });
-          requestEnvironmentMenu();
-        });
+        nav.go('runner', requestEnvironmentMenu);
       },
       theme: theme.setTheme,
       search: () => {
@@ -359,19 +247,7 @@ function SignalWindow() {
   };
   const menu = buildMenu(commands, context);
   const nativeReady = useNativeMenu(api, menu, run, report);
-  useShortcuts(commands, run, nativeReady ? menuCommandIds(menu, commands) : undefined);
-  const place =
-    route.kind === 'place' && backend ? route.place : 'mocks';
-  const railCurrent: RailId | null =
-    route.kind === 'home'
-      ? 'home'
-      : route.kind === 'area'
-        ? route.area
-        : place === 'runner'
-          ? 'requests'
-          : simulating
-            ? 'simulate'
-            : place;
+  useShortcuts(commands, run, nativeReady ? menuCommandIds(menu) : undefined);
   const connectBackend = connecting
     ? (list.find((b) => b.path === connecting.path) ?? connecting)
     : null;
@@ -380,7 +256,7 @@ function SignalWindow() {
     setRemovingBusy(true);
     try {
       await api.removeBackend(removing.path);
-      dispatch({ type: 'forget', backend: removing.path });
+      nav.forget(removing.path);
       queries.setQueryData<BackendStatus[]>(keys.backends, (previous) =>
         previous?.filter((b) => b.path !== removing.path),
       );
@@ -394,17 +270,15 @@ function SignalWindow() {
   }
   return (
     <GuideContext value={showGuide}>
-    <LeavingContext value={leavingContext}>
+    <LeavingContext value={nav.leavingContext}>
     <div className="signal-app">
       <div className="signal-window yard-window" data-guide={guideOpen}>
         <Toolbar
           {...(onRoutes ? { routesShown: !routesHidden } : {})}
           backend={backend}
           backends={list}
-          onSwitch={switchTo}
-          place={route.kind === 'place' ? place : undefined}
-          {...(simulating ? { placeName: 'Simulate' } : {})}
-          area={route.kind === 'area' ? route.area : undefined}
+          onSwitch={nav.switchTo}
+          current={nav.current}
           canCreate={canCreate}
           canManage={backend ? canManage(backend.path) : false}
           onToggleRoutes={toggleRoutes}
@@ -425,11 +299,11 @@ function SignalWindow() {
           }}
         />
         <Rail
-          current={railCurrent}
-          onSelect={select}
+          current={nav.current}
+          onSelect={nav.go}
           backend={backend}
           backends={list}
-          onSwitch={switchTo}
+          onSwitch={nav.switchTo}
           onGuide={toggleGuide}
         />
         <div className="signal-main">
@@ -438,58 +312,29 @@ function SignalWindow() {
               backend={backend}
               canManage={canManage(backend.path)}
               onOpen={() => {
-                openSimulate(backend.path);
+                nav.go('simulate');
               }}
             />
           )}
           {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
-          {backend && backend.state !== 'running' && (
-            <div
-              className={`signal-notice ${backend.state}`}
-              role={backend.state === 'error' ? 'alert' : 'status'}
-              aria-label="Backend status"
-            >
-              {backend.state === 'stopped' ? (
-                <>
-                  <p>
-                    {backend.name} is stopped. Start it to see and edit its mocks, content and
-                    settings.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={!canManage(backend.path) || engine.isPending}
-                    onClick={() => {
-                      engine.mutate({ kind: 'start', paths: [backend.path] });
-                    }}
-                  >
-                    Start {backend.name}
-                  </button>
-                </>
-              ) : backend.state === 'error' ? (
-                <>
-                  <p>{backend.error ?? `${backend.name} could not start.`}</p>
-                  <UsePort backend={backend} disabled={!canManage(backend.path)} />
-                  {canManage(backend.path) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        goPlace('settings');
-                      }}
-                    >
-                      Change port
-                    </button>
-                  )}
-                </>
-              ) : (
-                <p>Starting {backend.name}…</p>
-              )}
-            </div>
+          {backend && (
+            <BackendNotice
+              backend={backend}
+              canManage={canManage(backend.path)}
+              busy={engine.isPending}
+              onStart={() => {
+                engine.mutate({ kind: 'start', paths: [backend.path] });
+              }}
+              onChangePort={() => {
+                nav.openSettings('server');
+              }}
+            />
           )}
           {backends.isError && <p role="alert">{backends.error.message}</p>}
           {engine.error && <p role="alert">{engine.error.message}</p>}
           <main className="signal-page">
             {route.kind === 'area' && route.area === 'agents' ? (
-              <AgentsScreen recent={state.recentBackends} />
+              <AgentsScreen recent={nav.state.recentBackends} />
             ) : route.kind === 'area' && route.area === 'share' ? (
               <ShareScreen />
             ) : route.kind === 'area' ? (
@@ -498,7 +343,7 @@ function SignalWindow() {
                   <WhatsNewScreen onGuide={showGuide} />
                 ) : (
                   <AboutScreen
-                    onWhatsNew={() => { dispatch({ type: 'area', area: 'whats-new' }); }}
+                    onWhatsNew={() => { nav.go('whats-new'); }}
                     onGuide={toggleGuide}
                     onShortcuts={() => { setShortcuts(true); }}
                   />
@@ -506,7 +351,7 @@ function SignalWindow() {
               </Suspense>
             ) : route.kind === 'home' ? (
               <Home
-                onOpen={open}
+                onOpen={nav.open}
                 onCreate={() => {
                   setDialog('create');
                 }}
@@ -523,57 +368,7 @@ function SignalWindow() {
                 canManage={canManage}
               />
             ) : backend ? (
-              <RoleProvider role={roleFor(backend.path)}>
-                <div className={place === 'runner' ? 'signal-place runner-place' : place === 'mocks' ? 'signal-place mocks-place' : place === 'settings' ? 'signal-place settings-place' : place === 'traffic' && backend.state === 'running' ? 'signal-place traffic-place' : 'signal-place'}>
-                  <h1 className="signal-sr-only">{simulating ? 'Simulate' : PLACE_NAMES[place]}</h1>
-                  <Suspense fallback={<Skeleton label={`Reading ${PLACE_NAMES[place]}`} variant={PLACE_SKELETONS[place]} />}>
-                  {place === 'runner' ? (
-                    <BackendOnly backend={backend} show={(path) => <Suspense fallback={<Skeleton label="Reading Requests" variant="list" />}><RequestsScreen backend={path} /></Suspense>} />
-                  ) : place === 'mocks' ? (
-                    <BackendOnly
-                      backend={backend}
-                      show={() => (
-                        <MocksScreen
-                          backend={backend}
-                          routesHidden={routesHidden}
-                          onOpenTable={(name) => {
-                            setContentTable({ backend: backend.path, name });
-                            open(backend.path, 'content');
-                          }}
-                        />
-                      )}
-                    />
-                  ) : place === 'traffic' ? (
-                    <BackendOnly
-                      backend={backend}
-                      show={() => (
-                        <TrafficScreen
-                          backend={backend}
-                          onSettings={canEditSettings(roleFor(backend.path)) ? () => { goPlace('settings'); } : undefined}
-                          onOpenRequests={() => { dispatch({ type: 'place', place: 'runner' }); }}
-                        />
-                      )}
-                    />
-                  ) : place === 'settings' ? (
-                    <SettingsPage
-                      key={`${backend.path}:${simulating ? 'simulate' : 'settings'}`}
-                      backend={backend}
-                      onOpen={open}
-                      onRemoved={() => { dispatch({ type: 'forget', backend: backend.path }); }}
-                      request={settingsRequest ?? undefined}
-                      {...(simulating ? { only: 'simulate' as const } : {})}
-                      onSimulate={() => { select('simulate'); }}
-                    />
-                  ) : (
-                    <ContentPlace
-                      key={contentTable?.backend === backend.path ? `${backend.path}:${contentTable.name}` : backend.path}
-                      backend={backend}
-                      {...(contentTable?.backend === backend.path ? { initialTable: contentTable.name } : {})}
-                    />
-                  )}
-                  </Suspense>
-                </div>
-              </RoleProvider>
+              <PlaceView backend={backend} place={route.place} role={roleFor(backend.path)} nav={nav} routesHidden={routesHidden} />
             ) : (
               <div className="signal-empty">
                 <h1>Backend unavailable</h1>
@@ -585,10 +380,10 @@ function SignalWindow() {
                 <button
                   type="button"
                   onClick={() => {
-                    dispatch({ type: 'home' });
+                    nav.go('home');
                   }}
                 >
-                  Home
+                  Workspace
                 </button>
               </div>
             )}
@@ -634,7 +429,7 @@ function SignalWindow() {
             }}
             onTour={(id) => {
               const found = tourById(id);
-              if (found) startTour(found, backend?.path ?? list[0]?.path);
+              if (found) startTour(found);
             }}
           />
         )}
@@ -688,7 +483,7 @@ function SignalWindow() {
               ? {
                   onSettings: () => {
                     setConnecting(null);
-                    open(connectBackend.path, 'settings');
+                    nav.openSettings('server', connectBackend.path);
                   },
                 }
               : {})}
@@ -718,19 +513,14 @@ function SignalWindow() {
           }}
         />
         <ConfirmDialog
-          open={leaving !== null}
+          open={nav.leaving}
           title="Leave without saving?"
           description="What you typed here is not saved."
           confirmLabel="Discard changes"
           cancelLabel="Keep editing"
           danger
-          onCancel={() => {
-            setLeaving(null);
-          }}
-          onConfirm={() => {
-            setLeaving(null);
-            leaving?.then();
-          }}
+          onCancel={nav.stay}
+          onConfirm={nav.leaveNow}
         />
       </div>
     </div>

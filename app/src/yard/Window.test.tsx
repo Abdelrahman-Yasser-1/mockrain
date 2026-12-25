@@ -5,7 +5,8 @@ import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/f
 import { RELEASES } from '../guide/discovery';
 import { applyChrome } from '../shell/chrome';
 import { Window } from './Window';
-import { AREAS, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
+import { NAMES } from './places';
+import { AREAS, PLACES, saveSignalState, signalReducer, initialSignalState, type Area } from './signalStore';
 const isArea = (value: string): value is Area => AREAS.some((area) => area === value);
 beforeEach(() => {
   localStorage.clear();
@@ -34,7 +35,7 @@ it.each(['stopped', 'error', 'starting'] as const)(
         ? 'Port 8556 is in use'
         : state === 'starting'
           ? 'Starting shop'
-          : 'shop is stopped. Start it to see and edit its mocks, content and settings.',
+          : 'shop is stopped. Start it to see and edit its routes, data and settings.',
     );
     expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
     if (state === 'stopped') {
@@ -163,20 +164,22 @@ it('AC-5 exposes ordered landmarks', async () => {
   expect(await within(main).findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
 });
 
-it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, S2)', async () => {
+it('AC-7 lists every place in the sidebar and says what each one is (T17.C14, S2)', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const rail = screen.getByRole('navigation', { name: 'Places' });
   await within(rail).findByRole('button', { name: 'Choose a backend' });
   expect(within(rail).getAllByRole('button').slice(1).map((b) => b.textContent)).toEqual([
     'Workspace',
     'Routes',
-    'Requests',
+    'History',
     'Traffic',
-    'Data and content',
     'Simulate',
+    'Data',
+    'Content',
+    'Requests',
+    'Settings',
     'Agents',
     'Share',
-    'Settings',
     'Quick guide',
     "What's new",
     'About',
@@ -198,8 +201,8 @@ it('AC-7 shows every place in the Studio 2 sidebar and opens each one (T17.C14, 
   expect(within(rail).getByRole('button', { name: 'Requests' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('heading', { level: 1, name: 'Requests' })).toBeInTheDocument();
   expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
-  fireEvent.click(within(rail).getByRole('button', { name: 'Data and content' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Data and content' })).toBeInTheDocument();
+  fireEvent.click(within(rail).getByRole('button', { name: 'Data' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
   expect(within(screen.getByRole('banner')).getByText('shop')).toBeInTheDocument();
   fireEvent.click(within(rail).getByRole('button', { name: 'Routes' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
@@ -245,9 +248,9 @@ it('S8-AC-2: every way into Settings leaves Simulate, and switching backend keep
   const title = () => screen.getByRole('heading', { level: 1 });
   fireEvent.click(within(rail).getByRole('button', { name: 'Simulate' }));
   expect(title()).toHaveTextContent('Simulate');
-  fireEvent.keyDown(document, { key: '8', metaKey: true });
+  fireEvent.keyDown(document, { key: ',', metaKey: true });
   expect(title()).toHaveTextContent('Settings');
-  fireEvent.keyDown(document, { key: '9', metaKey: true });
+  fireEvent.keyDown(document, { key: '4', metaKey: true });
   expect(title()).toHaveTextContent('Simulate');
   await userEvent.click(screen.getByRole('button', { name: 'Switch backend: shop' }));
   await userEvent.click(await screen.findByRole('option', { name: /^blog/ }));
@@ -264,16 +267,14 @@ it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
 });
 
-it.each(['mocks', 'content', 'traffic', 'settings'] as const)(
+it.each(PLACES)(
   'AC-5 gives the hosted %s page one primary heading',
   async (place) => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place }));
     renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
     await screen.findByRole('button', { name: 'Connect' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      { mocks: 'Routes', content: 'Data and content', traffic: 'Traffic', settings: 'Settings' }[place],
-    );
+    expect(screen.getByRole('heading', { level: 1, name: NAMES[place] })).toBeInTheDocument();
   },
 );
 
@@ -382,10 +383,13 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
   const screens = [
     ['home', 'Workspace'],
     ['mocks', 'Routes'],
-    ['content', 'Data and content'],
+    ['history', 'History'],
     ['traffic', 'Traffic'],
-    ['settings', 'Settings'],
+    ['simulate', 'Simulate'],
+    ['data', 'Data'],
+    ['content', 'Content'],
     ['runner', 'Requests'],
+    ['settings', 'Settings'],
     ['agents', 'Agents'],
     ['share', 'Share'],
     ['whats-new', "What's new"],
@@ -427,7 +431,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
   );
 });
 
-it('AC-D1-16: "Fields from" on a crud route opens its table in Content', async () => {
+it('AC-D1-16: "Fields from" on a crud route opens its table in Data', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'mocks' }));
   const collections = [
     { name: 'products', fields: [{ name: 'title', type: 'string' }], rows: 0 },
@@ -451,9 +455,9 @@ it('AC-D1-16: "Fields from" on a crud route opens its table in Content', async (
       }),
     }),
   );
-  await userEvent.click(await screen.findByRole('button', { name: 'Open the cart_items table in Content' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Data and content' })).toBeInTheDocument();
-  const list = await screen.findByRole('navigation', { name: 'Content sections' });
+  await userEvent.click(await screen.findByRole('button', { name: 'Open the cart_items table in Data' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
+  const list = await screen.findByRole('navigation', { name: 'Data sections' });
   expect(within(list).getByRole('button', { current: 'page' })).toHaveTextContent('cart_items');
 });
 it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it off the list', async () => {
@@ -486,7 +490,7 @@ describe('AC-M23: UX-1 switching the backend from the title bar', () => {
     expect(within(switcher).getByRole('option', { name: /^shop/ })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(within(switcher).getByRole('option', { name: /^blog/ }));
     expect(await screen.findByRole('button', { name: 'Switch backend: blog' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Data and content');
+    expect(screen.getByRole('heading', { level: 1, name: 'Content' })).toBeInTheDocument();
   });
   it('moves through the switcher with the arrow keys and Enter', async () => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'settings' }));
@@ -498,7 +502,7 @@ describe('AC-M23: UX-1 switching the backend from the title bar', () => {
   });
 });
 
-it.each(['mocks', 'content', 'runner', 'traffic', 'settings'] as const)('AC-M16: a fresh profile sees at most one nudge in %s', async (place) => {
+it.each(PLACES)('AC-M16: a fresh profile sees at most one nudge in %s', async (place) => {
   localStorage.clear();
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
@@ -587,7 +591,7 @@ it("S8-AC-6: opening on What's new after an update shows the place without the d
   expect(localStorage.getItem('mockrain.whatsnew.seen')).toBe(RELEASES[0]?.version);
 });
 
-it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar and from the Content column', async () => {
+it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar and from the Data column', async () => {
   const collection = { name: 'products', fields: [{ name: 'title', type: 'string' }] };
   renderWithApi(
     <Window />,
@@ -602,14 +606,14 @@ it('S8-AC-13: leaving a record with unsaved changes asks first, from the sidebar
   );
   const rail = screen.getByRole('navigation', { name: 'Places' });
   await within(rail).findByRole('button', { name: 'Choose a backend' });
-  await userEvent.click(within(rail).getByRole('button', { name: 'Data and content' }));
+  await userEvent.click(within(rail).getByRole('button', { name: 'Data' }));
   await userEvent.click((await screen.findAllByRole('button', { name: 'New record' }))[0] as HTMLElement);
   const title = () => screen.findByRole('textbox', { name: /^title/i });
   await userEvent.type(await title(), 'Lamp');
   await userEvent.click(within(rail).getByRole('button', { name: 'Traffic' }));
   await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Keep editing' }));
   expect(await title()).toHaveValue('Lamp');
-  await userEvent.click(screen.getByRole('button', { name: 'Media' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Users and tokens' }));
   await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Discard changes' }));
   expect(screen.queryByRole('textbox', { name: /^title/i })).toBeNull();
   await userEvent.click(within(rail).getByRole('button', { name: 'About' }));
