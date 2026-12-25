@@ -204,6 +204,7 @@ export type HttpMethod = (typeof HTTP_METHODS)[number];
 
 export const CRUD_ACTIONS = ['list', 'get', 'create', 'update', 'delete', 'values', 'count', 'updateAll'] as const;
 export type CrudAction = (typeof CRUD_ACTIONS)[number];
+export const LIST_SHAPES = ['dummyjson', 'paged', 'cursor'] as const;
 export const CRUD_REPLIES = ['row', 'success'] as const;
 
 const EndpointPath = z
@@ -330,8 +331,9 @@ const CrudEndpoint = z.strictObject({
   }),
   field: identifier.optional().meta({ description: 'For `values`: the field whose values are listed.' }),
   countName: identifier.optional().meta({ description: 'For `count`: the name of the number in the response, for example `unread` for `{ "unread": 3 }`. Defaults to `count`.' }),
-  listShape: z.enum(['dummyjson', 'paged']).default('dummyjson').meta({
-    description: '`dummyjson`: `{ <collection>: [...], total, skip, limit }`. `paged`: `{ items, total, page, pageSize }`.',
+  listShape: z.enum(LIST_SHAPES).default('dummyjson').meta({
+    description:
+      '`dummyjson`: `{ <collection>: [...], total, skip, limit }`. `paged`: `{ items, total, page, pageSize }`. `cursor`: `{ <collection>: [...], next }`, newest first, with `limit` (1 to 100) and `before`; `next` is the `before` of the following page, or `null` on the last one, and new or deleted rows never make a page repeat or skip a row.',
   }),
   defaultLimit: z.number().int().min(1).max(10_000).default(30),
   searchFields: z.array(identifier).optional().meta({ description: 'String fields the `q` parameter searches. Defaults to every string and enum field.' }),

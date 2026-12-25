@@ -1,3 +1,4 @@
+import { MAX_CURSOR_LIMIT } from './constants.ts';
 import type { Collection, CrudEndpoint, Field } from './schema.ts';
 import { checkShape } from './values.ts';
 
@@ -44,6 +45,11 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
       if (value === null) return field.required ? `"${field.name}" is required and cannot be emptied.` : undefined;
       return checkShape(field, value);
     });
+  }
+  if (endpoint.listShape === 'cursor') {
+    if (endpoint.action !== 'list') add('listShape', 'Only a list has pages. Remove "listShape", or set action to "list".');
+    if (endpoint.defaultLimit > MAX_CURSOR_LIMIT) add('defaultLimit', `A cursor page holds at most ${String(MAX_CURSOR_LIMIT)} rows. Use ${String(MAX_CURSOR_LIMIT)} or less.`);
+    if (collection.name === 'next') add('listShape', 'The response has its own "next", so a table named "next" cannot use this shape. Rename the table.');
   }
   if (endpoint.partial !== undefined) {
     if (endpoint.action === 'updateAll') add('partial', 'An "updateAll" route always changes only the fields it gets. Remove "partial".');

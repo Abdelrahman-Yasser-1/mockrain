@@ -30,3 +30,6 @@ export const DEFAULT_TIMEOUT_MS = 30_000;
 
 /** Response header names an endpoint, template or handler may not set: the server frames the message itself. */
 export const FORBIDDEN_HEADERS = new Set(['content-length', 'transfer-encoding', 'connection', 'keep-alive', 'upgrade', 'te', 'trailer']);
+
+/** The most rows a page of a `cursor` list holds. */
+export const MAX_CURSOR_LIMIT = 100;

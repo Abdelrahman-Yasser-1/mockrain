@@ -1,9 +1,10 @@
 import type { FieldIssue } from './shared/problem.ts';
 
+import { MAX_CURSOR_LIMIT } from './constants.ts';
 import { jsonReply, problemReply, readJson, type Reply } from './http.ts';
 import type { Handler } from './router.ts';
 import type { Collection, CrudEndpoint, Field } from './schema.ts';
-import { Store, UniqueViolationError, type Filter, type Row } from './store.ts';
+import { Store, UniqueViolationError, type Filter, type ListQuery, type Row } from './store.ts';
 import { isPlainObject, validateRecord, type Validated, type WriteMode } from './values.ts';
 
 /** Query parameters with a meaning of their own; a field with one of these names cannot be filtered on. */
@@ -85,6 +86,39 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
   const notFound = (raw: string | undefined): Reply =>
     problemReply(404, { detail: `${collection.name} with id '${raw ?? ''}' not found.` });
 
+  /** What a list request asks for besides its page: the filters and the search, inside what the route may see. */
+  function filters(query: URLSearchParams, userId: number | undefined, errors: FieldIssue[]): Pick<ListQuery, 'where' | 'search'> {
+    const where: Filter[] = [];
+    for (const [key, raw] of query) {
+      if (RESERVED.has(key) || (key === 'before' && endpoint.listShape === 'cursor')) continue;
+      const field = visibleNames.get(key);
+      if (field === undefined) continue;
+      const value = filterValue(field, raw);
+      if (value === undefined) errors.push({ path: `query.${key}`, message: `"${raw}" is not a valid ${field.type} value.` });
+      else where.push({ field: key, value });
+    }
+    const text = query.get('q');
+    return { where: [...where, ...scope(userId)], ...(text === null || text === '' ? {} : { search: { fields: searchFields, text } }) };
+  }
+
+  /** `{ <collection>: [...], next }`, newest first. The order is fixed: only an id keeps its place when its row changes or goes. */
+  function cursorList(query: URLSearchParams, userId: number | undefined, origin: string | undefined): Reply {
+    const errors: FieldIssue[] = [];
+    for (const name of ['sort', 'sortBy', 'order', 'skip', 'page', 'pageSize']) {
+      if (query.has(name)) errors.push({ path: `query.${name}`, message: 'This list is always newest first and pages with "before". For another order or page numbers, use the list shape "dummyjson" or "paged".' });
+    }
+    const sentLimit = query.get('limit');
+    const limit = sentLimit === null ? endpoint.defaultLimit : (whole(sentLimit) ?? 0);
+    if (limit < 1 || limit > MAX_CURSOR_LIMIT) errors.push({ path: 'query.limit', message: `Must be a whole number from 1 to ${String(MAX_CURSOR_LIMIT)}.` });
+    const sentBefore = query.get('before');
+    const before = sentBefore === null ? undefined : parseId(sentBefore);
+    if (sentBefore !== null && before === undefined) errors.push({ path: 'query.before', message: 'Must be the "next" of an earlier page: a whole number, 1 or more.' });
+    const matching = filters(query, userId, errors);
+    if (errors.length > 0) return invalid(errors);
+    const { rows, more } = store.newest(collection.name, { ...matching, limit, ...(before === undefined ? {} : { before }) });
+    return jsonReply(200, { [collection.name]: rows.map((row) => show(row, origin)), next: more ? (rows.at(-1)?.id ?? null) : null });
+  }
+
   function list(query: URLSearchParams, userId: number | undefined, origin: string | undefined): Reply {
     const errors: FieldIssue[] = [];
     const number = (name: string): number | undefined => {
@@ -118,26 +152,9 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
       }
     }
 
-    const where: Filter[] = [];
-    for (const [key, raw] of query) {
-      if (RESERVED.has(key)) continue;
-      const field = visibleNames.get(key);
-      if (field === undefined) continue;
-      const value = filterValue(field, raw);
-      if (value === undefined) errors.push({ path: `query.${key}`, message: `"${raw}" is not a valid ${field.type} value.` });
-      else where.push({ field: key, value });
-    }
+    const matching = filters(query, userId, errors);
     if (errors.length > 0) return invalid(errors);
-    where.push(...scope(userId));
-
-    const text = query.get('q');
-    const result = store.list(collection.name, {
-      where,
-      sort,
-      skip,
-      ...(limit === undefined ? {} : { limit }),
-      ...(text === null || text === '' ? {} : { search: { fields: searchFields, text } }),
-    });
+    const result = store.list(collection.name, { ...matching, sort, skip, ...(limit === undefined ? {} : { limit }) });
     const rows = result.rows.map((row) => show(row, origin));
     if (endpoint.listShape === 'paged') {
       const pageSize = limit ?? Math.max(rows.length, 1);
@@ -159,7 +176,7 @@ export function crudHandler(endpoint: CrudEndpoint, collection: Collection, stor
       };
       switch (endpoint.action) {
         case 'list':
-          return list(ctx.query, userId, ctx.origin);
+          return (endpoint.listShape === 'cursor' ? cursorList : list)(ctx.query, userId, ctx.origin);
         case 'get': {
           const found = find();
           return 'reply' in found ? found.reply : jsonReply(200, show(found.row, ctx.origin));
