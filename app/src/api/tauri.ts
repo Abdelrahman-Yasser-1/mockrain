@@ -1,5 +1,6 @@
 import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { listen as tauriListen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 
 import { DESKTOP_CAPABILITIES, type Backend } from './client';
 import type { EventsState, RequestEvent, UploadProgress } from './types';
@@ -17,6 +18,7 @@ export function createTauriTransport({ invoke, listen }: TauriDeps): Backend {
   return {
     capabilities: DESKTOP_CAPABILITIES,
     setMenu: (model) => invoke('set_menu', { model }),
+    closeWindow: () => getCurrentWindow().close(),
     onMenuCommand: (handler) => listen<string>('menu://command', (event) => { handler(event.payload); }),
     session: null,
     team: null,

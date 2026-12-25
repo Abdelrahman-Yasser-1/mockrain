@@ -41,7 +41,7 @@ export type TabsProps = Readonly<{
   onClose: (ids: readonly string[]) => void;
   onPin?: (id: string, pinned: boolean) => void;
   onReorder: (ids: readonly string[]) => void;
-  /** A fixed set of views (a detail's tabs): no close buttons, no menu, no reordering and no ⌘W. */
+  /** A fixed set of views (a detail's tabs): no close buttons, no menu and no reordering. */
   fixed?: boolean;
   /** A control after the last tab, such as a button that opens another. It stays in view when the tabs scroll. */
   action?: ReactNode;
@@ -70,7 +70,6 @@ export function TabPanel({ groupId, tabId, active, children, onEdit }: Readonly<
 type OpenMenu = Readonly<{ target: string; overflow?: boolean; position: MenuPosition; trigger: HTMLElement }>;
 
 export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose, onPin, onReorder, fixed = false, action }: TabsProps) {
-  const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<string | null>(null);
   const [menu, setMenu] = useState<OpenMenu | null>(null);
@@ -90,22 +89,10 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
   }, [tabs]);
   useEffect(() => {
     if (!activeId) return;
-    const element = document.getElementById(tabWiring(id, activeId).tabId);
+    // The tab with its close button, not only its name.
+    const element = document.getElementById(tabWiring(id, activeId).tabId)?.parentElement;
     if (typeof element?.scrollIntoView === 'function') element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [id, activeId, tabs]);
-  useEffect(() => {
-    const close = (event: globalThis.KeyboardEvent) => {
-      if (fixed || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'w' || event.altKey || !active) return;
-      const focused = document.activeElement;
-      const panel = document.getElementById(tabWiring(id, active.id).panelId);
-      if (!root.current?.contains(focused) && !panel?.contains(focused)) return;
-      event.preventDefault();
-      if (!active.pinned) onClose([active.id]);
-    };
-    document.addEventListener('keydown', close);
-    return () => { document.removeEventListener('keydown', close); };
-  }, [active, fixed, id, onClose]);
-
   function activate(target: string) {
     onActivate(target);
     document.getElementById(tabWiring(id, target).tabId)?.focus();
@@ -144,7 +131,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
       { id: 'pin', label: (target.pinned ? labels.unpin : labels.pin) ?? '', onSelect: () => { onPin(target.id, !target.pinned); } },
     ]),
   ] : tabs.map((tab) => ({ id: tab.id, label: nameOf(tab), current: tab.id === activeId, onSelect: () => { activate(tab.id); } }));
-  return <div ref={root} className={`md-tabs md-tabs-${variant}`}>
+  return <div className={`md-tabs md-tabs-${variant}`}>
     <div role="tablist" aria-label={labels.list} aria-orientation="horizontal" aria-owns={tabs.map((tab) => tabWiring(id, tab.id).tabId).join(' ')} />
     <div className="md-tab-scroll" ref={scroller} data-scroll-x>
       {tabs.map((tab, index) => {

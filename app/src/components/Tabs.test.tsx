@@ -78,20 +78,19 @@ describe('Tabs', () => {
     await userEvent.keyboard('[End][Home]');
     expect(tab('Home')).toHaveAttribute('aria-selected', 'true');
   });
-  it('AC-4: middle click, close buttons and scoped command-W call close', async () => {
+  it('AC-4: middle click and close buttons call close', () => {
     closed.mockClear();
     render(<Harness />);
     fireEvent(tab('Beta'), new MouseEvent('auxclick', { button: 1, bubbles: true }));
     expect(closed).toHaveBeenLastCalledWith(['b']);
-    await userEvent.click(screen.getByRole('textbox', { name: 'Edit Alpha' }));
-    await userEvent.keyboard('{Meta>}w{/Meta}');
-    expect(closed).toHaveBeenLastCalledWith(['a']);
-    await userEvent.click(tab('Home'));
+    expect(screen.queryByRole('button', { name: 'Close Home' })).toBeNull();
+  });
+  it('W3a: leaves ⌘W and Ctrl+W to the window, whose commands ask the page', () => {
     closed.mockClear();
-    await userEvent.keyboard('{Control>}w{/Control}');
-    expect(closed).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByText('Outside'));
-    await userEvent.keyboard('{Control>}w{/Control}');
+    render(<Harness />);
+    tab('Alpha').focus();
+    expect(fireEvent.keyDown(tab('Alpha'), { key: 'w', metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(tab('Alpha'), { key: 'w', ctrlKey: true })).toBe(true);
     expect(closed).not.toHaveBeenCalled();
   });
   it('AC-5: tab context actions select their target and preserve pinned tabs', async () => {
@@ -134,7 +133,7 @@ describe('Tabs', () => {
     } finally { width.mockRestore(); client.mockRestore(); }
   });
 
-  it('AC-8: fixed tabs have no close buttons, menu, reordering or command-W', async () => {
+  it('AC-8: fixed tabs have no close buttons, menu or reordering', async () => {
     closed.mockClear();
     reordered.mockClear();
     const views: readonly TabItem[] = [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }];
@@ -146,7 +145,6 @@ describe('Tabs', () => {
     await userEvent.keyboard('{Alt>}[ArrowRight]{/Alt}');
     fireEvent.keyDown(tab('One'), { key: 'F10', shiftKey: true });
     fireEvent.contextMenu(tab('One'));
-    fireEvent.keyDown(document, { key: 'w', metaKey: true });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(reordered).not.toHaveBeenCalled();
     expect(closed).not.toHaveBeenCalled();
@@ -167,6 +165,14 @@ describe('Tabs', () => {
       fireEvent.contextMenu(screen.getByRole('tab', { name: /^POST/ }));
       expect(screen.getByRole('menu', { name: 'POST /products actions' })).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
+    });
+    it('brings the whole active tab into view, with its close button', () => {
+      // jsdom has no scrollIntoView of its own.
+      const scroll = vi.fn<(this: Element) => void>();
+      Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scroll });
+      strip({ activeId: 'post' });
+      expect(scroll.mock.contexts.at(-1)).toContainElement(screen.getByRole('button', { name: 'Close POST /products' }));
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
     });
     it('has no Pin when nothing can be pinned, and no Close others for the only tab', () => {
       const { unmount } = strip();

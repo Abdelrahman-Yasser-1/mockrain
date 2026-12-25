@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { tabWiring } from '../components/Tabs';
 import { useToast } from '../components/Toast';
 import { keys, useRefresh } from '../hooks/lb';
+import { tabBeside, useTabCommands } from '../hooks/tabCommands';
 import { useChangedDrafts, useDrafts } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import type { RoutesView } from '../yard/signalStore';
@@ -23,7 +24,13 @@ export const routeName = (endpoint: Pick<EndpointDef, 'method' | 'path'>): strin
 const NO_ROUTES: readonly EndpointDef[] = [];
 
 /** The open routes (T17.W3a): their tabs, the view of each one, and their unsaved edits when a tab or a route goes away. */
-export function useRouteTabs(backend: string, definition: Definition | undefined, kept: KeptView) {
+export function useRouteTabs(
+  backend: string,
+  definition: Definition | undefined,
+  kept: KeptView,
+  /** Leaves the page that shows in place of the active tab, such as Add routes. Undefined while the tab itself shows. */
+  leave?: () => void,
+) {
   const api = useApi();
   const client = useQueryClient();
   const refresh = useRefresh(backend);
@@ -92,6 +99,19 @@ export function useRouteTabs(backend: string, definition: Definition | undefined
     if (ids.some(changed)) setAsking(ids);
     else closeNow(ids);
   };
+  useTabCommands(asking === null ? tabs.length : 0, {
+    close: () => {
+      if (leave !== undefined) leave();
+      else if (active !== undefined) close([active.id]);
+    },
+    step: (by) => {
+      const next = tabBeside(tabs.map((tab) => tab.id), leave === undefined ? (active?.id ?? null) : null, by);
+      if (next === null) return;
+      leave?.();
+      open(next);
+      settle();
+    },
+  });
   const read = (id: string): RouteDrafts => {
     const names = draftKeys(backend, id);
     return {

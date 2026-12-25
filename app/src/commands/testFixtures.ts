@@ -40,6 +40,9 @@ export function makeActions(): CommandActions {
     docs: vi.fn(),
     shortcuts: vi.fn(),
     help: vi.fn(),
+    closeTab: vi.fn(),
+    stepTab: vi.fn(),
+    closeWindow: vi.fn(),
   };
 }
 export const projects = [{ path: '/work/shop', name: 'shop' }];
