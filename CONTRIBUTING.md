@@ -11,7 +11,8 @@
 
 - One pull request per task, from an up-to-date `main`.
 - Every check must pass: the CI workflow (checks, lint, types, tests, commit messages, secret scan), the macOS app
-  build, the screenshots and the design check for UI changes.
+  build when the Rust shell, the engine's packing or a dependency changes, and the screenshots and the design check
+  for UI changes. `main` builds the macOS app after every merge.
 - UI changes are checked at 1280 and 800 px, in light and dark.
 - Merge with a rebase merge. Never force-push a shared branch.
 
