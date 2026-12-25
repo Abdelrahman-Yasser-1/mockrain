@@ -9,6 +9,8 @@ import { crudEndpoints } from '../src/folder.ts';
 import type { BackendInput } from '../src/schema.ts';
 import type { RequestEntry, RunnerHistoryRow } from '../src/shared/admin-api.ts';
 
+import { tryAuditBody } from '../src/try-it.ts';
+
 import { serve, stopAll } from './helpers.ts';
 
 afterEach(stopAll);
@@ -27,8 +29,8 @@ const definition: BackendInput = {
 
 type Admin = <T = Record<string, unknown>>(method: string, path: string, body?: unknown) => Promise<{ status: number; json: T }>;
 
-async function open(options: Parameters<typeof serve>[1] = {}) {
-  const { backend, dir, url } = await serve(definition, options);
+async function open(options: Parameters<typeof serve>[1] = {}, more: Partial<BackendInput> = {}) {
+  const { backend, dir, url } = await serve({ ...definition, ...more }, options);
   const admin: Admin = async <T,>(method: string, path: string, body?: unknown) => {
     const response = await fetch(`http://127.0.0.1:${String(backend.admin.port)}/__admin${path}`, {
       method,
@@ -118,5 +120,80 @@ describe('T17.N5 the name of the response', () => {
       other.closeAllConnections();
       other.close();
     }
+  });
+});
+
+describe('T17.N5 sends from a route, and draft tests', () => {
+  /** What the app does for "Test response": it leaves the draft with the engine, then sends the route's example with its token. */
+  const draftTest = async (admin: Admin, scenario: unknown, request: Record<string, unknown>, more: Record<string, unknown> = {}) => {
+    const { json } = await admin<{ token: string; header: string }>('POST', '/drafts', { endpointId: 'job', scenario, ...more });
+    return { [json.header]: json.token, ...request };
+  };
+
+  it('N5-AC-1: a request, a send from a route and a draft test are three entries with their sources', async () => {
+    const { admin, history, send, traffic } = await open();
+    await send('/todos');
+    const sent = await admin('POST', '/try', { method: 'GET', path: '/job?page=2', headers: [['accept', 'application/json'], ['x-mockrain-scenario', 'done']] });
+    expect(sent.json).toEqual({ status: 200, body: '{"state":"done"}', ms: expect.any(Number) as number, contentType: expect.stringContaining('application/json') as string });
+    const draft = await draftTest(admin, { status: 409, body: { state: 'conflict' } }, {}, { name: 'conflict' });
+    const tested = await admin('POST', '/try', { method: 'GET', path: '/job', headers: Object.entries(draft) });
+    expect(tested.json).toMatchObject({ status: 409 });
+    const entries = await history();
+    expect(entries.map((entry) => [entry.source, entry.status, entry.response, entry.request.url])).toEqual([
+      ['draft', 409, 'conflict', '{{baseUrl}}/job'],
+      ['route', 200, 'done', '{{baseUrl}}/job?page=2'],
+      ['request', 200, undefined, '{{baseUrl}}/todos'],
+    ]);
+    for (const entry of entries) expect(entry).toMatchObject({ environment: 'Local', totalMs: expect.any(Number) as number, size: expect.any(Number) as number });
+    // One call of the app is one row of Traffic, as before.
+    expect(await traffic()).toHaveLength(3);
+  });
+
+  it('keeps no token of a route send: the signed-in user stays as a variable, any other value is hidden', async () => {
+    const { admin, history } = await open();
+    const login = await admin<{ body: string }>('POST', '/try', { method: 'POST', path: '/login', headers: [['content-type', 'application/json']], body: '{"username":"mona","password":"mona-pass"}' });
+    const { accessToken } = JSON.parse(login.json.body) as { accessToken: string };
+    expect((await admin('POST', '/try', { method: 'GET', path: '/me', headers: [['authorization', `Bearer ${accessToken}`]] })).json).toMatchObject({ status: 200 });
+    expect((await admin('POST', '/try', { method: 'GET', path: '/me?access_token=secret-1', headers: [['authorization', 'Bearer wrong-token']] })).json).toMatchObject({ status: 401 });
+    const [wrong, me, first] = await history();
+    expect(me?.request.headers).toEqual([{ name: 'authorization', value: 'Bearer {{$appUser:mona}}' }]);
+    expect(wrong?.request.headers).toEqual([{ name: 'authorization', value: '[REDACTED]' }]);
+    expect(JSON.stringify([wrong, me, first])).not.toMatch(/wrong-token|secret-1/);
+    expect(JSON.stringify([wrong, me, first])).not.toContain(accessToken);
+    // Restored in Requests, the entry works again as the same person.
+    expect((await admin('POST', '/runner/send', { request: me?.request, environment: 'Local' })).json).toMatchObject({ status: 200 });
+    // A login from a route does not change the token of Requests, as before.
+    expect((await admin<{ environments: { variables: { name: string }[] }[] }>('GET', '/runner/environments')).json.environments[0]?.variables.map((variable) => variable.name)).toEqual(['baseUrl']);
+  });
+
+  it('keeps a send that got no response, with the reason', async () => {
+    // Closed before the response, and closed in the middle of it.
+    for (const faults of [{ offline: true }, { dropRate: 1 }]) {
+      const { admin, history } = await open({}, { faults });
+      const failed = await admin('POST', '/try', { method: 'GET', path: '/job', headers: [] });
+      expect(failed.status).toBe(502);
+      const entries = await history();
+      expect(entries).toMatchObject([{ source: 'route', error: failed.json.detail }]);
+      expect(entries[0]?.status).toBeUndefined();
+    }
+  });
+
+  it('sends only to ordinary paths of the public API, and keeps nothing of a refused one', async () => {
+    const { admin, history } = await open();
+    for (const path of ['/__admin/definition', '/../x', '//evil.test/x', 'job']) expect((await admin('POST', '/try', { method: 'GET', path })).status, path).toBe(400);
+    expect((await admin('POST', '/try', { method: 'TRACE', path: '/job' })).status).toBe(400);
+    expect(await history()).toEqual([]);
+  });
+
+  it('leaves headers and body out of the audit of a team server', () => {
+    const audited = tryAuditBody({ method: 'POST', path: '/login?token=secret-1', headers: [['authorization', 'Bearer secret-2']], body: '{"password":"secret-3"}' });
+    expect(audited).toEqual({ method: 'POST', path: '/login?token=%5BREDACTED%5D' });
+    expect(tryAuditBody('no object')).toEqual({});
+  });
+
+  it('keeps nothing on a team server', async () => {
+    const { admin, history } = await open({ mounted: { prefix: '/b/sends' } });
+    expect((await admin('POST', '/try', { method: 'GET', path: '/job' })).json).toMatchObject({ status: 200, body: '{"state":"normal"}' });
+    expect(await history()).toEqual([]);
   });
 });

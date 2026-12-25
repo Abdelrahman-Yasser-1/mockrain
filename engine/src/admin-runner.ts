@@ -18,6 +18,7 @@ import { CODE_TARGETS, parseRunnerRequest } from './runner/request.ts';
 import { endpointFor, parseSaveScenario, scenarioFromResponse } from './runner/save-scenario.ts';
 import { prepareSend, RunnerNetworkError, RunnerSendError, sendInProcess, sendOverNetwork } from './runner/send.ts';
 import type { CodeTarget, CurlParse, GeneratedCode, RunnerEnvironment, RunnerChecksOutcome, RunnerCookieList, RunnerExampleSaved, RunnerFolder, RunnerFolderSettings, RunnerBodySchema, RunnerGraphqlSchema, RunnerInherited, RunnerHistoryEntry, RunnerHistoryRow, RunnerHistorySource, RunnerJunit, RunnerLiveMessage, RunnerLiveRead, RunnerLiveSession, RunnerOauthToken, RunnerRequest, RunnerResponse, RunnerRunReport, RunnerSavedScenario, RunnerTree, SavedRequest } from './shared/admin-api.ts';
+import { tryIt } from './try-it.ts';
 
 const HIDDEN = '[REDACTED]';
 
@@ -507,6 +508,15 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
           if (error instanceof RunnerSendError) return problemReply(400, { detail: error.message });
           throw error;
         }
+      },
+    },
+    // ---- a send from a route's own screen, and the test of a draft
+    {
+      method: 'POST',
+      pattern: '/try',
+      handler: (ctx) => {
+        const parsed = readJson(ctx);
+        return parsed.ok ? tryIt(engine, options.baseUrl(), parsed.value) : parsed.reply;
       },
     },
     // ---- history: requests sent from a local engine (a team server keeps none)
