@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { RequestCtx } from '../http.ts';
 import { problemReply, type Reply } from '../http.ts';
+import { plainIssue } from '../plain-issues.ts';
 import type { RequestSchemasValue } from '../schema.ts';
 
 type Schema = z.ZodType;
@@ -122,13 +123,13 @@ export function buildRequestValidator(request: RequestSchemasValue | undefined):
         return [{ path: 'query', message: `A value is longer than ${String(MAX_CHECKED_STRING)} characters.` }];
       }
       if (params !== undefined) {
-        const result = params.safeParse(pathParams);
+        const result = params.safeParse(pathParams, { error: plainIssue });
         if (!result.success) issues.push(...toIssues('params', result.error));
       }
       if (query !== undefined) {
         const values: Record<string, unknown> = {};
         for (const key of new Set(ctx.query.keys())) values[key] = queryArrays.has(key) ? ctx.query.getAll(key).flatMap((entry) => entry.split(',')) : ctx.query.get(key);
-        const result = query.safeParse(values);
+        const result = query.safeParse(values, { error: plainIssue });
         if (!result.success) issues.push(...toIssues('query', result.error));
       }
       if (body !== undefined) {
@@ -146,7 +147,7 @@ export function buildRequestValidator(request: RequestSchemasValue | undefined):
           }
           if (readable && hasLongString(parsed)) issues.push({ path: 'body', message: `A value is longer than ${String(MAX_CHECKED_STRING)} characters.` });
           else if (readable) {
-            const result = body.safeParse(parsed);
+            const result = body.safeParse(parsed, { error: plainIssue });
             if (!result.success) issues.push(...toIssues('body', result.error));
           }
         }
