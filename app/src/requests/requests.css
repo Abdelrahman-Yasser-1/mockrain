@@ -1,5 +1,5 @@
 /* Requests (R1, R2): the collections column, the open requests, the request line, its parts and the response.
-   Values come from the Night Yard tokens (src/design/tokens.css). */
+   Values come from the Familiar tokens (src/design/tokens.css). */
 .signal-place.runner-place {
   padding: 0;
   height: 100%;
@@ -28,7 +28,7 @@
 .runner-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--md-full);
   background: var(--md-warn);
   flex: none;
 }
@@ -171,8 +171,9 @@
   background: var(--md-elev);
 }
 .runner-collections button[aria-current='true'] {
-  background: var(--md-elev2);
-  box-shadow: inset 2px 0 0 var(--md-live);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-selected);
 }
 .runner-request-name,
 .runner-folder-name {
@@ -195,7 +196,7 @@
 .runner-env-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--md-full);
   background: var(--md-ghost);
 }
 .runner-environments button[aria-pressed='true'] .runner-env-dot {
@@ -364,11 +365,11 @@
   border-radius: 0;
   background: transparent;
   color: var(--md-dim);
-  box-shadow: inset 0 -2px 0 transparent;
+  box-shadow: none;
 }
 .runner-views [role='tab'][aria-selected='true'] {
-  color: var(--md-chalk);
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-tab);
 }
 .runner-split > * {
   flex: 1;
@@ -401,7 +402,7 @@
 .runner-section-list button[aria-selected='true'] {
   color: var(--md-chalk);
   background: var(--md-elev);
-  box-shadow: inset 2px 0 0 var(--md-live);
+  box-shadow: var(--md-shadow-selected);
 }
 .runner-part {
   overflow: auto;
@@ -600,8 +601,8 @@
   border-radius: 0;
 }
 .runner-views button[aria-selected='true'] {
-  color: var(--md-chalk);
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-tab);
 }
 .runner-view {
   flex: 1;
@@ -701,7 +702,7 @@
     color: var(--md-dim);
   }
   .runner-list-strip:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--md-live);
+    box-shadow: var(--md-shadow-focus);
   }
   .runner-collections {
     display: none;
@@ -807,7 +808,7 @@
 .runner-mark {
   background: var(--md-live-dim);
   color: inherit;
-  border-radius: 2px;
+  border-radius: var(--md-s1);
 }
 .runner-mark.current {
   outline: 1px solid var(--md-live);
@@ -978,8 +979,9 @@
   margin-left: auto;
 }
 .runner-env-nav li button[aria-current='true'] {
-  background: var(--md-elev2);
-  box-shadow: inset 2px 0 0 var(--md-live);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  box-shadow: var(--md-shadow-selected);
 }
 .runner-env-nav li button[aria-current='true'] .runner-env-dot {
   background: var(--md-healthy);
@@ -1144,7 +1146,7 @@
 }
 .runner-run-big {
   display: block;
-  font-size: 28px;
+  font-size: var(--md-fs-page);
   font-weight: var(--md-fw-semibold);
   color: var(--md-chalk);
 }
@@ -1159,7 +1161,7 @@
   display: flex;
   flex: 1;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--md-s2);
   background: var(--md-elev);
   overflow: hidden;
 }
@@ -1316,7 +1318,7 @@
 }
 .runner-folder-row.dropping {
   border-radius: var(--md-r2);
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  box-shadow: var(--md-shadow-tab);
   background: var(--md-elev);
 }
 .runner-folder-file {
@@ -1357,8 +1359,8 @@
   cursor: pointer;
 }
 .runner-gql-suggest li[aria-selected='true'] {
-  background: var(--md-elev2);
-  color: var(--md-chalk);
+  background: var(--md-live-dim);
+  color: var(--md-live);
 }
 .runner-gql-detail {
   color: var(--md-dim);
@@ -1389,10 +1391,10 @@
   color: var(--md-chalk);
 }
 .runner-folder-view tr.runner-drop-before td {
-  box-shadow: inset 0 2px 0 var(--md-live);
+  box-shadow: var(--md-shadow-before);
 }
 .runner-folder-view tr.runner-drop-after td {
-  box-shadow: inset 0 -2px 0 var(--md-live);
+  box-shadow: var(--md-shadow-tab);
 }
 .runner-folder-settings {
   display: flex;
