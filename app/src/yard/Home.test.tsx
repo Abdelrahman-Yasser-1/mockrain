@@ -12,8 +12,57 @@ const props = () => ({
   onForget: vi.fn(),
   onShowMe: vi.fn(),
   onGuide: vi.fn(),
+  onImport: vi.fn(),
   canCreate: true,
   canManage: () => true,
+});
+const openMenu = async () => {
+  const card = await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(within(card).getByRole('button', { name: 'More actions for shop' }));
+  return screen.getByRole('menu', { name: 'shop' });
+};
+it('W2-AC-4: a card\'s menu holds what the Backends list had, and says why an entry waits', async () => {
+  const callbacks = { ...props(), onShare: vi.fn() };
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  const menu = await openMenu();
+  expect(within(menu).getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual([
+    'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy address', revealTitle(), 'Remove from list',
+  ]);
+  for (const name of ['Restart', 'Share a link…', 'Copy address']) {
+    expect(within(menu).getByRole('menuitem', { name })).toHaveAccessibleDescription('Start the backend first');
+  }
+  fireEvent.click(within(menu).getByRole('menuitem', { name: 'Share a link…' }));
+  expect(callbacks.onShare).not.toHaveBeenCalled();
+});
+it('W2-AC-4: a running card restarts, shares and copies its address from the menu', async () => {
+  const callbacks = { ...props(), onShare: vi.fn() };
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]) });
+  const writeText = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  renderWithApi(<Home {...callbacks} />, api);
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Restart' }));
+  await waitFor(() => { expect(api.startBackend).toHaveBeenCalledWith(RUNNING.path, null); });
+  expect(api.stopBackend).toHaveBeenCalledWith(RUNNING.path);
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Share a link…' }));
+  expect(callbacks.onShare).toHaveBeenCalledWith(expect.objectContaining({ path: RUNNING.path }));
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy address' }));
+  await waitFor(() => { expect(writeText).toHaveBeenCalledWith('https://localhost:8556'); });
+});
+it('W2: the Workspace makes, opens and imports a backend from the top of its page', async () => {
+  const callbacks = props();
+  renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await screen.findByRole('listitem', { name: 'shop' });
+  fireEvent.click(screen.getByRole('button', { name: 'New backend' }));
+  expect(callbacks.onCreate).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: 'Open folder' }));
+  expect(callbacks.onOpenFolder).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: 'Import…' }));
+  expect(callbacks.onImport).toHaveBeenCalledOnce();
+});
+it('W2: someone who may not make a backend sees no New backend, Open folder or Import', async () => {
+  renderWithApi(<Home {...props()} canCreate={false} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  await screen.findByRole('listitem', { name: 'shop' });
+  for (const name of ['New backend', 'Open folder', 'Import…']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 it('AC-1 shows one card per backend with its port and runs Start (A1)', async () => {
   const callbacks = props();

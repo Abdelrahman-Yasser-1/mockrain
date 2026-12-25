@@ -106,7 +106,7 @@ function SignalWindow() {
       });
   };
   const rail = useRailLayout();
-  const [dialog, setDialog] = useState<'create' | 'open' | 'profile' | null>(null);
+  const [dialog, setDialog] = useState<'create' | 'import' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
   /** Mocks' routes column, folded with the sidebar shortcut inside Mocks (UX-11). */
@@ -557,6 +557,9 @@ function SignalWindow() {
                   setDialog('create');
                 }}
                 onOpenFolder={openFolder}
+                onImport={() => {
+                  setDialog('import');
+                }}
                 onForget={setRemoving}
                 onShare={setSharing}
                 onConnect={setConnecting}
@@ -700,8 +703,9 @@ function SignalWindow() {
             onGuide={showGuide}
           />
         )}
-        {dialog === 'create' && (
+        {(dialog === 'create' || dialog === 'import') && (
           <NewBackendDialog
+            {...(dialog === 'import' ? { startWith: 'openapi' as const } : {})}
             onClose={() => {
               setDialog(null);
             }}
