@@ -547,6 +547,9 @@ describe('Requests', () => {
     await waitFor(() => {
       expect(calls('DELETE', '/runner/history')).toHaveLength(1);
     });
+    // Sends from a route and draft tests are not in this list (T17.N5), so it neither reads nor clears them.
+    for (const request of [...calls('GET', '/runner/history'), ...calls('DELETE', '/runner/history')])
+      expect(request.path).toBe('/runner/history?source=request');
     expect(
       await within(view).findByText('Nothing sent yet. Each send adds a row here.'),
     ).toBeInTheDocument();

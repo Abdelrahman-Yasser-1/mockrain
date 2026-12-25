@@ -94,6 +94,8 @@ import './requests.css';
 /** The messages pane loads when a live request first opens, so it stays out of the app's first download. */
 const LivePane = lazy(() => import('./LivePane').then((module) => ({ default: module.LivePane })));
 
+/** The sends of Requests. The engine keeps those from a route and draft tests in the same history, for the History place. */
+const HISTORY_ROUTE = '/runner/history?source=request';
 const TAB_GROUP = 'runner-tabs';
 const TAB_LABELS: TabLabels = {
   list: 'Open requests',
@@ -185,7 +187,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
   const canWrite = atLeast(useRole(), 'editor');
   const tree = useAdminQuery<RunnerTree>(backend, '/runner/requests');
   const environments = useAdminQuery<EnvironmentList>(backend, '/runner/environments');
-  const history = useAdminQuery<RunnerHistoryEntry[]>(backend, '/runner/history');
+  const history = useAdminQuery<RunnerHistoryEntry[]>(backend, HISTORY_ROUTE);
   const [drafts, setDrafts] = useState<Drafts>(() => loadDrafts(backend));
   const [environmentName, setEnvironmentName] = useState(() => loadEnvironment(backend));
   const [section, setSection] = useState<Section>('params');
@@ -587,8 +589,8 @@ export function RequestsScreen({ backend }: { backend: string }) {
     await navigator.clipboard.writeText(generated.code);
   };
   const clearHistory = async (): Promise<void> => {
-    await adminSend(api, backend, 'DELETE', '/runner/history');
-    await queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+    await adminSend(api, backend, 'DELETE', HISTORY_ROUTE);
+    await queries.invalidateQueries({ queryKey: keys.admin(backend, HISTORY_ROUTE) });
   };
 
   const saveEnvironmentFile = async (
@@ -699,7 +701,7 @@ export function RequestsScreen({ backend }: { backend: string }) {
       setOutcomes((previous) => ({ ...previous, [target.id]: { error: errorMessage(error) } }));
     },
     onSettled: () => {
-      void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/history') });
+      void queries.invalidateQueries({ queryKey: keys.admin(backend, HISTORY_ROUTE) });
       void queries.invalidateQueries({ queryKey: keys.admin(backend, '/runner/cookies') });
     },
   });
