@@ -1,49 +1,50 @@
 // Screenshots for the guide's task recipes (T17.J7), taken by `screenshots.mjs --guide <dir>`.
 //
 // Each recipe page in guide/recipe-*.md gets one light screenshot of the place where its work
-// happens, scrolled to the part the steps use. The files are named after the page id (`recipe-error-states.png`), and
+// happens, on the part the steps use. The files are named after the page id (`recipe-error-states.png`), and
 // `guide-shots.json` lists them with the page id and what the shot shows. The app does not show these pictures; the
 // docs site built from guide/ (J8) does. Because they are retaken from the web build, they stay current.
 
+import { openPlace } from './web-session.mjs';
+
 /**
- * Where each recipe's shot is taken. `open` is a rail place, a drill-down on the backend's Home card, or Connect from
- * the toolbar. `section` is a heading on that screen to scroll to.
+ * Where each recipe's shot is taken. `open` is a place of the bar or a page of More, with a section of Settings when
+ * the shot needs one, or Connect from the header.
  */
 export const RECIPE_SHOTS = [
   {
     id: 'recipe-error-states',
-    open: { rail: 'Routes' },
-    shows: 'Mocks, with each endpoint and its Scenario selector',
+    open: { place: 'Routes' },
+    shows: 'Routes, with each endpoint and its Scenario selector',
   },
   {
     id: 'recipe-offline-slow',
-    open: { card: 'Settings' },
-    section: 'Network',
-    shows: 'Settings, the Network section',
+    open: { place: 'Simulate' },
+    shows: 'Simulate, with the network presets',
   },
   {
     id: 'recipe-test-user',
-    open: { rail: 'Requests' },
+    open: { place: 'Requests' },
     shows: 'Requests, with the saved requests',
   },
   {
     id: 'recipe-chain-requests',
-    open: { rail: 'Requests' },
+    open: { place: 'Requests' },
     shows: 'Requests, with the saved requests and environments',
   },
   {
     id: 'recipe-collection-ci',
-    open: { rail: 'Requests' },
+    open: { place: 'Requests' },
     shows: 'Requests, where Run starts a collection run',
   },
   {
     id: 'recipe-mock-and-proxy',
-    open: { rail: 'Routes' },
-    shows: 'Mocks, where you add the endpoints to mock',
+    open: { place: 'Routes' },
+    shows: 'Routes, where you add the endpoints to mock',
   },
   {
     id: 'recipe-ai-agents',
-    open: { rail: 'Agents' },
+    open: { place: 'Agents' },
     shows: 'Agents, with the access switch and setup buttons',
   },
   {
@@ -53,46 +54,39 @@ export const RECIPE_SHOTS = [
   },
   {
     id: 'recipe-https-device',
-    open: { card: 'Settings' },
-    section: 'Certificates',
-    shows: 'Settings, the Certificates section',
+    open: { place: 'Settings', section: 'Server and HTTPS' },
+    shows: 'Settings, the Server and HTTPS section',
   },
 ];
 
 /**
  * Takes each recipe's shot with the walk's helpers. A shot that cannot be taken is logged and left out.
- * @param {{ page: import('playwright').Page, out: string, step: Function, goHome: Function, rail: Function,
- *   card: Function, heading: Function }} walk
+ * @param {{ page: import('playwright').Page, out: string, step: Function, goHome: Function, heading: Function }} walk
  * @returns {Promise<Array<{ id: string, file: string, shows: string }>>}
  */
-export async function shootRecipes({ page, out, step, goHome, rail, card, heading }) {
+export async function shootRecipes({ page, out, step, goHome, heading }) {
   const { join } = await import('node:path');
   const taken = [];
   for (const shot of RECIPE_SHOTS) {
     await step(`guide ${shot.id}`, async () => {
       await goHome(page);
-      if (shot.open.card) {
-        await card(page)
-          .getByRole('button', { name: shot.open.card, exact: true })
-          .click({ timeout: 15_000 });
-        await heading(page, shot.open.card);
-      } else if (shot.open.rail) {
-        await rail(page, shot.open.rail).click({ timeout: 15_000 });
-        await heading(page, shot.open.rail);
+      if (shot.open.place) {
+        await openPlace(page, shot.open.place);
+        await heading(page, shot.open.place);
+        if (shot.open.section) {
+          await page
+            .getByRole('navigation', { name: 'Settings sections' })
+            .getByRole('button', { name: shot.open.section, exact: true })
+            .click({ timeout: 15_000 });
+        }
       } else {
-        await rail(page, 'Routes').click({ timeout: 15_000 });
+        await openPlace(page, 'Routes');
         await heading(page, 'Routes');
         await page
           .getByRole('button', { name: 'Connect', exact: true })
           .first()
           .click({ timeout: 15_000 });
         await page.getByRole('dialog').waitFor({ timeout: 15_000 });
-      }
-      if (shot.section) {
-        await page
-          .getByRole('heading', { name: shot.section, exact: true })
-          .first()
-          .scrollIntoViewIfNeeded({ timeout: 15_000 });
       }
       await page.waitForTimeout(600);
       const file = `${shot.id}.png`;

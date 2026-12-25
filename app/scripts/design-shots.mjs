@@ -45,7 +45,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
-import { cli, signIn, startWeb } from './web-session.mjs';
+import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -101,6 +101,7 @@ const inContent = (name) => ({
   exact: true,
   within: nav('Content sections'),
 });
+const inData = (name) => ({ ...inContent(name), within: nav('Data sections') });
 const inTraffic = (name) => ({
   role: 'button',
   name,
@@ -111,10 +112,9 @@ const route = (name) => ({ role: 'option', name });
 const products = route(/^GET \/products\b(?!\/)/);
 
 /**
- * What to open and photograph. `backend` defaults to Shop; `place` is Mocks or Content (from the rail) or Traffic or
- * Settings (from the backend's Home card menu). `steps` are clicked in order, then `probe` is waited for. Probes take an
- * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`). `place` Agents is
- * opened from the rail like Mocks and Content.
+ * What to open and photograph. `backend` defaults to Shop; `place` is a place of the bar or a page of
+ * More, by its name; Home is the Workspace. `steps` are clicked in order, then `probe` is waited for. Probes take an
+ * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`).
  */
 const VISITS = [
   { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
@@ -209,63 +209,62 @@ const VISITS = [
   {
     id: 'content-tables',
     screens: 'D2',
-    place: 'Data and content',
+    place: 'Data',
     probe: { role: 'grid', name: 'Records of products' },
   },
   {
     id: 'content-record',
     screens: 'D3',
-    place: 'Data and content',
+    place: 'Data',
     steps: [{ role: 'button', name: 'New record' }],
     probe: { role: 'heading', name: 'New record' },
   },
   {
     id: 'content-fields',
     screens: 'D4',
-    place: 'Data and content',
+    place: 'Data',
     steps: [{ role: 'tab', name: /^Fields/ }],
     probe: { role: 'table', name: 'Fields of products' },
   },
   {
     id: 'content-users',
     screens: 'D5',
-    place: 'Data and content',
-    steps: [inContent('Users and tokens')],
+    place: 'Data',
+    steps: [inData('Users and tokens')],
     probe: { role: 'heading', name: 'Signed in now' },
   },
-  { id: 'content-media', screens: 'D6', place: 'Data and content', steps: [inContent('Media')] },
+  { id: 'content-media', screens: 'D6', place: 'Content', steps: [inContent('Media')] },
   {
     id: 'content-entries',
     screens: 'D1',
-    place: 'Data and content',
-    steps: [inContent('Content')],
+    place: 'Content',
     probe: { role: 'button', name: 'New entry' },
   },
   {
     id: 'content-entry',
     screens: 'D1',
-    place: 'Data and content',
-    steps: [inContent('Content'), { role: 'button', name: 'New entry' }],
+    place: 'Content',
+    steps: [{ role: 'button', name: 'New entry' }],
   },
   {
     id: 'content-entry-arabic',
     screens: 'D1 (Arabic, right to left)',
-    place: 'Data and content',
-    steps: [inContent('Content'), { role: 'button', name: /^Open / }, { role: 'tab', name: /^ar/ }],
+    place: 'Content',
+    steps: [{ role: 'button', name: /^Open / }, { role: 'tab', name: /^ar/ }],
     probe: { role: 'tab', name: /^ar/ },
   },
   {
     id: 'content-entry-nine-locales',
     screens: 'D1 (nine locales, M4)',
-    place: 'Data and content',
-    steps: [inContent('Content'), { role: 'button', name: /^Open / }],
+    place: 'Content',
+    steps: [{ role: 'button', name: /^Open / }],
     probe: { role: 'button', name: 'More languages' },
   },
   {
     id: 'content-types',
     screens: 'D7',
-    place: 'Data and content',
-    steps: [inContent('Content'), { role: 'tab', name: 'Fields and locales' }],
+    place: 'Content',
+    steps: [{ role: 'tab', name: 'Fields and locales' }],
   },
   {
     id: 'agents',
@@ -312,7 +311,7 @@ const VISITS = [
     probe: { role: 'navigation', name: 'Settings sections' },
   },
   { id: 'settings-responses', screens: 'S1', place: 'Settings', steps: [inSettings('Responses')] },
-  // Simulate is its own place (T17.S5), opened from the sidebar.
+  // Simulate is its own place (T17.S5).
   { id: 'settings-simulate', screens: 'S3', place: 'Simulate' },
   {
     id: 'settings-sign-in',
@@ -362,19 +361,13 @@ function locate(page, probe) {
     .first();
 }
 
-function rail(page, name) {
-  return page
-    .getByRole('navigation', { name: 'Places' })
-    .getByRole('button', { name, exact: true });
-}
-
 function card(page, backend) {
   return page.getByRole('listitem', { name: backend, exact: true });
 }
 
 async function goHome(page) {
   await page.keyboard.press('Escape');
-  await rail(page, 'Workspace').click({ timeout: STEP_TIMEOUT });
+  await openPlace(page, 'Workspace', STEP_TIMEOUT);
   await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
 }
 
@@ -396,21 +389,13 @@ async function open(page, visit) {
   await goHome(page);
   if (visit.place === 'Home') return;
   if (['Agents', 'Share', "What's new", 'About'].includes(visit.place)) {
-    await rail(page, visit.place).click({ timeout: STEP_TIMEOUT });
+    await openPlace(page, visit.place, STEP_TIMEOUT);
     return;
   }
-  if (visit.place === 'Traffic' || visit.place === 'Settings') {
-    // Traffic and Settings sit in the card's ⋮ menu (UX-16).
-    await card(page, backend)
-      .getByRole('button', { name: `More actions for ${backend}`, exact: true })
-      .click({ timeout: STEP_TIMEOUT });
-    await page.getByRole('menuitem', { name: visit.place, exact: true }).click({ timeout: STEP_TIMEOUT });
-  } else {
-    await card(page, backend)
-      .getByRole('button', { name: `Open ${backend}`, exact: true })
-      .click({ timeout: STEP_TIMEOUT });
-    await rail(page, visit.place).click({ timeout: STEP_TIMEOUT });
-  }
+  await card(page, backend)
+    .getByRole('button', { name: `Open ${backend}`, exact: true })
+    .click({ timeout: STEP_TIMEOUT });
+  await openPlace(page, visit.place, STEP_TIMEOUT);
 }
 
 /**
