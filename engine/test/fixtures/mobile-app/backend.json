@@ -1,6 +1,8 @@
 {
   "name": "Mobile app",
-  "auth": {"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"}]},
+  "invalidStatus": 422,
+  "auth": {"seedUsers": [{"username":"river","password":"pass1234","email":"river@example.test"},
+    {"username":"ocean","password":"pass1234","email":"ocean@example.test"}]},
   "contentTypes": [{"name":"help","fields":[{"name":"title","type":"string"}],"seed":[{"slug":"start","values":{"en":{"title":"Start"}}}]}],
   "collections": [{"name":"products","fields":[
     {"name": "title", "type": "string", "required": true},
