@@ -1,6 +1,7 @@
 import type {
   RunnerEnvironment,
   RunnerHeader,
+  RunnerHistoryEntry,
   RunnerRequest,
   RunnerResponse,
   SavedRequestInput,
@@ -350,6 +351,27 @@ export function saveEnvironment(backend: string, name: string, port?: StoragePor
   } catch {
     /* As above. */
   }
+}
+
+/** A sent request that the History place gives to Requests: to open in a new tab, or to save too. */
+export type HandedEntry = Readonly<{ entry: RunnerHistoryEntry; save: boolean }>;
+
+/** What Requests opens with: the tabs and the environment of the last visit, and the request that History gave it. */
+export function opening(
+  backend: string,
+  handed?: HandedEntry,
+  port?: StoragePort,
+): { drafts: Drafts; environment: string; saving: string | null } {
+  const drafts = loadDrafts(backend, port);
+  const environment = loadEnvironment(backend, port);
+  if (handed === undefined) return { drafts, environment, saving: null };
+  const { entry, save } = handed;
+  const tab = newTab({ request: entry.request }, suggestedName(entry.request));
+  return {
+    drafts: { tabs: [...drafts.tabs, tab], active: tab.id },
+    environment: entry.environment ?? environment,
+    saving: save ? tab.id : null,
+  };
 }
 
 /** Where the response sits: beside the request (the default) or below it. Kept for every backend. */
