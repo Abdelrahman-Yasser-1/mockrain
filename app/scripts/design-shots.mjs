@@ -27,7 +27,11 @@
 //   --layout                  visits every place at 800 × 600, 960 × 760, 1180 × 760 and 1440 × 900 in dark, and in each
 //                             runs the review's two checks on `main`: no two sibling column boxes intersect (no-overlap),
 //                             and no element that scrolls sideways is wider than its box, unless it is marked
-//                             `data-scroll-x` (no-overflow). Writes `layout.json` and exits 1 when a check fails.
+//                             `data-scroll-x` (no-overflow). Writes `layout.json` and exits 1 when a check fails. The
+//                             header and the status bar go through the same two checks.
+//
+// Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
+// without scrolling. The run exits 1 when one is not.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -452,7 +456,8 @@ function layoutProblems() {
   };
   if (document.documentElement.scrollWidth > window.innerWidth + 2)
     problems.push(`window scrolls sideways (${document.documentElement.scrollWidth} > ${window.innerWidth})`);
-  for (const element of [main, ...main.querySelectorAll('*')]) {
+  const frame = [...document.querySelectorAll('.yard-header, .yard-status')];
+  for (const element of [main, ...main.querySelectorAll('*'), ...frame]) {
     if (!visible(element)) continue;
     const style = getComputedStyle(element);
     const flexRow = style.display.includes('flex') && !style.flexDirection.startsWith('column');
@@ -474,7 +479,19 @@ function layoutProblems() {
   }
   return [...new Set(problems)];
 }
+/** W2-AC-3: every button of the bar of places is inside the window, and the bar does not scroll. */
+function barProblems() {
+  const bar = document.querySelector('nav[aria-label="Places"]');
+  if (bar === null) return ['no bar of places'];
+  const problems = [...bar.querySelectorAll('button')].flatMap((button) => {
+    const box = button.getBoundingClientRect();
+    const inside = box.height > 0 && box.top >= 0 && box.left >= 0 && box.bottom <= window.innerHeight && box.right <= window.innerWidth;
+    return inside ? [] : [`${button.textContent} is outside the window`];
+  });
+  return bar.scrollHeight > bar.clientHeight ? [...problems, `the bar scrolls (${bar.scrollHeight} > ${bar.clientHeight})`] : problems;
+}
 const layout = [];
+const hiddenButtons = [];
 
 const visits = new Map(
   VISITS.map((visit) => [visit.id, { id: visit.id, screens: visit.screens, shots: {} }]),
@@ -498,8 +515,10 @@ async function take(page, visit, size, tone) {
       await locate(page, visit.probe).waitFor({ timeout: STEP_TIMEOUT });
     // Let transitions and late queries settle.
     await page.waitForTimeout(700);
+    const bar = await page.evaluate(barProblems);
+    if (bar.length > 0) hiddenButtons.push(`${visit.id} (${key}): ${bar.join('; ')}`);
     if (layoutMode) {
-      const problems = await page.evaluate(layoutProblems);
+      const problems = [...(await page.evaluate(layoutProblems)), ...bar];
       layout.push({ visit: visit.id, size: size.id, problems });
       if (problems.length > 0) console.warn(`layout ${visit.id} (${size.id}): ${problems.join('; ')}`);
     }
@@ -669,6 +688,10 @@ if (taken === 0) {
 }
 console.log(`${taken} screenshots in ${out}, ${skipped.length} skipped`);
 if (baselineDir !== undefined) process.exitCode = compareWithBaseline();
+if (hiddenButtons.length > 0) {
+  console.error(`W2-AC-3 fails, a button of the bar is not visible:\n${hiddenButtons.join('\n')}`);
+  process.exitCode = 1;
+} else console.log('W2-AC-3 holds: every button of the bar is visible in every picture.');
 
 /**
  * Compares each PNG taken with the baseline of the same name. Returns the exit code: 1 when a shot moved by more than
