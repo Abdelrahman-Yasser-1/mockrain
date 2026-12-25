@@ -1,5 +1,5 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useCallback, useSyncExternalStore, type SetStateAction } from 'react';
+import { useCallback, useMemo, useSyncExternalStore, type SetStateAction } from 'react';
 
 import { same } from './draftMerge';
 
@@ -52,6 +52,46 @@ export function useDraftCount(backend: string): number {
       return kind !== 'connect' && (rest === backend || rest.startsWith(`${backend}:`)) && changed(value);
     }).length;
   return useSyncExternalStore(useSubscribe(store), read);
+}
+
+/** Which of these drafts hold edits that wait to be saved, by their keys. */
+export function useChangedDrafts(keys: readonly string[]): ReadonlySet<string> {
+  const store = storeOf(useQueryClient());
+  // A snapshot has to be the same value while nothing changed, so it is one string.
+  const found = useSyncExternalStore(useSubscribe(store), () =>
+    JSON.stringify(keys.filter((key) => store.values.has(key) && changed(store.values.get(key)))),
+  );
+  return useMemo(() => new Set(JSON.parse(found) as string[]), [found]);
+}
+
+export type Drafts = Readonly<{
+  /** What is kept under a key, or null. */
+  read: (key: string) => unknown;
+  /** Forgets the drafts with these keys, and returns them for `put`. */
+  take: (keys: readonly string[]) => ReadonlyMap<string, unknown>;
+  put: (drafts: ReadonlyMap<string, unknown>) => void;
+}>;
+/** The kept drafts from outside their editor: to save them, drop them, or bring them back with Undo (T17.W3a). */
+export function useDrafts(): Drafts {
+  const store = storeOf(useQueryClient());
+  return useMemo(() => {
+    const tell = () => {
+      for (const listener of store.listeners) listener();
+    };
+    return {
+      read: (key) => store.values.get(key) ?? null,
+      take: (keys) => {
+        const taken = new Map(keys.filter((key) => store.values.has(key)).map((key) => [key, store.values.get(key)]));
+        for (const key of taken.keys()) store.values.delete(key);
+        if (taken.size > 0) tell();
+        return taken;
+      },
+      put: (drafts) => {
+        for (const [key, value] of drafts) store.values.set(key, value);
+        if (drafts.size > 0) tell();
+      },
+    };
+  }, [store]);
 }
 
 /**

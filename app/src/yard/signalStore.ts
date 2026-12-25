@@ -13,14 +13,19 @@ export type Route =
   | { kind: 'home' }
   | { kind: 'place'; backend: string; place: Place }
   | { kind: 'area'; area: Area };
-/** Where the window is, kept between starts. Version 3 came with the bar (T17.W2). */
+/** What a person left open in Routes of one backend (T17.W3a). `folded` has the ids of the folders that are folded. */
+export type RoutesView = Readonly<{ tabs: readonly string[]; active: string | null; folded: readonly string[]; width: number }>;
+/** Where the window is, kept between starts. Version 3 came with the bar (T17.W2), version 4 with the route tabs. */
 export type SignalState = Readonly<{
-  version: 3;
+  version: 4;
   route: Route;
   recentBackends: readonly string[];
   lastPlace: Readonly<Record<string, Place>>;
+  /** By backend. One that is not here never had Routes open. */
+  routes: Readonly<Record<string, RoutesView>>;
 }>;
-export const SIGNAL_STORAGE_KEY = 'mockrain.signal.v3';
+export const SIGNAL_STORAGE_KEY = 'mockrain.signal.v4';
+const V3_KEY = 'mockrain.signal.v3';
 const V2_KEY = 'mockrain.signal.v2';
 /** The width of the sidebar that the bar replaced. */
 const OLD_WIDTH_KEY = 'mockrain.rail';
@@ -29,13 +34,16 @@ const STUDIO_HOME = 'studio://home';
 /** Version 2 had Data and content as one place, which opened on the tables, and still read three older names. */
 const V2_PLACES: Readonly<Record<string, Place>> = { content: 'data', endpoints: 'mocks', requests: 'mocks' };
 
-export const initialSignalState = (): SignalState => ({ version: 3, route: { kind: 'home' }, recentBackends: [], lastPlace: {} });
+export const initialSignalState = (): SignalState => ({ version: 4, route: { kind: 'home' }, recentBackends: [], lastPlace: {}, routes: {} });
 export type SignalAction =
   | { type: 'home' }
   | { type: 'open'; backend: string; place?: Place }
   | { type: 'place'; place: Place }
   | { type: 'area'; area: Area }
+  | { type: 'routes'; backend: string; update: (view: RoutesView | undefined) => RoutesView }
   | { type: 'forget'; backend: string };
+const without = <T>(entries: Readonly<Record<string, T>>, key: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(entries).filter(([name]) => name !== key));
 export function signalReducer(state: SignalState, action: SignalAction): SignalState {
   switch (action.type) {
     case 'home':
@@ -55,12 +63,18 @@ export function signalReducer(state: SignalState, action: SignalAction): SignalS
       return state.route.kind !== 'place'
         ? state
         : signalReducer(state, { type: 'open', backend: state.route.backend, place: action.place });
+    case 'routes': {
+      const before = state.routes[action.backend];
+      const view = action.update(before);
+      return view === before ? state : { ...state, routes: { ...state.routes, [action.backend]: view } };
+    }
     case 'forget':
       return {
         ...state,
         route: state.route.kind === 'place' && state.route.backend === action.backend ? { kind: 'home' } : state.route,
         recentBackends: state.recentBackends.filter((path) => path !== action.backend),
-        lastPlace: Object.fromEntries(Object.entries(state.lastPlace).filter(([path]) => path !== action.backend)),
+        lastPlace: without(state.lastPlace, action.backend),
+        routes: without(state.routes, action.backend),
       };
   }
 }
@@ -73,8 +87,23 @@ const strings = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((path: unknown) => typeof path === 'string' && path.length > 0) &&
   new Set(value).size === value.length;
+const isView = (value: unknown): value is RoutesView =>
+  record(value) &&
+  strings(value.tabs) &&
+  (value.active === null || typeof value.active === 'string') &&
+  strings(value.folded) &&
+  typeof value.width === 'number' &&
+  Number.isFinite(value.width);
+/** The entries that can be read. A damaged one costs the open tabs of its backend and nothing else. */
+const viewsOf = (value: unknown): Record<string, RoutesView> =>
+  record(value) ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, RoutesView] => isView(entry[1]))) : {};
+/** A saved version 4 value, or null when it is not one. */
+function read4(value: unknown): SignalState | null {
+  const readable = record(value) ? { ...value, routes: viewsOf(value.routes) } : value;
+  return valid(readable) ? readable : null;
+}
 function valid(value: unknown): value is SignalState {
-  if (!record(value) || value.version !== 3 || !record(value.route)) return false;
+  if (!record(value) || value.version !== 4 || !record(value.route)) return false;
   const route = value.route;
   return (
     (route.kind === 'home' ||
@@ -86,6 +115,8 @@ function valid(value: unknown): value is SignalState {
     Object.values(value.lastPlace).every(isPlace)
   );
 }
+/** Version 3 had no open routes. */
+const fromV3 = (value: unknown): unknown => (record(value) && value.version === 3 ? { ...value, version: 4, routes: {} } : null);
 /** Version 2 as a version 3 value. Anything it does not know is left for `valid` to refuse. */
 function fromV2(value: unknown): unknown {
   if (!record(value) || value.version !== 2 || !record(value.route)) return null;
@@ -111,9 +142,21 @@ function fromStudio(old: unknown): SignalState {
   const opened = old.activeProject === STUDIO_HOME ? state : signalReducer(state, { type: 'open', backend: old.activeProject });
   return { ...opened, recentBackends: old.recentProjects.filter((path) => path !== STUDIO_HOME).slice(0, 8) };
 }
-export function saveSignalState(state: SignalState, storage?: StoragePort): void {
+/**
+ * Saves the window's state. Two windows share one storage, so with `before`, the state this window saved last, only the
+ * open routes that this window changed are written. For the rest of the state the last window that saves wins.
+ */
+export function saveSignalState(state: SignalState, storage?: StoragePort, before?: SignalState): void {
   try {
-    (storage ?? window.localStorage).setItem(SIGNAL_STORAGE_KEY, JSON.stringify(state));
+    const target = storage ?? window.localStorage;
+    let { routes } = state;
+    if (before !== undefined) {
+      const stored = JSON.parse(target.getItem(SIGNAL_STORAGE_KEY) ?? 'null') as unknown;
+      const changed = Object.keys({ ...before.routes, ...state.routes }).filter((path) => before.routes[path] !== state.routes[path]);
+      const others = Object.entries(viewsOf(record(stored) ? stored.routes : null)).filter(([path]) => !changed.includes(path));
+      routes = Object.fromEntries([...others, ...Object.entries(state.routes).filter(([path]) => changed.includes(path))]);
+    }
+    target.setItem(SIGNAL_STORAGE_KEY, JSON.stringify({ ...state, routes }));
   } catch {
     /* Storage must never block navigation. */
   }
@@ -122,12 +165,14 @@ export function loadSignalState(storage?: StoragePort): SignalState {
   try {
     const source = storage ?? window.localStorage;
     const read = (key: string): unknown => JSON.parse(source.getItem(key) ?? 'null');
-    if (source.getItem(SIGNAL_STORAGE_KEY) !== null) {
-      const value = read(SIGNAL_STORAGE_KEY);
-      return valid(value) ? value : initialSignalState();
-    }
-    const before = source.getItem(V2_KEY) === null ? fromStudio(read(STUDIO_KEY)) : fromV2(read(V2_KEY));
-    const state = valid(before) ? before : initialSignalState();
+    if (source.getItem(SIGNAL_STORAGE_KEY) !== null) return read4(read(SIGNAL_STORAGE_KEY)) ?? initialSignalState();
+    const before =
+      source.getItem(V3_KEY) !== null
+        ? fromV3(read(V3_KEY))
+        : source.getItem(V2_KEY) !== null
+          ? fromV3(fromV2(read(V2_KEY)))
+          : fromStudio(read(STUDIO_KEY));
+    const state = read4(before) ?? initialSignalState();
     saveSignalState(state, source);
     source.removeItem(OLD_WIDTH_KEY);
     return state;
