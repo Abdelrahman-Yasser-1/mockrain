@@ -44,6 +44,8 @@ describe('T17.W1 design tokens', () => {
       expect([tokens.rail, tokens.titleBar, tokens.statusBar]).toEqual(['80px', '56px', '34px']);
       expect([tokens['fs-base'], tokens['fs-title'], tokens['fs-page']]).toEqual(['13px', '18px', '22px']);
       expect(tokens.ui).toMatch(/^system-ui/);
+      // Chrome on a Mac knows neither ui-monospace nor SF Mono. Without Menlo it draws code in Courier.
+      expect(tokens.mono).toMatch(/^ui-monospace, 'SF Mono', Menlo, /);
     }
   });
 

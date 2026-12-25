@@ -28,7 +28,7 @@
   --md-on-live: #15171d;
   --md-control-border: #737b90;
   --md-ui: system-ui, 'Inter', 'Segoe UI', Cantarell, Ubuntu, sans-serif;
-  --md-mono: 'SF Mono', Consolas, 'JetBrains Mono', monospace;
+  --md-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
   --md-fs-xs: 11px;
   --md-fs-sm: 12px;
@@ -126,7 +126,7 @@
   --md-on-live: #ffffff;
   --md-control-border: #838aa0;
   --md-ui: system-ui, 'Inter', 'Segoe UI', Cantarell, Ubuntu, sans-serif;
-  --md-mono: 'SF Mono', Consolas, 'JetBrains Mono', monospace;
+  --md-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', monospace;
   --md-ar: 'Noto Sans Arabic', 'Inter', sans-serif;
   --md-fs-xs: 11px;
   --md-fs-sm: 12px;
