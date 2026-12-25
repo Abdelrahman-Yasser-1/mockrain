@@ -47,13 +47,13 @@ describe('Skeleton', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const first = render(screenWith(client));
     expect(screen.getByRole('status', { name: 'Reading the routes' })).toBeInTheDocument();
-    expect(await screen.findByRole('listbox', { name: 'Routes' })).toBeInTheDocument();
+    expect(await screen.findByRole('tree', { name: 'Routes' })).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Reading the routes' })).toBeNull();
     first.unmount();
     render(screenWith(client));
     // The query cache already holds the definition, so the very first render has the rows.
     expect(screen.queryByRole('status', { name: 'Reading the routes' })).toBeNull();
-    expect(screen.getByRole('listbox', { name: 'Routes' })).toBeInTheDocument();
+    expect(screen.getByRole('tree', { name: 'Routes' })).toBeInTheDocument();
   });
 
   it('AC-M14: no "Loading …" text is left in the app source outside tests', () => {
