@@ -73,7 +73,7 @@ function pack(): string {
   execFileSync('tar', ['-xf', archive, '-C', source]);
   const changed = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim();
   if (changed !== '') say('Note: this checks the last commit. Your changes that are not committed are not in it.');
-  // The build needs the installed dependencies. The packages of the workspace come from the export.
+  // The build needs the installed dependencies. It imports no package of the workspace by its name, so nothing else comes along.
   for (const folder of ['', 'engine', 'app']) {
     const modules = join(root, folder, 'node_modules');
     if (existsSync(modules)) symlinkSync(modules, join(source, folder, 'node_modules'));
@@ -299,13 +299,23 @@ async function main(): Promise<void> {
   say('\nThe package works. Nothing was published.');
 }
 
+function cleanUp(): void {
+  for (const child of children) child.kill();
+  if (args.keep === true) say(`Kept ${temp}`);
+  else rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    cleanUp();
+    process.exit(1);
+  });
+}
 try {
   await main();
 } catch (error) {
   process.stderr.write(`\n${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
-  for (const child of children) child.kill();
-  if (args.keep === true) say(`Kept ${temp}`);
-  else rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  cleanUp();
 }
