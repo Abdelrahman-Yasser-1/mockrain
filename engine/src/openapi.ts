@@ -138,6 +138,24 @@ function fieldProblems(responses: JsonObject, status: Backend['invalidStatus'], 
     : 'The body failed validation. `errors` names every invalid field.');
 }
 
+/** The request body of a create or an update. Routes that take only some of the fields (T17.N4) get a schema of their own. */
+function crudBody(endpoint: CrudEndpoint, collection: Collection, input: Json): JsonObject {
+  const json = (schema: Json): JsonObject => ({ 'application/json': { schema } });
+  const partial = endpoint.action !== 'create' && (endpoint.method === 'POST' || endpoint.partial === true);
+  if (!partial && endpoint.set === undefined) return { required: true, content: json(input) };
+  const sent = collection.fields.filter((field) => field.name !== endpoint.ownerField && !Object.hasOwn(endpoint.set ?? {}, field.name));
+  const required = partial || endpoint.method === 'PATCH' ? [] : sent.filter((field) => field.required && field.default === undefined).map((field) => field.name);
+  return {
+    required: endpoint.set === undefined || (endpoint.action === 'create' && required.length > 0),
+    content: json({
+      type: 'object',
+      properties: Object.fromEntries(sent.map((field) => [field.name, partial ? baseSchema(field) : fieldSchema(field)])),
+      additionalProperties: false,
+      ...(required.length > 0 ? { required } : {}),
+    }),
+  };
+}
+
 function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: string, status: Backend['invalidStatus']): JsonObject {
   const record: Json = { $ref: `#/components/schemas/${name}` };
   const input: Json = { $ref: `#/components/schemas/${name}Input` };
@@ -147,6 +165,16 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
   const json = (schema: Json): JsonObject => ({ 'application/json': { schema } });
   let requestBody: JsonObject | undefined;
   let success = 200;
+  /** The success response of a write: the row, or `{ success: true }`. */
+  const written = (status: number, description: string): void => {
+    success = status;
+    responses[String(status)] = endpoint.reply === 'success' ? answer(status, ref('Success')) : { description, content: json(record) };
+  };
+  const byId = (): void => {
+    parameters.push(idParam);
+    responses['404'] = problem('No record with that id.');
+    if (status !== undefined) responses[String(status)] = problem('The id is not a whole number, 1 or more.');
+  };
   switch (endpoint.action) {
     case 'list': {
       for (const [param, schema, description] of [
@@ -172,30 +200,23 @@ function crudOperation(endpoint: CrudEndpoint, collection: Collection, name: str
       break;
     }
     case 'get':
-      parameters.push(idParam);
+      byId();
       responses['200'] = { description: 'OK', content: json(record) };
-      responses['404'] = problem('No record with that id.');
       break;
     case 'create':
-      success = endpoint.successStatus ?? 201;
-      requestBody = { required: true, content: json(input) };
-      responses[String(success)] = { description: STATUS_TEXT[success] ?? 'Created', content: json(record) };
+      requestBody = crudBody(endpoint, collection, input);
+      written(endpoint.successStatus ?? 201, STATUS_TEXT[endpoint.successStatus ?? 201] ?? 'Created');
       fieldProblems(responses, status, true);
       break;
     case 'update':
-      parameters.push(idParam);
-      requestBody = { required: true, content: json(input) };
-      responses['200'] = { description: 'OK', content: json(record) };
-      responses['404'] = problem('No record with that id.');
+      byId();
+      requestBody = crudBody(endpoint, collection, input);
+      written(endpoint.successStatus ?? 200, STATUS_TEXT[endpoint.successStatus ?? 200] ?? 'OK');
       fieldProblems(responses, status, true);
       break;
     case 'delete':
-      parameters.push(idParam);
-      responses['200'] = {
-        description: endpoint.deleteMarkers ? 'The deleted record, with `isDeleted: true` and `deletedOn`.' : 'The deleted record.',
-        content: json(record),
-      };
-      responses['404'] = problem('No record with that id.');
+      byId();
+      written(endpoint.successStatus ?? 200, endpoint.deleteMarkers ? 'The deleted record, with `isDeleted: true` and `deletedOn`.' : 'The deleted record.');
       break;
   }
   scenarioResponses(endpoint, responses, success);
@@ -563,6 +584,7 @@ export function buildOpenApi(definition: Backend, options: { prefix?: string } =
   const builtins = new Set<string>();
   for (const endpoint of definition.endpoints) {
     if (endpoint.type === 'auth' || endpoint.type === 'users') ['User', 'LoginResult', 'Tokens', 'Success', 'OtpResendResult'].forEach((name) => builtins.add(name));
+    if (endpoint.type === 'crud' && endpoint.reply === 'success') builtins.add('Success');
     if (endpoint.type === 'upload') builtins.add('MediaFile');
   }
   for (const name of [...builtins].sort()) schemas[name] = BUILTIN_SCHEMAS[name] as JsonObject;
