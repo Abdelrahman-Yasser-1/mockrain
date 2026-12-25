@@ -63,7 +63,7 @@ describe('Tabs', () => {
     expect(container.querySelector('.md-tabs-segmented')).toBeInTheDocument();
     const tabStyles = readFileSync(resolve(import.meta.dirname, 'tabs.css'), 'utf8');
     expect(tabStyles).toMatch(/\.md-tabs-segmented\s*\{[^}]*background: var\(--md-input\)/);
-    expect(tabStyles).toMatch(/\.md-tabs-segmented \.md-tab-wrap\[data-active='true'\]\s*\{[^}]*background: var\(--md-elev2\)/);
+    expect(tabStyles).toMatch(/\.md-tabs-segmented \.md-tab-wrap\[data-active='true'\]\s*\{[^}]*background: var\(--md-live-dim\)/);
     expect(tabStyles).not.toContain('font-style: italic');
     expect(screen.getByRole('tablist', { name: 'Editors' })).toHaveAttribute('aria-orientation', 'horizontal');
     expect(tab('Alpha')).toHaveAttribute('tabindex', '0');
