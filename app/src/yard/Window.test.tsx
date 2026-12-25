@@ -38,7 +38,8 @@ it.each(['stopped', 'error', 'starting'] as const)(
           ? 'Starting shop'
           : 'shop is stopped. Start it to see and edit its routes, data and settings.',
     );
-    expect(screen.getByText('This page needs shop running.')).toBeInTheDocument();
+    // Only a running backend draws the place edge to edge; the sentence keeps the page's own space around it.
+    expect(screen.getByText('This page needs shop running.').closest('.signal-place')).toHaveAttribute('class', 'signal-place');
     if (state === 'stopped') {
       expect(screen.getByRole('button', { name: 'State: Stopped' })).toHaveAttribute('title', 'Stopped · :8556');
       expect(within(notice).getByRole('button', { name: 'Start shop' })).toBeInTheDocument();
