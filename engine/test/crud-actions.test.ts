@@ -103,7 +103,7 @@ describe('N4: the file refuses actions that cannot work', () => {
     [open({ ...get, action: 'values', field: 'topic', hiddenFields: ['topic'] }), 'field: "topic" is one of the hiddenFields of this route. Show it, or use another field.'],
     [open({ ...get, action: 'list', field: 'topic' }), 'field: Only a "values" route reads "field". Remove it, or set action to "values".'],
     [open({ ...get, action: 'list', countName: 'n' }), 'countName: Only a "count" route reads "countName". Remove it, or set action to "count".'],
-    [open({ ...get, action: 'count', set: { read: true } }), 'set: A "count" route changes nothing.'],
+    [open({ ...get, action: 'count', set: { read: true } }), 'set: A "count" route writes no values.'],
     [open({ ...get, action: 'count', reply: 'success' }), 'reply: A "count" route has to respond with data.'],
     [open({ ...get, action: 'count', method: 'POST' }), 'method: A crud "count" endpoint uses GET.'],
     [open({ ...get, action: 'updateAll' }), 'method: A crud "updateAll" endpoint uses POST, PUT or PATCH.'],

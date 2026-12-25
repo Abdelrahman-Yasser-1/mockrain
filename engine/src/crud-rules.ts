@@ -48,7 +48,7 @@ export function crudProblems(endpoint: CrudEndpoint, collection: Collection): Cr
     });
   }
   if (endpoint.set !== undefined) {
-    if (!WRITES.includes(endpoint.action)) add('set', `A "${endpoint.action}" route changes nothing. Use "set" with create, update or updateAll.`);
+    if (!WRITES.includes(endpoint.action)) add('set', `A "${endpoint.action}" route writes no values. Use "set" with create, update or updateAll.`);
     checkFixed('set', (field, value) => {
       if (field.name === endpoint.ownerField) return 'ownerField already sets this field to the signed-in user. Remove it here.';
       if (field.unique) return `"${field.name}" is unique, so only one row could hold this value. Use another field.`;

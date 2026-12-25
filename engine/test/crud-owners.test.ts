@@ -31,7 +31,7 @@ const backend = (extra: Partial<BackendInput> = {}): BackendInput => {
   return { ...base, collections: [{ ...table, fields: table.fields!.map((field) => (field.name === 'title' ? { ...field, default: 'Untitled' } : field)) }] };
 };
 
-describe('N4-AC-2: one user can never read or change a row of another user', () => {
+describe('one user can never read or change a row of another user', () => {
   // Ocean owns alert 3. Alerts 1, 2 and 4 belong to river.
   it.each([
     ['GET /alerts', undefined, 200, { alerts: [{ id: 3 }], next: null }],
@@ -46,9 +46,9 @@ describe('N4-AC-2: one user can never read or change a row of another user', () 
     ['DELETE /alerts/1', undefined, 404, {}],
     ['POST /alerts/1/read', undefined, 404, {}],
     ['POST /read-all', { owner: RIVER }, 200, { updated: 1 }],
-    ['GET /mine', undefined, 200, { topic: 'news' }],
+    ['GET /mine', undefined, 200, { title: 'Three' }],
     ['PUT /mine', { owner: RIVER, topic: 'x' }, 200, { topic: 'x' }],
-  ])('%s %j', async (request, body, status, shape) => {
+  ])('N4-AC-2: %s %j', async (request, body, status, shape) => {
     const { ocean, row } = await start(backend());
     const before = [1, 2, 4].map(row);
     expect(await ocean(request, body)).toMatchObject({ status, body: shape });
@@ -56,7 +56,7 @@ describe('N4-AC-2: one user can never read or change a row of another user', () 
     expect(row(3)?.owner).toBe(OCEAN);
   });
 
-  it('and nobody without a sign-in', async () => {
+  it('N4-AC-2: and nobody can without a sign-in', async () => {
     const { guest, row } = await start(backend());
     const before = [1, 2, 3, 4].map(row);
     for (const route of routes) expect((await guest(`${String(route.method)} ${route.path.replace(':id', '1')}`)).status, route.id).toBe(401);
