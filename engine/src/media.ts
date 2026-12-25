@@ -313,6 +313,13 @@ export class MediaService {
     return { items: rows.map(toRecord), total };
   }
 
+  // Only remove files linked by the photo action. A profile image URL can point to someone else's file.
+  replacePhoto(userId: number, mediaId?: string): void {
+    const old = this.db.prepare('SELECT mediaId FROM _photos WHERE userId = ?').get(userId);
+    if (old) this.remove(String(old.mediaId));
+    if (mediaId) this.db.prepare('INSERT INTO _photos (userId, mediaId) VALUES (?, ?)').run(userId, mediaId);
+  }
+
   /** Removes the file and its record. Returns false when there is no such media. */
   remove(id: string): boolean {
     const record = this.get(id);

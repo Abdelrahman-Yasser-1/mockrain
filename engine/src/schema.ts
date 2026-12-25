@@ -380,7 +380,7 @@ const StaticEndpoint = z.strictObject({
   body: z.unknown().optional(),
 });
 
-export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'resetPassword', 'otpVerify', 'otpResend'] as const;
+export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'photo', 'resetPassword', 'otpVerify', 'otpResend'] as const;
 const AuthEndpoint = z.strictObject({
   ...common,
   type: z.literal('auth'),
@@ -857,6 +857,12 @@ export const BackendSchema = z
           const key = `${method} ${path.replace(/:[A-Za-z0-9_]+/g, ':')}`;
           if (routes.has(key)) ctx.addIssue({ code: 'custom', path: at('path'), message: `Another endpoint already answers ${method} ${path}.` });
           routes.add(key);
+        }
+      }
+      if (endpoint.type === 'auth' && endpoint.action === 'photo') {
+        if (endpoint.method !== 'PUT') ctx.addIssue({ code: 'custom', path: at('method'), message: 'Use PUT to set or remove a photo.' });
+        if (def.endpoints.find(route => route.type === 'download')?.auth !== 'none') {
+          ctx.addIssue({ code: 'custom', path: at('action'), message: 'Add a public GET download route first so a phone can open the photo.' });
         }
       }
       if (endpoint.type === 'users') {

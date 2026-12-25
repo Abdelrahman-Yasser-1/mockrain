@@ -259,6 +259,10 @@ function builtinOperation(endpoint: Exclude<Endpoint, { type: 'crud' | 'static' 
           description = 'Send an access token or a refreshToken to end a session. Bearer-only routes require an access token.';
           responses['200'] = answer(200, ref('Success'));
           break;
+        case 'photo':
+          responses['200'] = answer(200, ref('User'));
+          responses['413'] = problem('The picture is too large.');
+          break;
         case 'resetPassword':
         case 'forgotPassword':
           responses['200'] = answer(200, ref('Success'));

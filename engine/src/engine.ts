@@ -344,6 +344,9 @@ export class Engine {
       }
       case 'auth':
         return authHandler(endpoint, this.auth, {
+          media: this.media,
+          mediaUrl: (id, origin) => this.mediaUrl(id, origin),
+          maxBytes: () => this.state.definition.media.maxBytes,
           resets: () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'resetPassword'),
           path: () => (this.publicPrefix === '' ? (this.state.definition.basePath ?? '/') : `${this.publicPrefix}/`) });
       case 'users':
