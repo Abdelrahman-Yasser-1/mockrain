@@ -109,7 +109,8 @@ function escapeLike(text: string): string {
 }
 
 export function uniqueViolation(error: unknown): UniqueViolationError | undefined {
-  if (error instanceof Error && (error as { errcode?: unknown }).errcode === 2067) {
+  // Node creates SQLite errors outside the Jest file's realm. Check SQLITE_CONSTRAINT_UNIQUE directly.
+  if (typeof error === 'object' && error !== null && 'errcode' in error && error.errcode === 2067 && 'message' in error && typeof error.message === 'string') {
     const match = /UNIQUE constraint failed: [^.]+\.(\w+)/.exec(error.message);
     return new UniqueViolationError(match?.[1]);
   }

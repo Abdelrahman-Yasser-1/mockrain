@@ -39,6 +39,7 @@
     }
   ],
   "endpoints": [
+    { "id": "users.add", "type": "users", "action": "add", "method": "POST", "path": "/users/add" },
     {
       "id": "products.list",
       "type": "crud",
