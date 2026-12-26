@@ -1,6 +1,8 @@
 import type { CollectionDef, EndpointDef, FieldDef, JsonSchema, RequestSchemas } from '../api/types';
 import { mergeDraft } from '../hooks/draftMerge';
+import { jsonProblem } from '../lib/jsonProblem';
 import { keepOrder } from '../lib/keepRoute';
+import { schemaFrom, shapeOf, shapeProblem, type Shape } from './requestShape';
 
 /** One row of a Request table: a path param, a query param or a body field. */
 export interface FieldRow {
@@ -130,60 +132,106 @@ export function headerProblem(rows: readonly HeaderRow[], signIn: boolean): stri
   return null;
 }
 
-/** The changes the Request tab saves: sign-in, and for a fixed response its headers and example body. */
-export interface RequestDraft {
-  signIn: boolean;
-  headers: readonly HeaderRow[];
-  example: unknown;
-}
-
 const headerOf = (row: HeaderRow) => ({ name: row.name.trim(), required: row.required, ...(row.example === '' ? {} : { example: row.example }) });
 
 /**
- * The endpoint with the draft applied, for `PUT /endpoints/:id`. Keys left empty are removed, so a route with nothing
+ * The endpoint with the edited rules, for `PUT /endpoints/:id`. Keys left empty are removed, so a route with nothing
  * described keeps no `request` at all. Only what was edited changes (`keepOrder`).
  */
-export const withDraft = (endpoint: EndpointDef, draft: RequestDraft): EndpointDef => {
-  const parsed = parseExample(exampleText(endpoint));
-  const saved = { signIn: endpoint.auth === 'bearer', headers: headerRows(endpoint), example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined };
-  return keepOrder(endpoint, described(endpoint, saved), described(endpoint, draft));
-};
+export const withDraft = (endpoint: EndpointDef, fields: RequestFields): EndpointDef =>
+  keepOrder(endpoint, described(endpoint, requestFields(endpoint)), described(endpoint, fields));
 
-function described(endpoint: EndpointDef, draft: RequestDraft): EndpointDef {
+function described(endpoint: EndpointDef, fields: RequestFields): EndpointDef {
   const next: EndpointDef = { ...endpoint };
-  if (draft.signIn) next.auth = 'bearer';
+  if (fields.signIn) next.auth = 'bearer';
   else if (endpoint.auth !== undefined) next.auth = 'none';
   if (next.type !== 'static') return next;
-  const request: RequestSchemas = { ...next.request };
-  delete request.headers;
-  delete request.example;
   const originals = new Map((next.request?.headers ?? []).map((header, index) => [`h${String(index)}`, header]));
   const rows = new Map(headerRows(endpoint).map((row) => [row.key, row]));
-  const headers = draft.headers.map((row) => {
+  const headers = fields.headers.map((row) => {
     const [original, saved] = [originals.get(row.key), rows.get(row.key)];
     return original === undefined || saved === undefined ? headerOf(row) : keepOrder(original, headerOf(saved), headerOf(row));
   });
-  if (headers.length > 0) request.headers = headers;
-  if (draft.example !== undefined) request.example = draft.example;
+  const example = parseExample(fields.example);
+  const all = {
+    ...next.request,
+    params: schemaFrom(fields.params),
+    query: schemaFrom(fields.query),
+    body: schemaFrom(fields.body),
+    bodyRequired: fields.bodyRequired ? true : undefined,
+    headers: headers.length > 0 ? headers : undefined,
+    missingHeaders: fields.missingHeaders === 'inherit' ? undefined : fields.missingHeaders,
+    invalidRequests: fields.invalidRequests === 'inherit' ? undefined : fields.invalidRequests,
+    example: example !== undefined && 'value' in example ? example.value : undefined,
+  };
+  const request = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined)) as RequestSchemas;
   if (Object.keys(request).length === 0) delete next.request;
   else next.request = request;
   return next;
 }
 
-/** The request fields the Request tab edits, as a whole, to merge a kept draft against the route saved now. */
+/** What happens to a request that breaks a rule: as the backend does, noted, or refused. */
+export type BrokenRule = 'inherit' | 'log' | 'reject';
+
+/** What a request must look like, as Rules edits it, as a whole, to merge a kept draft against the route saved now. */
 export interface RequestFields {
   signIn: boolean;
-  headers: HeaderRow[];
+  headers: readonly HeaderRow[];
   example: string;
+  params: Shape;
+  query: Shape;
+  body: Shape;
+  /** The JSON Schema of the body while it is typed. Null when the rows say it. */
+  bodyText: string | null;
+  bodyRequired: boolean;
+  missingHeaders: BrokenRule;
+  invalidRequests: BrokenRule;
 }
-/** The kept draft of the Request tab: `base` is what the edits started from. */
+/** The kept draft of Rules: `base` is what the edits started from. */
 export type RequestKept = Readonly<{ base: RequestFields; edits: Partial<RequestFields> }>;
 
-export const requestFields = (endpoint: EndpointDef): RequestFields => ({
-  signIn: endpoint.auth === 'bearer',
-  headers: headerRows(endpoint),
-  example: exampleText(endpoint),
-});
+export const requestFields = (endpoint: EndpointDef): RequestFields => {
+  const request = endpoint.type === 'static' ? endpoint.request : undefined;
+  return {
+    signIn: endpoint.auth === 'bearer',
+    headers: headerRows(endpoint),
+    example: exampleText(endpoint),
+    params: shapeOf(request?.params),
+    query: shapeOf(request?.query),
+    body: shapeOf(request?.body),
+    bodyText: null,
+    bodyRequired: request?.bodyRequired === true,
+    missingHeaders: request?.missingHeaders ?? 'inherit',
+    invalidRequests: request?.invalidRequests ?? 'inherit',
+  };
+};
+
+/** The body rules from the JSON Schema a person typed. A text that is no schema is kept as text, and cannot be saved. */
+export function typedSchema(text: string): Pick<RequestFields, 'bodyText'> & Partial<Pick<RequestFields, 'body'>> {
+  if (text.trim() === '') return { body: shapeOf(undefined), bodyText: text };
+  const parsed = parseExample(text);
+  return parsed !== undefined && 'value' in parsed && isRecord(parsed.value) ? { body: shapeOf(parsed.value), bodyText: text } : { bodyText: text };
+}
+
+function schemaProblem(text: string | null): string | null {
+  if (text === null || text.trim() === '') return null;
+  const at = jsonProblem(text);
+  if (at !== null) return `The JSON Schema of the body is not valid JSON: line ${String(at.line)}, column ${String(at.column)}. ${at.message}`;
+  return isRecord(JSON.parse(text)) ? null : 'A JSON Schema is an object, such as {"type": "object"}.';
+}
+
+/** Why these rules cannot be saved, in one sentence. */
+export function requestProblem(fields: RequestFields): string | null {
+  const example = fields.example.trim() === '' ? null : jsonProblem(fields.example);
+  return (
+    headerProblem(fields.headers, fields.signIn) ??
+    shapeProblem(fields.params, 'path param') ??
+    shapeProblem(fields.query, 'query param') ??
+    schemaProblem(fields.bodyText) ??
+    shapeProblem(fields.body, 'body field') ??
+    (example === null ? null : `The example body is not valid JSON: line ${String(example.line)}, column ${String(example.column)}. ${example.message}`)
+  );
+}
 
 /** The edits over the route as it is saved now. A field that was not edited has the saved value. */
 export const mergeRequest = (kept: RequestKept | null, endpoint: EndpointDef): RequestFields =>

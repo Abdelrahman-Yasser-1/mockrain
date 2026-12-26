@@ -100,13 +100,13 @@ describe('Mocks route detail', () => {
     const params = await screen.findByRole('table', { name: 'Path params' });
     expect(within(params).getByText('cartId')).toBeInTheDocument();
     expect(within(params).getByRole('switch', { name: 'cartId required' })).toBeDisabled();
-    expect(within(screen.getByRole('table', { name: 'Query' })).getByText('EGP')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Query param 1 example' })).toHaveValue('EGP');
     expect(screen.getByRole('textbox', { name: 'Header 1 name' })).toHaveValue('Idempotency-Key');
     expect(screen.getByRole('switch', { name: 'Idempotency-Key required' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.queryByText('inherited')).toBeNull();
     const body = screen.getByRole('table', { name: 'Body fields' });
     expect(within(body).getByRole('switch', { name: 'productId required' })).toHaveAttribute('aria-checked', 'true');
-    expect(within(body).getByText('integer ≥ 1')).toBeInTheDocument();
+    expect(within(body).getByRole('combobox', { name: 'quantity type' })).toHaveValue('integer');
     expect(screen.getByRole('textbox', { name: 'Example body' })).toHaveValue(JSON.stringify(example, null, 2));
     expect(screen.getByText('valid JSON')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Unsaved request changes' })).toBeNull();
@@ -180,7 +180,7 @@ describe('Mocks route detail', () => {
     await rules();
     fireEvent.change(await screen.findByRole('textbox', { name: 'Example body' }), { target: { value: '{"productId":' } });
     expect(screen.getByText('not valid JSON')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('The example body is not valid JSON.');
+    expect(screen.getByRole('alert')).toHaveTextContent('The example body is not valid JSON: line 1, column 14.');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
