@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BRAND } from '../brand';
 import { disabledReason, shortcutLabel } from './registry';
 import type { Command, CommandContext } from './registry';
 import { findRoutes, type FoundRoutes, type RouteResult } from './findRoutes';
@@ -117,7 +116,7 @@ export function CommandPalette({
     if (commands.includes(command)) onRun(command.id);
     else void command.run();
   };
-  const title = mode === 'commands' ? 'Command palette' : `Search ${BRAND.product.name}`;
+  const title = mode === 'commands' ? 'Command palette' : 'Quick open';
   return createPortal(
     <div
       className="commands-backdrop"

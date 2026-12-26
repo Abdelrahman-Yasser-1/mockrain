@@ -1,6 +1,6 @@
 # Commands — T17.C11, per platform T17.C16
 
-`registry.ts` defines the commands used by Search and actions (⌘K or Ctrl+K), keyboard
+`registry.ts` defines the commands used by Quick open (⌘K or Ctrl+K), keyboard
 handling and the native menu. Each command supplies its stable id, title,
 menu position, action, availability predicate and disabled explanation. Dynamic
 Start/Stop and Restart titles include the selected backend's name.
@@ -43,7 +43,7 @@ window handles it, not the native menu.
 | `go:help`                | Help                       | F1                          | F1                         |
 | `app:help`               | Help for this screen       | ⇧⌘/                         | Ctrl+Shift+/               |
 | `app:shortcuts`          | Keyboard shortcuts         | ⌘/                          | Ctrl+/                     |
-| `app:search`             | Search and actions         | ⌘K                          | Ctrl+K                     |
+| `app:search`             | Quick open                 | ⌘K                          | Ctrl+K                     |
 | `app:appearance:system`  | System                     | —                           | —                          |
 | `app:appearance:light`   | Light                      | —                           | —                          |
 | `app:appearance:dark`    | Dark                       | —                           | —                          |

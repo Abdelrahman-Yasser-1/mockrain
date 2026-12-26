@@ -22,8 +22,10 @@ export function findRoutes(routes: readonly RouteResult[], query: string): reado
   const words = text.split(/\s+/);
   const rank = ({ method, path }: RouteResult): number => {
     const name = `${method} ${path}`.toLowerCase();
-    if (name === text || path.toLowerCase() === text) return 0;
-    if (name.startsWith(text) || path.toLowerCase().startsWith(text)) return 1;
+    // A person may leave out the slash at the start.
+    const names = [name, path.toLowerCase(), path.toLowerCase().replace(/^\//, '')];
+    if (names.includes(text)) return 0;
+    if (names.some((one) => one.startsWith(text))) return 1;
     return words.every((word) => name.includes(word)) ? 2 : 3;
   };
   return routes

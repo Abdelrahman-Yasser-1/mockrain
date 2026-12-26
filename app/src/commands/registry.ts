@@ -310,7 +310,7 @@ export function createRegistry(
     ),
     command('tab:next', 'Next tab', 'View', () => { actions.stepTab(1); }, (c) => (c.openTabs ?? 0) > 1, 'Open a second tab first'),
     command('tab:previous', 'Previous tab', 'View', () => { actions.stepTab(-1); }, (c) => (c.openTabs ?? 0) > 1, 'Open a second tab first'),
-    command('app:search', 'Search and actions', 'View', actions.search),
+    command('app:search', 'Quick open', 'View', actions.search),
     ...(['system', 'light', 'dark'] as const).map((tone) => ({
       ...command(
         `app:appearance:${tone}`,

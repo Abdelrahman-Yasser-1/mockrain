@@ -48,7 +48,7 @@ describe('W5: Help is a page', () => {
     openWindow('help');
     await title('Help');
     const shortcuts = within(main().getByRole('region', { name: 'Keyboard shortcuts' }));
-    expect(shortcuts.getByText('Search and actions').previousElementSibling).toHaveTextContent('Ctrl+K');
+    expect(shortcuts.getByText('Quick open').previousElementSibling).toHaveTextContent('Ctrl+K');
     expect(within(shortcuts.getByRole('region', { name: 'Help' })).getByText('Help', { selector: 'dd' }).previousElementSibling).toHaveTextContent('F1');
   });
 
@@ -130,7 +130,7 @@ describe('W5-AC-2: every guide page can be found by its title and opens inside H
     openWindow('mocks');
     await title('Routes');
     fireEvent.keyDown(document, { key: 'k', metaKey: true });
-    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), '?Port already');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Quick open' }), '?Port already');
     await userEvent.click(screen.getByRole('option', { name: 'Port already in use' }));
     await title('Help');
     expect(main().getByRole('heading', { level: 2, name: 'Port already in use' })).toHaveFocus();

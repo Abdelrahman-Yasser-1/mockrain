@@ -228,7 +228,7 @@ describe('W3b: a call from Routes', () => {
     const list = () => screen.getAllByRole('option').map((option) => option.getAttribute('aria-label'));
     // Only words bring them: the list of actions stays short.
     expect(list().filter((name) => name?.startsWith('Send '))).toEqual([]);
-    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), 'items');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Quick open' }), 'items');
     await waitFor(() => { expect(list().filter((name) => name?.startsWith('Send '))).toEqual(['Send GET /items', 'Send DELETE /items/:id']); });
     await userEvent.click(screen.getByRole('option', { name: 'Send GET /items' }));
     await onPage('Routes');
@@ -238,7 +238,7 @@ describe('W3b: a call from Routes', () => {
     // A form for a new route gives way to the route that is asked for.
     await userEvent.click(screen.getByRole('button', { name: 'New route' }));
     press('k');
-    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), 'send get /items{Enter}');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Quick open' }), 'send get /items{Enter}');
     await waitFor(() => { expect(tryIt).toHaveBeenCalledTimes(2); });
     expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
     await openPlace('Traffic');
@@ -254,7 +254,7 @@ describe('W5: routes in Quick open', () => {
   const routes = { 'GET /definition': () => ({ name: 'shop', port: 8556, endpoints: [items, orders], collections: [] }) };
   const find = async (text: string) => {
     press('k');
-    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), text);
+    await userEvent.type(screen.getByRole('combobox', { name: 'Quick open' }), text);
   };
 
   it('W5-AC-3: a part of the path and Enter open the route, from a place, from Help and from the Workspace', async () => {
