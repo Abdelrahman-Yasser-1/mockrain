@@ -59,7 +59,7 @@ export function PlaceView({ backend, place, role, nav, routes }: Readonly<{
     />
   );
   const screens: Readonly<Record<Place, () => ReactNode>> = {
-    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} />} />,
+    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} onOpenTraffic={nav.openTraffic} onAskedTaken={nav.requestTaken} {...(request?.place === 'mocks' ? { asked: request.send } : {})} />} />,
     history: () => <BackendOnly backend={backend} show={() => <HistoryPlace backend={path} onOpen={nav.openRequest} />} />,
     traffic: () => (
       <BackendOnly
@@ -69,6 +69,7 @@ export function PlaceView({ backend, place, role, nav, routes }: Readonly<{
             backend={backend}
             onSettings={canEditSettings(role) ? () => { nav.go('settings'); } : undefined}
             onOpenRequests={() => { nav.go('runner'); }}
+            {...(request?.place === 'traffic' ? { shows: request.entry } : {})}
           />
         )}
       />

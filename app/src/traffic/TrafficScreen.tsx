@@ -17,7 +17,8 @@ export function TrafficScreen({
   backend,
   onSettings,
   onOpenRequests,
-}: Readonly<{ backend: BackendStatus; onSettings?: () => void; onOpenRequests?: () => void }>) {
+  shows,
+}: Readonly<{ backend: BackendStatus; onSettings?: () => void; onOpenRequests?: () => void; /** The key of the request to open first. */ shows?: string }>) {
   const [section, setSection] = useState<Section>('live');
   const [kept, setKept] = useState(0);
   const [sendOpened, setSendOpened] = useState(false);
@@ -66,7 +67,7 @@ export function TrafficScreen({
         )}
       </nav>
       <div className="traffic-main" hidden={section !== 'live'}>
-        <LiveRequests backend={backend} onKept={setKept} onOpenRequests={onOpenRequests} />
+        <LiveRequests backend={backend} onKept={setKept} onOpenRequests={onOpenRequests} {...(shows === undefined ? {} : { shows })} />
       </div>
       {sendOpened ? (
         <div className="traffic-main" hidden={section !== 'send'}>

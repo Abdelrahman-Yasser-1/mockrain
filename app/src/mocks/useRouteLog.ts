@@ -10,8 +10,8 @@ import { forRoute } from './tryIt';
 const EVERY = 4000;
 const NOTHING: readonly RequestEntry[] = [];
 
-/** The requests to one route in the engine's log, which has the last 500 of the backend. */
-export function useRouteLog(backend: string, endpoint: EndpointDef, basePath: string | undefined) {
+/** The requests to one route in the engine's log, which has the last 500 of the backend. `polls` reads the new ones. */
+export function useRouteLog(backend: string, endpoint: EndpointDef, basePath: string | undefined, polls = true) {
   const api = useApi();
   const [entries, setEntries] = useState(NOTHING);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +33,7 @@ export function useRouteLog(backend: string, endpoint: EndpointDef, basePath: st
     [api, backend, endpoint, basePath],
   );
   useEffect(() => {
+    if (!polls) return undefined;
     let stopped = false;
     const tick = () => {
       read(newest.current).catch((failure: unknown) => {
@@ -45,7 +46,7 @@ export function useRouteLog(backend: string, endpoint: EndpointDef, basePath: st
       stopped = true;
       clearInterval(timer);
     };
-  }, [read]);
+  }, [read, polls]);
   /** The id of the last request so far. What comes after it belongs to a call that starts now. */
   const mark = useCallback(async (): Promise<number> => {
     await read(newest.current).catch(() => undefined);

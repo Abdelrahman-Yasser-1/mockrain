@@ -1,9 +1,9 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RunnerHistoryEntry } from '../api/admin-api.gen';
-import type { BackendStatus } from '../api/types';
+import type { BackendStatus, RequestEntry } from '../api/types';
 import type { MenuEntry, MenuModel } from '../commands/menu';
 import { loadDrafts, newTab, saveDrafts } from '../requests/model';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED, type RouteHandler } from '../test/fakeApi';
@@ -160,6 +160,76 @@ describe('W2-AC-2: the window comes back where it was', () => {
     openWindow([STOPPED]);
     await screen.findByRole('button', { name: 'Connect' });
     await onPage(name);
+  });
+});
+
+describe('W3b: a call from Routes', () => {
+  const items = { id: 'get.items', type: 'static', method: 'GET', path: '/items', status: 200, summary: 'Every item' } as const;
+  const drop = { id: 'del.item', type: 'static', method: 'DELETE', path: '/items/:id', status: 204 } as const;
+  const live = { id: 'live', type: 'websocket', method: 'GET', path: '/live/items' } as const;
+  const logged = (id: number): RequestEntry => ({ id, at: `2026-12-25T10:00:0${String(id)}.000Z`, method: 'GET', url: '/items', status: 200, ms: 3, matchedBy: 'normal', req: { headers: {} }, res: { headers: {} } });
+  const start = () => {
+    const log = [logged(1), logged(2)];
+    let heard: Parameters<ReturnType<typeof makeApi>['onRequest']>[0] = () => undefined;
+    const tryIt = vi.fn(() => {
+      log.push(logged(log.length + 1));
+      return Promise.resolve({ status: 200, body: '[]', ms: 3, contentType: 'application/json' });
+    });
+    openWindow([RUNNING], {
+      'GET /definition': () => ({ name: 'shop', port: 8556, endpoints: [items, drop, live], collections: [] }),
+      'GET /requests': (request) => log.filter((entry) => entry.id > Number(new URL(request.path, 'http://x').searchParams.get('after') ?? 0)),
+    }, {
+      tryIt,
+      // Traffic gets the log as events: what was before, when it starts to listen.
+      onRequest: (listener) => {
+        heard = listener;
+        return Promise.resolve(() => undefined);
+      },
+      subscribeRequests: (backend) => {
+        for (const entry of log) heard({ backend, entry });
+        return Promise.resolve();
+      },
+    });
+    return tryIt;
+  };
+  const response = () => screen.getByRole('region', { name: 'Last response' });
+
+  it('opens in Traffic, on its own row', async () => {
+    startIn('mocks');
+    start();
+    await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
+    await within(response()).findByText('Try it · Normal');
+    await userEvent.click(within(response()).getByRole('button', { name: 'Open in Traffic' }));
+    await onPage('Traffic');
+    expect(await screen.findByRole('complementary', { name: 'Request detail' })).toBeInTheDocument();
+    const rows = within(screen.getByRole('table', { name: 'Requests' })).getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.querySelector('[aria-current="true"]') !== null)).toEqual([true, false, false]);
+  });
+
+  it('starts from Quick open in any place: the route opens, is sent once and shows its response', async () => {
+    startIn('settings');
+    const tryIt = start();
+    await onPage('Settings');
+    press('k');
+    const list = () => screen.getAllByRole('option').map((option) => option.getAttribute('aria-label'));
+    // Only words bring them: the list of actions stays short.
+    expect(list().filter((name) => name?.startsWith('Send '))).toEqual([]);
+    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), 'items');
+    await waitFor(() => { expect(list().filter((name) => name?.startsWith('Send '))).toEqual(['Send GET /items', 'Send DELETE /items/:id']); });
+    await userEvent.click(screen.getByRole('option', { name: 'Send GET /items' }));
+    await onPage('Routes');
+    expect(await screen.findByText('Try it · Normal')).toBeInTheDocument();
+    expect(tryIt).toHaveBeenCalledTimes(1);
+    // A form for a new route gives way to the route that is asked for.
+    await userEvent.click(screen.getByRole('button', { name: 'New route' }));
+    press('k');
+    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), 'send get /items{Enter}');
+    await waitFor(() => { expect(tryIt).toHaveBeenCalledTimes(2); });
+    expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
+    await openPlace('Traffic');
+    await openPlace('Routes');
+    expect(await screen.findByRole('region', { name: 'Last response' })).toHaveTextContent('Try it · Normal');
+    expect(tryIt).toHaveBeenCalledTimes(2);
   });
 });
 
