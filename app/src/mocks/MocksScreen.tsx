@@ -103,6 +103,8 @@ export function MocksScreen({
     setPendingSend(null);
     if (asked === undefined) return;
     setPanel(null);
+    // Quick open closed, and what had the focus before it can be gone with its place.
+    setToAddress((count) => count + 1);
     onAskedTaken?.();
   };
   const address = useRef<HTMLDivElement>(null);

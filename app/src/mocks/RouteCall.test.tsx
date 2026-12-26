@@ -208,6 +208,19 @@ describe('T17.W3b: the call of a route', () => {
     await waitFor(() => { expect(screen.getByRole('textbox', { name: 'Request body' })).toHaveFocus(); });
   });
 
+  it('counts and shows the header that a body brings', async () => {
+    setup();
+    await route(/^GET \/items$|^GET \/items,/);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'POST');
+    await view(/^Headers$/);
+    expect(screen.getByText('This call has no headers.')).toBeInTheDocument();
+    await view(/^Body$/);
+    await userEvent.click(screen.getByRole('button', { name: '+ Add a body' }));
+    await view(/^Headers · 1$/);
+    expect(screen.getByText('Content-Type: application/json goes with it, because the call has a body.')).toBeInTheDocument();
+    expect(screen.getByText('This call has no other headers.')).toBeInTheDocument();
+  });
+
   it('says why a call was refused before the route: no sign-in, or no such route', async () => {
     const { log } = setup({ sent: entry(10, 'POST', '/v1/checkout?currency=EGP', { status: 401 }) });
     await send();
