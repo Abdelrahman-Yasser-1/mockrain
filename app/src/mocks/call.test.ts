@@ -46,6 +46,13 @@ describe('T17.W3b: the call of one route', () => {
     expect(defaultCall(login, undefined, null).body).toBe('');
   });
 
+  it('W3c-AC-3: starts an upload with a small file, so that Send works at once', () => {
+    const upload = { id: 'post.files', type: 'upload', method: 'POST', path: '/files' } as EndpointDef;
+    const call = defaultCall(upload, undefined, undefined);
+    expect(noticeOf(call)).toBeNull();
+    expect(buildCall(call).request).toEqual({ method: 'POST', path: '/files?name=example.txt', headers: [['Content-Type', 'text/plain']], body: 'Hello from Mockrain' });
+  });
+
   it('fills the address at once, and shows a name that has no value yet', () => {
     const call = defaultCall(item, '/api', null);
     expect(addressOf(call, 'https://localhost:8443/')).toBe('https://localhost:8443/api/items/:id');

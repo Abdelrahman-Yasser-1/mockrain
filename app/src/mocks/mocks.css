@@ -1378,3 +1378,12 @@
   width: 100%;
   min-width: 72px;
 }
+
+/* An upload sends a small text file, not JSON (T17.W3c). */
+.mocks-call-file {
+  display: grid;
+  gap: var(--md-s2);
+}
+.mocks-call-file textarea {
+  font: var(--md-fs-sm) / var(--md-lh-ui) var(--md-mono);
+}

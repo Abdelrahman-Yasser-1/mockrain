@@ -152,7 +152,7 @@ export function RouteDetail(props: RouteDetailProps) {
       case 'headers':
         return <CallHeaders backend={backend} endpoint={endpoint} call={call} canWrite={canWrite} />;
       case 'body':
-        return <CallBody call={call} />;
+        return <CallBody endpoint={endpoint} call={call} />;
       case 'mock':
         return (
           <MockResponse

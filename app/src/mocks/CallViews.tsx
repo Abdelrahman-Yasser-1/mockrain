@@ -155,7 +155,7 @@ export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & R
   );
 }
 
-export function CallBody({ call }: Readonly<{ call: RouteCall }>) {
+export function CallBody({ endpoint, call }: ViewProps) {
   const { method, body } = call.call;
   const [writing, setWriting] = useState(false);
   return (
@@ -163,6 +163,12 @@ export function CallBody({ call }: Readonly<{ call: RouteCall }>) {
       <OnlyThisCall call={call} />
       {method === 'GET' ? (
         <p className="mocks-muted">A GET request has no body.</p>
+      ) : endpoint.type === 'upload' ? (
+        <label className="mocks-call-file">
+          Text of the file
+          <textarea rows={6} spellCheck={false} value={body} onChange={(event) => { call.edit({ body: event.target.value }); }} />
+          <span className="mocks-muted">Send uploads this text as one file. Its name is in Params, and its type in Headers. To upload a picture or several files, use Requests.</span>
+        </label>
       ) : body === '' && !writing ? (
         <p className="mocks-one-line">This call has no body. <button type="button" onClick={() => { setWriting(true); call.edit({ body: '{\n  \n}' }); }}>+ Add a body</button></p>
       ) : (
