@@ -8,6 +8,7 @@
  * A home is found by a probe: an accessible role and name (as Testing Library's `getByRole` takes them), or a settings
  * row by its label. `steps` are clicked first, in order; a step with `type` types into the element instead.
  */
+import type { EndpointType } from '../api/types';
 import type { Place } from './signalStore';
 
 /** The tabs `shell/BackendView` mounted, in its order (the file is deleted). */
@@ -165,7 +166,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Endpoints',
     source: 'tabs/EndpointDialog.tsx',
     feature: 'Change an endpoint',
-    home: { status: 'mounted', screens: ['E2'], component: 'mocks/RouteForm.tsx', where: 'mocks', steps: [{ role: 'tab', name: 'Settings' }], probe: { role: 'form', name: 'Edit GET /products' }, note: 'Settings of the open route has the form that Edit opened before (T17.W3b).' },
+    home: { status: 'mounted', screens: ['E2'], component: 'mocks/RouteForm.tsx', where: 'mocks', steps: [{ role: 'tab', name: 'Settings' }], probe: { role: 'form', name: 'Edit GET /products' }, note: 'Everything about the route itself, in groups, with an example of what the app gets. ROUTE_SETTINGS below says where each setting is (T17.W3c).' },
   },
   {
     id: 'endpoints.request',
@@ -179,7 +180,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Endpoints',
     source: 'tabs/EndpointDetail.tsx',
     feature: 'Responses and scenarios, and the faults of one endpoint',
-    home: { status: 'mounted', screens: ['E3'], component: 'mocks/ResponsesTab.tsx', where: 'mocks', probe: { role: 'tab', name: 'Mock response' } },
+    home: { status: 'mounted', screens: ['E3'], component: 'mocks/MockResponse.tsx', where: 'mocks', probe: { role: 'tab', name: 'Mock response' }, note: 'The bar Active response chooses one, and Mock response edits it. The faults of the route are in Settings (T17.W3c).' },
   },
   {
     id: 'endpoints.try-it',
@@ -480,3 +481,94 @@ export const DEFERRED: readonly Deferred[] = [
   { screens: ['G3'], what: 'Agent activity in Traffic, with undo of a batch', phase: 'G', tasks: ['T17.G4'] },
   { screens: ['I1', 'I2', 'I3'], what: 'Share links', phase: 'I', tasks: ['T17.I3'] },
 ];
+
+/** Where a setting of a route is changed: Settings, Mock response, Rules, or the bar Active response above them. */
+export type RouteView = 'settings' | 'mock' | 'rules' | 'active';
+/** `label` is what stands beside the field in Settings. `none` says why a person cannot change it. */
+export type RouteSetting = Readonly<{ view: 'settings'; label: string } | { view: Exclude<RouteView, 'settings'> } | { none: string }>;
+const field = (label: string): RouteSetting => ({ view: 'settings', label });
+const connections = { maxConnections: field('Most connections'), maxConnectionsPerIp: field('Most connections from one address') } as const;
+const sockets = { ...connections, pingIntervalMs: field('Ping every (ms)'), maxBufferedBytes: field('Most waiting data (bytes)') } as const;
+
+/**
+ * Every setting that a route can have in `backend.json`, by its kind, and where the app has it (T17.W3c, T17.N7).
+ * `routeSettings.test.tsx` compares the names with the engine's schema and finds each field, so a new setting of the
+ * engine without a place in the app fails the test.
+ */
+export const ROUTE_SETTINGS: Readonly<Record<'all' | EndpointType, Readonly<Record<string, RouteSetting>>>> = {
+  all: {
+    id: { none: 'The engine finds the route by it. It is made from the method and the path of a new route.' },
+    importedFrom: { none: 'An import writes it, to know its routes again.' },
+    type: field('What should it do?'),
+    method: field('Method'),
+    path: field('Path'),
+    aliases: field('More paths'),
+    summary: field('Note'),
+    tags: field('Folder'),
+    auth: field('Needs sign-in'),
+    wrap: field('Success wrapper'),
+    headers: field('Headers'),
+    latency: field('Speed'),
+    network: field('Speed'),
+    faults: field('Faults'),
+    scenarios: { view: 'mock' },
+    rotation: { view: 'active' },
+  },
+  crud: {
+    collection: field('Table'),
+    action: field('What it does'),
+    field: field('Field'),
+    countName: field('Name of the number'),
+    listShape: field('Shape of the list'),
+    defaultLimit: field('Rows in a page'),
+    searchFields: field('Search looks in'),
+    ownerField: field('Whose rows'),
+    single: field('One row for each person'),
+    where: field('Only rows where'),
+    set: field('Always write'),
+    partial: field('Change only the fields that the request sends'),
+    reply: field('What it sends back'),
+    hiddenFields: field('Leave these fields out of the response'),
+    media: field('A file shows as'),
+    unknownFields: field('A field that the table does not have'),
+    deleteMarkers: field('Add isDeleted and deletedOn to the response'),
+    successStatus: field('Status of a success'),
+  },
+  static: { status: { view: 'mock' }, body: { view: 'mock' }, headers: { view: 'mock' }, request: { view: 'rules' } },
+  inbox: { status: { view: 'mock' }, body: { view: 'mock' }, headers: { view: 'mock' }, keep: field('Requests to keep') },
+  auth: { action: field('What it does') },
+  users: { action: field('What it does') },
+  upload: { maxBytes: field('Largest file (MB)'), multiple: field('Accept several files at once') },
+  download: {},
+  handler: { file: field('File name'), timeoutMs: field('Time limit (ms)') },
+  graphql: {
+    schema: field('Schema'),
+    resolvers: field('GraphQL resolvers'),
+    requireAuth: field('Operations that need a sign-in'),
+    introspection: field('Tell tools about the schema (introspection)'),
+    maxDepth: field('Deepest query'),
+    maxFields: field('Most fields'),
+    maxQueryBytes: field('Longest query (bytes)'),
+    maxOperationsPerConnection: field('Most subscriptions of one connection'),
+    initTimeoutMs: field('Time to start a subscription (ms)'),
+    ...sockets,
+  },
+  websocket: {
+    behavior: field('What it does with a message'),
+    rules: field('WebSocket rules'),
+    onConnect: field('Welcome message'),
+    on: field('Send these data changes'),
+    subprotocols: field('Subprotocols'),
+    maxPayloadBytes: field('Largest message (KB)'),
+    ...sockets,
+  },
+  sse: {
+    script: field('SSE script'),
+    on: field('Send these data changes'),
+    retryMs: field('Connect again after (ms)'),
+    heartbeatMs: field('Heartbeat (ms)'),
+    idleTimeoutMs: field('Close a quiet connection after (ms)'),
+    bufferSize: field('Messages to keep'),
+    ...connections,
+  },
+};
