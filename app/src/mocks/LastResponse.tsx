@@ -12,10 +12,10 @@ import { markUsed } from '../guide/usage';
 import { useAdminQuery } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
+import { matchSends } from '../lib/sends';
 import { MenuButton } from '../ui/controls';
 import { NORMAL } from './choices';
 import { failureOf } from './failure';
-import { ownCalls } from './ownCalls';
 import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
 import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
@@ -208,7 +208,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
   const built = outcome === null || outcome.kind === 'cancelled' ? undefined : outcome.built;
   /** The sends of this tab are known at once. The ones from before a reload, or from another window, are in the history. */
   const history = useAdminQuery<RunnerHistoryRow[]>(backend, '/runner/history', { enabled: recent.length > 0 });
-  const own = useMemo(() => new Set([...(last?.ownIds ?? []), ...ownCalls(recent, history.data ?? [])]), [last?.ownIds, recent, history.data]);
+  const own = useMemo(() => new Set([...(last?.ownIds ?? []), ...[...matchSends(recent, history.data ?? []).keys()].map((entry) => entry.id)]), [last?.ownIds, recent, history.data]);
   const fromApp = recent.filter((entry) => !own.has(entry.id)).slice(-RECENT_SHOWN);
   const oldest = fromApp[0]?.id ?? Number.POSITIVE_INFINITY;
   const listed = [...fromApp, ...recent.filter((entry) => own.has(entry.id) && entry.id > oldest).slice(-RECENT_SHOWN)].sort((a, b) => b.id - a.id);
