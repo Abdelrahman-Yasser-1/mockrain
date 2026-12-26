@@ -30,6 +30,8 @@ pub struct BackendStatus {
     pub notice: Option<String>,
     /// The engine's last words when it stopped on its own.
     pub error: Option<String>,
+    /// True when the engine had started and then stopped by itself. A start that failed is not that.
+    pub crashed: bool,
     /// A free port the engine offers after a start failed because the port was taken.
     pub suggested_port: Option<u16>,
     pub log_tail: Vec<String>,
@@ -71,6 +73,7 @@ impl Fleet {
             configured_port: configured_port(path),
             notice: None,
             error: None,
+            crashed: false,
             suggested_port: None,
             log_tail: Vec::new(),
         };
@@ -107,6 +110,7 @@ impl Fleet {
                     code.map_or(String::new(), |code| format!(" (exit code {code})")),
                     engine.failure_message()
                 )),
+                crashed: true,
                 suggested_port: engine.suggested_port(),
                 log_tail: engine.tail(),
                 ..base(RunState::Error, name)
@@ -282,6 +286,8 @@ mod tests {
         let second = fleet.status(dir.path());
         assert_eq!(second.state, RunState::Error);
         assert_eq!(second.suggested_port, None);
+        // It never ran, so there is no crash to report.
+        assert!(!second.crashed);
     }
 
     #[test]
@@ -295,6 +301,7 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(900));
         let status = fleet.status(dir.path());
         assert_eq!(status.state, RunState::Error);
+        assert!(status.crashed);
         let message = status.error.unwrap();
         assert!(
             message.contains("exit code 4") && message.contains("disk full"),
