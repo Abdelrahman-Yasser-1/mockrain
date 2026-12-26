@@ -942,13 +942,13 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - `yard/coverage.ts` names the place of every setting of the engine, by kind, and `routeSettings.test.tsx` compares it
       with the engine's schema. Every route of the `mobile-app` preset is opened and saved byte for byte.
     - The status for a wrong request and for a wrong password are chosen in Settings, Responses, for the whole backend.
-    - Calls of the app itself are found with `GET /runner/history` by method, path, status and time. In the desktop app a
-      plain Send goes straight to the backend's port, so the history does not have it, and a team server keeps no
-      history. There such a call counts as one of your app after a restart. The engine would have to mark it.
+    - Calls of the app itself are found with `GET /runner/history` by method, path, status and time. A team server keeps
+      no history, so there such a call counts as one of your app after a restart. (Written here first: the desktop app
+      sends past the history. It does not: Send goes through `POST /try` there too.)
     - W3c-AC-1 and W3c-AC-2 are walked in a real browser by `scripts/route-walk.mjs`, which `design-shots.mjs` runs after
       its pictures.
-    - Traffic and Requests still say "Save as scenario". W4 and W6 rebuild those places.
-- [ ] **T17.W4** Traffic and History.
+    - Traffic and Requests still say "Save as scenario". W4 changed the words in both.
+- [x] **T17.W4** Traffic and History.
   - One table for both: time, method and path, status, source, and in Traffic also the response's name and the
     duration. Newest first. A filter for words, one for the status, Reset filters, and the count.
   - A row opens in place, with the request and the response side by side, headers and bodies, Copy response, Open
@@ -960,6 +960,28 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W4-AC-1: a request from Requests, one from a route and a draft test are three rows in History with
     their sources. W4-AC-2: after Clear traffic, History still has them. W4-AC-3: 10,000 rows scroll smoothly, and an
     open row stays open while new calls arrive.
+  - **Done as** (2026-12-26): the shared parts are in `calls/`: `CallTable` draws only the rows in view, and
+    `CallDetail` is the opened row. The engine did not change. Choices where the plan left them open:
+    - The log does not say who sent a call, so Source comes from the history, compared as in W3c (`lib/sends.ts`). The
+      history is read again a moment after calls arrive, at most every five seconds, so a source can appear a little
+      later than its row. On a team server, which keeps no history, such calls say Your app.
+    - The app keeps the newest 10,000 calls of the log, or 64 million characters. The engine still sends only its last
+      500 again, so after a reload there are at most 500.
+    - Clear traffic is kept for each backend while the window lives, so the calls stay away after another place was open.
+      After a reload the engine's log shows again. A call that Open in Traffic asks for shows also when it was cleared.
+    - The page scrolls, not a box in it. An open row, and what a person reads further down, keep their place on the
+      screen while calls arrive. Below 1030 px the response's name is only in the opened row, below 740 px the time too.
+    - Served by, the last-hour line, Pause, Export HAR and Open in Requests stay. The four views of the request details
+      are one: the headers fold, and what did not match the rules shows at once.
+    - Send again in Traffic goes through `POST /try`, which sets only the headers a route's Send can set. The opened row
+      names the ones it leaves out. In History it goes through `POST /runner/send` with its environment, so its new row
+      has the source Requests, and a draft test gets the response that is active now. Both need the editor role.
+    - The engine keeps no headers and no body of a response in the history. History shows them while the log still has
+      the call, and says so when it does not. Then there is no Copy response and no Save as response.
+    - Open route shows only when a route here has the call's method and path. It opens the route and sends nothing.
+    - The list of History beside Requests stays as it was, with the sends of Requests only. W6 rebuilds that place.
+    - W4-AC-1, W4-AC-2 and the open row of W4-AC-3 are walked in a real browser by `scripts/calls-walk.mjs`, which
+      `design-shots.mjs` runs after its pictures.
 - [ ] **T17.W5** Simulate, Help, Quick open and Connect.
   - **Simulate** starts with the delay: No delay, 250 ms, 1500 ms, 3000 ms or your own. Then "Check the effect", with
     Open Routes and View Traffic. Then network, faults and test mode, folded until used. A change works at once and
