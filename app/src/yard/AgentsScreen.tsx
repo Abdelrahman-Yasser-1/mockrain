@@ -145,7 +145,8 @@ function Activity({ backend }: { backend: BackendStatus }) {
   );
 }
 
-function Connect({ backend, status }: { backend: BackendStatus; status: McpStatus }) {
+/** `inSheet`: shown in Connect, where Add agent is a page away. */
+function Connect({ backend, status, inSheet = false }: { backend: BackendStatus; status: McpStatus; inSheet?: boolean }) {
   const api = useApi();
   const [target, setTarget] = useState<AgentTarget>('claude-code');
   // stdio first, as G2 draws it: the agent starts the server itself and needs no address.
@@ -157,7 +158,7 @@ function Connect({ backend, status }: { backend: BackendStatus; status: McpStatu
   const connection = { backend: backend.name, url: url ?? '', token: '', transport, dir: status.dir };
 
   return (
-    <section className="card" aria-label="Connect an agent">
+    <section className={inSheet ? 'card agents-in-sheet' : 'card'} aria-label="Connect an agent">
       <h2>Connect an agent</h2>
       {url === null ? (
         <p className="muted">Turn agent access on to get the address and setup.</p>
@@ -204,8 +205,8 @@ function Connect({ backend, status }: { backend: BackendStatus; status: McpStatu
             label={target === 'agents-md' ? 'Copy AGENTS.md snippet' : `Copy for ${AGENT_TARGET_NAMES[target]}`}
             read={async () => agentSnippet(target, { ...connection, token: http ? await readToken() : '' })}
           />
-          {http && <p className="muted">The copy holds the shared token. Keep it out of files you commit, or add an agent above to give it its own.</p>}
-          {transport === 'stdio' && target !== 'agents-md' && <p className="muted">An agent token goes in the {`MOCKRAIN_MCP_TOKEN`} environment variable; Add agent shows the setup with it.</p>}
+          {http && <p className="muted">The copy holds the shared token. Keep it out of files you commit, or add an agent {inSheet ? 'on the Agents page' : 'above'} to give it its own.</p>}
+          {transport === 'stdio' && target !== 'agents-md' && <p className="muted">An agent token goes in the {`MOCKRAIN_MCP_TOKEN`} environment variable; Add agent{inSheet ? ' on the Agents page' : ''} shows the setup with it.</p>}
         </>
       )}
     </section>
@@ -292,10 +293,16 @@ export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: Backend
   if (!running) return <p>Start {backend.name} to connect an agent to it.</p>;
   if (status.isError) return <p role="alert">{errorMessage(status.error)}</p>;
   if (status.data === undefined) return <Skeleton label="Reading the agent settings" variant="settings" rows={3} />;
-  if (!status.data.available) return <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>;
   return (
     <>
-      {status.data.settings.enabled ? <Connect backend={backend} status={status.data} /> : <McpOff backend={backend} running={runningFirst(backends.data ?? [backend], [backend.path])} />}
+      {!status.data.available ? (
+        <>
+          <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
+          <p>
+            <HelpLink page="ai-agents">Learn more</HelpLink>
+          </p>
+        </>
+      ) : status.data.settings.enabled ? <Connect backend={backend} status={status.data} inSheet /> : <McpOff backend={backend} running={runningFirst(backends.data ?? [backend], [backend.path])} />}
       {onAgents === undefined ? null : (
         <p className="signal-muted">
           What agents may do, their tokens and what they changed are on the Agents page.{' '}

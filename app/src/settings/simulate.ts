@@ -44,7 +44,8 @@ export function simulationOf(simulated: Omit<Simulated, 'faults'> & { faults?: u
   const faults = faultsOf(simulated.faults);
   if (faults.offline === true) parts.push('Offline');
   const network = simulated.network;
-  if (network !== undefined && (network.preset !== 'instant' || Object.keys(network).length > 1)) parts.push(NETWORK_WORDS[network.preset]);
+  // None and Custom do nothing by themselves, only with a speed or a timeout.
+  if (network !== undefined && ((network.preset !== 'instant' && network.preset !== 'custom') || Object.keys(network).length > 1)) parts.push(NETWORK_WORDS[network.preset]);
   const delay = simulated.latency?.default;
   // A delay of 0 is set over a preset that waits by itself. It slows nothing down.
   if (delay !== undefined && !('fixedMs' in delay && delay.fixedMs === 0)) parts.push(delayWords(delay));

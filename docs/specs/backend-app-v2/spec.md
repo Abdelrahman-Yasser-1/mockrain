@@ -1003,6 +1003,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - "Turn everything off" at the top replaces the Simulation switch. Until the person leaves the place it is "Turn on
       again", which brings the same settings back. It no longer turns Slow 3G on when nothing was simulated.
     - A preset such as Slow 3G waits by itself. No delay then writes a delay of 0, which wins over the preset.
+    - Hide all tips is in Help and in Settings, and no longer at the foot of Simulate.
     - The session mode is not a simulation. It moved to Settings, Sign-in and OAuth, and its entry in
       `yard/coverage.ts` moved with it.
     - The route form does not say what Simulate does. "Why this response" has the reason of the match only, and

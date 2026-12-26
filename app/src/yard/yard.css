@@ -722,6 +722,11 @@
   flex-basis: 100%;
   margin: 0;
 }
+/* The card stretches its rows. In the sheet its buttons keep their own width. */
+.agents-in-sheet > button,
+.agents-in-sheet > .md-seg {
+  place-self: start;
+}
 .signal-connect-app {
   display: grid;
   gap: var(--md-s7);
