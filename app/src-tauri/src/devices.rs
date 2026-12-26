@@ -4,7 +4,7 @@
 //! when the user presses its button. Installing the CA goes through the engine's fixed `trust` commands.
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::mpsc;
 use std::time::Duration;
 

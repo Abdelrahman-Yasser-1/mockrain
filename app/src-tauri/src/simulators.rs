@@ -1,6 +1,6 @@
 //! Lists the iOS simulators that are booted. Read-only: it never changes a simulator.
 
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use serde::{Deserialize, Serialize};
 
