@@ -15,7 +15,7 @@ The snippet has two blocks. Copy the `.env.local` line into your project; it set
 Two things trip people up:
 
 - Vite only exposes variables that start with `VITE_`, and it reads `.env.local` when the dev server starts. Restart the dev server after you change it.
-- Your page runs on `http://localhost:5173`, another origin, so the backend must send CORS headers. Under the snippet, a line says whether CORS allows that origin. If not, choose Allow http://localhost:5173. If your dev server uses another port, add it under Allowed origins in Settings, in Faults, CORS and sessions.
+- Your page runs on `http://localhost:5173`, another origin, so the backend must send CORS headers. Under the snippet, a line says whether CORS allows that origin. If not, choose Allow http://localhost:5173. If your dev server uses another port, add it under Allowed origins in Settings, under Server and HTTPS.
 
 With HTTPS, the panel also shows whether browsers on this computer trust the local CA. See the Trust HTTPS on a device page if they do not.
 
