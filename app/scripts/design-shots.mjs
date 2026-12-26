@@ -32,7 +32,7 @@
 //
 // Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
 // without scrolling. The run exits 1 when one is not. After the pictures it walks through a route (`route-walk.mjs`,
-// T17.W3c) and exits 1 when a walk fails; `--only walk` runs the walks alone.
+// T17.W3c) and through Traffic and History (`calls-walk.mjs`, T17.W4), and exits 1 when a walk fails; `--only walk` runs the walks alone.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -50,6 +50,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
+import { walkCalls } from './calls-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
 import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
 
@@ -108,12 +109,7 @@ const inContent = (name) => ({
   within: nav('Content sections'),
 });
 const inData = (name) => ({ ...inContent(name), within: nav('Data sections') });
-const inTraffic = (name) => ({
-  role: 'button',
-  name,
-  exact: true,
-  within: nav('Traffic sections'),
-});
+const inTraffic = (name) => ({ role: 'tab', name, exact: true });
 /** A route in the tree. In a narrow window the tree opens over the page first (see `showRoutes`). */
 const route = (name) => ({ role: 'treeitem', name, inRoutes: true });
 const products = route(/^GET \/products\b(?!\/)/);
@@ -331,7 +327,14 @@ const VISITS = [
     ],
     probe: { role: 'tabpanel', name: 'Share a link' },
   },
-  { id: 'history', screens: 'R11', place: 'History', probe: { role: 'heading', name: 'History', level: 1 } },
+  { id: 'history', screens: 'R11', place: 'History', probe: { role: 'table', name: 'Sent requests' } },
+  {
+    id: 'history-detail',
+    screens: 'R11',
+    place: 'History',
+    steps: [{ role: 'button', name: 'POST /products', exact: true, within: { role: 'table', name: 'Sent requests' } }],
+    probe: { role: 'region', name: 'Sent request' },
+  },
   {
     id: 'traffic-live',
     screens: 'T1',
@@ -345,12 +348,12 @@ const VISITS = [
     steps: [
       {
         role: 'button',
-        name: '/products',
+        name: 'POST /products',
         exact: true,
         within: { role: 'table', name: 'Requests' },
       },
     ],
-    probe: { role: 'complementary', name: 'Request detail' },
+    probe: { role: 'region', name: 'Request detail' },
   },
   { id: 'traffic-log', screens: 'T3', place: 'Traffic', steps: [inTraffic('Server log')] },
   { id: 'traffic-send', screens: 'T4', place: 'Traffic', steps: [inTraffic('Send to app')] },
@@ -465,7 +468,7 @@ async function open(page, visit) {
  * bars and "peak at" time move with the minute the run happens in.
  */
 const VOLATILE =
-  'time, [aria-label="Requests"] td.traffic-mono, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+  'time, .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
 /**
  * The LAN address shown in Settings and on the backend cards is the machine's own, so every runner draws a different
@@ -706,6 +709,19 @@ try {
       console.warn(`request ${path} failed: ${String(failure)}`),
     );
   }
+  // And a few sends from the app itself, so History has rows: from Requests, from a route, and one that fails.
+  const { csrf } = await page.evaluate(async () => (await fetch('/__session')).json());
+  for (const [path, body] of [
+    ['/runner/send', { request: { method: 'GET', url: '{{baseUrl}}/products?limit=10', headers: [] }, environment: 'Local' }],
+    ['/try', { method: 'POST', path: '/products', headers: [['content-type', 'application/json']], body: '{"title":"Desk lamp","price":40}' }],
+    ['/try', { method: 'GET', path: '/products/999999', headers: [] }],
+  ]) {
+    const status = await page.evaluate(
+      async ([url, token, text]) => (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': token }, body: text })).status,
+      [`/__admin/b/shop${path}`, csrf, JSON.stringify(body)],
+    );
+    if (status !== 200) console.warn(`the send ${path} got ${String(status)}`);
+  }
   for (const tone of TONES) {
     await page.emulateMedia({ colorScheme: tone });
     await page.evaluate((value) => localStorage.setItem('studio.theme.v1', value), tone);
@@ -722,7 +738,7 @@ try {
   if (!layoutMode && (only === undefined || only.has('walk'))) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, { place: 'Routes' });
-    failedWalks = await walkRoutes(page);
+    failedWalks = [...(await walkRoutes(page)), ...(await walkCalls(page, base))];
   }
 } finally {
   await browser.close();
