@@ -51,6 +51,7 @@ describe('Signal commands', () => {
         'app:search',
         'app:shortcuts',
         'app:help',
+        'go:help',
         'docs',
         'app:appearance:system',
         'app:appearance:light',
@@ -191,13 +192,20 @@ describe('Signal commands', () => {
     expect(await executeCommand(commands, 'view:toggle-routes', { ...context, onRoutes: true })).toBe(true);
     expect(actions.toggleRoutes).toHaveBeenCalledOnce();
   });
-  it('W2: F1 is a second key for Help, which the menu does not show', () => {
-    const commands = createRegistry(makeActions(), projects, context);
-    const help = commands.find((c) => c.id === 'app:help');
-    expect([help?.shortcut, help?.also].map((shortcut) => shortcut && shortcutLabel(shortcut, 'macos'))).toEqual(['⇧⌘/', 'F1']);
-    expect(help?.also && shortcutLabel(help.also, 'windows')).toBe('F1');
-    expect(buildMenu(commands, context).find((e) => e.id === 'Help')?.children?.find((e) => e.id === 'app:help')?.shortcut).toBe('⇧⌘/');
-    expect(menuCommandIds(buildMenu(commands, context)).has('app:help')).toBe(true);
+  it('W5: F1 opens the Help page, also over Connect, and the menu does not take it; the other key opens the page beside the place', async () => {
+    const actions = makeActions();
+    const commands = createRegistry(actions, projects, context);
+    const help = commands.find((c) => c.id === 'go:help');
+    const beside = commands.find((c) => c.id === 'app:help');
+    expect([help?.title, help?.shortcut, help?.also && shortcutLabel(help.also, 'windows')]).toEqual(['Help', undefined, 'F1']);
+    expect([beside?.title, beside?.shortcut && shortcutLabel(beside.shortcut, 'macos'), beside?.also]).toEqual(['Help for this screen', '⇧⌘/', undefined]);
+    const model = buildMenu(commands, context);
+    expect(model.find((e) => e.id === 'Help')?.children?.slice(0, 2).map((e) => [e.id, e.accelerator])).toEqual([['go:help', undefined], ['app:help', 'CmdOrCtrl+Shift+/']]);
+    expect(menuCommandIds(model).has('go:help')).toBe(false);
+    for (const id of ['go:help', 'app:help']) expect(await executeCommand(commands, id, { ...context, modalOpen: true })).toBe(false);
+    for (const id of ['go:help', 'app:help']) expect(await executeCommand(commands, id, { ...context, modalOpen: true, helpAvailable: true })).toBe(true);
+    expect(actions.go).toHaveBeenCalledExactlyOnceWith('help');
+    expect(actions.help).toHaveBeenCalledOnce();
   });
   it('W2: Start, Stop and Restart say why they are not available', () => {
     const commands = createRegistry(makeActions(), projects, context);

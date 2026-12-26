@@ -25,8 +25,10 @@ export const MORE = [
   { id: 'whats-new', label: "What's new", icon: 'bell' },
   { id: 'about', label: 'About', icon: 'info' },
 ] as const satisfies readonly Entry[];
+/** The page at the foot of the bar (T17.W5). */
+export const HELP = { id: 'help', label: 'Help', icon: 'help' } as const satisfies Entry;
 /** The name of every place and page. */
-export const NAMES = Object.fromEntries([...BAR, ...MORE].map(({ id, label }) => [id, label])) as Readonly<Record<Destination, string>>;
+export const NAMES = Object.fromEntries([...BAR, ...MORE, HELP].map(({ id, label }) => [id, label])) as Readonly<Record<Destination, string>>;
 /** The guide page of each place. The guide has its own page ids. */
 export const PLACE_GUIDE: Readonly<Record<Place, GuideScreen>> = {
   mocks: 'endpoints',

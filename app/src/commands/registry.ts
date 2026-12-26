@@ -55,7 +55,7 @@ export type Command = Readonly<{
   menu?: MenuGroup;
   submenu?: string;
   shortcut?: Shortcut;
-  /** A second key for the same command. Menus have room for one, so this one works in the window only. */
+  /** Another key for the command, or its only one. It works in the window and is not in the native menu. */
   also?: Shortcut;
   nativeRole?: NativeRole;
   when: (context: CommandContext) => boolean;
@@ -94,6 +94,7 @@ export type CommandActions = Readonly<{
   search: () => void;
   docs: () => void | Promise<void>;
   shortcuts: () => void;
+  /** Shows or hides the guide page of the open place beside it. */
   help: () => void;
   /** Turns first-visit tips on or off (T17.J1). */
   tips?: () => void;
@@ -158,7 +159,9 @@ export const SHORTCUTS: Readonly<Record<Platform, Readonly<Record<string, Shortc
   linux: SHARED_SHORTCUTS,
 };
 /** Second keys, the same on every platform. */
-const ALSO: Readonly<Record<string, Shortcut>> = { 'app:help': { key: 'F1', plain: true } };
+const ALSO: Readonly<Record<string, Shortcut>> = { 'go:help': { key: 'F1', plain: true } };
+/** The commands that also work inside Connect, where help opens over it. */
+export const HELP_COMMANDS: ReadonlySet<string> = new Set(['go:help', 'app:help']);
 
 /** What the OS calls showing a folder in its file manager. */
 export function revealTitle(platform: Platform = currentPlatform()): string {
@@ -185,7 +188,7 @@ export function accelerator(shortcut: Shortcut): string | undefined {
 export function disabledReason(command: Command, context: CommandContext): string | undefined {
   if (command.nativeRole)
     return context.desktop ? undefined : 'Use the operating system or text field shortcut';
-  if (context.modalOpen && !(command.id === 'app:help' && context.helpAvailable))
+  if (context.modalOpen && !(HELP_COMMANDS.has(command.id) && context.helpAvailable))
     return 'Close the current dialog first';
   if (command.when(context)) return undefined;
   return typeof command.disabledReason === 'function'
@@ -399,6 +402,7 @@ export function createRegistry(
       (c) => c.canOpenPlaces,
       'Create or open a backend first',
     ),
+    go('help', 'Help'),
     command('app:help', 'Help for this screen', 'Help', actions.help),
     command('app:shortcuts', 'Keyboard shortcuts', 'Help', actions.shortcuts),
     go('whats-new', 'Help'),

@@ -319,7 +319,7 @@ describe('W2: going from one place to another', () => {
   });
 });
 
-it('W2: the status bar follows the place, and its Help opens the panel of the bar', async () => {
+it('W2: the status bar follows the place, and its Help opens the page of the bar', async () => {
   startIn('runner');
   openWindow([RUNNING, BLOG]);
   const status = within(await screen.findByRole('contentinfo', { name: 'Status' }));
@@ -328,7 +328,8 @@ it('W2: the status bar follows the place, and its Help opens the panel of the ba
   expect(await screen.findByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
   expect(status.queryByText(/Enter to send$/)).toBeNull();
   await userEvent.click(status.getByRole('button', { name: 'Help' }));
-  expect(barButton('Help')).toHaveAttribute('aria-expanded', 'true');
+  await onPage('Help');
+  expect(barButton('Help')).toHaveAttribute('aria-current', 'page');
   await openPlace('Workspace');
   expect(status.getAllByRole('button').map((item) => item.textContent)).toEqual(['Help']);
 });

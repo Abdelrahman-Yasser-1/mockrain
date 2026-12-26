@@ -1,0 +1,101 @@
+/* A page that is read from top to bottom (T17.W5): one column at the left, a line above each part. */
+.read-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s8);
+  max-width: 808px;
+  padding: 20px 24px 32px;
+}
+@media (max-width: 959px) {
+  .read-page {
+    padding: 16px;
+  }
+}
+.read-page h1 {
+  margin: 0;
+  color: var(--md-title);
+  font-size: var(--md-fs-page);
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
+}
+.read-page h1:focus {
+  outline: none;
+}
+.read-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-s4);
+  min-width: 0;
+  padding-top: 17px;
+  border-top: 1px solid var(--md-line);
+}
+.read-section > * {
+  max-width: 100%;
+}
+.read-section h2 {
+  margin: 0;
+  color: var(--md-title);
+  font-size: var(--md-fs-lg);
+  font-weight: var(--md-fw-semibold);
+  line-height: var(--md-lh-tight);
+}
+.read-section p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--md-dim);
+}
+.read-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4);
+}
+
+/* A part that is folded until it is used. */
+.read-fold > details {
+  width: 100%;
+}
+.read-fold summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s2) var(--md-s5);
+  border-radius: var(--md-r1);
+  cursor: pointer;
+  list-style: none;
+}
+.read-fold summary::-webkit-details-marker {
+  display: none;
+}
+.read-fold summary::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 var(--md-s2);
+  border: solid var(--md-dim);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  content: '';
+}
+.read-fold details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.read-fold summary:focus-visible {
+  outline: none;
+  box-shadow: var(--md-focus);
+}
+.read-fold-state {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.read-fold-state.used {
+  color: var(--md-live);
+}
+.read-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s5);
+  padding-top: var(--md-s5);
+}

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { BAR, canEditSettings, MORE, NAMES, PLACE_GUIDE } from './places';
+import { BAR, canEditSettings, HELP, MORE, NAMES, PLACE_GUIDE } from './places';
 import { AREAS, PLACES } from './signalStore';
 
-it('W2: the bar and More hold every place and page once, with a name and a key of its own', () => {
-  const all = [...BAR, ...MORE];
+it('W2, W5: the bar, More and Help hold every place and page once, with a name and a key of its own', () => {
+  const all = [...BAR, ...MORE, HELP];
   expect(all.map(({ id }) => id).sort()).toEqual([...PLACES, 'home', ...AREAS].sort());
   expect(new Set(all.map(({ label }) => label)).size).toBe(all.length);
   const keys = all.flatMap((item) => ('key' in item ? [item.key] : []));
