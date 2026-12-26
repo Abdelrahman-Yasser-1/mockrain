@@ -260,10 +260,13 @@ it.each(PLACES)(
   },
 );
 
+/** Help for this screen, which opens the guide page of the place beside it. The keys are the ones of the test's system. */
+const besideKey = () => fireEvent.keyDown(document, { key: '?', code: 'Slash', ctrlKey: true, shiftKey: true });
 it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the opener', async () => {
   renderWithApi(<Window />, makeApi());
-  const help = barButton('Help');
-  await userEvent.click(help);
+  const opener = barButton('Traffic');
+  opener.focus();
+  besideKey();
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(within(panel).getByRole('region', { name: 'Workspace' })).toBeInTheDocument();
@@ -273,13 +276,13 @@ it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the
   expect(panel).toHaveTextContent(/Works offline · \d+ pages/);
   await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
-  expect(help).toHaveFocus();
+  expect(opener).toHaveFocus();
 });
 it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('button', { name: 'Connect' });
-  await userEvent.click(barButton('Help'));
+  besideKey();
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(within(panel).getByRole('region', { name: 'Routes' })).toBeInTheDocument();
   await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Port already');
@@ -314,7 +317,7 @@ it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', a
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('button', { name: 'Connect' });
-  await userEvent.click(barButton('Help'));
+  besideKey();
   await userEvent.click(screen.getByRole('button', { name: 'Show me: the Routes tour' }));
   const card = await screen.findByRole('dialog', { name: 'Routes' });
   expect(card).toHaveTextContent('Routes · 1 of 5');
@@ -349,7 +352,8 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   const result = screen.getByRole('option', { name: 'Port already in use' });
   expect(result).toHaveTextContent('Recover when a backend');
   await userEvent.click(result);
-  const panel = screen.getByRole('complementary', { name: 'Guide' });
+  expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeInTheDocument();
+  const panel = screen.getByRole('main');
   expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
   await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
   await userEvent.click(within(panel).getByRole('button', { name: 'Trust HTTPS on a device' }));
@@ -376,6 +380,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
     ['share', 'Share'],
     ['whats-new', "What's new"],
     ['about', 'About'],
+    ['help', 'Help'],
   ] as const;
 
   it.each(

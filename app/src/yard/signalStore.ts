@@ -4,8 +4,8 @@
  */
 export const PLACES = ['mocks', 'history', 'traffic', 'simulate', 'data', 'content', 'runner', 'settings'] as const;
 export type Place = (typeof PLACES)[number];
-/** Pages that belong to no single backend. They open from More. */
-export const AREAS = ['agents', 'share', 'whats-new', 'about'] as const;
+/** Pages that belong to no single backend. They open from More, and Help from the foot of the bar. */
+export const AREAS = ['agents', 'share', 'whats-new', 'about', 'help'] as const;
 export type Area = (typeof AREAS)[number];
 /** Everywhere the window can go: the Workspace, a place of a backend, or a page of its own. */
 export type Destination = 'home' | Place | Area;

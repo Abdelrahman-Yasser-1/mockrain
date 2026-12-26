@@ -66,3 +66,19 @@
 .guide-onboarding-choices legend { padding: 0; margin-bottom: var(--md-s2); }
 .guide-onboarding-qr { display: flex; align-items: center; gap: var(--md-s3); margin: var(--md-s3) 0; }
 .guide-onboarding-win { font-weight: 600; }
+
+/* Help as a page (T17.W5). The page scrolls, not the guide in it. */
+.guide-page-title:focus { outline: none; }
+.help-page .guide-sheet-content { overflow: visible; }
+.help-page .guide-sheet-content > .guide-page-title { margin: 0 0 var(--md-s5); color: var(--md-title); font-size: var(--md-fs-title); }
+.help-page .md-preview { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; max-width: 72ch; }
+.help-page .guide-search { width: min(420px, 100%); }
+.help-page .guide-footer { width: 100%; }
+.help-page ol { margin: 0; padding-left: 20px; }
+.help-page ol li { max-width: 68ch; padding: var(--md-s1) 0; }
+.help-page .signal-shortcut-groups { width: 100%; }
+.help-pages > summary { cursor: pointer; border-radius: var(--md-r1); }
+.help-pages > summary:focus-visible { outline: none; box-shadow: var(--md-focus); }
+.help-pages ul { margin: var(--md-s5) 0 0; padding: 0; list-style: none; columns: 2 260px; }
+.help-pages li { padding: var(--md-s1) 0; break-inside: avoid; }
+.help-pages button { text-align: left; }

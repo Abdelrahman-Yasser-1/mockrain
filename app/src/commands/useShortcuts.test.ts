@@ -61,7 +61,7 @@ describe('registry keyboard handling', () => {
     expect(run).toHaveBeenLastCalledWith('tab:previous');
     cleanup();
   });
-  it('W2: F1 opens Help by itself, also when the native menu owns the other key, and never with ⌘ or Ctrl', () => {
+  it('W2: F1 opens Help by itself, also when the native menu owns the other keys, and never with ⌘ or Ctrl', () => {
     const run = vi.fn();
     const cleanup = installShortcuts(commands, run, menuCommandIds(buildMenu(commands, context)), 'macos');
     fireEvent.keyDown(document, { key: '/', metaKey: true, shiftKey: true });
@@ -69,7 +69,7 @@ describe('registry keyboard handling', () => {
     fireEvent.keyDown(document, { key: 'F1', ctrlKey: true });
     expect(run).not.toHaveBeenCalled();
     expect(fireEvent.keyDown(document, { key: 'F1' })).toBe(false);
-    expect(run).toHaveBeenCalledExactlyOnceWith('app:help');
+    expect(run).toHaveBeenCalledExactlyOnceWith('go:help');
     cleanup();
   });
   it('AC-3 yields to dialogs, IME, repeated, prevented and unrelated keys', () => {

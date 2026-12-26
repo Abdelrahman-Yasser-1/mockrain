@@ -4,7 +4,7 @@ import { commandMenu, type Menus } from '../../commands/commandMenu';
 import { goId, shortcutLabel } from '../../commands/registry';
 import type { MenuPosition } from '../../components/ContextMenu';
 import { Icon } from '../Icon';
-import { BAR, MORE } from '../places';
+import { BAR, HELP, MORE } from '../places';
 import type { Destination } from '../signalStore';
 import { WindowMenu } from '../WindowMenu';
 import './bar.css';
@@ -15,9 +15,6 @@ export type BarProps = Readonly<{
   onSelect: (id: Destination) => void;
   /** More is made of the window's commands. */
   menus: Menus;
-  /** Whether the guide shows beside the place. */
-  helpOpen: boolean;
-  onHelp: () => void;
 }>;
 
 /** The place the thin line follows: before it is work on the routes, after it what they are made of. */
@@ -35,7 +32,7 @@ const besideBar = (button: HTMLElement): MenuPosition => {
  * The bar of places (T17.W2): an icon over each name, a line between Simulate and Data, and More and Help at the foot.
  * The arrow keys, Home and End move between its buttons.
  */
-export function Bar({ current, onSelect, menus, helpOpen, onHelp }: BarProps) {
+export function Bar({ current, onSelect, menus }: BarProps) {
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
     const buttons = [...event.currentTarget.querySelectorAll('button')];
     const index = buttons.findIndex((button) => button === event.target);
@@ -47,7 +44,8 @@ export function Bar({ current, onSelect, menus, helpOpen, onHelp }: BarProps) {
     buttons[next]?.focus();
   };
   const hint = (id: string, label: string) => {
-    const shortcut = menus.commands.find((command) => command.id === id)?.shortcut;
+    const command = menus.commands.find((item) => item.id === id);
+    const shortcut = command?.shortcut ?? command?.also;
     return shortcut === undefined ? label : `${label} (${shortcutLabel(shortcut, menus.context.platform)})`;
   };
   return (
@@ -78,9 +76,9 @@ export function Bar({ current, onSelect, menus, helpOpen, onHelp }: BarProps) {
         <Icon name="more" />
         <span>More</span>
       </WindowMenu>
-      <button type="button" data-tour="help" aria-expanded={helpOpen} title={hint('app:help', 'Help')} onClick={onHelp}>
-        <Icon name="help" />
-        <span>Help</span>
+      <button type="button" data-tour="help" aria-current={current === HELP.id ? 'page' : undefined} title={hint(goId(HELP.id), HELP.label)} onClick={() => { onSelect(HELP.id); }}>
+        <Icon name={HELP.icon} />
+        <span>{HELP.label}</span>
       </button>
     </nav>
   );

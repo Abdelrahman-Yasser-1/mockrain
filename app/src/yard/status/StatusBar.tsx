@@ -18,15 +18,13 @@ export type StatusBarProps = Readonly<{
   sends: boolean;
   /** Runs a command of the window. */
   run: (id: string) => void;
-  helpOpen: boolean;
-  onHelp: () => void;
 }>;
 
 /**
  * The status bar (T17.W2): the calls and the delay of the backend in use, its unsaved drafts, the keys that send, and
  * Help. Each part that asks the engine does so by itself every five seconds, so the window does not draw again.
  */
-export function StatusBar({ backend, platform, sends, run, helpOpen, onHelp }: StatusBarProps) {
+export function StatusBar({ backend, platform, sends, run }: StatusBarProps) {
   return (
     <footer className="yard-status" aria-label="Status">
       {backend && (
@@ -38,7 +36,7 @@ export function StatusBar({ backend, platform, sends, run, helpOpen, onHelp }: S
       )}
       <span className="yard-status-end">
         {sends && <span className="yard-status-keys">{platform === 'macos' ? '⌘ Enter' : 'Ctrl+Enter'} to send</span>}
-        <button type="button" aria-expanded={helpOpen} onClick={onHelp}>
+        <button type="button" onClick={() => { run('go:help'); }}>
           Help
         </button>
       </span>

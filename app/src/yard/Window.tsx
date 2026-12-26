@@ -44,6 +44,7 @@ import { ShortcutsSheet } from './ShortcutsSheet';
 import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
+import type { Destination } from './signalStore';
 import { useNavigation } from './useNavigation';
 import { useSendResults } from './useSendResults';
 import { Skeleton } from '../ui/Skeleton';
@@ -51,6 +52,7 @@ import { Skeleton } from '../ui/Skeleton';
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
 const Tour = lazy(() => import('../guide/Tour').then((module) => ({ default: module.Tour })));
 const WhatsNewScreen = lazy(() => import('../guide/WhatsNewScreen').then((module) => ({ default: module.WhatsNewScreen })));
+const HelpScreen = lazy(() => import('../guide/HelpScreen').then((module) => ({ default: module.HelpScreen })));
 const AboutScreen = lazy(() => import('./AboutScreen').then((module) => ({ default: module.AboutScreen })));
 const WhatsNew = lazy(() => import('../guide/WhatsNew').then((module) => ({ default: module.WhatsNew })));
 
@@ -87,7 +89,10 @@ function SignalWindow() {
   const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
+  /** A guide page over Connect. */
   const [helpPage, setHelpPage] = useState<string | null>(null);
+  /** The guide page that Help shows. Without one, Help shows its start. */
+  const [reading, setReading] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [tour, setTour] = useState<TourDef | null>(null);
   const [guidePick, setGuidePick] = useState<Readonly<{ page: string; screen: GuideScreen }> | null>(null);
@@ -153,10 +158,26 @@ function SignalWindow() {
     : route.kind !== 'place' || !backend
       ? 'home'
       : PLACE_GUIDE[route.place];
-  /** Help from inside Connect stays a dialog over it; everywhere else pages open in the Guide panel. */
-  const showGuide = (page: string) => {
+  const onHelpPage = route.kind === 'area' && route.area === 'help';
+  /** The Help page (T17.W5), on one page of the guide or at its start. Over Connect help stays a dialog, so Escape goes back to it. */
+  const openHelp = (page: string | null = null) => {
     if (connecting) {
-      setHelpPage(page);
+      setHelpPage(page ?? pageFor('connect')?.id ?? 'connect');
+      return;
+    }
+    nav.go('help', () => {
+      setGuideOpen(false);
+      setReading(page);
+    });
+  };
+  const goTo = (id: Destination) => {
+    if (id === 'help') openHelp();
+    else nav.go(id);
+  };
+  /** Learn more opens its page beside the place, so what a person does there stays. */
+  const showGuide = (page: string) => {
+    if (connecting || onHelpPage) {
+      openHelp(page);
       return;
     }
     setGuidePick({ page, screen: helpScreen });
@@ -182,8 +203,8 @@ function SignalWindow() {
     });
   };
   const toggleGuide = () => {
-    if (connecting) {
-      setHelpPage(pageFor('connect')?.id ?? 'connect');
+    if (connecting || onHelpPage) {
+      openHelp();
       return;
     }
     setGuidePick(null);
@@ -216,7 +237,7 @@ function SignalWindow() {
         setDialog('create');
       },
       open: openFolder,
-      go: nav.go,
+      go: goTo,
       start: () => {
         if (backend) engine.mutate({ kind: 'start', paths: [backend.path] });
       },
@@ -356,10 +377,8 @@ function SignalWindow() {
         </Header>
         <Bar
           current={nav.current}
-          onSelect={nav.go}
+          onSelect={goTo}
           menus={menus}
-          helpOpen={guideOpen}
-          onHelp={toggleGuide}
         />
         <div className="signal-main">
           {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
@@ -385,12 +404,22 @@ function SignalWindow() {
               <ShareScreen />
             ) : route.kind === 'area' ? (
               <Suspense fallback={<Skeleton label="Reading the page" variant="list" rows={3} />}>
-                {route.area === 'whats-new' ? (
+                {route.area === 'help' ? (
+                  <HelpScreen
+                    page={reading}
+                    onPage={openHelp}
+                    commands={commands}
+                    canOpenPlaces={nav.target !== undefined}
+                    onGo={goTo}
+                    onConnect={() => { if (nav.target) setConnecting(nav.target); }}
+                    onTour={startTour}
+                  />
+                ) : route.area === 'whats-new' ? (
                   <WhatsNewScreen onGuide={showGuide} />
                 ) : (
                   <AboutScreen
                     onWhatsNew={() => { nav.go('whats-new'); }}
-                    onGuide={toggleGuide}
+                    onGuide={openHelp}
                     onShortcuts={() => { setShortcuts(true); }}
                   />
                 )}
@@ -441,8 +470,6 @@ function SignalWindow() {
           // Routes says itself when there is something to send. In Requests a viewer cannot send.
           sends={canSend || (route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor'))}
           run={run}
-          helpOpen={guideOpen}
-          onHelp={toggleGuide}
         />
         {guideOpen && (
           <GuidePanel
@@ -474,7 +501,7 @@ function SignalWindow() {
               setPalette(null);
             }}
             onRun={run}
-            onGuide={showGuide}
+            onGuide={openHelp}
             found={sendResults}
           />
         )}

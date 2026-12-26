@@ -11,11 +11,10 @@ import type { Destination } from '../signalStore';
 import { Bar } from './Bar';
 
 const onSelect = vi.fn();
-const onHelp = vi.fn();
 const run = vi.fn();
 const context = base;
-function open(current: Destination = 'mocks', helpOpen = false) {
-  renderWithApi(<Bar current={current} menus={{ commands: createRegistry(makeActions(), [], context), context, run }} onSelect={onSelect} helpOpen={helpOpen} onHelp={onHelp} />, makeApi());
+function open(current: Destination = 'mocks') {
+  renderWithApi(<Bar current={current} menus={{ commands: createRegistry(makeActions(), [], context), context, run }} onSelect={onSelect} />, makeApi());
   return screen.getByRole('navigation', { name: 'Places' });
 }
 const button = (name: string) => screen.getByRole('button', { name });
@@ -68,11 +67,13 @@ it('W2: More is a menu with the other pages, and shows that one of them is open'
   expect(screen.queryByRole('menu')).toBeNull();
 });
 
-it('W2: Help shows and hides the guide', async () => {
-  open('mocks', true);
-  expect(button('Help')).toHaveAttribute('aria-expanded', 'true');
+it('W5: Help is a page of its own at the foot, and shows its key', async () => {
+  open('help');
+  expect(button('Help')).toHaveAttribute('aria-current', 'page');
+  expect(button('Help')).toHaveAttribute('title', 'Help (F1)');
+  expect(button('More')).not.toHaveAttribute('aria-current');
   await userEvent.click(button('Help'));
-  expect(onHelp).toHaveBeenCalledOnce();
+  expect(onSelect).toHaveBeenCalledWith('help');
 });
 
 // No layout here, so this adds up what the stylesheets say. `scripts/design-shots.mjs` measures it in a browser.

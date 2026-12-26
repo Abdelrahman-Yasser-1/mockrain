@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { currentPlatform, type Command, type Platform, type Shortcut } from './registry';
+import { currentPlatform, HELP_COMMANDS, type Command, type Platform, type Shortcut } from './registry';
 
 export function matchesShortcut(
   event: KeyboardEvent,
@@ -40,7 +40,7 @@ export function installShortcuts(
       return;
     }
     if (
-      command.id !== 'app:help' &&
+      !HELP_COMMANDS.has(command.id) &&
       document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')
     )
       return;

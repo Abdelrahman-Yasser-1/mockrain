@@ -1,6 +1,6 @@
 import type { TourStep } from './tours';
 
-const HELP: TourStep = { target: '[data-tour="help"]', title: 'Help', text: 'Help opens the guide page of this place beside it. A tour can be taken again from there.' };
+const HELP: TourStep = { target: '[data-tour="help"]', title: 'Help', text: 'How to do the common things, the keys, the whole guide and the tours. Take this tour again from there.' };
 
 export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   mocks: [

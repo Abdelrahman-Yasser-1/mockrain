@@ -1,11 +1,20 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Markdown } from '../ui/Markdown';
 import { guidePages, searchGuideHits, type GuidePage } from './index';
 import { useTips } from './Tip';
 import './guide.css';
 
-/** Search, the chosen page and its related pages, and the tip controls. Shared by the Guide panel and the Help sheet. */
-export function GuideContent({ page, onChoose }: Readonly<{ page: GuidePage | undefined; onChoose: (id: string) => void }>) {
+/**
+ * Search, the chosen page and its related pages, and the tip controls. Shared by the Guide panel, the Help sheet and the
+ * Help page, which gives what shows while no page is chosen.
+ */
+export function GuideContent({ page, onChoose, heading: Heading = 'h3', children }: Readonly<{
+  page: GuidePage | undefined;
+  onChoose: (id: string) => void;
+  /** The level of the page's title. */
+  heading?: 'h2' | 'h3';
+  children?: ReactNode;
+}>) {
   const [query, setQuery] = useState('');
   const tips = useTips();
   const related = page ? guidePages().filter(entry => entry.id !== page.id && entry.keywords.some(keyword => page.keywords.includes(keyword))) : [];
@@ -18,10 +27,10 @@ export function GuideContent({ page, onChoose }: Readonly<{ page: GuidePage | un
         <ul className="guide-pages">{hits.map(({ page: entry, question }) => <li key={entry.id}><button type="button" className="link" onClick={() => { choose(entry.id); }}>{question ?? entry.title}</button><p>{question ? entry.title : entry.summary}</p></li>)}</ul>
         {hits.length === 0 && <p role="status">No matching help pages. Try another word.</p>}
       </section> : page ? <>
-        <h3>{page.title}</h3>
+        <Heading className="guide-page-title" tabIndex={-1}>{page.title}</Heading>
         <Markdown source={page.body} label={page.title} />
         {related.length > 0 && <section aria-label="Related"><h3>Related</h3><ul className="guide-pages">{related.map(entry => <li key={entry.id}><button type="button" className="link" onClick={() => { choose(entry.id); }}>{entry.title}</button></li>)}</ul></section>}
-      </> : <p role="status">No help page is available for this screen.</p>}
+      </> : children ?? <p role="status">No help page is available for this screen.</p>}
     </div>
     <footer className="guide-footer">
       <button type="button" aria-pressed={tips.enabled} onClick={() => { tips.setEnabled(!tips.enabled); }}>Show tips</button>

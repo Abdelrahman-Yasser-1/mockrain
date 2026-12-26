@@ -12,10 +12,9 @@ import { ToastProvider } from '../../components';
 import { StatusBar, type StatusBarProps } from './StatusBar';
 
 const run = vi.fn();
-const onHelp = vi.fn();
 const answers = (stats: unknown = { total: 3 }, network: unknown = {}) =>
   adminRoutes({ 'GET /stats': () => stats, 'GET /settings/network': () => network, 'GET /settings/faults': () => ({}) });
-const bar = (props: Partial<StatusBarProps> = {}) => <StatusBar platform="macos" sends={false} run={run} helpOpen={false} onHelp={onHelp} {...props} />;
+const bar = (props: Partial<StatusBarProps> = {}) => <StatusBar platform="macos" sends={false} run={run} {...props} />
 const open = (props: Partial<StatusBarProps> = {}, admin = answers()) => renderWithApi(bar(props), makeApi({ admin }));
 const status = () => within(screen.getByRole('contentinfo', { name: 'Status' }));
 
@@ -65,11 +64,10 @@ describe('W2: the status bar', () => {
   });
 
   it('has only Help where no backend is open', async () => {
-    open({ helpOpen: true });
+    open();
     expect(status().getAllByRole('button').map((item) => item.textContent)).toEqual(['Help']);
-    expect(status().getByRole('button', { name: 'Help' })).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(status().getByRole('button', { name: 'Help' }));
-    expect(onHelp).toHaveBeenCalledOnce();
+    expect(run).toHaveBeenCalledExactlyOnceWith('go:help');
   });
 
   it('says which keys send only where they do, with the keys of the system', () => {
