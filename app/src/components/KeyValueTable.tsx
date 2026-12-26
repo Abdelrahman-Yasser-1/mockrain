@@ -18,8 +18,10 @@ export type KeyValueTableProps = Readonly<{
   renderValueHighlight?: (value: string, row: KeyValueRow) => ReactNode;
   /** Only the name and value columns, for lists that keep neither an on switch nor a note (such as response headers). */
   compact?: boolean;
+  /** Says in one line that there are no rows, in place of an empty table (T17.W3b). */
+  empty?: string;
 }>;
-export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHighlight, compact = false }: KeyValueTableProps) {
+export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHighlight, compact = false, empty }: KeyValueTableProps) {
   const id = useId();
   const [bulk, setBulk] = useState(false); const [draft, setDraft] = useState('');
   const [menu, setMenu] = useState<Readonly<{ id: string; position: MenuPosition; trigger: HTMLElement }> | null>(null);
@@ -53,9 +55,11 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
   const headers: readonly (readonly [string, string])[] = compact
     ? [['Name', labels.key], ['Value', labels.value], ['', labels.rowMenu]]
     : [['On', labels.enabled], ['Name', labels.key], ['Value', labels.value], ['Note', labels.description], ['', labels.rowMenu]];
-  return <div ref={root} className="md-key-value">
+  const says = empty !== undefined && rows.length === 0 && !bulk ? empty : null;
+  return <div ref={root} className="md-key-value" data-empty={says !== null}>
+    {says === null ? null : <p>{says}</p>}
     <button type="button" aria-pressed={bulk} aria-controls={`${id}-fields`} onClick={toggleBulk}>{labels.bulk}</button>
-    <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> :
+    <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> : says !== null ? null :
       <table aria-label={labels.table}><thead><tr>{headers.map(([short, long], index) => <th scope="col" key={index} aria-label={long}>{short}</th>)}</tr></thead><tbody>
         {rows.map((row, index) => <tr key={row.id}>
           {compact ? null : <td><Checkbox aria-label={`${labels.enabled} ${index + 1}`} checked={row.enabled} onChange={(event) => { update(row, { enabled: event.target.checked }); }} /></td>}
