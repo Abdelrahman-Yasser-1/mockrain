@@ -12,6 +12,7 @@ import { Skeleton } from '../ui/Skeleton';
 import { SectionList } from './SectionList';
 import { NewTableDialog } from './TableDialogs';
 import { TablesScreen } from './TablesScreen';
+import { APP_USERS } from './appUsers';
 import { UsersScreen } from './UsersScreen';
 
 import './content.css';
@@ -25,7 +26,7 @@ function RunningData({ backend, initialTable }: Readonly<{ backend: BackendStatu
   const showGuide = useContext(GuideContext);
   const canWrite = atLeast(useRole(), 'editor');
   const leave = useLeave();
-  const [chosen, setChosen] = useState<Part | null>(initialTable === undefined ? null : { kind: 'table', name: initialTable });
+  const [chosen, setChosen] = useState<Part | null>(initialTable === undefined ? null : initialTable === APP_USERS ? { kind: 'users' } : { kind: 'table', name: initialTable });
   const [adding, setAdding] = useState(false);
   const tables = collections.data ?? [];
   /** The first table shows until something is chosen, and when the chosen one is gone. */
