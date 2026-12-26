@@ -16,4 +16,4 @@ A private link is the default. Its address carries a key the first time someone 
 
 Pick how long it lives: 1, 8 or 24 hours, or until you stop it. Read-only mode lets through only requests that read. The link has its own limit of requests a minute.
 
-The link reaches your endpoints and the API docs, never the admin API or the AI agent connection. Requests through it show as shared in Traffic. Revoke the link or stop the backend and it stops at once. Event streams don't go through quick tunnels.
+The link reaches your endpoints and the API docs, never the admin API or the AI agent connection. In Traffic, the source of their requests is Share link. Revoke the link or stop the backend and it stops at once. Event streams don't go through quick tunnels.
