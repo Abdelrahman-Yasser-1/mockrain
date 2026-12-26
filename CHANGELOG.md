@@ -45,6 +45,12 @@
   which one is on; the choices in Set up and the checkbox in a parameter row are drawn as they should be.
 - Fixed: Checks did not list the requests that a backend refused with 422, as new backends from the Mobile app preset
   do, and Strict said 400 there. It reads both and names the status that the backend uses.
+- Installers for macOS (Apple silicon and Intel), Windows and Linux (AppImage and .deb), with SHA-256 sums. They are not
+  signed yet; the guide page "Install the app and open it the first time" says what to press.
+- When the window, an engine or the app itself crashes, the app says so and offers a report. You see the exact text first,
+  without secrets, headers, bodies, your home folder and your name, and can change it. Nothing is sent by itself.
+- On Windows and Linux: a second start shows the window that is already open, folders open in the system's file manager,
+  the engine and what it started end with the app, and shortcuts are shown with Ctrl.
 
 ### Engine and package
 
