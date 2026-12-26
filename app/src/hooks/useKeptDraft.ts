@@ -43,13 +43,15 @@ function useSubscribe(store: Store) {
 const changed = (value: unknown): boolean =>
   !(typeof value === 'object' && value !== null && 'base' in value && 'edited' in value && same(value.base, value.edited));
 
-/** How many drafts of a backend wait to be saved. The message box of a live route is not one: nothing saves it. */
+/** What is kept but never saved: the message box of a live route, the call a person tries and its last response. */
+const NEVER_SAVED = new Set(['connect', 'call', 'last']);
+/** How many drafts of a backend wait to be saved. */
 export function useDraftCount(backend: string): number {
   const store = storeOf(useQueryClient());
   const read = () =>
     [...store.values].filter(([key, value]) => {
       const [kind, rest] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
-      return kind !== 'connect' && (rest === backend || rest.startsWith(`${backend}:`)) && changed(value);
+      return !NEVER_SAVED.has(kind) && (rest === backend || rest.startsWith(`${backend}:`)) && changed(value);
     }).length;
   return useSyncExternalStore(useSubscribe(store), read);
 }

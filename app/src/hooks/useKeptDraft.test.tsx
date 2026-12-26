@@ -64,6 +64,9 @@ it('W2: counts the unsaved edits of one backend', () => {
   // Another backend whose folder starts the same, the message box of a live route, and an edit put back by hand.
   keep('settings:C:\\work\\shop2', { base: { port: 1 }, edited: { port: 2 } });
   keep('connect:C:\\work\\shop:get.live', { text: 'hi', format: 'text' });
+  // A call that a person tries, and its response, are never saved (T17.W3b).
+  keep('call:C:\\work\\shop:get.products', { base: { body: '' }, edited: { body: '{}' } });
+  keep('last:C:\\work\\shop:get.products', { run: 1 });
   keep('simulate:C:\\work\\shop', { base: { rate: ['0'] }, edited: { rate: ['0'] } });
   expect(count.result.current).toBe(2);
   keep('settings:C:\\work\\shop', null);
