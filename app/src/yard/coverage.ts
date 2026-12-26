@@ -137,7 +137,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Dashboard',
     source: 'tabs/Dashboard.tsx',
     feature: 'Open the API docs (Swagger)',
-    home: { status: 'mounted', screens: ['A5'], component: 'commands/CommandPalette.tsx', where: 'mocks', steps: [{ role: 'button', name: 'Quick open' }, { role: 'combobox', name: /^Search /, type: 'Documentation' }], probe: { role: 'option', name: 'Documentation' } },
+    home: { status: 'mounted', screens: ['A5'], component: 'commands/CommandPalette.tsx', where: 'mocks', steps: [{ role: 'button', name: /^Quick open/ }, { role: 'combobox', name: /^Search /, type: 'Documentation' }], probe: { role: 'option', name: 'Documentation' } },
   },
   {
     id: 'dashboard.stats',

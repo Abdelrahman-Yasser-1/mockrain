@@ -292,11 +292,11 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
 it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
   localStorage.setItem('mockrain.tours.seen', '["responses"]');
   renderWithApi(<Window />, makeApi());
-  await userEvent.click(screen.getByRole('button', { name: 'Quick open' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Quick open/ }));
   await userEvent.type(screen.getByRole('combobox'), '>Hide tips');
   await userEvent.click(screen.getByRole('option', { name: 'Hide tips' }));
   expect(localStorage.getItem('mockrain.tips.enabled')).toBe('false');
-  await userEvent.click(screen.getByRole('button', { name: 'Quick open' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Quick open/ }));
   await userEvent.type(screen.getByRole('combobox'), '>Reset tips');
   await userEvent.click(screen.getByRole('option', { name: 'Reset tips and tours' }));
   expect(localStorage.getItem('mockrain.tours.seen')).toBeNull();
@@ -343,7 +343,7 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   expect(screen.getByRole('complementary', { name: 'Guide' })).toBeInTheDocument();
   fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
   expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Quick open' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Quick open/ }));
   const input = screen.getByRole('combobox');
   await userEvent.type(input, '?Port already');
   expect(screen.queryByRole('option', { name: /Open folder/ })).toBeNull();
@@ -602,7 +602,7 @@ it("S8-AC-5: What's new and About open from More and the palette, and About lead
   await userEvent.keyboard('{Escape}');
   await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: "What's new" }));
   expect(await screen.findByRole('heading', { level: 1, name: "What's new" })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Quick open' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Quick open/ }));
   await userEvent.type(screen.getByRole('combobox'), '>About');
   await userEvent.click(screen.getByRole('option', { name: 'About Mockrain' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();

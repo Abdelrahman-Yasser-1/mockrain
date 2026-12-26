@@ -34,8 +34,9 @@ describe('W2: the header', () => {
 
   it('opens Quick open and Connect, and changes the tone, with the commands of the window', async () => {
     open({ backend: RUNNING });
-    await userEvent.click(button('Quick open'));
-    expect(button('Quick open')).toHaveTextContent('Quick open⌘K');
+    await userEvent.click(button('Quick open ⌘K'));
+    // What it draws is its name, so a person who speaks to the computer can say it.
+    expect(button('Quick open ⌘K')).toHaveTextContent('Quick open ⌘K');
     await userEvent.click(button('Connect'));
     await userEvent.click(button('Use light mode'));
     expect(run.mock.calls).toEqual([['app:search'], ['backend:connect'], ['app:appearance:light']]);
