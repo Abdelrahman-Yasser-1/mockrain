@@ -1,14 +1,15 @@
 // Opens the packages that `tauri build` made on this computer and checks each one: the engine and the app are inside,
 // both are built for this system, the version is the app's, and the engine from the package starts and answers
-// (engine/scripts/smoke-sea.ts). Then it copies the packages to --out, with their SHA-256 sums.
+// (engine/scripts/smoke-sea.ts). In CI the app itself starts too, and must stay open. Then it copies the packages to --out, with their SHA-256 sums.
 //
 // Usage: node app/scripts/check-installer.mjs --versions [--tag v1.2.3]     only compare the versions
 //        node app/scripts/check-installer.mjs [--out <folder>]              check the packages
 // On Windows it installs the package into a temporary folder and removes it again, so it runs in CI only there.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, closeSync, cpSync, existsSync, globSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -57,7 +58,8 @@ const OPEN = {
     chmodSync(file, 0o755);
     run(file, ['--appimage-extract'], { cwd: work, stdio: 'ignore' });
     // An AppImage keeps its version in its name only.
-    return { programs: join(work, 'squashfs-root/usr/bin'), version: /_([^_]+)_[^_]+\.AppImage$/.exec(file)?.[1] ?? '' };
+    // Its own start program, because it sets the paths to the libraries that are inside.
+    return { programs: join(work, 'squashfs-root/usr/bin'), start: join(work, 'squashfs-root/AppRun'), version: /_([^_]+)_[^_]+\.AppImage$/.exec(file)?.[1] ?? '' };
   },
   '.exe': (file, work) => {
     if (process.env.CI === undefined) throw new Error('This check installs the app, so on Windows it runs in CI only.');
@@ -70,7 +72,40 @@ const OPEN = {
 };
 const PACKAGES = { darwin: ['dmg/*.dmg'], win32: ['nsis/*-setup.exe'], linux: ['appimage/*.AppImage', 'deb/*.deb'] };
 
-function checkPackage(file, version) {
+/**
+ * Starts the app and waits for the file it writes when it runs (report.rs). A crash while it starts leaves another
+ * file, or ends the process. The window itself is not looked at. Linux needs a screen: `xvfb-run -a`.
+ */
+async function startApp(program, work) {
+  const home = join(work, 'home');
+  const { identifier } = JSON.parse(text('app/src-tauri/tauri.conf.json'));
+  const places = {
+    darwin: { env: { HOME: home }, data: join(home, 'Library/Application Support') },
+    linux: { env: { XDG_DATA_HOME: home }, data: home },
+    // Windows has no way to give a program another folder, which is one more reason to do this in CI only.
+    win32: { env: {}, data: process.env.APPDATA ?? home },
+  };
+  const { env, data } = places[process.platform];
+  mkdirSync(home, { recursive: true });
+  const file = (name) => join(data, identifier, name);
+  const child = spawn(program, [], { env: { ...process.env, ...env }, stdio: ['ignore', 'inherit', 'inherit'] });
+  let ended = null;
+  child.on('error', (error) => { ended = error.message; });
+  child.on('exit', (code, signal) => { ended ??= `code ${code ?? signal}`; });
+  try {
+    for (let tries = 0; tries < 120 && ended === null && !existsSync(file('running.json')); tries += 1) await sleep(500);
+    if (ended === null && !existsSync(file('running.json'))) throw new Error('The app did not start within a minute.');
+    // Time for the window and the tray, which come after that file.
+    if (ended === null) await sleep(5000);
+    if (existsSync(file('crash.json'))) throw new Error(`The app crashed when it started: ${readFileSync(file('crash.json'), 'utf8')}`);
+    if (ended !== null) throw new Error(`The app ended when it started: ${ended}.`);
+  } finally {
+    if (ended === null && process.platform === 'win32') run('taskkill', ['/PID', String(child.pid), '/T', '/F']);
+    else if (ended === null) child.kill('SIGKILL');
+  }
+}
+
+async function checkPackage(file, version) {
   const work = mkdtempSync(join(tmpdir(), 'installer-'));
   const extension = /\.[^.]+$/.exec(file)?.[0] ?? '';
   const exe = process.platform === 'win32' ? '.exe' : '';
@@ -87,13 +122,16 @@ function checkPackage(file, version) {
     say(`ok  ${basename(file)} holds the app and the engine, version ${version}, for ${process.platform}-${process.arch}`);
     execFileSync(process.execPath, [join(root, 'engine/scripts/smoke-sea.ts'), '--binary', sidecar], { stdio: 'inherit' });
     say(`ok  the engine inside ${basename(file)} starts and answers`);
+    if (process.env.CI === undefined) return;
+    await startApp(opened.start ?? app, work);
+    say(`ok  the app inside ${basename(file)} starts and stays open`);
   } finally {
     opened?.close?.();
     rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
   }
 }
 
-function main() {
+async function main() {
   const conf = text('app/src-tauri/tauri.conf.json');
   const problems = versionProblems({ conf, cargo: text('app/src-tauri/Cargo.toml'), pkg: text('app/package.json') }, values.tag);
   if (problems.length > 0) throw new Error(problems.join('\n'));
@@ -107,7 +145,7 @@ function main() {
     if (found.length !== 1) throw new Error(`Expected one ${pattern} in ${bundles}, found ${found.length}.`);
     return found;
   });
-  for (const file of files) checkPackage(file, version);
+  for (const file of files) await checkPackage(file, version);
   if (values.out === undefined) return;
   const out = resolve(values.out);
   mkdirSync(out, { recursive: true });
@@ -118,7 +156,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   process.stderr.write(`FAILED: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
