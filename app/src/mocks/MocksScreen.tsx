@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type ClipboardEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ClipboardEvent } from 'react';
 
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
@@ -61,11 +61,19 @@ export type RoutesPane = Readonly<{
 export function MocksScreen({
   backend,
   onOpenTable,
+  onOpenTraffic,
+  asked,
+  onAskedTaken,
   pane = { hidden: false },
   view: kept,
 }: {
   backend: BackendStatus;
   onOpenTable?: (collection: string) => void;
+  /** Opens a request in Traffic, by its key. */
+  onOpenTraffic?: (entry: string) => void;
+  /** The id of a route that Quick open wants to send. It is sent once, and `onAskedTaken` says so. */
+  asked?: string;
+  onAskedTaken?: () => void;
   pane?: RoutesPane;
   /** The window keeps it between starts. Alone, the screen keeps it itself. */
   view?: KeptView;
@@ -82,16 +90,21 @@ export function MocksScreen({
   const stats = useAdminQuery<Stats>(path, '/stats', { refetchInterval: 3000 });
   const [own, setOwn] = useState<RoutesView>();
   const keptView: KeptView = kept ?? { value: own, change: setOwn };
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [ownPanel, setPanel] = useState<Panel | null>(null);
+  // A route that Quick open asked for shows at once, over a form for a new route.
+  const panel = asked === undefined ? ownPanel : null;
   const open = useRouteTabs(path, definition.data, keptView, panel === null ? undefined : () => { setPanel(null); });
   const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const running = useRunningCalls(path, open.tabs.map((tab) => tab.id));
-  /** The route that a Send from the menu opens, until it has sent. */
+  /** The route that a Send from the menu opens, until it has sent. `asked` is the same from Quick open. */
   const [pendingSend, setPendingSend] = useState<string | null>(null);
-  const sendStarted = useCallback(() => {
+  const sendStarted = () => {
     setPendingSend(null);
-  }, []);
+    if (asked === undefined) return;
+    setPanel(null);
+    onAskedTaken?.();
+  };
   const address = useRef<HTMLDivElement>(null);
   /** Counts the routes opened with Enter: each one takes the focus to its address. */
   const [toAddress, setToAddress] = useState(0);
@@ -118,6 +131,24 @@ export function MocksScreen({
     return () => { window.removeEventListener('focus', onFocus); };
   }, []);
 
+  const openTab = (id: string) => {
+    setPanel(null);
+    open.open(id);
+  };
+  /** Opens a route and sends it, once its page shows. */
+  const send = (endpoint: EndpointDef) => {
+    openTab(endpoint.id);
+    setPendingSend(endpoint.id);
+  };
+  const openAsked = useEffectEvent((id: string) => {
+    if (definition.data?.endpoints?.some((endpoint) => endpoint.id === id) === true) open.open(id);
+    else onAskedTaken?.();
+  });
+  const loaded = definition.data !== undefined;
+  useEffect(() => {
+    if (asked !== undefined && loaded) openAsked(asked);
+  }, [asked, loaded]);
+
   const report = (error: unknown) => {
     addToast({ message: errorMessage(error), tone: 'error' });
   };
@@ -142,14 +173,6 @@ export function MocksScreen({
         addToast({ message: done });
       })
       .catch(report);
-  };
-  const openTab = (id: string) => {
-    setPanel(null);
-    open.open(id);
-  };
-  const send = (endpoint: EndpointDef) => {
-    openTab(endpoint.id);
-    setPendingSend(endpoint.id);
   };
   const removeRoute = (endpoint: EndpointDef) => {
     if (panel?.kind === 'copy' && panel.endpoint.id === endpoint.id) setPanel(null);
@@ -347,7 +370,7 @@ export function MocksScreen({
               onTab={(tab) => { open.setView(selected.id, tab); }}
               split={view.split}
               onSplit={(split) => { keep({ split }); }}
-              sendPending={pendingSend === selected.id}
+              sendPending={(asked ?? pendingSend) === selected.id}
               onSendStarted={sendStarted}
               canWrite={canWrite}
               addressRef={address}
@@ -365,6 +388,7 @@ export function MocksScreen({
               }}
               onImport={() => { addRoutes('import'); }}
               {...(onOpenTable === undefined ? {} : { onOpenTable })}
+              {...(onOpenTraffic === undefined ? {} : { onOpenTraffic })}
             />
           </TabPanel>
         )}

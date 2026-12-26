@@ -22,11 +22,11 @@ import {
   STATUS_GROUPS,
   clock,
   toHar,
+  trafficKey,
   type Source,
   type TrafficFilters,
 } from './traffic';
 
-const keyOf = (entry: RequestEntry): string => `${String(entry.id)}@${entry.at}`;
 const SOURCE_TONE: Record<Source, string> = { mock: 'mock', passthrough: 'machine', captured: 'neutral', none: 'failed' };
 
 /** Ticks every thirty seconds so the last-hour line moves on while nothing arrives. */
@@ -64,7 +64,8 @@ export function LiveRequests({
   backend,
   onKept,
   onOpenRequests,
-}: Readonly<{ backend: BackendStatus; onKept?: (count: number) => void; onOpenRequests?: () => void }>) {
+  shows = null,
+}: Readonly<{ backend: BackendStatus; onKept?: (count: number) => void; onOpenRequests?: () => void; /** The key of the request that is open first. */ shows?: string | null }>) {
   const api = useApi();
   const { addToast } = useToast();
   const log = useRequestLog(backend.path);
@@ -72,21 +73,29 @@ export function LiveRequests({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const [paused, setPaused] = useState<readonly RequestEntry[] | null>(null);
   const [filters, setFilters] = useState<TrafficFilters>(NO_TRAFFIC_FILTERS);
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(shows);
   const [note, setNote] = useState<string | null>(null);
   const [awaited, setAwaited] = useState<Awaited | null>(null);
   const rows = useRef(new Map<string, HTMLButtonElement>());
 
-  const visible = useMemo(() => log.entries.filter((entry) => !hidden.has(keyOf(entry))), [log.entries, hidden]);
-  const held = useMemo(() => (paused === null ? null : new Set(paused.map(keyOf))), [paused]);
-  const fresh = held === null ? 0 : visible.filter((entry) => !held.has(keyOf(entry))).length;
-  const base = paused === null ? visible : paused.filter((entry) => !hidden.has(keyOf(entry)));
+  const visible = useMemo(() => log.entries.filter((entry) => !hidden.has(trafficKey(entry))), [log.entries, hidden]);
+  const held = useMemo(() => (paused === null ? null : new Set(paused.map(trafficKey))), [paused]);
+  const fresh = held === null ? 0 : visible.filter((entry) => !held.has(trafficKey(entry))).length;
+  const base = paused === null ? visible : paused.filter((entry) => !hidden.has(trafficKey(entry)));
   const shown = useMemo(() => filterTraffic(base, filters).reverse(), [base, filters]);
   const hour = useMemo(() => lastHour(visible, now), [visible, now]);
-  const selected = shown.find((entry) => keyOf(entry) === selectedKey);
+  const selected = shown.find((entry) => trafficKey(entry) === selectedKey);
   useEffect(() => {
     onKept?.(visible.length);
   }, [onKept, visible.length]);
+  /** The request that another place asked for takes the focus once, when the log has loaded. */
+  const wanted = useRef(shows);
+  const asked = shows !== null && visible.some((entry) => trafficKey(entry) === shows);
+  useEffect(() => {
+    if (!asked || wanted.current === null) return;
+    rows.current.get(wanted.current)?.focus();
+    wanted.current = null;
+  }, [asked]);
   // The replay's row, once it arrives: shown live and unfiltered, and selected (state set while rendering, as React
   // allows for a change that follows from new props or state, so no effect re-renders the list first).
   const arrived = awaited === null ? undefined : replayRow(visible, awaited.after, awaited.method, awaited.url);
@@ -94,7 +103,7 @@ export function LiveRequests({
     setAwaited(null);
     setPaused(null);
     if (filterTraffic([arrived], filters).length === 0) setFilters(NO_TRAFFIC_FILTERS);
-    setSelectedKey(keyOf(arrived));
+    setSelectedKey(trafficKey(arrived));
   }
   const filtered = filters.source !== 'all' || filters.status !== 'all' || filters.text.trim() !== '' || filters.minute !== null;
 
@@ -132,7 +141,7 @@ export function LiveRequests({
   const clear = () => {
     const before = hidden;
     const count = visible.length;
-    setHidden(new Set([...hidden, ...log.entries.map(keyOf)]));
+    setHidden(new Set([...hidden, ...log.entries.map(trafficKey)]));
     setPaused(null);
     setSelectedKey(null);
     addToast({
@@ -152,8 +161,8 @@ export function LiveRequests({
     const next = shown[index + (event.key === 'ArrowDown' ? 1 : -1)];
     if (next === undefined) return;
     event.preventDefault();
-    setSelectedKey(keyOf(next));
-    rows.current.get(keyOf(next))?.focus();
+    setSelectedKey(trafficKey(next));
+    rows.current.get(trafficKey(next))?.focus();
   };
 
   const state = paused !== null ? 'Paused' : log.connected ? 'Live' : 'Connecting…';
@@ -283,7 +292,7 @@ export function LiveRequests({
               </thead>
               <tbody>
                 {shown.map((entry) => {
-                  const key = keyOf(entry);
+                  const key = trafficKey(entry);
                   const source = servedBy(entry);
                   return (
                     <tr

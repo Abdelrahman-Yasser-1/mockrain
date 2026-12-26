@@ -83,6 +83,8 @@ export interface RouteDetailProps {
   /** After the form in Settings was saved. */
   onFormSaved: () => void;
   onOpenTable?: (collection: string) => void;
+  /** Opens a request in Traffic, by its key. */
+  onOpenTraffic?: (entry: string) => void;
   /** Opens Import a file, from Checks when no OpenAPI file is linked. */
   onImport?: () => void;
 }
@@ -100,7 +102,7 @@ export function RouteDetail(props: RouteDetailProps) {
   const kind = kindOf(endpoint);
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : undefined;
   const url = endpointUrl(origin, definition, endpoint.path);
-  const log = useRouteLog(backend, endpoint, basePath);
+  const log = useRouteLog(backend, endpoint, basePath, kind === null);
   const call = useRouteCall(backend, endpoint, basePath, log);
   const oneColumn = useMedia(ONE_COLUMN);
   const response = useRef<HTMLDivElement>(null);
@@ -226,6 +228,7 @@ export function RouteDetail(props: RouteDetailProps) {
           onCancel={call.cancel}
           onSaved={onSaved}
           onOpenMock={() => { onTab('mock'); }}
+          {...(props.onOpenTraffic === undefined ? {} : { onOpenTraffic: props.onOpenTraffic })}
         />
       </div>
     );

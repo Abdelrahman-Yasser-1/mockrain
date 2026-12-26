@@ -45,6 +45,7 @@ import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import { useNavigation } from './useNavigation';
+import { useSendResults } from './useSendResults';
 import { Skeleton } from '../ui/Skeleton';
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
@@ -102,6 +103,7 @@ function SignalWindow() {
   const report = (error: unknown) => {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
+  const sendResults = useSendResults(backend, palette !== null, nav.sendRoute);
   const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
   const routesPane: RoutesPane = {
     hidden: routesHidden,
@@ -473,6 +475,7 @@ function SignalWindow() {
             }}
             onRun={run}
             onGuide={showGuide}
+            found={sendResults}
           />
         )}
         {(dialog === 'create' || dialog === 'import') && (

@@ -16,11 +16,13 @@ import {
   type SignalAction,
 } from './signalStore';
 
-/** What a place was asked to show when it opened: a table, a section of Settings, or a request from the history. */
+/** What a place was asked to show when it opened: a table, a section of Settings, a request, or a route to send. */
 type PlaceRequest = Readonly<
   | { place: 'data'; table: string }
   | { place: 'settings'; section: SectionId; seq: number }
   | { place: 'runner'; handed: HandedEntry }
+  | { place: 'traffic'; entry: string }
+  | { place: 'mocks'; send: string }
 >;
 const isArea = (id: Destination): id is Area => AREAS.some((area) => area === id);
 
@@ -114,6 +116,17 @@ export function useNavigation(list: readonly BackendStatus[]) {
     /** A sent request, opened or saved in Requests. */
     openRequest: (handed: HandedEntry) => {
       if (backend) travel({ type: 'open', backend: backend.path, place: 'runner' }, { place: 'runner', handed });
+    },
+    /** A request in Traffic, by its key in the list (`trafficKey`). */
+    openTraffic: (entry: string) => {
+      if (backend) travel({ type: 'open', backend: backend.path, place: 'traffic' }, { place: 'traffic', entry });
+    },
+    /** Opens a route and sends it. Routes takes the request at once, so that a page that loads again does not send again. */
+    sendRoute: (id: string) => {
+      if (backend) travel({ type: 'open', backend: backend.path, place: 'mocks' }, { place: 'mocks', send: id });
+    },
+    requestTaken: () => {
+      setRequest(null);
     },
     /** Changes what is open in Routes of a backend: its tabs, its folded folders and the width of its tree. */
     changeRoutes,

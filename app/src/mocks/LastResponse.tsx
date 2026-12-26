@@ -15,6 +15,7 @@ import { formatBytes } from '../lib/format';
 import { MenuButton } from '../ui/controls';
 import { failureOf } from './failure';
 import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
+import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
 import type { LastCall, Outcome } from './useCalls';
 
@@ -176,10 +177,12 @@ export interface LastResponseProps {
   onSaved: () => Promise<void>;
   /** Shows the view with the responses of the route. */
   onOpenMock: () => void;
+  /** Opens the request in Traffic, by its key. */
+  onOpenTraffic?: (entry: string) => void;
 }
 
 /** What the last call of this route got, from Send or from a test of a response (T17.W3b). */
-export function LastResponse({ backend, endpoint, origin, last, recent, logError, canWrite, onCancel, onSaved, onOpenMock }: LastResponseProps) {
+export function LastResponse({ backend, endpoint, origin, last, recent, logError, canWrite, onCancel, onSaved, onOpenMock, onOpenTraffic }: LastResponseProps) {
   const { addToast } = useToast();
   const [picked, setPicked] = useState<View>('body');
   /** The run whose response is being saved. Another call closes the form. */
@@ -220,6 +223,11 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
         built === undefined ? null : (
           <>
             {readable ? <button type="button" className="ghost" aria-label="Copy the response body" onClick={() => { copy(reply.reply.body.length > LARGE ? reply.reply.body : prettyText(reply.reply.body), 'Copied the response body.'); }}>Copy</button> : null}
+            {onOpenTraffic === undefined || reply === null ? null : (
+              <button type="button" className="ghost" disabled={reply.entry === undefined} title={reply.entry === undefined ? "The engine's request log has no record of this request." : undefined} onClick={() => { if (reply.entry !== undefined) onOpenTraffic(trafficKey(reply.entry)); }}>
+                Open in Traffic
+              </button>
+            )}
             <MenuButton
               label="More for this response"
               className="ghost"

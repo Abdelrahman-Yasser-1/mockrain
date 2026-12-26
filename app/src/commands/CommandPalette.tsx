@@ -7,6 +7,9 @@ import './commands.css';
 import { matchScore } from '../guide/matching';
 import { searchGuideHits } from '../guide';
 
+/** How many of the results that only words bring are shown at once. */
+const FOUND_SHOWN = 8;
+
 /** Exact prefixes, then substrings, then ordered character matches. Stable ties preserve registry order. */
 export function rankCommands(commands: readonly Command[], query: string): readonly Command[] {
 
@@ -23,6 +26,7 @@ export function CommandPalette({
   onClose,
   onRun,
   onGuide,
+  found = [],
 }: Readonly<{
   mode: 'search' | 'commands';
   commands: readonly Command[];
@@ -30,6 +34,8 @@ export function CommandPalette({
   onClose: () => void;
   onRun: (id: string) => void;
   onGuide?: (id: string) => void;
+  /** Results that only words bring, such as the routes to send. They run themselves. */
+  found?: readonly Command[];
 }>) {
   const prefix = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -47,7 +53,8 @@ export function CommandPalette({
     id: `guide:${page.id}`, title: question ?? page.title, summary: question ? page.title : page.summary, group: 'Guide',
     when: () => true, run: () => { onGuide(page.id); },
   })) : [];
-  const results = [...actions, ...guides];
+  const routes = scope === 'guide' || text.trim() === '' ? [] : rankCommands(found, text).slice(0, FOUND_SHOWN);
+  const results = [...actions, ...routes, ...guides];
   const index = Math.min(active, Math.max(0, results.length - 1));
   const selected = results[index];
   // The palette itself is a dialog; commands are evaluated for the underlying window.
@@ -89,6 +96,7 @@ export function CommandPalette({
     // Restore focus before an action opens another dialog or a new destination.
     previous?.focus();
     if (command.id.startsWith('guide:')) onGuide?.(command.id.slice(6));
+    else if (routes.includes(command)) void command.run();
     else onRun(command.id);
   };
   const title = mode === 'commands' ? 'Command palette' : `Search ${BRAND.product.name}`;
@@ -151,9 +159,9 @@ export function CommandPalette({
           aria-label="Results"
           className="commands-results"
         >
-          {[{ label: 'Actions', entries: actions, offset: 0 }, { label: 'Guide', entries: guides, offset: actions.length }].filter(group => group.entries.length > 0).map(group => (
+          {[{ label: 'Actions', entries: actions, offset: 0 }, { label: 'Routes', entries: routes, offset: actions.length }, { label: 'Guide', entries: guides, offset: actions.length + routes.length }].filter(group => group.entries.length > 0).map(group => (
             <div key={group.label} role="group" aria-label={group.label}>
-              {group.label === 'Guide' && <div className="commands-guide-heading">Guide</div>}
+              {group.label !== 'Actions' && <div className="commands-guide-heading">{group.label}</div>}
               {group.entries.map((command, localPosition) => {
             const position = group.offset + localPosition;
             const reason = disabledReason(command, availableContext);
