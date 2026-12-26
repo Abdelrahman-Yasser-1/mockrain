@@ -56,9 +56,14 @@ describe('T17.W3b: the last response of a route', () => {
   it('says why another response than Normal came, with the way to it', async () => {
     const { openMock, panel } = show(last(answered({ entry: entry({ scenario: 'empty', matchedBy: 'forced' }) })));
     expect(panel).toHaveTextContent('Try it · empty');
-    expect(panel).toHaveTextContent('matched by forced');
+    expect(panel).toHaveTextContent('it is the active response');
     await userEvent.click(screen.getByRole('button', { name: 'Open Mock response' }));
-    expect(openMock).toHaveBeenCalledOnce();
+    expect(openMock).toHaveBeenCalledExactlyOnceWith('mock', 'empty');
+  });
+
+  it('W3c: says that a response before it handed over to Normal, which has no name in the log', () => {
+    const { panel } = show(last(answered({ entry: entry({ matchedBy: 'then' }) })));
+    expect(panel).toHaveTextContent('Normal was sent, because the response before it handed over to it.');
   });
 
   it('has the headers of the response and the request, without a secret on the screen', async () => {

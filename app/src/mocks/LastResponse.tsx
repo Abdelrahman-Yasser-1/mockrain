@@ -1,8 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { adminSend } from '../api/client';
-import { useApi } from '../api/context';
 import type { EndpointDef, RequestEntry } from '../api/types';
 import { BodyText } from '../components/BodyText';
 import { ResponsePanel } from '../components/ResponsePanel';
@@ -13,11 +11,13 @@ import { markUsed } from '../guide/usage';
 import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
 import { MenuButton } from '../ui/controls';
+import { NORMAL } from './choices';
 import { failureOf } from './failure';
 import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
 import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
 import type { LastCall, Outcome } from './useCalls';
+import { useSaveRoute } from './useSaveRoute';
 
 type Reply = Extract<Outcome, { kind: 'reply' }>;
 type View = 'body' | 'headers' | 'request' | 'recent';
@@ -115,10 +115,11 @@ function Headers({ entry }: { entry: RequestEntry | undefined }) {
 }
 
 /** Why this response came, when it is not the normal one of the route. */
-function Why({ outcome, onOpenView }: { outcome: Reply; onOpenView: LastResponseProps['onOpenView'] }) {
+function Why({ endpoint, outcome, onOpenView }: { endpoint: EndpointDef; outcome: Reply; onOpenView: LastResponseProps['onOpenView'] }) {
   const { entry, built, source } = outcome;
   if (entry === undefined || source === 'draft' || entry.matchedBy === 'normal') return null;
-  const link = (text: string, view: 'mock' | 'headers') => <button type="button" className="mocks-link" onClick={() => { onOpenView(view); }}>{text}</button>;
+  const sent = entry.scenario === undefined || entry.scenario === 'normal' ? NORMAL : entry.scenario;
+  const link = (text: string, view: 'mock' | 'headers', response?: string) => <button type="button" className="mocks-link" onClick={() => { onOpenView(view, response); }}>{text}</button>;
   // A call that the backend refused before it reached a route has no match either, and its body says why.
   const signedIn = built.allHeaders.some(([name]) => name.toLowerCase() === 'authorization');
   const refused = entry.matchedBy === undefined && entry.status !== 404;
@@ -134,8 +135,8 @@ function Why({ outcome, onOpenView }: { outcome: Reply; onOpenView: LastResponse
         <span>No route of this backend matched {built.request.method} {built.path}.</span>
       ) : (
         <>
-          <span><b>{entry.scenario}</b> · matched by <b>{entry.matchedBy}</b>: {MATCHED_WHY[entry.matchedBy]}.</span>
-          {link('Open Mock response', 'mock')}
+          <span><b>{sent === NORMAL ? 'Normal' : responseName(endpoint, sent)}</b> was sent, because {MATCHED_WHY[entry.matchedBy]}.</span>
+          {link('Open Mock response', 'mock', sent)}
         </>
       )}
     </p>
@@ -143,32 +144,34 @@ function Why({ outcome, onOpenView }: { outcome: Reply; onOpenView: LastResponse
 }
 
 function SaveAs({ backend, endpoint, outcome, onDone, onSaved }: { backend: string; endpoint: EndpointDef; outcome: Reply; onDone: () => void; onSaved: () => Promise<void> }) {
-  const api = useApi();
+  const saveRoute = useSaveRoute(backend, endpoint.id);
   const { addToast } = useToast();
   const names = Object.keys(endpoint.scenarios ?? {});
   const [name, setName] = useState(() => suggestedName(outcome.reply.status, outcome.entry, names));
   const save = useMutation({
     mutationFn: async () => {
-      const made = scenarioFromResponse(outcome.reply, outcome.entry, name, names);
-      if ('error' in made) throw new Error(made.error);
-      await adminSend(api, backend, 'PUT', `/endpoints/${encodeURIComponent(endpoint.id)}`, withScenario(endpoint, name, made.scenario));
+      await saveRoute((route) => {
+        const made = scenarioFromResponse(outcome.reply, outcome.entry, name, Object.keys(route.scenarios ?? {}));
+        if ('error' in made) throw new Error(made.error);
+        return withScenario(route, name, made.scenario);
+      });
     },
     onSuccess: async () => {
       markUsed('save-as-scenario');
       onDone();
       await onSaved();
-      addToast({ message: `Saved the scenario "${name.trim()}" on ${endpoint.method} ${endpoint.path}.` });
+      addToast({ message: `Saved the response "${name.trim()}" of ${endpoint.method} ${endpoint.path}.` });
     },
   });
   return (
-    <form className="mocks-try-save" aria-label="Save as scenario" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
+    <form className="mocks-try-save" aria-label="Save as a response" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
       <label className="mocks-field grow">
-        <span className="mocks-muted">Scenario name</span>
+        <span className="mocks-muted">Name of the response</span>
         <input value={name} autoFocus onChange={(event) => { setName(event.target.value); }} />
       </label>
       <button type="button" onClick={onDone}>Cancel</button>
       <button type="submit" className="primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
-      <p className="mocks-muted">Saves this status, body and headers as a new scenario of the route. Pick it in Active response to send it.</p>
+      <p className="mocks-muted">Saves this status, body and headers as a new response of the route. Choose it in Active response, and your app gets it.</p>
       {save.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(save.error)}</p>}
     </form>
   );
@@ -185,9 +188,8 @@ export interface LastResponseProps {
   canWrite: boolean;
   onCancel: () => void;
   onSaved: () => Promise<void>;
-  /** Shows the view with the responses of the route. */
-  /** Opens a view of the route: its responses, or the headers of the call. */
-  onOpenView: (view: 'mock' | 'headers') => void;
+  /** Opens a view of the route: one of its responses, or the headers of the call. */
+  onOpenView: (view: 'mock' | 'headers', response?: string) => void;
   /** Opens the request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
 }
@@ -242,7 +244,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
             <MenuButton
               label="More for this response"
               className="ghost"
-              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null ? [{ id: 'save', label: 'Save as scenario…' }] : [])]}
+              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null ? [{ id: 'save', label: 'Save as a response…' }] : [])]}
               onSelect={(id) => {
                 if (id === 'curl') copy(curlOf(built, origin), 'Copied the cURL command.');
                 else setNaming(last?.run ?? null);
@@ -257,7 +259,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
         reply === null ? null : (
           <>
             {naming !== null && naming === last?.run ? <SaveAs key={naming} backend={backend} endpoint={endpoint} outcome={reply} onDone={() => { setNaming(null); }} onSaved={onSaved} /> : null}
-            <Why outcome={reply} onOpenView={onOpenView} />
+            <Why endpoint={endpoint} outcome={reply} onOpenView={onOpenView} />
           </>
         )
       }
