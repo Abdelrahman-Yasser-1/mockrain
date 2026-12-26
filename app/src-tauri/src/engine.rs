@@ -182,7 +182,7 @@ fn engine_version(engine_dir: &Path) -> String {
         .ok()
         .and_then(|text| package_version(&text))
         .unwrap_or_else(|| "unknown version".to_string());
-    let commit = Command::new("git")
+    let commit = crate::sys::command("git")
         .args(["describe", "--always", "--dirty"])
         .current_dir(engine_dir)
         .output()
@@ -211,7 +211,7 @@ impl Launch {
     }
 
     pub fn command(&self, engine_args: &[OsString]) -> Command {
-        let mut command = Command::new(&self.program);
+        let mut command = crate::sys::command(&self.program);
         command
             .args(&self.args)
             .args(engine_args)
@@ -381,8 +381,8 @@ fn push_line(shared: &Shared, line: &str) {
 
 pub struct Engine {
     child: Mutex<Child>,
-    /// Held so the pipe stays open; the engine stops when it closes.
-    _stdin: Option<ChildStdin>,
+    /// Held so the pipe stays open; the engine stops by itself when it closes.
+    stdin: Mutex<Option<ChildStdin>>,
     shared: Arc<Shared>,
     stopping: Arc<AtomicBool>,
 }
@@ -432,7 +432,7 @@ impl Engine {
         }
         let engine = Self {
             child: Mutex::new(child),
-            _stdin: stdin,
+            stdin: Mutex::new(stdin),
             shared,
             stopping,
         };
@@ -511,27 +511,35 @@ impl Engine {
         }
     }
 
+    /// Ends the engine now. On Windows the programs it started (a share link's tunnel) are ended with it, because
+    /// Windows does not do that by itself.
     fn kill(&self) {
-        let _ = lock(&self.child).kill();
-    }
-
-    /// Asks the engine to stop (SIGTERM, so it closes its database), then kills it after a short grace.
-    pub fn stop(&self) {
-        self.stopping.store(true, Ordering::SeqCst);
-        let pid = lock(&self.child).id();
-        #[cfg(unix)]
-        {
-            let _ = Command::new("kill")
-                .args(["-TERM", &pid.to_string()])
+        if cfg!(windows) {
+            let pid = lock(&self.child).id().to_string();
+            let _ = crate::sys::command("taskkill")
+                .args(["/PID", &pid, "/T", "/F"])
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status();
         }
-        #[cfg(not(unix))]
-        {
-            let _ = pid;
-            self.kill();
+        let _ = lock(&self.child).kill();
+    }
+
+    /// Asks the engine to stop, so it closes its database and the programs it started, then kills it after a short
+    /// grace. SIGTERM asks on macOS and Linux. Windows has no such signal: the closed pipe asks there.
+    pub fn stop(&self) {
+        self.stopping.store(true, Ordering::SeqCst);
+        if cfg!(unix) {
+            let pid = lock(&self.child).id().to_string();
+            let _ = Command::new("kill")
+                .args(["-TERM", &pid])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        } else {
+            drop(lock(&self.stdin).take());
         }
         let started = Instant::now();
         while started.elapsed() < STOP_GRACE {
@@ -762,6 +770,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     fn shell(script: &str) -> Launch {
         Launch {
             program: PathBuf::from("/bin/sh"),
@@ -778,6 +787,31 @@ mod tests {
         let engine = Engine::start(&shell(&script), &[], dir.path()).unwrap();
         assert!(matches!(engine.phase(), Phase::Running(_)));
         engine.stop();
+        assert!(matches!(
+            engine.phase(),
+            Phase::Exited {
+                requested: true,
+                ..
+            }
+        ));
+    }
+
+    /// A stand-in engine for Windows: it answers ready, then writes a file when its input closes, as the engine does.
+    #[cfg(windows)]
+    #[test]
+    fn a_windows_engine_is_asked_to_stop_before_it_is_killed() {
+        let dir = tempdir().unwrap();
+        std::fs::write(dir.path().join("ready.json"), READY).unwrap();
+        let launch = Launch {
+            program: PathBuf::from("powershell"),
+            args: ["-NoProfile", "-Command", "Get-Content ready.json; $null = [Console]::In.ReadToEnd(); Set-Content closed.txt yes"]
+                .map(OsString::from)
+                .to_vec(),
+            path_env: None,
+        };
+        let engine = Engine::start(&launch, &[], dir.path()).unwrap();
+        engine.stop();
+        assert!(dir.path().join("closed.txt").is_file());
         assert!(matches!(
             engine.phase(),
             Phase::Exited {
