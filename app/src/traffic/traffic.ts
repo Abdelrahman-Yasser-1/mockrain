@@ -167,5 +167,5 @@ export function toHar(entries: readonly RequestEntry[], origin: string): string 
   return `${JSON.stringify({ log }, null, 2)}\n`;
 }
 
-/** One request in the list. The ids start again when the backend does, so the time is part of it. */
-export const trafficKey = (entry: Pick<RequestEntry, 'id' | 'at'>): string => `${String(entry.id)}@${entry.at}`;
+/** One request in the list. */
+export { entryKey as trafficKey } from '../lib/requests';
