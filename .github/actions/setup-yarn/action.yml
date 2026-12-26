@@ -17,6 +17,13 @@ runs:
         node-version-file: ${{ inputs.node-version == '' && '.nvmrc' || '' }}
     - run: corepack enable
       shell: bash
+    # The Windows machines have an old Yarn that comes first on the PATH, so Corepack's Yarn goes in front of it.
+    - if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/corepack"
+        corepack enable --install-directory "$RUNNER_TEMP/corepack"
+        echo "$RUNNER_TEMP/corepack" >> "$GITHUB_PATH"
     - name: Find the Yarn cache folder
       id: folder
       shell: bash
