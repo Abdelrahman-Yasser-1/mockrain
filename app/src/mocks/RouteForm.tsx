@@ -10,13 +10,16 @@ import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { draftKeys, newRouteKey, type FormKept } from './drafts';
+import { foldersOf } from './folders';
 import { RouteFields } from './RouteFields';
+import { RoutePreview } from './RoutePreview';
+import { useSaveRoute } from './useSaveRoute';
 import { Radio } from '../ui/controls';
 
 /** The kinds a route can be, as Add shows them (E6): what each does, in a line. */
 export const ROUTE_KINDS: readonly { value: EndpointType; label: string; help: string }[] = [
   { value: 'crud', label: 'Serve a table', help: 'List, get, create, update and delete records.' },
-  { value: 'static', label: 'Fixed response', help: 'Always the JSON you write, with scenarios.' },
+  { value: 'static', label: 'Fixed response', help: 'Always the JSON you write.' },
   { value: 'auth', label: 'Sign in users', help: 'Login, refresh, profile and the other sign-in steps.' },
   { value: 'users', label: 'Manage users', help: 'Add, update or read an app user.' },
   { value: 'upload', label: 'Accept uploads', help: 'Files go to Media.' },
@@ -25,6 +28,7 @@ export const ROUTE_KINDS: readonly { value: EndpointType; label: string; help: s
   { value: 'graphql', label: 'GraphQL', help: 'Queries over your tables, or a schema you write.' },
   { value: 'websocket', label: 'WebSocket', help: 'Two-way messages with your app.' },
   { value: 'sse', label: 'Server events', help: 'A one-way stream (SSE).' },
+  { value: 'inbox', label: 'Capture webhooks', help: 'Keeps every request that another service sends.' },
 ];
 
 export type RouteFormMode = { kind: 'add' } | { kind: 'edit'; endpoint: EndpointDef } | { kind: 'copy'; endpoint: EndpointDef };
@@ -36,13 +40,15 @@ export interface RouteFormProps {
   onCancel: () => void;
   /** After the route was saved, with its id. */
   onSaved: (id: string) => void;
+  /** Opens Mock response of a saved route. */
+  onOpenResponse?: () => void;
 }
 
 /**
- * A route's form in the Mocks place: its kind as tiles (one radio group), then the fields of that kind,
- * method and path, sign-in, the response shape, speed, faults and scenarios. Adds, edits or duplicates the route.
+ * Everything about a route itself (T17.W3c): its kind as tiles, then the fields of that kind, with an example of what
+ * the app gets. Adds, edits or duplicates the route. Its responses are in Mock response.
  */
-export function RouteForm({ backend, definition, mode, onCancel, onSaved }: RouteFormProps) {
+export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpenResponse }: RouteFormProps) {
   const api = useApi();
   const ids = useId();
   const collections = definition.collections ?? [];
@@ -62,18 +68,29 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
     });
   };
   const [shown, setShown] = useState(false);
+  const saveRoute = useSaveRoute(backend, editing ? mode.endpoint.id : '');
   const problems = problemsOf(form);
   const problem = (field: string) => (shown ? problems.find((item) => item.field === field)?.message : undefined);
 
+  /** The route as the form describes it now. JSON that cannot be read yet has no preview. */
+  const described = problems.some(({ field }) => field === 'body' || field === 'onConnect') ? null : endpointFrom(form, endpoint?.id ?? 'new', endpoint);
+
   const save = useMutation({
     mutationFn: async (): Promise<string> => {
+      if (editing) {
+        await saveRoute((route) => {
+          const now = kept === null ? form : mergeDraft(kept.base, kept.edited, formFrom(route, collections));
+          const [wrong] = problemsOf(now);
+          if (wrong !== undefined) throw new Error(wrong.message);
+          return endpointFrom(now, route.id, route);
+        });
+        return mode.endpoint.id;
+      }
       const existing = new Set((definition.endpoints ?? []).map((item) => item.id));
-      const id = editing ? mode.endpoint.id : newId(form.method, form.path, existing);
+      const id = newId(form.method, form.path, existing);
       const made = endpointFrom(form, id, endpoint);
       // A copy is a new route of your own: it is not what an import made.
-      const body = editing ? made : (Object.fromEntries(Object.entries(made).filter(([key]) => key !== 'importedFrom')) as unknown as typeof made);
-      if (editing) await adminSend(api, backend, 'PUT', `/endpoints/${encodeURIComponent(id)}`, body);
-      else await adminSend(api, backend, 'POST', '/endpoints', body);
+      await adminSend(api, backend, 'POST', '/endpoints', Object.fromEntries(Object.entries(made).filter(([key]) => key !== 'importedFrom')));
       return id;
     },
     onSuccess: onSaved,
@@ -111,7 +128,9 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
           </label>
         ))}
       </fieldset>
-      <div className="mocks-form-fields stack">
+      {editing && form.type !== mode.endpoint.type ? <p className="warning">Saving with another kind drops the settings of the old kind. The responses stay.</p> : null}
+      {mode.kind === 'copy' && form.scenarios.length > 0 ? <p className="mocks-muted">The copy gets the responses of this route too.</p> : null}
+      <div className="mocks-form-fields">
         <RouteFields
           backend={backend}
           form={form}
@@ -119,9 +138,11 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
           problem={problem}
           collections={collections}
           templates={definition.responseTemplates ?? {}}
-          {...(endpoint === undefined ? {} : { endpoint })}
-          copy={mode.kind === 'copy'}
+          folders={foldersOf(definition.endpoints ?? []).map((folder) => folder.name)}
+          {...(editing ? { editing: mode.endpoint } : {})}
+          {...(onOpenResponse === undefined ? {} : { onOpenResponse })}
         />
+        <RoutePreview backend={backend} definition={definition} route={described} />
       </div>
       <ErrorNote error={save.error === null ? null : errorMessage(save.error)} />
       <div className="mocks-form-foot">

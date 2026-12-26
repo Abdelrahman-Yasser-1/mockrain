@@ -207,7 +207,7 @@ export function RouteDetail(props: RouteDetailProps) {
             </p>
             {describes(endpoint.summary) ? <p className="mocks-summary">{endpoint.summary}</p> : null}
             {canWrite ? (
-              <RouteForm backend={backend} definition={definition} mode={{ kind: 'edit', endpoint }} onCancel={props.onDiscardForm} onSaved={props.onFormSaved} />
+              <RouteForm backend={backend} definition={definition} mode={{ kind: 'edit', endpoint }} onCancel={props.onDiscardForm} onSaved={props.onFormSaved} onOpenResponse={() => { onTab('mock'); }} />
             ) : (
               <p className="mocks-muted">Changing a route needs the editor role.</p>
             )}

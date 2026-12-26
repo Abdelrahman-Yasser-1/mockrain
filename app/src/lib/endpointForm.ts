@@ -481,6 +481,7 @@ export function problemsOf(form: EndpointForm): FormProblem[] {
   if (!/^\/[^\s?#]*$/.test(form.path)) found.push({ field: 'path', message: 'A path starts with "/" and has no spaces, "?" or "#".' });
   if (linesFromText(form.aliases).some((item) => !/^\/[^\s?#]*$/.test(item))) found.push({ field: 'aliases', message: 'Each path starts with "/" and has no spaces, "?" or "#".' });
   if (form.type === 'crud') found.push(...crudProblems(form));
+  if (form.type === 'auth' && (form.action === 'deleteMe' || form.action === 'photo') && form.auth !== 'bearer') found.push({ field: 'auth', message: 'This step needs a sign-in, so that the backend knows who asks.' });
   found.push(...limitProblems(form.type, form.limits).map(({ key, message }) => ({ field: `limits.${key}`, message })));
   if (form.type === 'static' || form.type === 'inbox') {
     const status = Number(form.status);
