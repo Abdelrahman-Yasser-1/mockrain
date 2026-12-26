@@ -15,8 +15,8 @@ const definition: Definition = {
   endpoints: [fixed('get.orders', 'GET', '/orders'), fixed('post.orders', 'POST', '/orders'), fixed('get.users', 'GET', '/users')],
 };
 
-function setup({ role = 'owner', data = definition, failPut = false }: { role?: Role; data?: Definition; failPut?: boolean } = {}) {
-  const sent = { puts: [] as HttpRequest[], posts: [] as HttpRequest[] };
+function setup({ role = 'owner', data = definition, failPut = false, active = {} }: { role?: Role; data?: Definition; failPut?: boolean; active?: Record<string, string> } = {}) {
+  const sent = { puts: [] as HttpRequest[], posts: [] as HttpRequest[], picks: [] as [string, string][] };
   const server = { now: data };
   const change = (endpoints: (list: EndpointDef[]) => EndpointDef[]) => {
     server.now = { ...server.now, endpoints: endpoints(server.now.endpoints ?? []) };
@@ -30,7 +30,11 @@ function setup({ role = 'owner', data = definition, failPut = false }: { role?: 
     makeApi({
       admin: adminRoutes({
         'GET /definition': () => server.now,
-        'GET /scenarios': () => ({ active: {}, endpoints: [] }),
+        'GET /scenarios': () => ({ active, endpoints: [] }),
+        'PUT /scenarios/:id': (request, params) => {
+          sent.picks.push([params.id ?? '', (JSON.parse(request.body ?? '{}') as { name: string }).name]);
+          return { ok: true };
+        },
         'GET /stats': () => ({ requestsPerMinute: 0, total: 0, errors: 0, errorRate: 0, collections: {}, endpoints: [] }),
         'GET /users': () => ({ users: [], total: 0, skip: 0, limit: 100 }),
         'GET /requests': () => [],
@@ -181,6 +185,22 @@ describe('W3a-AC-1: unsaved edits', () => {
       expect.objectContaining({ id: 'get.orders', auth: 'bearer', body: { ok: true } }),
       expect.objectContaining({ id: 'post.orders', summary: 'Places an order' }),
     ]);
+  });
+
+  it('W3c: are put on top of what was saved elsewhere, and the active response stays active under its new name', async () => {
+    const data = { ...definition, endpoints: [fixed('get.orders', 'GET', '/orders', { scenarios: { late: { status: 504 } } })] };
+    const { sent, change } = setup({ data, active: { 'get.orders': 'late' } });
+    await screen.findByRole('tree');
+    await userEvent.click(tab('Mock response'));
+    await userEvent.click(screen.getByRole('button', { name: 'More for late' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name of this response' }), 'r');
+    change((list) => list.map((item) => ({ ...item, summary: 'Written by an agent' })));
+    await userEvent.click(screen.getByRole('button', { name: 'Close GET /orders' }));
+    await press('Save');
+    await waitFor(() => { expect(tabs()).toEqual([]); });
+    expect(sent.puts.map((request) => JSON.parse(request.body ?? '{}') as unknown)).toEqual([fixed('get.orders', 'GET', '/orders', { scenarios: { later: { status: 504 } }, summary: 'Written by an agent' })]);
+    expect(sent.picks).toEqual([['get.orders', 'later']]);
   });
 
   it('that cannot be saved keep their tab, on the view that needs a fix', async () => {

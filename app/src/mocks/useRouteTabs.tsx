@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { adminSend } from '../api/client';
+import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
-import type { Definition, EndpointDef } from '../api/types';
+import type { Definition, EndpointDef, Scenarios } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { tabWiring } from '../components/Tabs';
 import { useToast } from '../components/Toast';
@@ -16,7 +16,9 @@ import { applyDrafts, draftKeys, type EditedView, type RouteDrafts } from './dra
 import { callKeys } from './useCalls';
 import { kindOf } from './kinds';
 import type { DetailTab } from './RouteDetail';
+import { renamesOf } from './oneResponse';
 import { closeTabs, openTab, orderTabs, putTab, shownTabs, viewOf } from './routeTabs';
+import { ROUTE_GONE } from './useSaveRoute';
 
 export const TAB_GROUP = 'mocks-open';
 /** What is open in Routes of one backend, which the window keeps between starts. */
@@ -127,14 +129,22 @@ export function useRouteTabs(
     const saved: EndpointDef[] = [];
     for (const endpoint of tabs.filter((tab) => ids.includes(tab.id) && changed(tab.id))) {
       const mine = read(endpoint.id);
-      const result = applyDrafts(endpoint, mine, definition?.collections ?? []);
-      if ('problem' in result) {
-        failed.push({ endpoint, view: result.view, why: result.problem });
-        continue;
-      }
       try {
+        // The route as it is in the file now, because somebody else can have saved it since this window read it.
+        const now = await adminGet<Definition>(api, backend, '/definition');
+        const current = now.endpoints?.find((item) => item.id === endpoint.id);
+        if (current === undefined) throw new Error(ROUTE_GONE);
+        const result = applyDrafts(current, mine, now.collections ?? []);
+        if ('problem' in result) {
+          failed.push({ endpoint, view: result.view, why: result.problem });
+          continue;
+        }
         await adminSend(api, backend, 'PUT', `/endpoints/${encodeURIComponent(endpoint.id)}`, result.endpoint);
         saved.push(endpoint);
+        // The active response is known by its name, so one with a new name is chosen again.
+        const { active: chosen } = await adminGet<Scenarios>(api, backend, '/scenarios');
+        const renamed = (mine.responses === null ? [] : renamesOf(mine.responses)).find(([old]) => old === chosen[endpoint.id]);
+        if (renamed !== undefined) await adminSend(api, backend, 'PUT', `/scenarios/${encodeURIComponent(endpoint.id)}`, { name: renamed[1] });
       } catch (error) {
         failed.push({ endpoint, view: mine.form !== null ? 'settings' : mine.request !== null ? 'rules' : 'mock', why: errorMessage(error) });
       }
