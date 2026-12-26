@@ -4,6 +4,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { ContentConfig, ContentTypeDef, EntryPage, EntryStatus } from '../api/types';
+import { shortcutLabel } from '../commands/registry';
 import { ConfirmDialog, EmptyState } from '../components';
 import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { GuideContext } from '../guide/context';
@@ -267,7 +268,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
           ))}
           <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog('new'); }}>+ New type</button></Write>
         </nav>
-        <Tip id="content-entries" screen="data">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. ⌘S saves a draft.</Tip>
+        <Tip id="content-entries" screen="data">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. {shortcutLabel({ key: 's' })} saves a draft.</Tip>
         <div className="entries-tabs">
           <Tabs
             id="content-entries"

@@ -5,6 +5,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { BackendStatus, Definition, LiveClient } from '../api/types';
+import { shortcutLabel } from '../commands/registry';
 import { useAdminQuery } from '../hooks/lb';
 import { useRole } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
@@ -372,7 +373,7 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
               <div className="traffic-send-row">
                 <button type="submit" className="primary" disabled={send.isPending}>
                   {kind === 'push' ? 'Send push' : kind === 'webhook' ? 'Send test event' : 'Send message'}
-                  <kbd aria-hidden="true">⌘↵</kbd>
+                  <kbd aria-hidden="true">{shortcutLabel({ key: 'Enter' })}</kbd>
                 </button>
               </div>
             )
