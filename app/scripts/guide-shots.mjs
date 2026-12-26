@@ -20,7 +20,7 @@ export const RECIPE_SHOTS = [
   {
     id: 'recipe-offline-slow',
     open: { place: 'Simulate' },
-    shows: 'Simulate, with the network presets',
+    shows: 'Simulate, with the delay and where to check its effect',
   },
   {
     id: 'recipe-test-user',
@@ -50,7 +50,7 @@ export const RECIPE_SHOTS = [
   {
     id: 'recipe-share-with-qa',
     open: { connect: true },
-    shows: 'Connect, with the Phone on Wi-Fi address',
+    shows: 'Connect, with the base URL and the Phone on Wi-Fi address',
   },
   {
     id: 'recipe-https-device',
