@@ -1,7 +1,11 @@
 import type { RequestEntry } from '../api/types';
 
-/** The server keeps the last 500 entries, so the view does too. */
-export const MAX_ENTRIES = 500;
+/** How many entries the view keeps. The server keeps only the last 500, so older ones are here while the view is open. */
+export const MAX_ENTRIES = 10_000;
+/** What the server sends again on every reconnect. The view never keeps less, or old entries would come back as new. */
+const REPLAYED = 500;
+/** The most text of entries the view keeps. One entry can hold two bodies of 32 KB. */
+const MAX_CHARS = 64_000_000;
 
 export type StatusFilter = 'all' | '2xx' | '3xx' | '4xx' | '5xx';
 
@@ -15,17 +19,48 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { method: 'all', status: 'all', text: '' };
 
-const sameEntry = (a: RequestEntry, b: RequestEntry): boolean => a.id === b.id && a.at === b.at;
+/** A restarted server counts ids from 1 again, so the timestamp is part of the identity. */
+export const entryKey = (entry: Pick<RequestEntry, 'id' | 'at'>): string => `${String(entry.id)}@${entry.at}`;
 
-/**
- * Adds an entry at the end, ignoring one already seen (the server replays its log on every
- * reconnect) and dropping the oldest beyond the cap. A restarted server counts ids from 1 again, so
- * the timestamp is part of the identity.
- */
-export function addEntry(entries: readonly RequestEntry[], entry: RequestEntry): RequestEntry[] {
-  if (entries.some((existing) => sameEntry(existing, entry))) return entries as RequestEntry[];
-  const next = [...entries, entry];
-  return next.length > MAX_ENTRIES ? next.slice(next.length - MAX_ENTRIES) : next;
+export type EntryLog = Readonly<{
+  /** Oldest first. A new list after each change, so a view can compare it. */
+  entries: readonly RequestEntry[];
+  /** Adds entries at the end, without the ones already seen, and lets the oldest go when there are too many. */
+  add: (batch: readonly RequestEntry[]) => void;
+}>;
+
+/** The entries of one view of the log. It takes them in batches, so its cost does not grow with what it holds. */
+export function createEntryLog(limits: Readonly<{ entries: number; chars: number; atLeast: number }> = { entries: MAX_ENTRIES, chars: MAX_CHARS, atLeast: REPLAYED }): EntryLog {
+  let entries: readonly RequestEntry[] = [];
+  let sizes: readonly number[] = [];
+  let chars = 0;
+  const seen = new Set<string>();
+  return {
+    get entries() {
+      return entries;
+    },
+    add: (batch) => {
+      const fresh = batch.filter((entry) => {
+        const key = entryKey(entry);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (fresh.length === 0) return;
+      const all = [...entries, ...fresh];
+      const allSizes = [...sizes, ...fresh.map((entry) => JSON.stringify(entry).length)];
+      for (const size of allSizes.slice(sizes.length)) chars += size;
+      let first = 0;
+      while (all.length - first > limits.entries || (chars > limits.chars && all.length - first > limits.atLeast)) {
+        const gone = all[first];
+        if (gone !== undefined) seen.delete(entryKey(gone));
+        chars -= allSizes[first] ?? 0;
+        first += 1;
+      }
+      entries = first === 0 ? all : all.slice(first);
+      sizes = first === 0 ? allSizes : allSizes.slice(first);
+    },
+  };
 }
 
 export function statusClass(status: number): StatusFilter {
