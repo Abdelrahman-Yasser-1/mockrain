@@ -5,7 +5,7 @@ import { blankFaults, faultsFormFrom, faultsFrom, type FaultsForm } from './endp
 import { fixedProblem, fixedRecord, fixedRows, type FixedValue } from './fixedValues';
 import { writeText } from './jsonForm';
 import { keepOrder } from './keepRoute';
-import { blankLatency, blankNetwork, latencyFormFrom, latencyFrom, MAX_DELAY_MS, networkFormFrom, networkFrom, type LatencyForm, type NetworkForm } from './network';
+import { blankLatency, blankNetwork, latencyFormFrom, latencyFrom, networkFormFrom, networkFrom, type LatencyForm, type NetworkForm } from './network';
 import { limitProblems, limitSettings, limitsText } from './routeLimits';
 
 export { blankFixed, type FixedValue } from './fixedValues';
@@ -316,10 +316,6 @@ function scenarioFormFrom(name: string, scenario: Scenario): ScenarioForm {
   return { name, status: scenario.status === undefined ? '' : String(scenario.status), delayMs: scenario.delayMs === undefined ? '' : String(scenario.delayMs), body, savedBody: scenario.body === undefined ? undefined : body, original: scenario };
 }
 
-export function blankScenario(name: string): ScenarioForm {
-  return { name, status: '', delayMs: '', body: '', savedBody: undefined };
-}
-
 export function formFrom(endpoint: EndpointDef, collections: CollectionDef[]): EndpointForm {
   const form: EndpointForm = {
     ...blankForm(endpoint.type, collections),
@@ -526,23 +522,6 @@ export function problemsOf(form: EndpointForm): FormProblem[] {
   if (!network.ok) found.push({ field: 'network', message: network.message });
   const faults = faultsFrom(form.faults);
   if (!faults.ok) found.push({ field: 'faults', message: faults.message });
-  const seen = new Set<string>();
-  form.scenarios.forEach((scenario, index) => {
-    const at = (key: string): string => `scenarios.${String(index)}.${key}`;
-    const name = scenario.name.trim();
-    if (name === '') found.push({ field: at('name'), message: 'A scenario needs a name.' });
-    else if (seen.has(name)) found.push({ field: at('name'), message: `There is already a scenario named "${name}".` });
-    seen.add(name);
-    if (scenario.status.trim() !== '' && !(Number.isInteger(Number(scenario.status)) && Number(scenario.status) >= 100 && Number(scenario.status) <= 599)) found.push({ field: at('status'), message: 'The status is a number from 100 to 599.' });
-    if (scenario.delayMs.trim() !== '' && !(/^\d{1,6}$/.test(scenario.delayMs.trim()) && Number(scenario.delayMs) <= MAX_DELAY_MS)) found.push({ field: at('delayMs'), message: `The delay is a number of milliseconds from 0 to ${String(MAX_DELAY_MS)}.` });
-    if (scenario.body.trim() !== '') {
-      try {
-        JSON.parse(scenario.body);
-      } catch {
-        found.push({ field: at('body'), message: 'The body is not valid JSON.' });
-      }
-    }
-  });
   return found;
 }
 
