@@ -1,23 +1,26 @@
 ---
-title: Traffic
-summary: Watch live requests, see who served each one, replay a request or save its response as a scenario.
+title: Traffic and History
+summary: See every call that reached the backend, why it got its response, and what you sent yourself.
 screen: [traffic]
-keywords: [log, request, status, response, error, openapi, spec, invalid, har, passthrough, inbox, replay, scenario]
+keywords: [log, request, status, response, error, openapi, spec, invalid, har, passthrough, inbox, send again, replay, history, clear, save as response, scenario]
 level: observe
-questions: [How do I see what my app called?]
+questions: [How do I see what my app called?, How do I send a call again?]
 ---
 # See what reached the backend
 
-Live requests lists every request the backend received, newest first. Served by reads Mock when the backend sent the response, Passthrough when it went to the proxy target, Captured when an inbox endpoint kept it, and No route when no endpoint matched. A status shows a dot for success and a triangle for an error; closed means the connection ended without a response.
+Traffic lists every call that reached the backend, newest first. Source says where it came from: Your app, Requests, Route, Draft test or Share link. Response is the one the route sent. Passthrough means the real API answered, and No route means that nothing here matches.
 
-The last-hour line counts requests and errors per minute. Select a bar to show only that minute.
+Find a call with the words filter, Status or Served by, or select a bar of the last hour. Pause holds the list. Export HAR saves the calls that show.
 
-Narrow the list with the text filter, Served by and the status menu. Pause stops the list and counts new requests on Resume. Clear empties the list, with Undo. Export HAR saves the shown requests.
+Select a row to open it. It says why this response was chosen and what did not match the rules, with the request and the response side by side.
 
-Select a request to open it beside the list: why that response was chosen, then Request, Response, Checks and Timing. The arrows step through the list.
+- **Open route** goes to the route.
+- **Send again** sends the call once more and opens its new row. Passwords and tokens are hidden in the log, so it leaves them out.
+- **Save as response** keeps the response on the route.
+- **Copy as cURL** and **Open in Requests** take the call elsewhere.
 
-Replay sends the request again and selects the new row. Save as scenario keeps a response from one of your endpoints as a scenario of that endpoint. Open in Requests copies the request into a new tab of Requests. The engine hides passwords and tokens first, so a replay leaves hidden headers out.
+Clear traffic empties the list, with Undo. History stays: it lists what you sent from this app, also tests of drafts. It keeps the last 200 from each source, without the bodies of old responses.
 
-Checks lists required headers left out and where a request breaks your imported API spec. To reject such requests, set `"invalidRequests": "reject"` in `backend.json`.
+Server log shows what the engine wrote. Send to app sends a push, a webhook or a realtime message.
 
-Server log shows the engine's log by time, level and message, with a level filter. Raw shows it as written, to copy or save.
+To refuse calls that break your rules, set `"invalidRequests": "reject"` in `backend.json`.
