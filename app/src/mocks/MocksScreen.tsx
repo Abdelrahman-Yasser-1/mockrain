@@ -15,7 +15,7 @@ import { useTrust } from '../hooks/trust';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { MenuButton } from '../ui/controls';
-import { AddRoutes, EditRoute, isCurl, type AddTab } from './AddRoutes';
+import { AddRoutes, CopyRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
 import { DraftNotice } from './DraftNotice';
 import { draftKeys, newRouteKey } from './drafts';
@@ -24,6 +24,7 @@ import { curlFor, endpointUrl, linkedSpec } from './routes';
 import { factsOf, factsText } from './folders';
 import { viewOf } from './routeTabs';
 import { RouteTree } from './RouteTree';
+import { useRunningCalls } from './useCalls';
 import { routeName, TAB_GROUP, useRouteTabs, type KeptView } from './useRouteTabs';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
@@ -85,19 +86,18 @@ export function MocksScreen({
   const open = useRouteTabs(path, definition.data, keptView, panel === null ? undefined : () => { setPanel(null); });
   const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
-  /** Counts the Sends from the menu: each one mounts a fresh Try it. */
-  const [sends, setSends] = useState(0);
-  /** The route a Send from the menu is waiting to send, until its Try it has sent it. */
+  const running = useRunningCalls(path, open.tabs.map((tab) => tab.id));
+  /** The route that a Send from the menu opens, until it has sent. */
   const [pendingSend, setPendingSend] = useState<string | null>(null);
   const sendStarted = useCallback(() => {
     setPendingSend(null);
   }, []);
-  const detailHeading = useRef<HTMLHeadingElement>(null);
-  /** Counts the routes opened with Enter: each one takes the focus to its title. */
-  const [toHeading, setToHeading] = useState(0);
+  const address = useRef<HTMLDivElement>(null);
+  /** Counts the routes opened with Enter: each one takes the focus to its address. */
+  const [toAddress, setToAddress] = useState(0);
   useEffect(() => {
-    if (toHeading > 0) detailHeading.current?.focus();
-  }, [toHeading]);
+    if (toAddress > 0) address.current?.focus();
+  }, [toAddress]);
   const canWrite = atLeast(role, 'editor');
   const leaveOver = useEffectEvent(() => pane.over?.onClose());
   // The tree over the page belongs to this visit: coming back to Routes starts without it.
@@ -149,9 +149,6 @@ export function MocksScreen({
   };
   const send = (endpoint: EndpointDef) => {
     openTab(endpoint.id);
-    open.setEdit(endpoint.id, false);
-    open.setView(endpoint.id, 'try');
-    setSends((count) => count + 1);
     setPendingSend(endpoint.id);
   };
   const removeRoute = (endpoint: EndpointDef) => {
@@ -184,7 +181,7 @@ export function MocksScreen({
   const openRoute = (id: string, focus: boolean) => {
     openTab(id);
     if (closeOver !== undefined) closeOver();
-    else if (focus) setToHeading((count) => count + 1);
+    else if (focus) setToAddress((count) => count + 1);
   };
   const findRoute = () => {
     pane.onShow?.();
@@ -250,6 +247,7 @@ export function MocksScreen({
               name: routeName(endpoint),
               icon: <span className={`mocks-method ${endpoint.method.toLowerCase()}`}>{endpoint.method === 'DELETE' ? 'DEL' : endpoint.method}</span>,
               dirty: open.changed(endpoint.id),
+              running: running.has(endpoint.id),
             }))}
             activeId={selected?.id ?? null}
             labels={api.capabilities.mode === 'desktop' ? { ...LABELS, closeShortcut: shortcutLabel({ key: 'w' }) } : LABELS}
@@ -299,10 +297,10 @@ export function MocksScreen({
           </div>
         ) : panel !== null ? (
           <div className="mocks-page">
-            <EditRoute
+            <CopyRoute
               backend={path}
               definition={data}
-              mode={panel}
+              endpoint={panel.endpoint}
               onClose={() => {
                 open.drop(newRouteKey(path, panel.endpoint.id));
                 setPanel(null);
@@ -336,44 +334,38 @@ export function MocksScreen({
         ) : (
           <TabPanel key={selected.id} groupId={TAB_GROUP} tabId={selected.id} active>
             <DraftNotice backend={path} endpoint={selected} collections={data.collections ?? []} />
-            {open.isEditing(selected.id) && canWrite ? (
-              <EditRoute
-                backend={path}
-                definition={data}
-                mode={{ kind: 'edit', endpoint: selected }}
-                onClose={() => {
+            <RouteDetail
+              key={selected.id}
+              backend={path}
+              endpoint={selected}
+              facts={factsText(factsOf(selected, scenarios.data?.active, stats.data?.endpoints), trust.blocked && selected.type === 'handler')}
+              definition={data}
+              scenarios={scenarios.data}
+              spec={spec}
+              origin={origin}
+              tab={open.viewFor(selected.id)}
+              onTab={(tab) => { open.setView(selected.id, tab); }}
+              split={view.split}
+              onSplit={(split) => { keep({ split }); }}
+              sendPending={pendingSend === selected.id}
+              onSendStarted={sendStarted}
+              canWrite={canWrite}
+              addressRef={address}
+              onSaved={refresh}
+              onDiscardForm={() => {
+                open.drop(draftKeys(path, selected.id).form);
+                open.settle();
+              }}
+              onFormSaved={() => {
+                void refresh().then(() => {
                   open.drop(draftKeys(path, selected.id).form);
-                  open.setEdit(selected.id, false);
-                }}
-                onSaved={(id) => {
-                  void refresh().then(() => {
-                    open.drop(draftKeys(path, id).form);
-                    open.setEdit(id, false);
-                  });
-                }}
-              />
-            ) : (
-              <RouteDetail
-                backend={path}
-                endpoint={selected}
-                facts={factsText(factsOf(selected, scenarios.data?.active, stats.data?.endpoints), trust.blocked && selected.type === 'handler')}
-                definition={data}
-                scenarios={scenarios.data}
-                spec={spec}
-                origin={origin}
-                tab={open.viewFor(selected.id)}
-                onTab={(tab) => { open.setView(selected.id, tab); }}
-                sends={sends}
-                sendPending={pendingSend === selected.id}
-                onSendStarted={sendStarted}
-                canWrite={canWrite}
-                headingRef={detailHeading}
-                onEdit={() => { open.setEdit(selected.id, true); }}
-                onSaved={refresh}
-                onImport={() => { addRoutes('import'); }}
-                {...(onOpenTable === undefined ? {} : { onOpenTable })}
-              />
-            )}
+                  open.settle();
+                  addToast({ message: `Saved ${routeName(selected)}.` });
+                });
+              }}
+              onImport={() => { addRoutes('import'); }}
+              {...(onOpenTable === undefined ? {} : { onOpenTable })}
+            />
           </TabPanel>
         )}
       </div>

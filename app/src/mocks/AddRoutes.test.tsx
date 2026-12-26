@@ -131,9 +131,9 @@ describe('Mocks Add routes (E6)', () => {
     expect(screen.getByRole('treeitem', { name: /^GET \/ping/ })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('AC-D1-69: Edit and Duplicate use the same form in place of the route', async () => {
+  it('AC-D1-69: Settings and Duplicate have the same form as New route', async () => {
     const { calls } = setup();
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit POST /orders' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Settings' }));
     const edit = screen.getByRole('form', { name: 'Edit POST /orders' });
     expect(within(edit).getByRole('radio', { name: 'Fixed response' })).toBeChecked();
     expect(within(edit).getByPlaceholderText('/products/:id')).toHaveValue('/orders');
@@ -155,9 +155,13 @@ describe('Mocks Add routes (E6)', () => {
     });
     expect(bodyOf(calls.posts[0])).toMatchObject({ id: 'post.orders-copy', path: '/orders-copy' });
     expect(bodyOf(calls.posts[0])).not.toHaveProperty('importedFrom');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit POST /orders-copy' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Close Edit' }));
-    expect(screen.getByRole('heading', { level: 2, name: 'POST /orders-copy' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'POST /orders-copy' })).toBeInTheDocument();
+    // Edits in Settings can be dropped.
+    const note = () => within(screen.getByRole('form', { name: 'Edit POST /orders-copy' })).getByRole('textbox', { name: /^Note/ });
+    expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull();
+    await userEvent.type(note(), '!');
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(note()).toHaveValue('Places an order');
   });
 
   it('AC-D1-70: Import a file previews what is added, changed and deleted, then applies the choices', async () => {

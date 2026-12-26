@@ -60,6 +60,7 @@ const tab = (name: string | RegExp) => screen.getByRole('tab', { name });
 const open = async (name: RegExp) => { await userEvent.click(await screen.findByRole('treeitem', { name })); };
 const title = (name: string) => screen.getByRole('heading', { level: 2, name });
 const signIn = () => screen.getByRole('switch', { name: 'Needs sign-in' });
+const showRules = async () => { await userEvent.click(tab(/^Rules/)); };
 const ask = () => screen.getByRole('alertdialog');
 const press = async (name: string) => { await userEvent.click(within(ask()).getByRole('button', { name })); };
 
@@ -123,21 +124,22 @@ describe('W3a: the tabs of the open routes', () => {
   it('keeps the view of each tab', async () => {
     setup();
     await screen.findByRole('tree');
-    await userEvent.click(tab('Responses'));
+    await userEvent.click(tab('Mock response'));
     await open(/^POST \/orders/);
-    expect(tab('Responses')).toHaveAttribute('aria-selected', 'true');
-    await userEvent.click(tab('Try it'));
+    expect(tab('Mock response')).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(tab('Checks'));
     await userEvent.click(tab('GET /orders'));
-    expect(tab('Responses')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Mock response')).toHaveAttribute('aria-selected', 'true');
   });
 });
 
 describe('W3a-AC-1: unsaved edits', () => {
   const editTwo = async () => {
     await screen.findByRole('tree');
+    await showRules();
     await userEvent.click(signIn());
     await open(/^POST \/orders/);
-    await userEvent.click(screen.getByRole('button', { name: 'Edit POST /orders' }));
+    await userEvent.click(tab('Settings'));
     await userEvent.type(screen.getByRole('textbox', { name: /^Note/ }), 'Places an order');
   };
 
@@ -184,7 +186,7 @@ describe('W3a-AC-1: unsaved edits', () => {
   it('that cannot be saved keep their tab, on the view that needs a fix', async () => {
     const { sent } = setup();
     await screen.findByRole('tree');
-    await userEvent.click(screen.getByRole('button', { name: 'Edit GET /orders' }));
+    await userEvent.click(tab('Settings'));
     await userEvent.clear(screen.getByPlaceholderText('/products/:id'));
     await open(/^GET \/users/);
     await userEvent.click(screen.getByRole('button', { name: 'Close GET /orders' }));
@@ -198,6 +200,7 @@ describe('W3a-AC-1: unsaved edits', () => {
   it('stay when the save fails', async () => {
     setup({ failPut: true });
     await screen.findByRole('tree');
+    await showRules();
     await userEvent.click(signIn());
     await userEvent.click(screen.getByRole('button', { name: 'Close GET /orders' }));
     await press('Save');
@@ -222,6 +225,7 @@ describe('W3a-AC-1: unsaved edits', () => {
   it('are kept, and it is said, when the route was saved again since', async () => {
     const { change } = setup();
     await screen.findByRole('tree');
+    await showRules();
     await userEvent.click(signIn());
     expect(screen.queryByText(/saved again/)).toBeNull();
     change((list) => list.map((item) => (item.id === 'get.orders' ? ({ ...item, request: { example: { page: 2 } } } as EndpointDef) : item)));
@@ -235,6 +239,7 @@ describe('W3a: a route that goes away', () => {
   it('Delete closes its tab, and Undo brings back the route, the tab in its place and the edits', async () => {
     setup();
     await open(/^POST \/orders/);
+    await showRules();
     await userEvent.click(signIn());
     await open(/^GET \/users/);
     fireEvent.contextMenu(screen.getByRole('treeitem', { name: /^POST \/orders/ }), { clientX: 5, clientY: 5 });
@@ -250,6 +255,7 @@ describe('W3a: a route that goes away', () => {
   it('removed somewhere else, its tab goes; with unsaved edits a notice can bring both back', async () => {
     const { change, sent } = setup();
     await open(/^POST \/orders/);
+    await showRules();
     await userEvent.click(signIn());
     await open(/^GET \/users/);
     change((list) => list.filter((item) => item.id === 'get.orders'));

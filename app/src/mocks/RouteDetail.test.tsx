@@ -70,6 +70,12 @@ function setup({ role = 'owner', data = definition }: { role?: Role; data?: Defi
   };
   return { puts, onOpenTable, changeEndpoint };
 }
+/** The route as the backend keeps it, with Rules open. */
+const rules = async (options: Parameters<typeof setup>[0] = {}) => {
+  const made = setup(options);
+  await userEvent.click(await screen.findByRole('tab', { name: 'Rules' }));
+  return made;
+};
 
 const views = () => within(screen.getByRole('tablist', { name: 'Route views' }).parentElement ?? document.body).getAllByRole('tab').map((tab) => tab.textContent);
 const choose = async (name: RegExp) => {
@@ -77,20 +83,20 @@ const choose = async (name: RegExp) => {
 };
 
 describe('Mocks route detail', () => {
-  it('AC-D1-8: shows Request, Responses, Try it and Checks as segmented views where each applies', async () => {
+  it('AC-D1-8: shows the views of a request, and only the ones that apply', async () => {
     setup();
     await screen.findByRole('heading', { level: 2, name: 'POST /carts/:cartId/items' });
-    expect(views()).toEqual(['Request', 'Responses', 'Try it', 'Checks']);
-    expect(screen.getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('button', { name: /^Close (Request|Responses|Try it|Checks)/ })).toBeNull();
+    expect(views()).toEqual(['Params · 2', 'Headers · 2', 'Body', 'Mock response', 'Rules', 'Checks', 'Settings']);
+    expect(screen.getByRole('tab', { name: 'Params · 2' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('button', { name: /^Close (Params|Rules|Checks|Settings)/ })).toBeNull();
     await choose(/^POST \/items/);
-    expect(views()).toEqual(['Request', 'Responses', 'Try it']);
+    expect(views()).toEqual(['Params', 'Headers · 1', 'Body', 'Mock response', 'Rules', 'Settings']);
     await choose(/^GET \/live/);
-    expect(views()).toEqual(['Live', 'Request', 'Responses']);
+    expect(views()).toEqual(['Live', 'Mock response', 'Rules', 'Settings']);
   });
 
-  it('AC-D1-9: the Request tab lists path params, query, headers with Required, the body fields and the example body', async () => {
-    setup();
+  it('AC-D1-9: Rules lists path params, query, headers with Required, the body fields and the example body', async () => {
+    await rules();
     const params = await screen.findByRole('table', { name: 'Path params' });
     expect(within(params).getByText('cartId')).toBeInTheDocument();
     expect(within(params).getByRole('switch', { name: 'cartId required' })).toBeDisabled();
@@ -107,7 +113,7 @@ describe('Mocks route detail', () => {
   });
 
   it('AC-D1-10: saves edited headers and the example body to backend.json through the endpoint route', async () => {
-    const { puts } = setup();
+    const { puts } = await rules();
     await userEvent.click(await screen.findByRole('switch', { name: 'Idempotency-Key required' }));
     await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Header 2 name' }), 'x-tenant');
@@ -131,7 +137,7 @@ describe('Mocks route detail', () => {
   });
 
   it('S8-AC-11: a stale sign-in edit never overwrites an auth change saved elsewhere since', async () => {
-    const { puts, changeEndpoint } = setup();
+    const { puts, changeEndpoint } = await rules();
     // Toggle Needs sign-in on then off (back to where it started) while a header edit keeps the draft open.
     await userEvent.click(await screen.findByRole('switch', { name: 'Needs sign-in' }));
     await userEvent.click(screen.getByRole('switch', { name: 'Needs sign-in' }));
@@ -147,7 +153,7 @@ describe('Mocks route detail', () => {
   });
 
   it('AC-D1-11: Needs sign-in adds a locked, required Authorization header and saves auth bearer; Discard drops edits', async () => {
-    const { puts } = setup();
+    const { puts } = await rules();
     await userEvent.click(await screen.findByRole('switch', { name: 'Needs sign-in' }));
     const headers = screen.getByRole('table', { name: 'Headers' });
     expect(within(headers).getByText('inherited')).toBeInTheDocument();
@@ -171,7 +177,7 @@ describe('Mocks route detail', () => {
   });
 
   it('AC-D1-12: an example body that is not JSON cannot be saved', async () => {
-    setup();
+    await rules();
     fireEvent.change(await screen.findByRole('textbox', { name: 'Example body' }), { target: { value: '{"productId":' } });
     expect(screen.getByText('not valid JSON')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('The example body is not valid JSON.');
@@ -179,7 +185,7 @@ describe('Mocks route detail', () => {
   });
 
   it('AC-D1-13: a crud route takes its body fields from the collection, with a link to its table in Data', async () => {
-    const { onOpenTable } = setup();
+    const { onOpenTable } = await rules();
     await choose(/^POST \/items/);
     expect(screen.getByText('inherited')).toBeInTheDocument();
     const body = screen.getByRole('table', { name: 'Body fields' });
@@ -191,8 +197,8 @@ describe('Mocks route detail', () => {
     expect(onOpenTable).toHaveBeenCalledWith('cart_items');
   });
 
-  it('AC-D1-14: a viewer reads the Request tab without editing it', async () => {
-    setup({ role: 'viewer' });
+  it('AC-D1-14: a viewer reads Rules without editing it', async () => {
+    await rules({ role: 'viewer' });
     await screen.findByRole('table', { name: 'Headers' });
     expect(screen.queryByRole('textbox', { name: 'Header 1 name' })).toBeNull();
     expect(screen.getByText('Idempotency-Key')).toBeInTheDocument();
@@ -200,9 +206,9 @@ describe('Mocks route detail', () => {
     expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
   });
 
-  it('AC-D1-15: Responses lists the scenarios and Checks shows the request validation from the linked file', async () => {
+  it('AC-D1-15: Mock response lists the scenarios and Checks shows the request validation from the linked file', async () => {
     setup();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Responses' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Mock response' }));
     expect(within(screen.getByRole('listbox', { name: 'Scenarios' })).getByRole('option', { name: 'outOfStock, 409' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
     expect(screen.getByText(/^Checks the /)).toHaveTextContent('Checks the query, body and 1 required header of every request against openapi.yaml.');
