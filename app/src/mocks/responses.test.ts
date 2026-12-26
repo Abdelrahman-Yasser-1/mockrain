@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { EndpointDef } from '../api/types';
 import {
   canonical,
-  crudPreview,
   draftOf,
   itemOf,
   moveItem,
@@ -56,9 +55,9 @@ describe('Responses draft', () => {
     const draft = draftOf(checkout);
     const [declined, noAuth, slow] = draft.items;
     if (declined === undefined || noAuth === undefined || slow === undefined) throw new Error('fixture');
-    const problems = (items: ResponsesDraft['items']) => responseProblems(edit(draft, { items }), checkout);
+    const problems = (items: ResponsesDraft['items']) => responseProblems(edit(draft, { items }));
     expect(problems(draft.items)).toEqual([]);
-    expect(problems([declined, { ...noAuth, name: 'card_declined' }, slow])[0]).toBe('card_declined: two scenarios are named "card_declined".');
+    expect(problems([declined, { ...noAuth, name: 'card_declined' }, slow])[0]).toBe('card_declined: two responses are named "card_declined".');
     expect(problems([{ ...declined, name: '404' }, noAuth, slow])[0]).toMatch(/digits alone/);
     expect(problems([declined, { ...noAuth, status: '' }, slow])).toEqual(['no_auth: a response without a body needs a status from 100 to 599.']);
     expect(problems([{ ...declined, bodyText: '{"error":' }, noAuth, slow])).toEqual(['card_declined: the body is not valid JSON.']);
@@ -66,29 +65,23 @@ describe('Responses draft', () => {
     expect(problems([{ ...declined, when: [{ key: 'c', part: 'body', name: 'card', test: 'equals', value: 'x' }] }, noAuth, slow])[0]).toMatch(/"card" is not a JSON path/);
     expect(problems([{ ...declined, when: [{ key: 'c', part: 'query', name: 'q', test: 'contains', value: '' }] }, noAuth, slow])[0]).toMatch(/the "contains" test on q needs a value/);
     expect(problems([{ ...declined, headers: [{ id: 'h', enabled: true, key: 'bad header', value: '1', description: '' }] }, noAuth, slow])[0]).toMatch(/"bad header" is not a header name/);
-    expect(problems([declined, noAuth])).toEqual(['card_declined: "Then" names "slow_bank", which is not a scenario.']);
-    const owned = edit(draftOf(products), { crud: { listShape: 'dummyjson', ownerField: 'ownerId', searchFields: null } });
-    expect(responseProblems(owned, products)).toEqual(['Normal: an owner field needs sign-in; turn on Needs sign-in in Request first.']);
-    expect(responseProblems(owned, { ...products, auth: 'bearer' })).toEqual([]);
+    expect(problems([declined, noAuth])).toEqual(['card_declined: "After this" names "slow_bank", which is not a response of this route.']);
   });
 
-  it('AC-D1-32: Add scenario offers the built-ins, an empty list shaped like the route, Slow and a blank one, each with a free name', () => {
-    const presets = presetsFor(products, 'paged');
+  it('AC-D1-32: New response offers the built-ins without a button of their own, an empty list shaped like the route, Slow and a blank one, each with a free name', () => {
+    const presets = presetsFor({ ...products, listShape: 'paged' });
     expect(presets.map((preset) => preset.label)).toEqual([
-      'Not found · 404',
-      'Server error · 500',
       'Unauthorized · 401',
       'Forbidden · 403',
-      'Rate limited · 429',
       'Unavailable · 503',
       'Empty list · 200',
       'Slow · 3000 ms',
-      'Blank scenario',
+      'Blank response',
     ]);
     const made = (id: string, names: string[] = []) => presets.find((preset) => preset.id === id)?.make(names);
-    const notFound = made('notFound', ['notFound']);
-    expect(notFound?.name).toBe('notFound2');
-    expect(notFound === undefined ? null : scenarioOf(notFound)).toEqual({ status: 404 });
+    const forbidden = made('forbidden', ['forbidden']);
+    expect(forbidden?.name).toBe('forbidden2');
+    expect(forbidden === undefined ? null : scenarioOf(forbidden)).toEqual({ status: 403 });
     const empty = made('emptyList');
     expect(empty === undefined ? null : scenarioOf(empty)).toEqual({ status: 200, body: { items: [], total: 0, page: 1, pageSize: 30 } });
     const slow = made('slow');
@@ -107,10 +100,4 @@ describe('Responses draft', () => {
     expect(itemOf('k', 'x', { delayMs: 10 }).body).toBe('normal');
   });
 
-  it('AC-D1-34: the Normal preview shapes the current rows like the route and leaves hidden fields out', () => {
-    const rows = [{ id: 1, name: 'Lamp', secret: 's' }];
-    expect(crudPreview(products, rows, 9, 'dummyjson')).toEqual({ products: [{ id: 1, name: 'Lamp' }], total: 9, skip: 0, limit: 1 });
-    expect(crudPreview(products, rows, 9, 'paged')).toEqual({ items: [{ id: 1, name: 'Lamp' }], total: 9, page: 1, pageSize: 30 });
-    expect(crudPreview({ ...products, action: 'get' }, rows, 9, 'dummyjson')).toEqual({ id: 1, name: 'Lamp' });
-  });
 });

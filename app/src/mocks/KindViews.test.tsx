@@ -139,7 +139,7 @@ describe('Mocks, other kinds (E7)', () => {
   it('AC-D1-84: a WebSocket route opens on Live with its clients, what it sends on connect and the recent messages', async () => {
     setup();
     expect(await screen.findByText('2 clients connected · 2 recent messages')).toBeInTheDocument();
-    expect(views()).toEqual(['Live', 'Mock response', 'Rules', 'Settings']);
+    expect(views()).toEqual(['Live', 'Rules', 'Settings']);
     expect(screen.getByRole('tab', { name: 'Live' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('button', { name: /^Live / })).toBeNull();
     const list = screen.getByRole('list', { name: 'Connected clients' });
@@ -289,7 +289,7 @@ describe('Mocks, other kinds (E7)', () => {
   it('AC-D1-91: a capture route lists what it caught; a request opens with headers and body, copies as cURL and replays', async () => {
     const { calls } = setup();
     await choose(/^ANY \/hooks\/stripe/);
-    expect(views()).toEqual(['Captured', 'Rules', 'Settings']);
+    expect(views()).toEqual(['Captured', 'Mock response', 'Rules', 'Settings']);
     expect(screen.getByRole('textbox', { name: 'Address' })).toHaveTextContent('/api/hooks/stripe');
     expect(await screen.findByText('1 captured request · responds 202')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Capture address' })).toHaveValue('https://localhost:8556/api/hooks/stripe');

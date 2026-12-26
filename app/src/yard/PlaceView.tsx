@@ -3,6 +3,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import type { Role } from '../api/team';
 import type { BackendStatus } from '../api/types';
 import { RoleProvider } from '../hooks/team';
+import { APP_USERS } from '../content/appUsers';
 import { Skeleton } from '../ui/Skeleton';
 import { BackendOnly } from './BackendOnly';
 import type { RoutesPane } from '../mocks/MocksScreen';
@@ -59,7 +60,7 @@ export function PlaceView({ backend, place, role, nav, routes }: Readonly<{
     />
   );
   const screens: Readonly<Record<Place, () => ReactNode>> = {
-    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} onOpenTraffic={nav.openTraffic} onAskedTaken={nav.requestTaken} {...(request?.place === 'mocks' ? { asked: request.send } : {})} />} />,
+    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} onOpenUsers={() => { nav.openTable(APP_USERS); }} onOpenTraffic={nav.openTraffic} onAskedTaken={nav.requestTaken} {...(request?.place === 'mocks' ? { asked: request.send } : {})} />} />,
     history: () => <BackendOnly backend={backend} show={() => <HistoryPlace backend={path} onOpen={nav.openRequest} />} />,
     traffic: () => (
       <BackendOnly

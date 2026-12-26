@@ -2,6 +2,7 @@ import type { CollectionDef, EndpointDef } from '../api/types';
 import { mergeDraft, same } from '../hooks/draftMerge';
 import { endpointFrom, formFrom, problemsOf, type EndpointForm } from '../lib/endpointForm';
 import { headerProblem, mergeRequest, parseExample, requestFields, withDraft, type RequestKept } from './request';
+import { renamesOf } from './oneResponse';
 import { canonical, draftOf, mergeResponses, responseProblems, withResponses, type ResponsesDraft } from './responses';
 
 /** `base` is what the edits started from, so a change saved elsewhere since is not overwritten. */
@@ -46,8 +47,11 @@ export function applyDrafts(
     next = withDraft(next, { signIn, headers, example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined });
   }
   if (responses !== null) {
-    const edited = mergeResponses(responses.base, responses.edited, draftOf(next));
-    const [problem] = responseProblems(edited, next);
+    const merged = mergeResponses(responses.base, responses.edited, draftOf(next));
+    // A response with a new name keeps the ones that hand over to it.
+    const renamed = new Map(renamesOf(responses));
+    const edited = { ...merged, items: merged.items.map((item) => (item.then === null ? item : { ...item, then: { ...item.then, scenario: renamed.get(item.then.scenario) ?? item.then.scenario } })) };
+    const [problem] = responseProblems(edited);
     if (problem !== undefined) return { view: 'mock', problem };
     next = withResponses(next, edited);
   }

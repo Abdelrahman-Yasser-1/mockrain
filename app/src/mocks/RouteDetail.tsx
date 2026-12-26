@@ -20,12 +20,13 @@ import { GraphqlView } from './GraphqlView';
 import { KIND_VIEW_TITLES, kindOf, liveAddress } from './kinds';
 import { LastResponse } from './LastResponse';
 import { LiveView } from './LiveView';
+import { MockResponse } from './MockResponse';
 import { RequestTab } from './RequestTab';
-import { ResponsesTab } from './ResponsesTab';
 import { RouteForm } from './RouteForm';
 import { endpointUrl, KIND_LABELS } from './routes';
 import { useRulesPending } from './useRequestRules';
 import { useResponses } from './useResponses';
+import { useNow } from './useNow';
 import { useRouteCall } from './useRouteCall';
 import { useRouteLog } from './useRouteLog';
 
@@ -50,10 +51,10 @@ const ONE_COLUMN = `${NARROW}, (max-height: 640px)`;
 /** Whether the Checks view applies: the engine checks requests against a linked OpenAPI file on fixed-response routes only. */
 export const hasChecks = (endpoint: EndpointDef): boolean => endpoint.type === 'static';
 
-/** The views a route has. A capture route sends one fixed response, so it has no Mock response. */
+/** The views a route has. A WebSocket connects without a response, so it has no Mock response. */
 export function detailTabs(endpoint: EndpointDef): DetailTab[] {
   const kind = kindOf(endpoint);
-  if (kind !== null) return ['kind', ...(kind === 'capture' ? [] : ['mock' as const]), 'rules', 'settings'];
+  if (kind !== null) return ['kind', ...(kind === 'websocket' ? [] : ['mock' as const]), 'rules', 'settings'];
   return ['params', 'headers', 'body', 'mock', 'rules', ...(hasChecks(endpoint) ? ['checks' as const] : []), 'settings'];
 }
 
@@ -84,6 +85,8 @@ export interface RouteDetailProps {
   /** After the form in Settings was saved. */
   onFormSaved: () => void;
   onOpenTable?: (collection: string) => void;
+  /** Opens the app users, where the sign-in gets them from. */
+  onOpenUsers?: () => void;
   /** Opens a request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
   /** Opens Import a file, from Checks when no OpenAPI file is linked. */
@@ -106,6 +109,7 @@ export function RouteDetail(props: RouteDetailProps) {
   /** A WebSocket connects without a response, so only the other kinds have one to choose. */
   const responds = kind !== 'websocket';
   const log = useRouteLog(backend, endpoint, basePath, responds);
+  const now = useNow(backend, endpoint, scenarios, log);
   const call = useRouteCall(backend, endpoint, basePath, log);
   const responses = useResponses(backend, endpoint);
   const oneColumn = useMedia(ONE_COLUMN);
@@ -151,16 +155,23 @@ export function RouteDetail(props: RouteDetailProps) {
         return <CallBody call={call} />;
       case 'mock':
         return (
-          <ResponsesTab
+          <MockResponse
             backend={backend}
             endpoint={endpoint}
-            collections={definition.collections ?? []}
-            scenarios={scenarios}
+            definition={definition}
+            responses={responses}
+            active={now}
+            entries={log.entries}
             canWrite={canWrite}
             onSaved={onSaved}
             onTest={(name, scenario) => {
               call.test(name, scenario);
               showResponse();
+            }}
+            onOpen={(place) => {
+              if (place === 'settings') onTab('settings');
+              else if (place === 'users') props.onOpenUsers?.();
+              else if (endpoint.type === 'crud') props.onOpenTable?.(endpoint.collection);
             }}
           />
         );
@@ -231,7 +242,10 @@ export function RouteDetail(props: RouteDetailProps) {
           canWrite={canWrite}
           onCancel={call.cancel}
           onSaved={onSaved}
-          onOpenView={onTab}
+          onOpenView={(next, name) => {
+            if (name !== undefined) responses.show(name);
+            onTab(next);
+          }}
           {...(props.onOpenTraffic === undefined ? {} : { onOpenTraffic: props.onOpenTraffic })}
         />
       </div>
@@ -272,13 +286,13 @@ export function RouteDetail(props: RouteDetailProps) {
           <ActiveResponse
             backend={backend}
             endpoint={endpoint}
-            scenarios={scenarios}
+            active={now}
             log={log}
             canWrite={canWrite}
             onSaved={onSaved}
             onShow={responses.show}
             onNew={(preset) => {
-              responses.add(preset);
+              responses.addPreset(preset);
               onTab('mock');
             }}
           />
