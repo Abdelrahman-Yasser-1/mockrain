@@ -40,8 +40,8 @@ export type SendCall = About &
   Readonly<{
     /** Makes the request, with a token when it needs one. A reason it cannot be made is shown as the outcome. */
     make: () => Promise<BuiltRequest>;
-    /** Finds the call in the engine's log once it is over. */
-    find: (built: BuiltRequest) => Promise<RequestEntry | undefined>;
+    /** Finds the call in the engine's log once it is over. `own` are the entries of the calls before it. */
+    find: (built: BuiltRequest, own: readonly number[]) => Promise<RequestEntry | undefined>;
   }>;
 
 let runs = 0;
@@ -68,7 +68,7 @@ export function useCalls(backend: string) {
           if (now?.run === run) write(id, { ...now, running: false, outcome });
         };
         const record = async (built: BuiltRequest) => {
-          const entry = await find(built).catch(() => undefined);
+          const entry = await find(built, read(id)?.ownIds ?? []).catch(() => undefined);
           const now = read(id);
           if (entry !== undefined && now !== null && !now.ownIds.includes(entry.id)) write(id, { ...now, ownIds: [...now.ownIds, entry.id] });
           return entry;

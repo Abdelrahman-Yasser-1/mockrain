@@ -84,7 +84,9 @@ describe('Try it requests', () => {
     expect(matches(logged(4, 'POST', '/api/carts/a/b/checkout'))).toBe(false);
     expect(matches(logged(5, 'POST', '/carts/crt_1/checkout'))).toBe(false);
     const entries = [logged(7, 'POST', '/api/x?currency=EGP'), logged(9, 'POST', '/api/x?currency=USD'), logged(8, 'GET', '/api/x')];
-    expect(sentEntry(entries, 6, 'POST', '/api/x')?.id).toBe(9);
+    expect(sentEntry(entries, 6, 'POST', '/api/x')?.id).toBe(7);
+    // The call before it was sent twice in a row, so its entry is known already.
+    expect(sentEntry(entries, 6, 'POST', '/api/x', [7])?.id).toBe(9);
     expect(sentEntry(entries, 9, 'POST', '/api/x')).toBeUndefined();
   });
 
