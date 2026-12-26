@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { WEB_CAPABILITIES } from '../api/client';
+import { DESKTOP_CAPABILITIES, WEB_CAPABILITIES } from '../api/client';
 import { ToastProvider } from '../components/Toast';
 import { makeApi, renderWithApi, STOPPED } from '../test/fakeApi';
 import { NewBackendDialog } from './NewBackendDialog';
@@ -38,4 +38,15 @@ it('W2: Import opens the dialog with the API file chosen', () => {
     makeApi({ capabilities: WEB_CAPABILITIES }),
   );
   expect(screen.getByRole('radio', { name: /^From OpenAPI/ })).toBeChecked();
+});
+
+it.each([['/work/shop', 'shop'], ['C:\\Users\\sam\\My shop', 'My shop']])('K2: the folder %s names the backend %s', async (path, name) => {
+  renderWithApi(
+    <ToastProvider label="Notices" dismissLabel="Dismiss">
+      <NewBackendDialog onClose={vi.fn()} onCreated={vi.fn()} />
+    </ToastProvider>,
+    makeApi({ capabilities: DESKTOP_CAPABILITIES, pickNewFolder: () => Promise.resolve({ path, empty: true, hasBackend: false }) }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: /folder/i }));
+  expect(await screen.findByDisplayValue(name)).toBeInTheDocument();
 });
