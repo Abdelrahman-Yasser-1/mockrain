@@ -52,9 +52,9 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
   const choices = choicesOf(endpoint, picked);
   const own = Object.keys(endpoint.scenarios ?? {});
 
-  /** Puts the choice in place. What did not change is not written, so nothing starts again by accident. */
-  const put = async (next: State, once = false): Promise<State> => {
-    const { before } = await saveRoute((current) => withRotation(current, next.rotation));
+  /** Puts the choice in place; without a `rotation` that one stays. What did not change is not written, so nothing starts again by accident. */
+  const put = async (next: Pick<State, 'picked'> & Partial<State>, once = false): Promise<State> => {
+    const { before } = await saveRoute((current) => withRotation(current, next.rotation ?? rotationOf(current)));
     const { active } = await adminGet<Scenarios>(api, backend, '/scenarios');
     if (next.picked !== null) {
       const after = await log.mark();
@@ -92,7 +92,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
         made = withFailOnce(current);
         return made.endpoint;
       });
-      return { ...made, before: await put({ picked: made.name, rotation: rotationOf(endpoint) }, true) };
+      return { ...made, before: await put({ picked: made.name }, true) };
     },
     onSuccess: ({ before, name: made, added }) => {
       onShow(made);
@@ -112,6 +112,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
 
   /** Fail once was sent. The engine would fail again after the next change of the file, so the choice is taken back. */
   const letGo = useMutation({
+    scope,
     mutationFn: async (spent: string) => {
       const { active } = await adminGet<Scenarios>(api, backend, '/scenarios');
       if (active[endpoint.id] !== spent) return false;

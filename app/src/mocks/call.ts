@@ -27,18 +27,23 @@ const row = (id: string, key: string, value: string, enabled: boolean, descripti
 const typeText = (type: string, required: boolean) => (required ? `${type}, required` : type);
 const isJson = (type: string) => /json/i.test(type);
 
+/** What Send uploads until the person writes something else. The engine takes any body as the file, with its type and name. */
+const SAMPLE_FILE = { name: 'example.txt', type: 'text/plain', text: 'Hello from Mockrain' };
+
 /** The call as the route describes it: its path, the examples of its params and headers, and its example body. */
 export function defaultCall(endpoint: EndpointDef, basePath: string | undefined, builtinExample: unknown): Call {
   const query = schemaRows(endpoint.type === 'static' ? endpoint.request?.query : undefined).map((field) =>
     row(`query:${field.name}`, field.name, field.example ?? '', field.required || field.example !== undefined, typeText(field.type, field.required)),
   );
+  const uploads = endpoint.type === 'upload';
+  if (uploads) query.push(row('query:name', 'name', SAMPLE_FILE.name, true, 'The name of the file'));
   const headers = headerRows(endpoint)
     .filter((header) => !(endpoint.auth === 'bearer' && header.name.toLowerCase() === 'authorization'))
     .map((header, index) => row(`header:${String(index)}`, header.name, header.example, header.required || header.example !== '', header.required ? 'Required' : ''));
   // A capture route takes every method, and a webhook is usually a POST.
   const method = endpoint.method === 'ANY' ? 'POST' : endpoint.method;
   const sendsBody = takesBody(method);
-  if (sendsBody && !headers.some((header) => header.key.toLowerCase() === 'content-type')) headers.push(row('header:type', 'Content-Type', 'application/json', true, ''));
+  if (sendsBody && !headers.some((header) => header.key.toLowerCase() === 'content-type')) headers.push(row('header:type', 'Content-Type', uploads ? SAMPLE_FILE.type : 'application/json', true, uploads ? 'The type of the file' : ''));
   const example = exampleText(endpoint);
   return {
     method,
@@ -46,7 +51,7 @@ export function defaultCall(endpoint: EndpointDef, basePath: string | undefined,
     params: Object.fromEntries(paramRows(endpoint).map((param) => [param.name, param.example ?? ''])),
     query,
     headers,
-    body: !sendsBody ? '' : example !== '' || builtinExample === null || builtinExample === undefined ? example : JSON.stringify(builtinExample, null, 2),
+    body: !sendsBody ? '' : uploads ? SAMPLE_FILE.text : example !== '' || builtinExample === null || builtinExample === undefined ? example : JSON.stringify(builtinExample, null, 2),
     actAs: null,
   };
 }

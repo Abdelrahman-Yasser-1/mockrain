@@ -88,6 +88,15 @@ describe('W3c: the active response', () => {
     expect(way).toHaveFocus();
   });
 
+  it('keeps In turn when Fail once comes right after it', async () => {
+    const engine = setup({}, 'owner', true);
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'When Normal is active' }), 'sequential');
+    await userEvent.click(screen.getByRole('button', { name: 'New response' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Fail once/ }));
+    await waitFor(() => { expect(engine.active).toEqual({ checkout: 'failOnce' }); });
+    expect(engine.route('checkout')).toHaveProperty('rotation', 'sequential');
+  });
+
   it('goes through the responses in turn, and Normal is one click back', async () => {
     const engine = setup();
     const choice = await screen.findByRole('combobox', { name: 'When Normal is active' });
