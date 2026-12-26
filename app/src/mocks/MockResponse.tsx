@@ -1,8 +1,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 
-import type { DataPage, Definition, EndpointDef, RequestEntry, Scenario } from '../api/types';
+import type { Definition, EndpointDef, RequestEntry, Scenario } from '../api/types';
 import { HelpIcon } from '../guide/HelpIcon';
-import { useAdminQuery } from '../hooks/lb';
 import { faultsSummary } from '../lib/endpointFaults';
 import { errorMessage } from '../lib/errors';
 import { jsonProblem } from '../lib/jsonProblem';
@@ -11,7 +10,8 @@ import { DynamicValuesHelp } from '../ui/DynamicValuesHelp';
 import { ResponseEditor } from '../ui/ResponseEditor';
 import { SchemaView } from '../ui/SchemaView';
 import { labelOf, NORMAL, ROTATING } from './choices';
-import { errorExample, normalExample, wrapped, wrapperOf } from './example';
+import { errorExample, wrapperOf } from './example';
+import { useNormalExample } from './useExample';
 import { captureReply } from './kinds';
 import { afterText, AfterThis, ConditionsTable, HeadersTable } from './ResponseParts';
 import { BUILTIN_SCENARIOS, delayText, fixedProblem, itemProblem, newKey, normalStatus, scenarioOf, type BodyKind, type FixedResponse, type ScenarioItem } from './responses';
@@ -21,8 +21,6 @@ import type { Responses } from './useResponses';
 
 const pretty = (value: unknown): string => (value === undefined ? '' : JSON.stringify(value, null, 2));
 const sentence = (problem: string): string => `${problem.charAt(0).toUpperCase()}${problem.slice(1)}.`;
-/** How many rows an example is made from. */
-const ROWS = 50;
 
 type Place = 'table' | 'users' | 'settings';
 /** Where Normal comes from when it is not written here, and the place that changes it. */
@@ -70,16 +68,6 @@ export interface MockResponseProps {
 }
 
 type Part = 'name' | 'headers' | 'when' | 'then';
-
-/** An example of Normal, as the app gets it. `undefined` when nothing is known yet. */
-function useNormalExample(backend: string, endpoint: EndpointDef, definition: Definition, entries: readonly RequestEntry[]) {
-  const table = endpoint.type === 'crud' && (definition.collections ?? []).some((item) => item.name === endpoint.collection) ? endpoint.collection : null;
-  const page = useAdminQuery<DataPage>(backend, `/data/${encodeURIComponent(table ?? '')}?limit=${String(ROWS)}`, { enabled: table !== null });
-  const body = entries.findLast((entry) => entry.matchedBy === 'normal' && entry.res.truncated !== true && entry.res.body !== undefined)?.res.body;
-  const made = normalExample(endpoint, { ...(page.data === undefined ? {} : { rows: page.data.rows, total: page.data.total }), last: body });
-  // What was sent has the wrapper of the backend already.
-  return { example: made === undefined || made === body ? made : wrapped(definition, endpoint, made), error: page.error };
-}
 
 /** The editor of one response of a route (T17.W3c): its status, delay, headers, conditions and what follows in a line, then its body. */
 export function MockResponse({ backend, endpoint, definition, responses, active, entries, canWrite, onSaved, onTest, onOpen }: MockResponseProps) {
