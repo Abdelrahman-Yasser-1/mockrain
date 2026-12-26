@@ -907,7 +907,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
       which keeps the last 500; without it the button is off and says why.
     - Quick open lists "Send GET /products" only after a word is typed. Its list with routes first is W5.
     - After Escape, Tab leaves a JSON editor. The list of shortcuts says it. The next visit indents again.
-- [ ] **T17.W3c** Routes: the active response, the mock response, and everything about a route.
+- [x] **T17.W3c** Routes: the active response, the mock response, and everything about a route.
   - **Active response:** one button per response with its status and name, Normal first, then the route's own, then
     Not found, Rate limited and Server error. Choosing one changes what the app gets at once, with Undo. Then
     "New response" and the choice between Matching, In turn and Random.
@@ -921,6 +921,31 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W3c-AC-1: a person opens a route, sends it, picks Server error, sends again and sees 500, without
     leaving the screen (Playwright). W3c-AC-2: an invalid JSON cannot be saved, and the message says where it breaks.
     W3c-AC-3: every kind of route can be made, changed and tried without opening `backend.json`.
+  - Done as (2026-12-26): `mocks/ActiveResponse`, `mocks/MockResponse`, `mocks/RouteForm` with its fields, and
+    `mocks/useSaveRoute`, the one way a route is saved. Choices where the plan left them open:
+    - The selected button is what the app gets. While the route takes turns, a button "In turn" or "Random" is there and
+      selected. Normal goes back to Matching too, and one Undo restores both.
+    - The editor follows a response that is chosen in this window. "Response" in its line edits another one without a
+      change for the app. An unsaved draft stays when another response is chosen or the file changes, and Save writes
+      only the response that shows, on the route as it is now.
+    - Deleting or renaming a response changes the ones that hand over to it, and the active one. Delete has Undo.
+    - Fail once is an own response `failOnce` (500, then Normal). It is let go when it was sent.
+    - Typing in an example makes it a response that is written. A built-in one becomes the route's own with the first
+      Save, and says so before.
+    - The status, body and headers of a fixed response are in Mock response, and in the form only for a new route. The
+      delay of Normal is a setting of the route.
+    - WebSocket has no active response, because the engine sends none there. Only fixed responses can have rules of their
+      own; the other kinds show what was wrong in the last request.
+    - A new kind for a saved route drops the settings of the old kind and says so. The responses stay.
+    - `yard/coverage.ts` names the place of every setting of the engine, by kind, and `routeSettings.test.tsx` compares it
+      with the engine's schema. Every route of the `mobile-app` preset is opened and saved byte for byte.
+    - The status for a wrong request and for a wrong password are chosen in Settings, Responses, for the whole backend.
+    - Calls of the app itself are found with `GET /runner/history` by method, path, status and time. In the desktop app a
+      plain Send goes straight to the backend's port, so the history does not have it, and a team server keeps no
+      history. There such a call counts as one of your app after a restart. The engine would have to mark it.
+    - W3c-AC-1 and W3c-AC-2 are walked in a real browser by `scripts/route-walk.mjs`, which `design-shots.mjs` runs after
+      its pictures.
+    - Traffic and Requests still say "Save as scenario". W4 and W6 rebuild those places.
 - [ ] **T17.W4** Traffic and History.
   - One table for both: time, method and path, status, source, and in Traffic also the response's name and the
     duration. Newest first. A filter for words, one for the status, Reset filters, and the count.
@@ -1066,7 +1091,7 @@ starts after W3c. N8 is last.
     thirds of the size is the dashboard's code editor, and it stays: `mockrain web` needs it.
     The type check reads library files too, with `lib` `dom`, because the types of the MCP SDK name `HeadersInit`: a project
     without `dom` needs `skipLibCheck: true`, as most have.
-- [ ] **T17.N7** The same abilities in the app and in the docs.
+- [x] **T17.N7** The same abilities in the app and in the docs.
   - The route form offers them in plain words, with a preview of the answer. The request rules, Try it's example, the
     OpenAPI export, the TypeScript types, the MCP tools and the coverage of `yarn admin-api:check` know them.
   - The Mobile app preset uses them: notifications with enough rows for a second page, unread count, settings, messages
@@ -1092,6 +1117,11 @@ starts after W3c. N8 is last.
     echo with id 209. The demo account and the 100 products stay, because the template's tests use them. 36
     notifications, because the usual page is 30. Each guide page has an example, and `guide-recipes.test.ts` runs the JSON
     of the pages. The routes on the Profile photo page had no `id` and could not be copied, so they have one now.
+  - Done as (2026-12-26, the route form, with T17.W3c): N7-AC-1 passes. New route and Settings offer every ability in
+    plain words, with an example of the response beside them: a list that loads page by page, the different values of a
+    field, a count, updating every matching record, one row for each person, filters, fixed values, "success" in place of
+    the record, a new password with a code, closing the account and the photo. `RouteForm.test.tsx` makes each one and
+    checks the example and what is saved. The table itself is made in Data.
 - [ ] **T17.N8** Proof with the template (made in the template's repository).
   - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
     suites pass. What had to be worked around there comes back here as a fix.
