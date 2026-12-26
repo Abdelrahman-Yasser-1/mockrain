@@ -23,7 +23,8 @@ const { values } = parseArgs({ options: { versions: { type: 'boolean' }, tag: { 
 const brand = JSON.parse(readFileSync(join(root, 'brand.json'), 'utf8'));
 const text = (file) => readFileSync(join(root, file), 'utf8');
 const say = (line) => process.stdout.write(`${line}\n`);
-const run = (program, args, options = {}) => execFileSync(program, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options }).trim();
+// Without a pipe there is no output, and then the answer is null.
+const run = (program, args, options = {}) => (execFileSync(program, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options }) ?? '').trim();
 
 /** The system and processor of a program, or null when it is not there. Reads the start only: the engine is large. */
 function kindOf(file) {
