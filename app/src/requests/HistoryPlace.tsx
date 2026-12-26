@@ -166,7 +166,7 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
         shown={headers}
         onShown={setHeaders}
         notes={notes}
-        request={{ title: 'Request', headers: row.request.headers, body }}
+        request={{ title: 'Request', address: `${row.request.method} ${shownUrl(row.request.url)}`, headers: row.request.headers, body }}
         response={response}
         actions={
           <>

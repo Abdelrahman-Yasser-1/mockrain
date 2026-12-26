@@ -10,6 +10,8 @@ export const NO_HEADERS: HeadersShown = { request: false, response: false };
 
 export type CallSide = Readonly<{
   title: string;
+  /** The method and the whole address, which the row can cut. */
+  address?: string;
   /** Null when they are not known. */
   headers: readonly RunnerHeader[] | null;
   body: string | null;
@@ -27,6 +29,7 @@ function Side({ side, name, shown, onShown }: Readonly<{ side: CallSide; name: '
   return (
     <div role="group" aria-label={side.title} className="call-side">
       <h4>{side.title}</h4>
+      {side.address === undefined ? null : <code className="call-address">{side.address}</code>}
       {side.missing !== undefined ? (
         <p className="call-quiet">{side.missing}</p>
       ) : (

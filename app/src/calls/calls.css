@@ -349,6 +349,14 @@
   font-size: var(--md-fs-base);
   font-weight: var(--md-fw-semibold);
 }
+.call-side .call-address {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--md-dim);
+  overflow-wrap: anywhere;
+}
 .call-opened .call-headers {
   display: inline-flex;
   align-items: center;
