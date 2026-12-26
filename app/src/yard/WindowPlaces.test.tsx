@@ -219,6 +219,7 @@ describe('W3b: a call from Routes', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Send GET /items' }));
     await onPage('Routes');
     expect(await screen.findByText('Try it · Normal')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Address' })).toHaveFocus();
     expect(tryIt).toHaveBeenCalledTimes(1);
     // A form for a new route gives way to the route that is asked for.
     await userEvent.click(screen.getByRole('button', { name: 'New route' }));

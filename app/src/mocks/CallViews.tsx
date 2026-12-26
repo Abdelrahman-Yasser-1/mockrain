@@ -125,7 +125,10 @@ function ActAsField({ backend, endpoint, call, canWrite }: ViewProps & Readonly<
 
 export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & Readonly<{ backend: string; canWrite: boolean }>) {
   const { actAs, headers } = call.call;
-  const { leftOut } = call.built;
+  const { leftOut, allHeaders } = call.built;
+  /** A body brings its type, unless a row of the call has one. */
+  const isType = (name: string) => name.trim().toLowerCase() === 'content-type';
+  const brought = headers.some((row) => row.enabled && isType(row.key)) ? undefined : allHeaders.find(([name]) => isType(name));
   return (
     <div className="mocks-call">
       <OnlyThisCall call={call} />
@@ -140,7 +143,8 @@ export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & R
           </tbody>
         </table>
       )}
-      <KeyValueTable rows={headers} onChange={(rows) => { call.edit({ headers: rows }); }} createRow={emptyRow} labels={HEADERS} empty={actAs === null ? 'This call has no headers.' : 'This call has no other headers.'} />
+      <KeyValueTable rows={headers} onChange={(rows) => { call.edit({ headers: rows }); }} createRow={emptyRow} labels={HEADERS} empty={actAs === null && brought === undefined ? 'This call has no headers.' : 'This call has no other headers.'} />
+      {brought === undefined ? null : <p className="mocks-muted">{brought.join(': ')} goes with it, because the call has a body.</p>}
       {leftOut.length === 0 ? null : (
         <p className="mocks-muted">
           Send can set only Accept, Authorization, Content-Type and X-Mockrain-Scenario, so {leftOut.join(', ')} {leftOut.length === 1 ? 'is' : 'are'} left out. Copy as cURL keeps every header.

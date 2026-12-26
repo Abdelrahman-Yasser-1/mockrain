@@ -1,19 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef, LiveClient, LiveLine } from '../api/types';
 import { shortcutLabel } from '../commands/registry';
-import { matchesShortcut } from '../commands/useShortcuts';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
+import { SEND_KEY, SEND_KEYS, useSendCommand } from '../hooks/sendCommand';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { clientName, connectedFor, lineRoute, liveAddress, messageText, messageValue, type EndpointKind, type MessageFormat } from './kinds';
 
-const SEND = { key: 'Enter' } as const;
 /** How often the clients and the messages are read again, in milliseconds. */
 const EVERY = 2000;
 
@@ -293,17 +292,11 @@ function SendForm({ backend, base, clients }: { backend: string; base: string; c
     setProblem(null);
     send.mutate(made.value);
   };
-  const onKey = (keyed: KeyboardEvent) => {
-    if (!matchesShortcut(keyed.nativeEvent, SEND)) return;
-    keyed.preventDefault();
-    keyed.stopPropagation();
-    submit();
-  };
+  useSendCommand(text.trim() === '' ? null : submit);
   return (
     <form
       className="mocks-live-send"
       aria-label="Send a message"
-      onKeyDownCapture={onKey}
       onSubmit={(submitted) => {
         submitted.preventDefault();
         submit();
@@ -336,8 +329,8 @@ function SendForm({ backend, base, clients }: { backend: string; base: string; c
             setEvent(changed.target.value);
           }}
         />
-        <button type="submit" className="primary mocks-live-go" disabled={send.isPending || text.trim() === ''} aria-keyshortcuts="Meta+Enter Control+Enter">
-          {send.isPending ? 'Sending…' : 'Send'} <kbd aria-hidden="true">{shortcutLabel(SEND)}</kbd>
+        <button type="submit" className="primary mocks-live-go" disabled={send.isPending || text.trim() === ''} aria-keyshortcuts={SEND_KEYS}>
+          {send.isPending ? 'Sending…' : 'Send'} <kbd aria-hidden="true">{shortcutLabel(SEND_KEY)}</kbd>
         </button>
       </div>
       <textarea
