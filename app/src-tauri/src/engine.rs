@@ -716,7 +716,10 @@ mod tests {
             )
             .unwrap();
             assert_eq!(launch.program, PathBuf::from("/usr/bin/node"));
-            assert_eq!(launch.args, [engine.join("src/cli.ts").into_os_string()]);
+            assert_eq!(
+                launch.args,
+                [engine.join("src").join("cli.ts").into_os_string()]
+            );
             assert_eq!(launch.path_env.as_deref(), Some("/p"));
             assert!(launch.describe().starts_with("from source"));
         }
