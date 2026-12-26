@@ -46,6 +46,15 @@ describe('K2: what a report never holds', () => {
     ['a body with a query in its first line', "  body: 'see ?a=1' +\n    'Mona',\n  next: 1", 'Mona'],
     ['a body as Node prints it over several lines', "  body: 'a\\n' +\n    'name=Mona\\n' +\n    'z',\n  next: 1", 'Mona'],
     ['a body over several lines that was cut', "  body: 'a\\n' +\n    'name=Mona", 'Mona'],
+    ['an object in a sentence', 'order {"name":"Mona"} refused', 'Mona'],
+    ['an object over several lines', "Error: refused {\n  name: 'Mona',\n  n: 1\n}", 'Mona'],
+    ['a list of values', "names [ 'Mona', 'Ali' ]", 'Mona'],
+    ['a list of numbers', 'cards [ 4242, 17 ] refused', '4242'],
+    ['an object that was cut', 'order {"name":"Mona', 'Mona'],
+    ['a form', 'could not read name=Mona&card=4242 here', 'Mona'],
+    ['the text a JSON error shows', `Unexpected token 'M', "Mona,4242" is not valid JSON`, 'Mona'],
+    ['the part of a text a JSON error shows', `Unexpected token 'x', ..."or Mona 4"... is not valid JSON`, 'Mona'],
+    ['the word a JSON error of Safari shows', 'JSON Parse error: Unexpected identifier "Mona"', 'Mona'],
     ['headers without a prototype', "headers: [Object: null prototype] {\n  accept: '*/*',\n  shop: 'Mona'\n}\nnext", 'Mona'],
     ['headers of a class', "headers: Object [AxiosHeaders] {\n  shop: 'Mona'\n}", 'Mona'],
     ['headers of fetch', "headers: Headers { shop: 'Mona', other: 'x' }", 'Mona'],
@@ -93,6 +102,8 @@ describe('K2: what a report never holds', () => {
   it('keeps what helps to find the fault', () => {
     const stack = "TypeError: Cannot read properties of undefined (reading 'path')\n    at RouteList (http://tauri.localhost/assets/index-Ab12Cd34.js:41:1207)\n    at core::panicking::panic_fmt::h0123456789abcdef";
     expect(redact(stack, sam)).toBe(stack);
+    const frames = "0: app::tray::build::{{closure}}\n1: core::ops::function::FnOnce::call_once{{vtable.shim}}\n2: app::{impl#3}::show\nat Object.run [as call] (a.js:1:2)\nopen(props['path'])";
+    expect(redact(frames, sam)).toBe(frames);
     expect(redact('listen EADDRINUSE: address already in use 127.0.0.1:8443', sam)).toBe('listen EADDRINUSE: address already in use 127.0.0.1:8443');
   });
 });
@@ -116,6 +127,15 @@ describe('K2: the lines of the engine log', () => {
   });
   it('reads a time in milliseconds and a level it does not know', () => {
     expect(redactLog([JSON.stringify({ level: 35, time: 0, msg: 'hello' })], sam)).toEqual(['1970-01-01T00:00:00.000Z 35 hello']);
+  });
+  it('hides an object in the message or the error of a line', () => {
+    const data = 'order {"name":"Mona"}';
+    const shown = redactLog([JSON.stringify({ level: 50, time: 0, msg: data, err: { stack: `Error: ${data}\n    at a.js:1:2` } })], sam).join('\n');
+    expect(shown).not.toContain('Mona');
+    expect(shown).toContain('at a.js:1:2');
+  });
+  it('hides everything after an object that was cut, because its next lines can belong to it', () => {
+    expect(redactLog(['before', `order { name: 'x', ${'n: 1, '.repeat(120)}`, "  card: 'Mona'", '}'], sam)).toEqual(['before', 'order <hidden>']);
   });
   it('leaves out a JSON line that was cut, because its fields cannot be told apart', () => {
     expect(redactLog(['{"level":30,"note":"Mona paid', 'plain text'], sam)).toEqual(['(one line left out: it was too long to check)', 'plain text']);
