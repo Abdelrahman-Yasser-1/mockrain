@@ -16,10 +16,23 @@
   editor, and the last response shows below the request, with its status, time and size and why it came. Drag the line
   between them, or move it with the arrow keys. In a narrow window they are one column. This replaces Try it.
 - Params, Headers and Body are the call that Send sends. They stay while you use other tabs, and never change the route.
-  Mock response, Rules, Checks and Settings are the route itself. Settings has the form that Edit opened before.
+  Mock response, Rules, Checks and Settings are the route itself.
 - Send tells you before the call about a param without a value or a body that is not valid JSON, and sends it anyway.
   A call can be cancelled, and a call that fails says what happened and what to do.
 - Open in Traffic goes from a response to its request in Traffic. Quick open sends a route: type a part of its path.
+- Active response: one button for each response of a route, with its status: Normal, your own, Not found, Rate limited
+  and Server error. A click changes what your app gets at once, with Undo. New response makes your own, and Fail once
+  makes one request fail in two clicks. Beside it you choose Matching, In turn or Random.
+- Mock response is an editor for one response, with Format, Reset, Test draft and Save. Its state is in words: Saved,
+  Unsaved draft, or Invalid JSON with the line, the column and what to change. JSON that is not valid cannot be saved.
+- Rules shows what was missing or wrong in the last request of the route.
+- Settings of a route has every setting that the engine knows, for every kind of route, with an example of the response:
+  counts, different values, one row for each person, lists that load page by page, fixed values, new password with a
+  code, closing an account and the profile photo too. Capture webhooks can be made in the app. Saving a route keeps
+  every field, also one that the app does not show.
+- Settings, Responses has the status for a wrong request and for a wrong password.
+- The calls that you send from the app are marked in From your app, and are not counted there.
+- Fixed: in a narrow window the page jumped to the last response when a view of a route opened.
 - After Escape, Tab leaves a JSON editor. The list of keyboard shortcuts says it.
 - In the desktop app ⌘W closes the tab, in Routes and in Requests, and ⇧⌘W closes the window. ⌃Tab and ⌃⇧Tab move
   between tabs. On Windows and Linux: Ctrl+W, Ctrl+Shift+W, Ctrl+Tab and Ctrl+Shift+Tab.
