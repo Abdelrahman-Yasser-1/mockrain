@@ -34,7 +34,8 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 panic = "abort"
-strip = true
+# The names of functions stay in, so the stack of a crash report can be read.
+strip = "debuginfo"
 
 # Stripping proc-macro and build-script dylibs makes macOS refuse to load them ("mis-aligned LINKEDIT").
 [profile.release.build-override]
