@@ -133,7 +133,7 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
             {diff ? 'Back to editing' : 'Show changes'}
           </button>
         )}
-        <span className="muted json-hint">Shift+Alt+F formats. {'{{'}...{'}}'} is a dynamic value.</span>
+        <span className="muted json-hint">Shift+Alt+F formats. Esc, then Tab, leaves. {'{{'}...{'}}'} is a dynamic value.</span>
       </div>
       {adapter === undefined ? (
         <textarea
