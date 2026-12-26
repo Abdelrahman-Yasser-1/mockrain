@@ -129,6 +129,10 @@ export function prettyText(text: string): string {
   }
 }
 
+/** Whether a body of this type is text. The engine passes a body on as text, so another one is damaged on its way. */
+export const isTextType = (type: string | null): boolean =>
+  type === null || type === '' || /^text\/|json|xml|javascript|ecmascript|yaml|graphql|csv|x-www-form-urlencoded/i.test(type);
+
 /** The size of a body in bytes, as UTF-8. */
 export const byteSize = (text: string): number => new TextEncoder().encode(text).length;
 

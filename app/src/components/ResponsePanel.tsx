@@ -16,13 +16,15 @@ export type ResponsePanelProps = Readonly<{
   onCancel?: (() => void) | undefined;
   /** A call without a response: what happened, and what to do. */
   failure?: Readonly<{ title: string; text: string; action?: ReactNode }> | undefined;
+  /** Shown above the views, such as why this response came. */
+  note?: ReactNode;
   views?: ViewTabsProps | undefined;
 }>;
 
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
 /** The last response of a request, with the call that failed or still runs in the same place (T17.W3b). */
-export function ResponsePanel({ words, status, facts = [], source, actions, busy = false, onCancel, failure, views }: ResponsePanelProps) {
+export function ResponsePanel({ words, status, facts = [], source, actions, busy = false, onCancel, failure, note, views }: ResponsePanelProps) {
   const id = useId();
   const nothing = status === undefined && failure === undefined;
   const said = busy ? words.busy : failure !== undefined ? `${sentence(failure.title)} ${failure.text}` : status === undefined ? '' : [status.text, ...facts].join(', ');
@@ -51,6 +53,7 @@ export function ResponsePanel({ words, status, facts = [], source, actions, busy
         </div>
       )}
       {nothing && !busy ? <p className="md-response-note">{words.empty}</p> : null}
+      {note}
       {views === undefined ? null : <ViewTabs {...views} />}
     </section>
   );
