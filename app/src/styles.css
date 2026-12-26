@@ -838,6 +838,7 @@ fieldset.plain-fieldset legend {
 }
 .json-hint {
   margin-left: auto;
+  padding-inline: 8px;
   font-size: var(--md-fs-sm);
 }
 .json-host {
