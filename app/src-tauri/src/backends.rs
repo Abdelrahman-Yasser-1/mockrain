@@ -115,7 +115,7 @@ pub async fn list_backends(app: AppHandle, state: State<'_, AppState>) -> Res<Ve
     let paths = registry::load(&data_dir(&app)?);
     let mut found = Vec::new();
     for path in paths {
-        match std::fs::canonicalize(&path) {
+        match crate::sys::real_path(&path) {
             Ok(canonical) => {
                 state.remember_backend(&canonical);
                 found.push(state.fleet.status(&canonical));
@@ -130,6 +130,7 @@ pub async fn list_backends(app: AppHandle, state: State<'_, AppState>) -> Res<Ve
                 port: None,
                 configured_port: None,
                 notice: None,
+                crashed: false,
                 suggested_port: None,
                 error: Some(
                     "This folder was moved or deleted. Remove it from the list.".to_string(),
@@ -168,7 +169,7 @@ pub async fn pick_new_folder(
         return Ok(None);
     };
     let canonical =
-        std::fs::canonicalize(&folder).map_err(|_| "That folder does not exist.".to_string())?;
+        crate::sys::real_path(&folder).map_err(|_| "That folder does not exist.".to_string())?;
     state.remember_picked(&canonical);
     Ok(Some(FolderPick {
         path: canonical.to_string_lossy().into_owned(),
@@ -258,7 +259,7 @@ pub async fn open_backend(
         return Ok(None);
     };
     let canonical =
-        std::fs::canonicalize(&folder).map_err(|_| "That folder does not exist.".to_string())?;
+        crate::sys::real_path(&folder).map_err(|_| "That folder does not exist.".to_string())?;
     let definition = std::fs::symlink_metadata(canonical.join("backend.json"));
     if !definition.is_ok_and(|meta| meta.is_file()) {
         return Err(
@@ -555,7 +556,7 @@ pub async fn restore_snapshot(
         return Ok(None);
     };
     let target =
-        std::fs::canonicalize(&folder).map_err(|_| "That folder does not exist.".to_string())?;
+        crate::sys::real_path(&folder).map_err(|_| "That folder does not exist.".to_string())?;
     if !files::is_empty_folder(&target) {
         return Err("That folder is not empty. Restore into an empty or new folder.".to_string());
     }

@@ -12,12 +12,12 @@ import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-import { BRAND } from '../src/brand.ts';
+import { sidecarFile, smokeEnv } from './sidecar.ts';
 
 const { values } = parseArgs({ options: { binary: { type: 'string' }, 'require-https': { type: 'boolean' } } });
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const triple = execFileSync('rustc', ['--print', 'host-tuple'], { encoding: 'utf8' }).trim();
-const binary = resolve(values.binary ?? join(engineDir, '../app/src-tauri/binaries', `${BRAND.tauri.sidecar}-${triple}`));
+const builtHere = (): string => join(engineDir, '../app/src-tauri/binaries', sidecarFile(execFileSync('rustc', ['--print', 'host-tuple'], { encoding: 'utf8' }).trim()));
+const binary = resolve(values.binary ?? builtHere());
 
 const children: ChildProcess[] = [];
 const workDirs: string[] = [];
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
   workDirs.push(work);
   const dir = join(work, 'backend');
   const caroot = join(work, 'caroot');
-  const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? '', HOME: work, CAROOT: caroot };
+  const env: NodeJS.ProcessEnv = { ...smokeEnv(work), CAROOT: caroot };
   const port = await freePort();
   execFileSync(binary, ['create', dir, '--name', 'smoke', '--preset', 'mobile-app', '--port', String(port)], { env, stdio: 'ignore' });
 
@@ -198,5 +198,5 @@ main()
   })
   .finally(async () => {
     await stopAll();
-    for (const dir of workDirs) rmSync(dir, { recursive: true, force: true });
+    for (const dir of workDirs) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   });

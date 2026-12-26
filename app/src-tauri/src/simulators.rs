@@ -1,6 +1,6 @@
 //! Lists the iOS simulators that are booted. Read-only: it never changes a simulator.
 
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use serde::{Deserialize, Serialize};
 
@@ -55,7 +55,7 @@ pub fn parse(json: &str) -> Result<Vec<Simulator>, String> {
 }
 
 pub fn list_booted(path_env: Option<&str>) -> Result<Vec<Simulator>, String> {
-    let mut command = Command::new("xcrun");
+    let mut command = crate::sys::command("xcrun");
     command
         .args(["simctl", "list", "devices", "booted", "-j"])
         .stdin(Stdio::null());

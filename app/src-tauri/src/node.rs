@@ -14,7 +14,7 @@ pub fn parse_node_major(text: &str) -> Option<u32> {
 }
 
 fn node_version(node: &str) -> Option<String> {
-    let mut command = std::process::Command::new(node);
+    let mut command = crate::sys::command(node);
     command.arg("--version");
     crate::login_env::run_with_timeout(command).map(|text| text.trim().to_string())
 }
@@ -46,6 +46,10 @@ pub fn evaluate(
 
 /// Looks for Node using the user's login shell.
 pub fn find_node() -> Result<String, String> {
+    if cfg!(windows) {
+        // Windows has no login shell: Node is on the app's own `PATH`.
+        return evaluate(Some(&format!("{NODE_MARK}node")), node_version);
+    }
     let probe = login_shell_output(&format!("printf '{NODE_MARK}%s\\n' \"$(command -v node)\""));
     evaluate(probe.as_deref(), node_version)
 }

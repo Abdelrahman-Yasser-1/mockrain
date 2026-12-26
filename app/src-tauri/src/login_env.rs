@@ -28,26 +28,26 @@ pub fn run_with_timeout(mut command: Command) -> Option<String> {
     Some(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// Runs a script in the user's login shell (`$SHELL`, else `/bin/zsh`).
-#[cfg(not(windows))]
+/// Runs a script in the user's login shell (`$SHELL`, else the shell every Mac or every Linux has).
 pub fn login_shell_output(script: &str) -> Option<String> {
-    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
-    let mut command = Command::new(shell);
+    let fallback = if cfg!(target_os = "macos") {
+        "/bin/zsh"
+    } else {
+        "/bin/sh"
+    };
+    let shell = std::env::var("SHELL").unwrap_or_else(|_| fallback.to_string());
+    let mut command = crate::sys::command(shell);
     command.arg("-lc").arg(script);
     run_with_timeout(command)
 }
 
 /// The login shell's `PATH`. Windows has no login shell: the app inherits the user's `PATH`.
 pub fn login_path() -> Option<String> {
-    #[cfg(windows)]
-    {
-        None
+    if cfg!(windows) {
+        return None;
     }
-    #[cfg(not(windows))]
-    {
-        let output = login_shell_output(&format!("printf '{PATH_MARK}%s\\n' \"$PATH\""))?;
-        mark_value(&output, PATH_MARK)
-    }
+    let output = login_shell_output(&format!("printf '{PATH_MARK}%s\\n' \"$PATH\""))?;
+    mark_value(&output, PATH_MARK)
 }
 
 #[cfg(test)]

@@ -1084,7 +1084,26 @@ starts after W3c. N8 is last.
     (`mockrain/{purpose}/v1`, `mockrain-test-snapshot`). Old aliases are not kept. Domain and trademark checks are still
     the owner's before a public release.
 - [ ] **T17.K1** Auto-update with the Tauri updater: signed updates, a release channel, and an "Update available, restart to install" notice.
-- [ ] **T17.K2** Unsigned cross-platform release (amendment 64): one build job per OS, `.dmg` for macOS, `.msi`/NSIS for Windows, `.AppImage` and `.deb` for Linux, and a documented first-launch step per OS for unsigned builds (Gatekeeper and SmartScreen). A crash and error report that the user sends with one click (opt-in, no automatic telemetry). Paid signing and notarization are deferred until after 1.0, and that decision goes in an ADR.
+- [x] **T17.K2** Unsigned cross-platform release (amendment 64): one build job per OS, `.dmg` for macOS, `.msi`/NSIS for Windows, `.AppImage` and `.deb` for Linux, and a documented first-launch step per OS for unsigned builds (Gatekeeper and SmartScreen). A crash and error report that the user sends with one click (opt-in, no automatic telemetry). Paid signing and notarization are deferred until after 1.0, and that decision goes in an ADR.
+  - Done as (2026-12-26): `release-builds.yml` builds on one computer per system, by hand, for a version tag, and in a
+    pull request that changes packaging (Linux and Windows there; the label "all systems" adds both Macs). A tag makes a
+    draft release only. Two `.dmg` files and not a universal one, because the engine is a Node program that can only be
+    built on its own processor. NSIS and no `.msi`: it needs no administrator, and one file leaves nothing to choose.
+    Linux is built on Ubuntu 22.04, the oldest with the web view the app needs. `check-installer.mjs` opens each package,
+    compares the version, checks the processor of both programs, runs the engine from inside it through `smoke-sea.ts`,
+    and in CI starts the app and sees that it stays open. The engine has no `--version`, so its health answer is the proof.
+  - The Mac app has an ad-hoc seal, because macOS calls an unsealed download damaged and offers no way to open it.
+    [ADR-025](../../adr/025-unsigned-releases.md) has the signing decision, `guide/install.md` the first start.
+  - Windows and Linux: `sys.rs` holds what differs (home folder, paths, opening a folder or a page, console windows, the
+    variables of an AppImage). The engine and what it started end with the app. Closing the window minimizes it on Linux,
+    where GNOME shows no tray. A second start shows the first window (`instance.rs`), because only macOS does that alone.
+  - The report (`app/src/report/`, `report.rs`, `guide/report-a-problem.md`): the window, an engine that ran and stopped,
+    and an app that crashed or did not close. The Rust side gives facts only; the text is cleaned in TypeScript, where it
+    has tests with values that look real. Log lines pass only their time, level, message and error stack. A run that ended
+    with the computer or with an update is no crash; on Windows only the version is compared, because there is no name for
+    a start of the computer to read. The address of a new issue is cut to 2,000 characters on Windows and 6,000 elsewhere.
+  - Not proven: the first start on a computer that shows the warnings (the steps come from the systems' own pages), how
+    the window looks on Windows and Linux, and the draft release on a real tag.
 - [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 

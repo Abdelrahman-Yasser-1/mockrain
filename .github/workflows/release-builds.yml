@@ -1,0 +1,151 @@
+name: Release builds
+
+# Builds the desktop app for each system, without paid signing (docs/adr/025-unsigned-releases.md), opens every package
+# and starts the engine inside it. The packages and their SHA-256 sums are kept as artifacts of the run.
+# A version tag also makes a draft release with them. It never publishes one: the owner does that on GitHub.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  # Only a change of how the app is packed. Linux and Windows build here; both also run the Rust tests, which nothing
+  # else does on them. A Mac can be hours away, so a pull request gets the two Mac builds only with the label
+  # "all systems", and the Mockrain app workflow tests the Rust side on a Mac.
+  pull_request:
+    paths:
+      - 'app/src-tauri/**'
+      - 'app/scripts/check-installer.mjs'
+      - 'app/scripts/installer.mjs'
+      - 'engine/scripts/build-dashboard.ts'
+      - 'engine/scripts/build-sea.ts'
+      - 'engine/scripts/sidecar.ts'
+      - 'engine/scripts/smoke-sea.ts'
+      - 'engine/tsdown.sea.config.ts'
+      - '.github/workflows/release-builds.yml'
+      - '.github/actions/setup-yarn/**'
+
+# A new push to a pull request cancels its older run; a build of a tag always finishes.
+concurrency:
+  group: release-builds-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  systems:
+    name: Choose the systems
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.choose.outputs.list }}
+    steps:
+      - id: choose
+        env:
+          # True for a tag, for a start by hand and for a pull request with the label.
+          ALL: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'all systems') }}
+        # The engine is a single executable, which only the system it is for can build, so a Mac of each kind builds
+        # its own .dmg. Ubuntu 22.04 is the oldest system with WebKitGTK 4.1: an app built on it also runs on newer ones.
+        run: |
+          jq --compact-output --argjson all "$ALL" 'map(select($all or .pull))' >> list.json << 'JSON'
+          [
+            { "name": "Linux", "runner": "ubuntu-22.04", "bundles": "appimage,deb", "pull": true },
+            { "name": "Windows", "runner": "windows-latest", "bundles": "nsis", "pull": true },
+            { "name": "macOS, Apple silicon", "runner": "macos-latest", "bundles": "app,dmg", "pull": false },
+            { "name": "macOS, Intel", "runner": "macos-15-intel", "bundles": "app,dmg", "pull": false }
+          ]
+          JSON
+          echo "list=$(cat list.json)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build for ${{ matrix.system.name }}
+    needs: systems
+    runs-on: ${{ matrix.system.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(needs.systems.outputs.list) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # Node 26: `node --build-sea` (Node 25.5+) builds the engine executable.
+      - uses: ./.github/actions/setup-yarn
+        with:
+          node-version: '26'
+      - name: Check the version
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+        run: node app/scripts/check-installer.mjs --versions ${TAG:+--tag "$TAG"}
+      - run: yarn install --immutable
+      - name: Install what Tauri needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils xvfb
+      # A tag builds from nothing, so no cache of another run can end up in a release.
+      - name: Cache Rust dependencies
+        if: github.event_name == 'pull_request'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri -> target
+      - name: Bundle the engine as a single executable
+        run: |
+          yarn workspace mockrain build:dashboard
+          yarn workspace mockrain build:sea
+      - name: Rust tests and lints
+        if: runner.os != 'macOS'
+        working-directory: app/src-tauri
+        run: |
+          rustup component add clippy
+          cargo test
+          cargo clippy --all-targets -- -D warnings
+      - name: Build the packages
+        env:
+          # The engine carries its code in a section of its own, which strip would take out.
+          NO_STRIP: 'true'
+          BUNDLES: ${{ matrix.system.bundles }}
+        run: yarn workspace mockrain-app tauri build --bundles "$BUNDLES"
+      - name: Open each package, and start the engine and the app inside it
+        env:
+          # The Linux computer has no screen, so the app gets one in memory.
+          SCREEN: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }}
+        run: $SCREEN node app/scripts/check-installer.mjs --out installers
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ runner.os }}-${{ runner.arch }}
+          path: installers/
+          if-no-files-found: error
+          # The packages are compressed already.
+          compression-level: 0
+          retention-days: 14
+
+  draft:
+    name: Draft release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+      - name: Make a draft with the packages and one list of sums
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat SHA256SUMS-*.txt | sort -k 2 > SHA256SUMS.txt
+          rm SHA256SUMS-*.txt
+          sha256sum --check SHA256SUMS.txt
+          # A second run must not change a release that is there: delete the old draft first.
+          if gh release view "$TAG" > /dev/null 2>&1; then echo "::error::There is a release for $TAG already."; exit 1; fi
+          gh release create "$TAG" ./* --draft --verify-tag --title "$TAG" \
+            --notes "These packages are not signed. The guide page \"Install the app\" says how to open them and how to check them with SHA256SUMS.txt."

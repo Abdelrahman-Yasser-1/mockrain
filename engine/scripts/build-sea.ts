@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { BRAND } from '../src/brand.ts';
+import { packageBin, sidecarFile } from './sidecar.ts';
 
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const binariesDir = resolve(engineDir, '../app/src-tauri/binaries');
@@ -26,7 +27,7 @@ const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
 if (major < 25 || (major === 25 && minor < 5)) throw new Error(`build:sea needs Node 25.5 or newer for \`node --build-sea\` (this is ${process.version}).`);
 
 // 1. One bundled file.
-run('npx', ['tsdown', '-c', 'tsdown.sea.config.ts']);
+run(process.execPath, [packageBin('tsdown', engineDir), '-c', 'tsdown.sea.config.ts']);
 
 // 2. The SEA config. Paths are absolute because the config is read from the working directory.
 const swagger = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
@@ -41,7 +42,7 @@ const assets = {
 };
 const triple = targetTriple();
 mkdirSync(binariesDir, { recursive: true });
-const output = join(binariesDir, `${BRAND.tauri.sidecar}-${triple}`);
+const output = join(binariesDir, sidecarFile(triple));
 const configPath = join(engineDir, 'dist-sea', 'sea-config.json');
 writeFileSync(
   configPath,
@@ -61,7 +62,7 @@ writeFileSync(
 );
 
 // 3. Build the executable.
-run('node', ['--build-sea', configPath]);
+run(process.execPath, ['--build-sea', configPath]);
 chmodSync(output, 0o755);
 
 // 4. macOS refuses to run a binary whose signature no longer matches its contents: drop the copied signature of the

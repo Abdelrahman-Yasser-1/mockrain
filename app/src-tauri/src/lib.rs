@@ -14,22 +14,45 @@ mod engine;
 mod files;
 mod fleet;
 mod http;
+mod instance;
 mod login_env;
 mod menu;
 #[cfg(debug_assertions)]
 mod node;
 mod proxy;
 mod registry;
+mod report;
 mod simulators;
 mod state;
+mod sys;
 mod tray;
 
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
+/// What must happen before there is a window: a second app hands over to the first one, and a crash is kept from here
+/// on. A plugin is the only place that runs before the window opens and knows the data folder.
+fn first_steps() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    tauri::plugin::Builder::new("first-steps")
+        .setup(|app, _api| {
+            // A development build runs beside the installed app.
+            if !cfg!(debug_assertions) {
+                let shown = app.clone();
+                let dir = app.path().app_data_dir()?;
+                if !instance::is_first(&dir, move || tray::show_window(&shown)) {
+                    std::process::exit(0);
+                }
+            }
+            report::start(app);
+            Ok(())
+        })
+        .build()
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
         .manage(state::AppState::default())
+        .plugin(first_steps())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             menu::set_menu,
             backends::list_backends,
@@ -63,6 +86,10 @@ pub fn run() {
             backends::unsubscribe_requests,
             devices::list_devices,
             devices::open_android_security_settings,
+            report::system_info,
+            report::last_problem,
+            report::forget_problem,
+            report::open_issue,
         ])
         .on_menu_event(menu::on_command)
         .setup(|app| {
@@ -86,7 +113,12 @@ pub fn run() {
                 let state = window.app_handle().state::<state::AppState>();
                 if !state.quitting.load(std::sync::atomic::Ordering::SeqCst) {
                     api.prevent_close();
-                    let _ = window.hide();
+                    // Some Linux desktops (GNOME) show no tray, so a hidden window could never come back.
+                    let _ = if cfg!(target_os = "linux") {
+                        window.minimize()
+                    } else {
+                        window.hide()
+                    };
                 }
             }
         })
@@ -95,6 +127,8 @@ pub fn run() {
 
     app.run(|handle, event| match event {
         RunEvent::Exit => {
+            // First, because stopping the engines can take longer than a computer that shuts down waits.
+            report::finish(handle);
             let state = handle.state::<state::AppState>();
             state
                 .quitting

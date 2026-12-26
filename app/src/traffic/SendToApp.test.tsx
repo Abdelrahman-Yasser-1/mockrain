@@ -58,6 +58,13 @@ const kind = (name: string) => {
 const sentRows = () => within(screen.getByRole('list', { name: 'Sent' })).getAllByRole('listitem');
 
 describe('SendToApp', () => {
+  it.each([['macos', '⌘↵'], ['windows', 'Ctrl+↵']])('K2: on %s the button shows %s', async (os, keys) => {
+    document.documentElement.dataset.os = os;
+    setup();
+    expect((await screen.findByRole('button', { name: /^Send push/ })).querySelector('kbd')).toHaveTextContent(keys);
+    delete document.documentElement.dataset.os;
+  });
+
   it('AC-D3-32: sends a push to a device token, lists it with the provider response, and sends it again', async () => {
     const { sends } = setup();
     fireEvent.change(await screen.findByRole('textbox', { name: 'Device token' }), { target: { value: 'fcm-token-123456' } });

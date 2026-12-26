@@ -9,6 +9,7 @@ use tauri::async_runtime::JoinHandle;
 
 use crate::fleet::Fleet;
 use crate::login_env;
+use crate::report::LastProblem;
 
 #[derive(Default)]
 pub struct AppState {
@@ -26,6 +27,8 @@ pub struct AppState {
     /// The backends behind the tray menu's items, in menu order.
     pub tray_projects: Mutex<Vec<PathBuf>>,
     pub quitting: AtomicBool,
+    /// Why the last run ended, until the person has seen it.
+    last_problem: Mutex<Option<LastProblem>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -52,7 +55,7 @@ impl AppState {
     /// The canonical folder for a path the UI sent, when it is a backend the user opened or created.
     pub fn known_backend(&self, path: &str) -> Result<PathBuf, String> {
         let canonical =
-            std::fs::canonicalize(path).map_err(|_| "That folder does not exist.".to_string())?;
+            crate::sys::real_path(path).map_err(|_| "That folder does not exist.".to_string())?;
         if lock(&self.backends).contains(&canonical) {
             Ok(canonical)
         } else {
@@ -67,7 +70,7 @@ impl AppState {
     /// A folder the user chose in the dialog (used once).
     pub fn take_picked(&self, path: &str) -> Result<PathBuf, String> {
         let canonical =
-            std::fs::canonicalize(path).map_err(|_| "That folder does not exist.".to_string())?;
+            crate::sys::real_path(path).map_err(|_| "That folder does not exist.".to_string())?;
         if lock(&self.picked).remove(&canonical) {
             Ok(canonical)
         } else {
@@ -77,6 +80,14 @@ impl AppState {
 
     pub fn set_dropped(&self, paths: Vec<PathBuf>) {
         *lock(&self.dropped) = paths;
+    }
+
+    pub fn set_last_problem(&self, problem: Option<LastProblem>) {
+        *lock(&self.last_problem) = problem;
+    }
+
+    pub fn last_problem(&self) -> Option<LastProblem> {
+        lock(&self.last_problem).clone()
     }
 
     pub fn take_dropped(&self) -> Vec<PathBuf> {
@@ -95,9 +106,9 @@ mod tests {
         let dir = tempdir().unwrap();
         let path = dir.path().to_string_lossy().into_owned();
         assert!(state.known_backend(&path).is_err());
-        state.remember_backend(&std::fs::canonicalize(dir.path()).unwrap());
+        state.remember_backend(&crate::sys::real_path(dir.path()).unwrap());
         assert!(state.known_backend(&path).is_ok());
-        state.forget_backend(&std::fs::canonicalize(dir.path()).unwrap());
+        state.forget_backend(&crate::sys::real_path(dir.path()).unwrap());
         assert!(state.known_backend(&path).is_err());
         assert!(state.known_backend("/does/not/exist").is_err());
     }
@@ -108,7 +119,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let path = dir.path().to_string_lossy().into_owned();
         assert!(state.take_picked(&path).is_err());
-        state.remember_picked(&std::fs::canonicalize(dir.path()).unwrap());
+        state.remember_picked(&crate::sys::real_path(dir.path()).unwrap());
         assert!(state.take_picked(&path).is_ok());
         assert!(state.take_picked(&path).is_err());
     }

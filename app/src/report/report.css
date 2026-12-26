@@ -1,0 +1,37 @@
+/* The page of a window that crashed. It stands alone, so it brings its own colour and space. */
+.report-crash {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--md-s8);
+  max-width: 60ch;
+  margin-inline: auto;
+  padding: var(--md-s10);
+  color: var(--md-chalk);
+}
+.report-crash h1 { margin: 0; font-size: var(--md-fs-page); }
+.report-crash p { margin: 0; }
+
+/* In the corner, above the status bar and under every dialog. */
+.report-notice {
+  position: fixed;
+  z-index: 9;
+  inset-inline-end: var(--md-s8);
+  bottom: calc(var(--md-statusBar) + var(--md-s6));
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 2 * var(--md-s8)));
+  display: grid;
+  gap: var(--md-s6);
+  padding: var(--md-s7);
+  color: var(--md-chalk);
+  background: var(--md-panel);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r3);
+  box-shadow: var(--md-shadow-popover);
+}
+.report-notice p { margin: 0; overflow-wrap: anywhere; }
+
+.report-field { display: grid; gap: var(--md-s2); }
+.report-text { box-sizing: border-box; width: 100%; height: clamp(120px, 34vh, 360px); resize: vertical; font: var(--md-fs-sm)/1.5 var(--md-mono); }
