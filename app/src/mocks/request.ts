@@ -1,5 +1,6 @@
 import type { CollectionDef, EndpointDef, FieldDef, JsonSchema, RequestSchemas } from '../api/types';
 import { mergeDraft } from '../hooks/draftMerge';
+import { keepOrder } from '../lib/keepRoute';
 
 /** One row of a Request table: a path param, a query param or a body field. */
 export interface FieldRow {
@@ -136,11 +137,19 @@ export interface RequestDraft {
   example: unknown;
 }
 
+const headerOf = (row: HeaderRow) => ({ name: row.name.trim(), required: row.required, ...(row.example === '' ? {} : { example: row.example }) });
+
 /**
  * The endpoint with the draft applied, for `PUT /endpoints/:id`. Keys left empty are removed, so a route with nothing
- * described keeps no `request` at all; every other key of the endpoint and its request is kept as it was.
+ * described keeps no `request` at all. Only what was edited changes (`keepOrder`).
  */
-export function withDraft(endpoint: EndpointDef, draft: RequestDraft): EndpointDef {
+export const withDraft = (endpoint: EndpointDef, draft: RequestDraft): EndpointDef => {
+  const parsed = parseExample(exampleText(endpoint));
+  const saved = { signIn: endpoint.auth === 'bearer', headers: headerRows(endpoint), example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined };
+  return keepOrder(endpoint, described(endpoint, saved), described(endpoint, draft));
+};
+
+function described(endpoint: EndpointDef, draft: RequestDraft): EndpointDef {
   const next: EndpointDef = { ...endpoint };
   if (draft.signIn) next.auth = 'bearer';
   else if (endpoint.auth !== undefined) next.auth = 'none';
@@ -148,11 +157,12 @@ export function withDraft(endpoint: EndpointDef, draft: RequestDraft): EndpointD
   const request: RequestSchemas = { ...next.request };
   delete request.headers;
   delete request.example;
-  const headers = draft.headers.map((row) => ({
-    name: row.name.trim(),
-    required: row.required,
-    ...(row.example === '' ? {} : { example: row.example }),
-  }));
+  const originals = new Map((next.request?.headers ?? []).map((header, index) => [`h${String(index)}`, header]));
+  const rows = new Map(headerRows(endpoint).map((row) => [row.key, row]));
+  const headers = draft.headers.map((row) => {
+    const [original, saved] = [originals.get(row.key), rows.get(row.key)];
+    return original === undefined || saved === undefined ? headerOf(row) : keepOrder(original, headerOf(saved), headerOf(row));
+  });
   if (headers.length > 0) request.headers = headers;
   if (draft.example !== undefined) request.example = draft.example;
   if (Object.keys(request).length === 0) delete next.request;
