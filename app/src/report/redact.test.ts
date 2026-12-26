@@ -30,6 +30,16 @@ describe('K2: what a report never holds', () => {
     ['a body as text', 'reqBody: name=Mona&card=4242', 'Mona'],
     ['a body that was cut', '{"reqBody":{"name":"Mona","card":"42', 'Mona'],
     ['a query', 'GET https://shop.test/pay?card=4242&name=Mona#top', '4242'],
+    ['a query whose first part has no value', 'GET /pay?debug&card=4242', '4242'],
+    ['a query with a sign in its name', 'GET /odata?$filter=name eq 4242&$top=1', 'name'],
+    ['a query with an apostrophe', "GET /find?name=O'Mona&card=4242", '4242'],
+    ['a query in quotes', "fetch('/pay?card=4242') failed", '4242'],
+    ['headers without a prototype', "headers: [Object: null prototype] {\n  accept: '*/*',\n  shop: 'Mona'\n}\nnext", 'Mona'],
+    ['headers of a class', "headers: Object [AxiosHeaders] {\n  shop: 'Mona'\n}", 'Mona'],
+    ['headers of fetch', "headers: Headers { shop: 'Mona', other: 'x' }", 'Mona'],
+    ['a body in a map', "body: Map(2) {\n  'name' => 'Mona',\n  'n' => 1\n}", 'Mona'],
+    ['a key with a dash in it', ['key mkr_ab-cd', 'Zx81', 'ef refused'].join('-'), 'Zx81'],
+    ['a key that was cut', 'key mkr_ab1', 'ab1'],
     ['a name and password in an address', 'connect https://mona:hunter2@shop.test/', 'hunter2'],
     ['an email address', 'no user mona.ali+test@example.com', 'mona.ali'],
     ['a network address', 'phone 192.168.1.20 left', '192.168.1.20'],
@@ -73,6 +83,10 @@ describe('K2: what a report never holds', () => {
     expect(redact(stack, sam)).toBe(stack);
     expect(redact('listen EADDRINUSE: address already in use 127.0.0.1:8443', sam)).toBe('listen EADDRINUSE: address already in use 127.0.0.1:8443');
   });
+});
+
+it('K2: goes on after a hidden object with a name', () => {
+  expect(redact("headers: Headers {\n  a: '1'\n}\nnext line", sam)).toBe('headers: <hidden>\nnext line');
 });
 
 describe('K2: the lines of the engine log', () => {

@@ -19,13 +19,28 @@ const HIDDEN_KEY =
   /^(?:(?:req|request|res|response|raw)?[-_]?(?:body|headers?|payload|form)|variables|pin|otp|x-[\w-]+|host|origin|referer|user-agent|accept(?:-[\w-]+)?|forwarded|via|from|etag|if-[\w-]+|location|content-(?:type|disposition|location))$/i;
 const KEY = /\\*["'`]?([\w.-]+)\\*["'`]?\s*[:=]\s*/g;
 
-/** Where the value that starts at `at` ends: a whole object or list, a quoted text, or else the rest of the line. */
+/**
+ * Where the value that starts at `at` ends: a quoted text, or the rest of the line. An object or list that opens on that
+ * line belongs to it, also behind a name as Node prints it (`Headers {`, `[Object: null prototype] {`, `Map(2) {`).
+ */
 function valueEnd(text: string, at: number): number {
-  const first = text[at] ?? '';
-  const line = text.indexOf('\n', at);
-  const lineEnd = line === -1 ? text.length : line;
-  if (/["'`]/.test(first)) return quoteEnd(text, at) ?? lineEnd;
-  if (first !== '{' && first !== '[') return lineEnd;
+  const lineEnd = (from: number) => {
+    const line = text.indexOf('\n', from);
+    return line === -1 ? text.length : line;
+  };
+  if (/["'`]/.test(text[at] ?? '')) return quoteEnd(text, at) ?? lineEnd(at);
+  if (/[{[]/.test(text[at] ?? '') && !/^\[[\w: ]+\] ?\{/.test(text.slice(at, at + 60))) return bracketEnd(text, at);
+  let end = lineEnd(at);
+  for (let i = at; i < end; i += 1) {
+    if (!/[{[]/.test(text[i] ?? '')) continue;
+    i = bracketEnd(text, i) - 1;
+    end = lineEnd(i);
+  }
+  return end;
+}
+
+/** One past the bracket that closes the one at `at`, or the end of the text when it was cut. */
+function bracketEnd(text: string, at: number): number {
   let depth = 0;
   for (let i = at; i < text.length; i += 1) {
     const char = text[i] ?? '';
@@ -81,7 +96,7 @@ function homePattern(home: string): RegExp | null {
 const TOKENS: readonly [RegExp, string][] = [
   [/\b(Bearer|Basic|Digest)\s+[^\s"',;]+/gi, `$1 ${HIDDEN}`],
   [/\beyJ[\w-]{5,}(?:\.[\w-]*)*/g, HIDDEN],
-  [/\b(?:(?:mkr|sk|pk|rk|gh[opsu]|npm)_\w{8,}|github_pat_\w+|(?:xox[a-z]|glpat)-[\w-]+|AKIA\w{8,}|AIza[\w-]{8,}|ya29\.[\w.-]+)/g, HIDDEN],
+  [/\b(?:(?:mkr|sk|pk|rk|gh[opsu]|npm)_[\w-]+|github_pat_\w+|(?:xox[a-z]|glpat)-[\w-]+|AKIA\w{8,}|AIza[\w-]{8,}|ya29\.[\w.-]+)/g, HIDDEN],
   // A long run of letters and digits is a key, a hash or an id.
   [/(^|[^\w+=-])(?=[\w+=-]*\d)(?=[\w+=-]*[a-z])[\w+=-]{32,}/gi, `$1${HIDDEN}`],
   [/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '<email>'],
@@ -94,7 +109,9 @@ export function redact(text: string, owner: Owner): string {
   // `file:///Users/x` keeps the two slashes of the address.
   if (home !== null) out = out.replace(home, '~');
   out = out.replace(ANY_HOME, (found) => `${/^\/\/+[^/]/.test(found) ? '//' : ''}~`);
-  out = out.replace(/(:\/\/)[^\s/@"']+@/g, `$1${HIDDEN}@`).replace(/\?[\w.%[\]-]+=[^\s#"'<>)]*/g, `?${HIDDEN}`);
+  out = out.replace(/(:\/\/)[^\s/@"']+@/g, `$1${HIDDEN}@`);
+  // Everything behind the `?` of an address or a path, up to the end of the line when it can go on after a space.
+  out = out.replace(/(\/[^\s?#"<>]*)\?[^\s#"<>]+(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `$1?${HIDDEN}`);
   out = hideValues(out);
   for (const [pattern, shown] of TOKENS) out = out.replace(pattern, shown);
   if (owner.user !== null && owner.user.length > 1) out = out.replace(new RegExp(`(^|[^\\p{L}\\p{N}_])${escaped(owner.user)}(?![\\p{L}\\p{N}_])`, 'giu'), '$1<user>');
