@@ -62,7 +62,7 @@ export function ReportDialog({ finding, source, onClose }: Readonly<{ finding: F
           </label>
           <label className="report-field">
             Report
-            <textarea className="report-text" rows={16} spellCheck={false} value={report.body} onChange={(event) => { setReport({ ...report, body: event.target.value }); }} />
+            <textarea className="report-text" spellCheck={false} value={report.body} onChange={(event) => { setReport({ ...report, body: event.target.value }); }} />
           </label>
         </>
       )}

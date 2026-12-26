@@ -34,4 +34,4 @@
 .report-notice p { margin: 0; overflow-wrap: anywhere; }
 
 .report-field { display: grid; gap: var(--md-s2); }
-.report-text { box-sizing: border-box; width: 100%; resize: vertical; font: var(--md-fs-sm)/1.5 var(--md-mono); }
+.report-text { box-sizing: border-box; width: 100%; height: clamp(120px, 34vh, 360px); resize: vertical; font: var(--md-fs-sm)/1.5 var(--md-mono); }
