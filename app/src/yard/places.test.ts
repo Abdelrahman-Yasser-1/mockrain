@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BAR, canEditSettings, MORE, NAMES } from './places';
+import { BAR, canEditSettings, MORE, NAMES, PLACE_GUIDE } from './places';
 import { AREAS, PLACES } from './signalStore';
 
 it('W2: the bar and More hold every place and page once, with a name and a key of its own', () => {
@@ -15,4 +15,8 @@ it('AC-1 lets admins and owners change Settings; viewers and editors see it read
   expect(canEditSettings('editor')).toBe(false);
   expect(canEditSettings('admin')).toBe(true);
   expect(canEditSettings('owner')).toBe(true);
+});
+
+it('W4: Help in History opens the page that is about it', () => {
+  expect(PLACE_GUIDE.history).toBe('traffic');
 });
