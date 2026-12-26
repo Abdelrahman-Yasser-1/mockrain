@@ -58,7 +58,6 @@
 .commands-results [role='option'] {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--md-s6);
   min-height: calc(var(--md-s7) * 2);
   padding: var(--md-s2) var(--md-s5);
@@ -96,3 +95,29 @@
 }
 
 .commands-guide-heading { display: block; color: var(--md-dim); font-size: var(--md-fs-sm); margin-bottom: var(--md-s4); }
+.commands-results [role='group'] + [role='group'] { margin-top: var(--md-s5); }
+.commands-guide-heading { padding: 0 var(--md-s5); }
+.commands-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.commands-path { font-family: var(--md-mono); font-size: var(--md-fs-sm); }
+.commands-method {
+  flex: none;
+  width: 48px;
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+  color: var(--md-dim);
+}
+.commands-method.get { color: var(--md-healthy); }
+.commands-method.post { color: var(--md-machine); }
+.commands-method.put { color: var(--md-mock); }
+.commands-method.patch { color: var(--md-warn); }
+.commands-method.delete { color: var(--md-failed); }
+.commands-more { margin: var(--md-s2) var(--md-s5); color: var(--md-dim); font-size: var(--md-fs-sm); }
+/* New route is the last line of the list, and stays in view under a long one. */
+.commands-results .commands-last {
+  position: sticky;
+  bottom: calc(-1 * var(--md-s3));
+  padding: var(--md-s3) 0;
+  border-top: 1px solid var(--md-line);
+  background: var(--md-panel);
+}

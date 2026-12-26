@@ -17,13 +17,15 @@ import {
   type SignalAction,
 } from './signalStore';
 
-/** What a place was asked to show when it opened: a table, a section of Settings, a request, or a route to send. */
+/** What Quick open asks Routes for: a route to open or to send, or the form for a new one. */
+export type RouteAsk = Readonly<{ do: 'open' | 'send'; id: string } | { do: 'new' }>;
+/** What a place was asked to show when it opened: a table, a section of Settings, a request, or something in Routes. */
 type PlaceRequest = Readonly<
   | { place: 'data'; table: string }
   | { place: 'settings'; section: SectionId; seq: number }
   | { place: 'runner'; handed: HandedEntry }
   | { place: 'traffic'; entry: string }
-  | { place: 'mocks'; send: string }
+  | { place: 'mocks'; ask: RouteAsk }
 >;
 const isArea = (id: Destination): id is Area => AREAS.some((area) => area === id);
 
@@ -122,9 +124,12 @@ export function useNavigation(list: readonly BackendStatus[]) {
     openTraffic: (entry: string) => {
       if (backend) travel({ type: 'open', backend: backend.path, place: 'traffic' }, { place: 'traffic', entry });
     },
-    /** Opens a route and sends it. Routes takes the request at once, so that a page that loads again does not send again. */
-    sendRoute: (id: string) => {
-      if (backend) travel({ type: 'open', backend: backend.path, place: 'mocks' }, { place: 'mocks', send: id });
+    /**
+     * Opens or sends a route, or starts a new one, on the backend that places open on. Routes takes the request at once, so
+     * that a page that loads again does not do it again.
+     */
+    askRoutes: (ask: RouteAsk) => {
+      if (target) travel({ type: 'open', backend: target.path, place: 'mocks' }, { place: 'mocks', ask });
     },
     /** Opens a route in its tab, without sending it. `endpoints` are the routes of the backend in use. */
     openRoute: (id: string, endpoints: readonly EndpointDef[]) => {
