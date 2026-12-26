@@ -12,6 +12,7 @@ export const KIND_LABELS: Record<EndpointDef['type'], string> = {
   graphql: 'GraphQL',
   websocket: 'WebSocket',
   sse: 'Server events',
+  inbox: 'Capture',
 };
 
 /** The method as the narrow places draw it. */

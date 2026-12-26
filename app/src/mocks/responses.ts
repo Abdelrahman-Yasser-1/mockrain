@@ -1,6 +1,7 @@
 import { mergeDraft, mergeItems } from '../hooks/draftMerge';
-import type { CollectionDef, EndpointDef, LatencyDef, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
+import type { CollectionDef, EndpointDef, LatencyDef, ListShape, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
+import { keepOrder } from '../lib/keepRoute';
 
 /** The engine's limits (`engine/src/schema.ts` ScenarioSchema and `engine/src/constants.ts` MAX_DELAY_MS). */
 export const SCENARIO_LIMITS = { delayMs: 60_000, run: 10_000, conditions: 20, value: 2000, conditionName: 200, name: 100 } as const;
@@ -58,7 +59,7 @@ export interface ScenarioItem {
 
 /** A `crud` route's table settings. `searchFields: null` searches every text field. */
 export interface CrudSettings {
-  listShape: 'dummyjson' | 'paged';
+  listShape: ListShape;
   ownerField: string;
   searchFields: string[] | null;
 }
@@ -191,13 +192,22 @@ export function scenarioOf(item: ScenarioItem): Scenario {
   return scenario;
 }
 
+/** A scenario with its edits on top of the saved one, so what this editor does not show stays as it was. */
+function editedScenario(item: ScenarioItem, saved: EndpointDef['scenarios']): Scenario {
+  const original = item.key.startsWith('saved:') ? saved?.[item.key.slice('saved:'.length)] : undefined;
+  return original === undefined ? scenarioOf(item) : keepOrder(original, scenarioOf(itemOf(item.key, item.name, original)), scenarioOf(item));
+}
+
 /**
  * The endpoint with the draft applied, for `PUT /endpoints/:id`: scenarios in the draft's order (the order decides which
- * `when` match wins), and the table settings or the fixed response. Every other key is kept as it was.
+ * `when` match wins), and the table settings or the fixed response. Only what was edited changes (`keepOrder`).
  */
-export function withResponses(endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef {
+export const withResponses = (endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef => keepOrder(endpoint, described(endpoint, draftOf(endpoint)), described(endpoint, draft));
+
+/** The endpoint as a draft describes it. */
+function described(endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef {
   const next: EndpointDef = { ...endpoint };
-  const scenarios = Object.fromEntries(draft.items.map((item) => [item.name.trim(), scenarioOf(item)]));
+  const scenarios = Object.fromEntries(draft.items.map((item) => [item.name.trim(), editedScenario(item, endpoint.scenarios)]));
   if (draft.items.length === 0 && endpoint.scenarios === undefined) delete next.scenarios;
   else next.scenarios = scenarios;
   if (next.type === 'crud' && draft.crud !== null) {

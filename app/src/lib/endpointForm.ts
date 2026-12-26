@@ -1,9 +1,14 @@
-import type { CollectionDef, CrudAction, EndpointDef, EndpointType, HttpMethodName, Scenario } from '../api/types';
+import type { CollectionDef, CrudAction, EndpointDef, EndpointType, HttpMethodName, ListShape, RouteMethod, Scenario } from '../api/types';
 import { headersFromRows, rowsFromHeaders, type HeaderRows } from '../ui/HeadersEditor';
 
 import { blankFaults, faultsFormFrom, faultsFrom, type FaultsForm } from './endpointFaults';
+import { fixedProblem, fixedRecord, fixedRows, type FixedValue } from './fixedValues';
 import { writeText } from './jsonForm';
+import { keepOrder } from './keepRoute';
 import { blankLatency, blankNetwork, latencyFormFrom, latencyFrom, MAX_DELAY_MS, networkFormFrom, networkFrom, type LatencyForm, type NetworkForm } from './network';
+import { limitProblems, limitSettings, limitsText } from './routeLimits';
+
+export { blankFixed, type FixedValue } from './fixedValues';
 
 export const ENDPOINT_TYPES: { value: EndpointType; label: string; hint: string }[] = [
   { value: 'crud', label: 'Collection (list, get, create...)', hint: 'Serves a collection of records from the database.' },
@@ -15,6 +20,7 @@ export const ENDPOINT_TYPES: { value: EndpointType; label: string; hint: string 
   { value: 'handler', label: 'Custom code', hint: 'Runs a JavaScript file you write. Only for backends you trust.' },
   { value: 'graphql', label: 'GraphQL', hint: 'A GraphQL API built from your collections (queries, mutations, subscriptions) or from a schema you write.' },
   { value: 'websocket', label: 'Live socket (WebSocket)', hint: 'A WebSocket: echo, or answers chosen by rules, plus the data changes you pick, to every connected app.' },
+  { value: 'inbox', label: 'Captured webhooks', hint: 'Keeps every request that another service sends, and responds with what you write.' },
   { value: 'sse', label: 'Live events (SSE)', hint: 'A stream of server-sent events: a script of messages and the data changes you pick, to every connected app.' },
 ];
 
@@ -24,7 +30,32 @@ export const CRUD_ACTIONS: { value: CrudAction; label: string; method: HttpMetho
   { value: 'create', label: 'Create a record', method: 'POST' },
   { value: 'update', label: 'Update a record', method: 'PUT' },
   { value: 'delete', label: 'Delete a record', method: 'DELETE' },
+  { value: 'values', label: 'List the different values of a field', method: 'GET' },
+  { value: 'count', label: 'Count records', method: 'GET' },
+  { value: 'updateAll', label: 'Update every matching record', method: 'POST' },
 ];
+
+/** Which settings a table action uses. The engine refuses the others (engine/src/crud-rules.ts), so the form neither shows nor writes them. */
+export function crudUses({ crudAction: action, method, single, reply }: Pick<EndpointForm, 'crudAction' | 'method' | 'single' | 'reply'>) {
+  const writes = action === 'create' || action === 'update' || action === 'updateAll';
+  const replies = writes || action === 'delete';
+  const alone = single && (action === 'get' || action === 'update');
+  return {
+    field: action === 'values',
+    countName: action === 'count',
+    list: action === 'list',
+    single: action === 'get' || action === 'update',
+    where: action !== 'create' && !alone,
+    set: writes,
+    partial: action === 'update' && method === 'PUT' && !alone,
+    reply: replies,
+    /** The response has rows, so fields can be hidden and files can have an address. */
+    rows: action === 'list' || action === 'get' || (replies && action !== 'updateAll' && reply !== 'success'),
+    unknownFields: writes,
+    deleteMarkers: action === 'delete' && reply !== 'success',
+    successStatus: replies,
+  };
+}
 
 export const AUTH_ACTIONS: { value: string; label: string; method: HttpMethodName; path: string; bearer: boolean }[] = [
   { value: 'login', label: 'Log in', method: 'POST', path: '/auth/login', bearer: false },
@@ -36,6 +67,9 @@ export const AUTH_ACTIONS: { value: string; label: string; method: HttpMethodNam
   { value: 'forgotPassword', label: 'Forgot password', method: 'POST', path: '/auth/forgot-password', bearer: false },
   { value: 'otpVerify', label: 'Check a one-time code', method: 'POST', path: '/auth/otp/verify', bearer: false },
   { value: 'otpResend', label: 'Send the code again', method: 'POST', path: '/auth/otp/resend', bearer: false },
+  { value: 'resetPassword', label: 'Set a new password with a code', method: 'POST', path: '/auth/reset-password', bearer: false },
+  { value: 'deleteMe', label: 'Close the account', method: 'POST', path: '/auth/delete-account', bearer: true },
+  { value: 'photo', label: 'Set or remove the profile photo', method: 'PUT', path: '/auth/me/photo', bearer: true },
 ];
 
 export const USER_ACTIONS: { value: 'add' | 'update' | 'get'; label: string; method: HttpMethodName; path: string; bearer: boolean }[] = [
@@ -60,16 +94,31 @@ export interface ScenarioForm {
 /** Everything the form edits, as text the inputs can hold. */
 export interface EndpointForm {
   type: EndpointType;
-  method: HttpMethodName;
+  method: RouteMethod;
   path: string;
   summary: string;
   auth: 'none' | 'bearer';
   // collection
   collection: string;
   crudAction: CrudAction;
-  listShape: 'dummyjson' | 'paged';
+  /** For `values`: the field whose values are listed. */
+  field: string;
+  /** For `count`: the name of the number. */
+  countName: string;
+  listShape: ListShape;
   searchFields: string[];
   ownerField: string;
+  hiddenFields: string[];
+  unknownFields: 'reject' | 'strip';
+  deleteMarkers: boolean;
+  successStatus: string;
+  media: 'id' | 'url' | 'object';
+  where: FixedValue[];
+  set: FixedValue[];
+  single: boolean;
+  partial: boolean;
+  /** What a write responds with. Empty is what the engine does by itself. */
+  reply: '' | 'row' | 'success';
   // fixed answer
   status: string;
   body: string;
@@ -107,6 +156,19 @@ export interface EndpointForm {
   introspection: boolean;
   /** Operations that need sign-in, one per line (`Mutation.createProduct`). */
   requireAuth: string;
+  /** The tables of the schema. None ticked means all of them. */
+  gqlCollections: string[];
+  /** Fields left out of the schema, one `table.field` per line. */
+  gqlHidden: string;
+  // every type
+  /** The first tag, which is the folder of the tree. Without one, the folder comes from the path. */
+  folder: string;
+  /** The other tags, separated by commas. */
+  tags: string;
+  /** More paths of the same route, one per line. */
+  aliases: string;
+  /** The number settings of the kind, by their key (`routeLimits.ts`). An empty one is not written. */
+  limits: Record<string, string>;
   // every type: how the answer is shaped and how slow it is
   /** `inherit` (the backend's wrapper), `none`, or the name of a response template. */
   wrap: string;
@@ -129,8 +191,20 @@ export function blankForm(type: EndpointType, collections: CollectionDef[]): End
     listShape: 'dummyjson',
     searchFields: [],
     ownerField: '',
+    field: '',
+    countName: '',
+    hiddenFields: [],
+    unknownFields: 'reject',
+    deleteMarkers: true,
+    successStatus: '',
+    media: 'id',
+    where: [],
+    set: [],
+    single: false,
+    partial: false,
+    reply: '',
     status: '200',
-    body: '{\n  "ok": true\n}',
+    body: type === 'inbox' ? '{\n  "received": true\n}' : '{\n  "ok": true\n}',
     action: 'login',
     maxMb: '',
     multiple: false,
@@ -152,6 +226,12 @@ export function blankForm(type: EndpointType, collections: CollectionDef[]): End
     maxFields: '200',
     introspection: true,
     requireAuth: '',
+    gqlCollections: [],
+    gqlHidden: '',
+    folder: '',
+    tags: '',
+    aliases: '',
+    limits: {},
     wrap: 'inherit',
     headers: [],
     latency: blankLatency('inherit'),
@@ -162,15 +242,33 @@ export function blankForm(type: EndpointType, collections: CollectionDef[]): End
   return suggest({ ...form, path: '' }, true);
 }
 
+/** What the path of a table action usually ends with. */
+function crudPath({ crudAction, single, field }: EndpointForm): string {
+  switch (crudAction) {
+    case 'list':
+    case 'create':
+      return '';
+    case 'values':
+      return `/${field === '' ? 'values' : `${field}-list`}`;
+    case 'count':
+      return '/count';
+    case 'updateAll':
+      return '/update-all';
+    default:
+      return single ? '' : '/:id';
+  }
+}
+
 /** The method and path that usually go with the chosen type and action. `force` also replaces a path that is already set. */
 export function suggest(form: EndpointForm, force = false): EndpointForm {
   const next = { ...form };
   if (form.type === 'crud') {
     const action = CRUD_ACTIONS.find((item) => item.value === form.crudAction);
-    if (action !== undefined && !(form.crudAction === 'update' && form.method === 'PATCH')) next.method = action.method;
+    // An update can also be a PATCH, or a POST such as `/:id/read`.
+    if (action !== undefined && !(form.crudAction === 'update' && (form.method === 'PATCH' || (!force && form.method === 'POST')))) next.method = action.method;
     if (force || form.path === '') {
       const base = form.collection === '' ? '' : `/${form.collection}`;
-      next.path = form.crudAction === 'list' || form.crudAction === 'create' ? base : `${base}/:id`;
+      next.path = `${base}${crudPath(form)}`;
     }
   } else if (form.type === 'auth') {
     const action = AUTH_ACTIONS.find((item) => item.value === form.action);
@@ -186,6 +284,9 @@ export function suggest(form: EndpointForm, force = false): EndpointForm {
       if (force || form.path === '') next.path = action.path;
       next.auth = action.bearer ? 'bearer' : 'none';
     }
+  } else if (form.type === 'inbox') {
+    next.method = 'ANY';
+    if (force || form.path === '') next.path = '/webhooks';
   } else if (form.type === 'sse') {
     next.method = 'GET';
     if (force || form.path === '') next.path = '/events';
@@ -205,12 +306,22 @@ export function suggest(form: EndpointForm, force = false): EndpointForm {
   return next;
 }
 
+/**
+ * A change of what the route does, such as its table or its action. The method and the path change with it while they are
+ * the usual ones, and what the person wrote stays.
+ */
+export function follow(form: EndpointForm, patch: Partial<EndpointForm>): EndpointForm {
+  const [usual, next] = [suggest(form, true), suggest({ ...form, ...patch }, true)];
+  const wrote = { path: form.path !== '' && form.path !== usual.path, method: form.method !== usual.method, auth: form.auth !== usual.auth };
+  return { ...form, ...patch, path: wrote.path ? form.path : next.path, method: wrote.method && patch.crudAction === undefined ? form.method : next.method, auth: patch.auth ?? (wrote.auth ? form.auth : next.auth) };
+}
+
 /** Changing the type resets what belongs to the type and keeps what is common. */
 export function changeType(form: EndpointForm, type: EndpointType, collections: CollectionDef[]): EndpointForm {
   const fresh = blankForm(type, collections);
   const action = type === 'auth' ? 'login' : type === 'users' ? 'add' : fresh.action;
-  // What every type shares (the answer's shape, speed and scenarios) survives the change.
-  const shared = { wrap: form.wrap, headers: form.headers, latency: form.latency, network: form.network, faults: form.faults, scenarios: form.scenarios };
+  // What every type shares (the folder, the answer's shape, speed and scenarios) survives the change.
+  const shared = { folder: form.folder, tags: form.tags, aliases: form.aliases, wrap: form.wrap, headers: form.headers, latency: form.latency, network: form.network, faults: form.faults, scenarios: form.scenarios };
   return suggest({ ...fresh, ...shared, action, summary: form.summary, auth: fresh.auth }, true);
 }
 
@@ -227,10 +338,15 @@ export function formFrom(endpoint: EndpointDef, collections: CollectionDef[]): E
   const form: EndpointForm = {
     ...blankForm(endpoint.type, collections),
     type: endpoint.type,
-    method: endpoint.method,
+    // A capture route without a method takes every one.
+    method: 'method' in endpoint ? endpoint.method : 'ANY',
     path: endpoint.path,
     summary: endpoint.summary ?? '',
     auth: endpoint.auth ?? 'none',
+    folder: endpoint.tags?.[0] ?? '',
+    tags: (endpoint.tags ?? []).slice(1).join(', '),
+    aliases: (endpoint.aliases ?? []).join('\n'),
+    limits: limitsText(endpoint.type, { ...endpoint }),
     wrap: endpoint.wrap ?? 'inherit',
     headers: rowsFromHeaders(endpoint.headers),
     latency: latencyFormFrom(endpoint.latency, 'inherit'),
@@ -247,14 +363,28 @@ export function formFrom(endpoint: EndpointDef, collections: CollectionDef[]): E
         listShape: endpoint.listShape ?? 'dummyjson',
         searchFields: endpoint.searchFields ?? [],
         ownerField: endpoint.ownerField ?? '',
+        field: endpoint.field ?? '',
+        countName: endpoint.countName ?? '',
+        hiddenFields: endpoint.hiddenFields ?? [],
+        unknownFields: endpoint.unknownFields ?? 'reject',
+        deleteMarkers: endpoint.deleteMarkers ?? true,
+        successStatus: endpoint.successStatus === undefined ? '' : String(endpoint.successStatus),
+        media: endpoint.media ?? 'id',
+        where: fixedRows(endpoint.where),
+        set: fixedRows(endpoint.set),
+        single: endpoint.single ?? false,
+        partial: endpoint.partial ?? false,
+        reply: endpoint.reply ?? '',
       };
     case 'static':
       return { ...form, status: String(endpoint.status ?? 200), body: endpoint.body === undefined ? '' : JSON.stringify(endpoint.body, null, 2) };
+    case 'inbox':
+      return { ...form, status: String(endpoint.status ?? 200), ...(endpoint.body === undefined ? {} : { body: JSON.stringify(endpoint.body, null, 2) }) };
     case 'auth':
     case 'users':
       return { ...form, action: endpoint.action };
     case 'upload':
-      return { ...form, maxMb: endpoint.maxBytes === undefined ? '' : String(Math.round(endpoint.maxBytes / 1024 / 1024)), multiple: endpoint.multiple ?? false };
+      return { ...form, maxMb: endpoint.maxBytes === undefined ? '' : String(Number((endpoint.maxBytes / 1024 / 1024).toPrecision(3))), multiple: endpoint.multiple ?? false };
     case 'handler':
       return { ...form, file: endpoint.file, timeoutMs: String(endpoint.timeoutMs ?? 5000) };
     case 'sse':
@@ -285,6 +415,8 @@ export function formFrom(endpoint: EndpointDef, collections: CollectionDef[]): E
         maxFields: String(endpoint.maxFields ?? 200),
         introspection: endpoint.introspection ?? true,
         requireAuth: (endpoint.requireAuth ?? []).join('\n'),
+        gqlCollections: endpoint.schema?.collections ?? [],
+        gqlHidden: (endpoint.schema?.hiddenFields ?? []).join('\n'),
       };
     case 'download':
       return form;
@@ -321,12 +453,36 @@ export interface FormProblem {
   message: string;
 }
 
+/** What the engine would refuse in the settings of a table route, as far as the form can tell without the table. */
+function crudProblems(form: EndpointForm): FormProblem[] {
+  const found: FormProblem[] = [];
+  const uses = crudUses(form);
+  const add = (field: string, message: string): void => void found.push({ field, message });
+  if (form.collection === '') add('collection', 'Pick a table. Add one in Data first.');
+  if (uses.field && form.field === '') add('field', 'Pick the field whose values are listed.');
+  if (uses.countName && form.countName !== '' && !/^[a-z][A-Za-z0-9_]{0,62}$/.test(form.countName)) add('countName', 'The name starts with a small letter and has only letters, digits and "_".');
+  if (uses.single && form.single && form.ownerField === '') add('ownerField', 'One row for each person needs the field that holds the id of the person.');
+  if (form.ownerField !== '' && form.auth !== 'bearer') add('auth', 'Rows of one person need a sign-in, so that the backend knows who asks.');
+  if (uses.successStatus && form.successStatus !== '' && !/^2\d\d$/.test(form.successStatus)) add('successStatus', 'The status of a success is a number from 200 to 299.');
+  if (uses.list && form.listShape === 'cursor' && Number(form.limits.defaultLimit ?? '') > 100) add('limits.defaultLimit', 'A page of this shape has at most 100 rows.');
+  const where = uses.where ? fixedProblem(form.where) : undefined;
+  if (where !== undefined) add('where', where);
+  const set = uses.set ? fixedProblem(form.set) : undefined;
+  if (set !== undefined) add('set', set);
+  return found;
+}
+
+/** The engine's own rule (`HANDLER_FILE` in engine/src/schema.ts): a file of the folder `handlers`, or of a folder in it. */
+const HANDLER_FILE = /^handlers\/[A-Za-z0-9_][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_][A-Za-z0-9_.-]*)*\.(?:js|mjs|cjs)$/;
+
 /** Quick checks that save a round trip. The engine checks everything again and its message is shown as it is. */
 export function problemsOf(form: EndpointForm): FormProblem[] {
   const found: FormProblem[] = [];
   if (!/^\/[^\s?#]*$/.test(form.path)) found.push({ field: 'path', message: 'A path starts with "/" and has no spaces, "?" or "#".' });
-  if (form.type === 'crud' && form.collection === '') found.push({ field: 'collection', message: 'Pick a collection. Add one in the Data tab first.' });
-  if (form.type === 'static') {
+  if (linesFromText(form.aliases).some((item) => !/^\/[^\s?#]*$/.test(item))) found.push({ field: 'aliases', message: 'Each path starts with "/" and has no spaces, "?" or "#".' });
+  if (form.type === 'crud') found.push(...crudProblems(form));
+  found.push(...limitProblems(form.type, form.limits).map(({ key, message }) => ({ field: `limits.${key}`, message })));
+  if (form.type === 'static' || form.type === 'inbox') {
     const status = Number(form.status);
     if (!Number.isInteger(status) || status < 100 || status > 599) found.push({ field: 'status', message: 'The status is a number from 100 to 599.' });
     if (form.body.trim() !== '') {
@@ -373,7 +529,7 @@ export function problemsOf(form: EndpointForm): FormProblem[] {
   }
   if (form.type === 'upload' && form.maxMb !== '' && !(Number(form.maxMb) > 0)) found.push({ field: 'maxMb', message: 'The size limit is a number of megabytes.' });
   if (form.type === 'handler') {
-    if (!/^handlers\/[A-Za-z0-9_][A-Za-z0-9_.-]*\.(js|mjs|cjs)$/.test(form.file)) found.push({ field: 'file', message: 'A handler file looks like handlers/name.js.' });
+    if (!HANDLER_FILE.test(form.file)) found.push({ field: 'file', message: 'A handler file looks like handlers/name.js.' });
     const timeout = Number(form.timeoutMs);
     if (!Number.isInteger(timeout) || timeout < 1 || timeout > 30000) found.push({ field: 'timeoutMs', message: 'The time limit is 1 to 30000 milliseconds.' });
   }
@@ -425,13 +581,20 @@ function scenarioFrom(form: ScenarioForm): Scenario {
 }
 
 /** Settings that belong to every type and survive a change of type. */
-const COMMON_KEPT = ['aliases', 'tags', 'scenarios'] as const;
+const COMMON_KEPT = ['scenarios', 'rotation'] as const;
 
 /**
- * The endpoint the form describes. When editing, the settings the form does not show (aliases, tags, scenarios,
- * hidden fields, the list limit...) stay as they were. Changing the type keeps only what every type shares.
+ * The endpoint the form describes. When editing, only what was edited changes: every other setting keeps its value and
+ * its place in the file, also one that the form does not show (T17.W3c). Changing the type keeps only what every type
+ * shares.
  */
 export function endpointFrom(form: EndpointForm, id: string, original?: EndpointDef): EndpointDef {
+  if (original === undefined || original.type !== form.type) return described(form, id, original);
+  return keepOrder(original, described(formFrom(original, []), original.id, original), described(form, id, original));
+}
+
+/** Everything the form says, as a route. A setting that it leaves out is `undefined`. */
+function described(form: EndpointForm, id: string, original?: EndpointDef): EndpointDef {
   const base: Record<string, unknown> =
     original === undefined
       ? {}
@@ -444,6 +607,10 @@ export function endpointFrom(form: EndpointForm, id: string, original?: Endpoint
     changes.set(key, value);
   };
   set('summary', form.summary.trim() === '' ? undefined : form.summary.trim());
+  const tags = [form.folder, ...form.tags.split(',')].map((item) => item.trim()).filter((item) => item !== '');
+  set('tags', tags.length === 0 ? undefined : tags);
+  const aliases = linesFromText(form.aliases);
+  set('aliases', aliases.length === 0 ? undefined : aliases);
   set('wrap', form.wrap === 'inherit' ? undefined : form.wrap);
   set('headers', headersFromRows(form.headers));
   const latency = latencyFrom(form.latency);
@@ -455,14 +622,29 @@ export function endpointFrom(form: EndpointForm, id: string, original?: Endpoint
   const scenarios = Object.fromEntries(form.scenarios.map((scenario) => [scenario.name.trim(), scenarioFrom(scenario)]));
   set('scenarios', Object.keys(scenarios).length === 0 ? undefined : scenarios);
   switch (form.type) {
-    case 'crud':
+    case 'crud': {
+      const uses = crudUses(form);
       set('collection', form.collection);
       set('action', form.crudAction);
-      set('listShape', form.crudAction === 'list' ? form.listShape : undefined);
-      set('searchFields', form.crudAction === 'list' && form.searchFields.length > 0 ? form.searchFields : undefined);
+      set('field', uses.field ? form.field : undefined);
+      set('countName', uses.countName && form.countName !== '' ? form.countName : undefined);
+      set('listShape', uses.list ? form.listShape : undefined);
+      set('searchFields', uses.list && form.searchFields.length > 0 ? form.searchFields : undefined);
       set('ownerField', form.ownerField === '' ? undefined : form.ownerField);
+      set('single', uses.single && form.single ? true : undefined);
+      set('partial', uses.partial && form.partial ? true : undefined);
+      set('where', uses.where ? fixedRecord(form.where) : undefined);
+      set('set', uses.set ? fixedRecord(form.set) : undefined);
+      set('reply', !uses.reply || form.reply === '' || (form.crudAction === 'updateAll' && form.reply === 'row') ? undefined : form.reply);
+      set('hiddenFields', form.hiddenFields.length === 0 ? undefined : form.hiddenFields);
+      set('unknownFields', uses.unknownFields && form.unknownFields === 'strip' ? 'strip' : undefined);
+      set('deleteMarkers', uses.deleteMarkers && !form.deleteMarkers ? false : undefined);
+      set('successStatus', uses.successStatus && form.successStatus !== '' ? Number(form.successStatus) : undefined);
+      set('media', uses.rows && form.media !== 'id' ? form.media : undefined);
       break;
+    }
     case 'static':
+    case 'inbox':
       set('status', Number(form.status));
       set('body', form.body.trim() === '' ? undefined : (JSON.parse(form.body) as unknown));
       break;
@@ -494,7 +676,14 @@ export function endpointFrom(form: EndpointForm, id: string, original?: Endpoint
       break;
     case 'graphql': {
       // The source and the schema text change together (the other settings of `schema` stay as they were).
-      const schema = { ...(original?.type === 'graphql' ? original.schema : undefined), source: form.gqlSource, sdl: form.sdl.trim() === '' ? undefined : form.sdl };
+      const hidden = linesFromText(form.gqlHidden);
+      const schema = {
+        ...(original?.type === 'graphql' ? original.schema : undefined),
+        source: form.gqlSource,
+        sdl: form.sdl.trim() === '' ? undefined : form.sdl,
+        collections: form.gqlCollections.length === 0 ? undefined : form.gqlCollections,
+        hiddenFields: hidden.length === 0 ? undefined : hidden,
+      };
       set('schema', Object.fromEntries(Object.entries(schema).filter(([, value]) => value !== undefined)));
       set('resolvers', listProblemObject(form.resolvers));
       set('maxDepth', Number(form.maxDepth));
@@ -506,6 +695,7 @@ export function endpointFrom(form: EndpointForm, id: string, original?: Endpoint
     case 'download':
       break;
   }
+  for (const [key, value] of limitSettings(form.type, form.limits)) set(key, value);
   // A value of `undefined` means "leave this setting out".
   const out = Object.fromEntries([...Object.entries(merged).filter(([key]) => !changes.has(key)), ...[...changes].filter(([, value]) => value !== undefined)]);
   return out as unknown as EndpointDef;

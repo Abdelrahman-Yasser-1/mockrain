@@ -203,7 +203,9 @@ export interface RequestSchemas {
 }
 
 export type HttpMethodName = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-export type EndpointType = 'crud' | 'static' | 'auth' | 'users' | 'upload' | 'download' | 'handler' | 'sse' | 'websocket' | 'graphql';
+/** The method of a route. Only a capture route (`inbox`) has ANY, which takes every method. */
+export type RouteMethod = HttpMethodName | 'ANY';
+export type EndpointType = 'crud' | 'static' | 'auth' | 'users' | 'upload' | 'download' | 'handler' | 'sse' | 'websocket' | 'graphql' | 'inbox';
 
 /** One rule of a WebSocket endpoint: the first whose `match` fits the message sends its `reply`. */
 export interface WsRuleDef {
@@ -220,7 +222,8 @@ export interface SseMessageDef {
   delayMs?: number;
   repeat?: number;
 }
-export type CrudAction = 'list' | 'get' | 'create' | 'update' | 'delete';
+export type CrudAction = 'list' | 'get' | 'create' | 'update' | 'delete' | 'values' | 'count' | 'updateAll';
+export type ListShape = 'dummyjson' | 'paged' | 'cursor';
 
 /** A wait before answering: fixed, or a random one inside a range. */
 export type LatencyDef = { fixedMs: number } | { minMs: number; maxMs: number };
@@ -262,7 +265,7 @@ export type Rotation = 'matching' | 'sequential' | 'random';
 
 interface EndpointBase {
   id: string;
-  method: HttpMethodName;
+  method: RouteMethod;
   path: string;
   summary?: string;
   auth?: 'none' | 'bearer';
@@ -287,7 +290,11 @@ export type EndpointDef = EndpointBase &
         type: 'crud';
         collection: string;
         action: CrudAction;
-        listShape?: 'dummyjson' | 'paged';
+        /** For `values`: the field whose values are listed. */
+        field?: string;
+        /** For `count`: the name of the number in the response. */
+        countName?: string;
+        listShape?: ListShape;
         searchFields?: string[];
         hiddenFields?: string[];
         ownerField?: string;
@@ -296,12 +303,23 @@ export type EndpointDef = EndpointBase &
         deleteMarkers?: boolean;
         successStatus?: number;
         media?: 'id' | 'url' | 'object';
+        /** Only rows with these values, whatever the request says. */
+        where?: Record<string, string | number | boolean | null>;
+        /** Values that a write always gets. */
+        set?: Record<string, unknown>;
+        /** One row for each signed-in user, such as settings. */
+        single?: boolean;
+        /** A PUT that changes only the fields it gets. */
+        partial?: boolean;
+        /** What a write responds with: the row, or `{ "success": true }`. */
+        reply?: 'row' | 'success';
       }
     | { type: 'static'; status?: number; body?: unknown; request?: RequestSchemas }
     | { type: 'auth'; action: string }
     | { type: 'users'; action: 'add' | 'update' | 'get' }
     | { type: 'upload'; maxBytes?: number; multiple?: boolean }
     | { type: 'download' }
+    | { type: 'inbox'; status?: number; body?: unknown; keep?: number }
     | { type: 'handler'; file: string; timeoutMs?: number }
     | {
         type: 'graphql';
@@ -316,6 +334,8 @@ export type EndpointDef = EndpointBase &
         initTimeoutMs?: number;
         maxConnections?: number;
         maxConnectionsPerIp?: number;
+        pingIntervalMs?: number;
+        maxBufferedBytes?: number;
       }
     | { type: 'websocket'; behavior?: 'echo' | 'rules'; rules?: WsRuleDef[]; on?: string[]; onConnect?: unknown; subprotocols?: string[]; maxPayloadBytes?: number; maxConnections?: number; maxConnectionsPerIp?: number; pingIntervalMs?: number; maxBufferedBytes?: number }
     | { type: 'sse'; script?: SseMessageDef[]; on?: string[]; retryMs?: number; heartbeatMs?: number; idleTimeoutMs?: number; maxConnections?: number; maxConnectionsPerIp?: number; bufferSize?: number }
