@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { jsonProblem } from './jsonProblem';
+import { jsonProblem, UNKNOWN } from './jsonProblem';
 
 const at = (text: string) => {
   const found = jsonProblem(text);
@@ -52,6 +52,7 @@ describe('W3c-AC-2: where a JSON text breaks', () => {
           valid = false;
         }
         expect(at(changed) === null, changed).toBe(valid);
+        expect(at(changed), changed).not.toBe(`1:1 ${UNKNOWN}`);
       }
     }
   });

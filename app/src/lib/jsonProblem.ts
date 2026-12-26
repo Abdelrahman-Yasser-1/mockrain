@@ -12,6 +12,9 @@ function match(pattern: RegExp, text: string, index: number): string {
   return pattern.exec(text)?.[0] ?? '';
 }
 
+/** Never seen: the browser refuses a text that is fine here. */
+export const UNKNOWN = 'This is not JSON.';
+
 class Broken extends Error {
   readonly index: number;
   constructor(index: number, message: string) {
@@ -122,8 +125,18 @@ function scan(text: string): void {
  */
 export function jsonProblem(text: string): JsonProblem | null {
   try {
-    scan(text);
+    // Much faster than reading it here, and nearly every text is fine.
+    JSON.parse(text);
     return null;
+  } catch {
+    return placeOf(text);
+  }
+}
+
+function placeOf(text: string): JsonProblem {
+  try {
+    scan(text);
+    return { line: 1, column: 1, message: UNKNOWN };
   } catch (error) {
     if (!(error instanceof Broken)) throw error;
     const before = text.slice(0, error.index).split(/\r\n|\r|\n/);
