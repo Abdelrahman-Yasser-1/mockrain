@@ -25,6 +25,7 @@ import { ResponsesTab } from './ResponsesTab';
 import { RouteForm } from './RouteForm';
 import { endpointUrl, KIND_LABELS } from './routes';
 import { useRulesPending } from './useRequestRules';
+import { useResponses } from './useResponses';
 import { useRouteCall } from './useRouteCall';
 import { useRouteLog } from './useRouteLog';
 
@@ -102,8 +103,11 @@ export function RouteDetail(props: RouteDetailProps) {
   const kind = kindOf(endpoint);
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : undefined;
   const url = endpointUrl(origin, definition, endpoint.path);
-  const log = useRouteLog(backend, endpoint, basePath, kind === null);
+  /** A WebSocket connects without a response, so only the other kinds have one to choose. */
+  const responds = kind !== 'websocket';
+  const log = useRouteLog(backend, endpoint, basePath, responds);
   const call = useRouteCall(backend, endpoint, basePath, log);
+  const responses = useResponses(backend, endpoint);
   const oneColumn = useMedia(ONE_COLUMN);
   const response = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<number | null>(null);
@@ -264,7 +268,21 @@ export function RouteDetail(props: RouteDetailProps) {
             sendLabel="Send"
           />
         )}
-        {kind === null ? <ActiveResponse backend={backend} endpoint={endpoint} scenarios={scenarios} canWrite={canWrite} onSaved={onSaved} /> : null}
+        {responds ? (
+          <ActiveResponse
+            backend={backend}
+            endpoint={endpoint}
+            scenarios={scenarios}
+            log={log}
+            canWrite={canWrite}
+            onSaved={onSaved}
+            onShow={responses.show}
+            onNew={(preset) => {
+              responses.add(preset);
+              onTab('mock');
+            }}
+          />
+        ) : null}
         <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
       </div>
       {last === null || oneColumn ? (
