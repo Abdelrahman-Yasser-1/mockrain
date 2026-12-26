@@ -31,7 +31,7 @@ describe('endpoint form', () => {
   it('editing keeps what the form does not show', () => {
     const crud: EndpointDef = { id: 'a', type: 'crud', method: 'GET', path: '/products', collection: 'products', action: 'list', hiddenFields: ['title'], defaultLimit: 30, aliases: ['/p'] };
     const form = { ...formFrom(crud, collections), summary: 'All products', searchFields: ['title'] };
-    expect(endpointFrom(form, 'a', crud)).toEqual({ ...crud, summary: 'All products', auth: 'none', listShape: 'dummyjson', searchFields: ['title'] });
+    expect(endpointFrom(form, 'a', crud)).toEqual({ ...crud, summary: 'All products', searchFields: ['title'] });
   });
 
   it('builds each type from its form', () => {

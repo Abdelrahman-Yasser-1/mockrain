@@ -35,11 +35,13 @@ export function defaultCall(endpoint: EndpointDef, basePath: string | undefined,
   const headers = headerRows(endpoint)
     .filter((header) => !(endpoint.auth === 'bearer' && header.name.toLowerCase() === 'authorization'))
     .map((header, index) => row(`header:${String(index)}`, header.name, header.example, header.required || header.example !== '', header.required ? 'Required' : ''));
-  const sendsBody = takesBody(endpoint.method);
+  // A capture route takes every method, and a webhook is usually a POST.
+  const method = endpoint.method === 'ANY' ? 'POST' : endpoint.method;
+  const sendsBody = takesBody(method);
   if (sendsBody && !headers.some((header) => header.key.toLowerCase() === 'content-type')) headers.push(row('header:type', 'Content-Type', 'application/json', true, ''));
   const example = exampleText(endpoint);
   return {
-    method: endpoint.method,
+    method,
     path: mountPath(basePath, endpoint.path),
     params: Object.fromEntries(paramRows(endpoint).map((param) => [param.name, param.example ?? ''])),
     query,
