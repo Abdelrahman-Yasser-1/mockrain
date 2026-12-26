@@ -301,7 +301,7 @@ describe('T17.W3b: the call of a route', () => {
     });
   });
 
-  it('AC-D1-52: lists the recent requests of the app, without the ones of Send', async () => {
+  it('AC-D1-52: lists the recent requests of the app, and marks the ones of Send without counting them', async () => {
     setup();
     await screen.findByRole('tree');
     const rows = () => within(screen.getByRole('table', { name: 'Recent from your app' })).getAllByRole('row');
@@ -311,7 +311,9 @@ describe('T17.W3b: the call of a route', () => {
     await send();
     await screen.findByText('Try it · declined');
     await userEvent.click(screen.getByRole('tab', { name: /^From your app/ }));
-    expect(rows()).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: /^From your app/ })).toHaveTextContent('1');
+    expect(rows()).toHaveLength(3);
+    expect(rows()[1]).toHaveTextContent('Sent from here');
   });
 
   it('AC-D1-53: a viewer sends but cannot act as a user, test a response or save one', async () => {
