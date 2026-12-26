@@ -20,7 +20,7 @@ import { kindOf } from './kinds';
 import { DraftNotice } from './DraftNotice';
 import { draftKeys, newRouteKey } from './drafts';
 import { RouteDetail } from './RouteDetail';
-import { curlFor, endpointUrl, linkedSpec } from './routes';
+import { curlFor, drawnMethod, drawnName, endpointUrl, linkedSpec } from './routes';
 import { factsOf, factsText } from './folders';
 import { viewOf } from './routeTabs';
 import { RouteTree } from './RouteTree';
@@ -267,8 +267,8 @@ export function MocksScreen({
             tabs={open.tabs.map((endpoint) => ({
               id: endpoint.id,
               title: endpoint.path,
-              name: routeName(endpoint),
-              icon: <span className={`mocks-method ${endpoint.method.toLowerCase()}`}>{endpoint.method === 'DELETE' ? 'DEL' : endpoint.method}</span>,
+              name: drawnName(endpoint),
+              icon: <span className={`mocks-method ${endpoint.method.toLowerCase()}`}>{drawnMethod(endpoint.method)}</span>,
               dirty: open.changed(endpoint.id),
               running: running.has(endpoint.id),
             }))}

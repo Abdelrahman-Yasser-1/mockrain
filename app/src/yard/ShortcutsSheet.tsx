@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { shortcutLabel, type Command } from '../commands/registry';
+import { SEND_KEY } from '../hooks/sendCommand';
 import { Modal } from '../ui/Modal';
 
 const listShortcuts = [
@@ -39,6 +40,15 @@ export function ShortcutsSheet({ commands, onClose }: Readonly<{
             </dl>
           </section>
         ))}
+        <section aria-label="Calls">
+          <h3>Calls</h3>
+          <dl>
+            <dt><kbd className="kbd">{shortcutLabel(SEND_KEY)}</kbd></dt>
+            <dd>Send the open route or request</dd>
+            <dt><kbd className="kbd">Esc</kbd> then <kbd className="kbd">Tab</kbd></dt>
+            <dd>Leave a JSON editor</dd>
+          </dl>
+        </section>
         <section aria-label="Lists">
           <h3>Lists</h3>
           <dl>
