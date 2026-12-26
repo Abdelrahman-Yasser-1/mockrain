@@ -10,16 +10,20 @@ async function send(page, status) {
   await page.getByRole('group', { name: 'Request' }).getByRole('button', { name: 'Send', exact: true }).click({ timeout: TIMEOUT });
   await response(page).getByText(status).first().waitFor({ timeout: TIMEOUT });
 }
-const choose = (page, name) => page.getByRole('radiogroup', { name: 'Active response' }).getByRole('radio', { name }).click({ timeout: TIMEOUT });
+/** Chooses the active response and waits until the app says it is saved. The button is selected before that. */
+async function choose(page, name) {
+  await page.getByRole('radiogroup', { name: 'Active response' }).getByRole('radio', { name: new RegExp(name) }).click({ timeout: TIMEOUT });
+  await page.getByText(new RegExp(`: your app gets ${name}\\.$`)).first().waitFor({ timeout: TIMEOUT });
+}
 
 /** Send, pick Server error, send again: the person sees 500 on the same screen. */
 async function serverError(page) {
   await openRoute(page, /^GET \/products\b(?!\/)/);
   await send(page, /^200 OK/);
-  await choose(page, /Server error/);
+  await choose(page, 'Server error');
   await send(page, /^500 Internal Server Error/);
   if (!(await page.getByRole('radio', { name: /Server error/ }).isVisible())) throw new Error('Active response left the screen.');
-  await choose(page, /Normal/);
+  await choose(page, 'Normal');
   await send(page, /^200 OK/);
 }
 
@@ -84,7 +88,7 @@ async function delayed(page) {
   await openRoute(page, /^GET \/products\b(?!\/)/);
   const from = Date.now();
   await page.getByRole('group', { name: 'Request' }).getByRole('button', { name: 'Send', exact: true }).click({ timeout: TIMEOUT });
-  const time = response(page).getByText(/^[\d,.]+ (ms|s)$/).filter({ hasText: /^(1[.,]?[5-9]|[2-9][.,]?\d)/ }).first();
+  const time = response(page).getByText(/^(1[5-9]|[2-9]\d)\d\d ms$/).first();
   await time.waitFor({ timeout: TIMEOUT });
   if (Date.now() - from < 1500) throw new Error('the call came back before the delay was over.');
   await pick('No delay', 'No delay');
