@@ -180,6 +180,26 @@ function backendContract(name: string, make: () => Harness): void {
 }
 
 backendContract('tauri', tauriHarness);
+describe('T17.W3b: a call from a route in the desktop app', () => {
+  const send = (reply: { status: number; body: string }) => {
+    const invoke = vi.fn(() => Promise.resolve({ ms: 1, contentType: 'application/json', ...reply }));
+    const backend = createTauriTransport({ invoke: invoke as unknown as TauriDeps['invoke'], listen: vi.fn() });
+    return { invoke, sent: backend.tryIt('/work/shop', { method: 'POST', path: '/orders', headers: [['Accept', 'application/json']], body: '{' }) };
+  };
+  it('goes through the engine, which keeps it in the history, and gives back what the route responded', async () => {
+    const answer = { status: 500, body: '{"error":true}', ms: 7, contentType: 'application/json' };
+    const { invoke, sent } = send({ status: 200, body: JSON.stringify(answer) });
+    await expect(sent).resolves.toEqual(answer);
+    expect(invoke).toHaveBeenCalledExactlyOnceWith('admin', {
+      path: '/work/shop',
+      request: { method: 'POST', path: '/try', body: JSON.stringify({ method: 'POST', path: '/orders', headers: [['Accept', 'application/json']], body: '{' }) },
+    });
+  });
+  it('fails with the reason when the route gave no response', async () => {
+    await expect(send({ status: 502, body: '{"detail":"socket hang up"}' }).sent).rejects.toThrow('socket hang up');
+  });
+});
+
 // The web harness records the downloaded file as `<name>.<ext>`; normalise it so both shells can share one assertion.
 backendContract('web', () => {
   const harness = webHarness();
