@@ -17,5 +17,11 @@ export default defineConfig({
   server: { port: 1420, strictPort: true, host: '127.0.0.1', watch: { ignored: ['**/src-tauri/**'] } },
   // Monaco's workers are ES modules (they split their own code), loaded from the same origin as the page.
   worker: { format: 'es' },
-  build: { target: 'safari16', outDir: 'dist', emptyOutDir: true },
+  build: {
+    target: 'safari16',
+    outDir: 'dist',
+    emptyOutDir: true,
+    // A chunk is named after its module, and some of Monaco's have a dot (`editor.api`). The npm package takes plain names.
+    rolldownOptions: { output: { chunkFileNames: ({ name }) => `assets/${name.replace(/[^\w-]+/g, '-')}-[hash].js` } },
+  },
 });
