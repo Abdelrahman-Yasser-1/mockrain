@@ -127,6 +127,7 @@ const manyTabs = [
   route(/^GET \/app-config\b/),
   route(/^POST \/graphql/),
   route(/^POST \/products,/),
+  { role: 'tab', name: 'Rules', exact: true },
   { role: 'switch', name: 'Needs sign-in', exact: true },
 ];
 const VISITS = [
