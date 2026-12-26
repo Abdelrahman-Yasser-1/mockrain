@@ -36,7 +36,11 @@ function OnlyThisCall({ call }: { call: RouteCall }) {
   return (
     <p className="mocks-only">
       Only for this call. Nothing here is saved in the route: its description is in Rules.
-      {call.changed ? <button type="button" className="mocks-link" onClick={call.reset}>Start again from the route</button> : null}
+      {call.changed ? <button type="button" className="mocks-link" onClick={(event) => {
+        // The button goes away with the edits, so the view gets the focus.
+        event.currentTarget.closest<HTMLElement>('[role="tabpanel"]')?.focus();
+        call.reset();
+      }}>Start again from the route</button> : null}
     </p>
   );
 }
@@ -158,7 +162,7 @@ export function CallBody({ call }: Readonly<{ call: RouteCall }>) {
         <p className="mocks-one-line">This call has no body. <button type="button" onClick={() => { setWriting(true); call.edit({ body: '{\n  \n}' }); }}>+ Add a body</button></p>
       ) : (
         <div className="mocks-editor">
-          <JsonEditor label="Request body" value={body} onChange={(next) => { call.edit({ body: next }); }} schema={call.schema} height={220} />
+          <JsonEditor label="Request body" value={body} onChange={(next) => { call.edit({ body: next }); }} schema={call.schema} height={220} takesFocus={writing} />
         </div>
       )}
     </div>

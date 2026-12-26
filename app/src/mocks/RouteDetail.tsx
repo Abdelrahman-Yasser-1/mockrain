@@ -227,7 +227,7 @@ export function RouteDetail(props: RouteDetailProps) {
           canWrite={canWrite}
           onCancel={call.cancel}
           onSaved={onSaved}
-          onOpenMock={() => { onTab('mock'); }}
+          onOpenView={onTab}
           {...(props.onOpenTraffic === undefined ? {} : { onOpenTraffic: props.onOpenTraffic })}
         />
       </div>

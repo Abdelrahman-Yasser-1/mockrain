@@ -195,6 +195,29 @@ describe('T17.W3b: the call of a route', () => {
     await waitFor(() => { expect(sentTo(api)[0]?.body).toBe('{ "cartId": '); });
   });
 
+  it('keeps the focus of the keyboard when a button does its work and goes away', async () => {
+    setup();
+    await screen.findByRole('tree');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'DELETE');
+    await userEvent.click(screen.getByRole('button', { name: 'Start again from the route' }));
+    expect(screen.getByRole('tabpanel', { name: /^Params/ })).toHaveFocus();
+    await route(/^GET \/items$|^GET \/items,/);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'POST');
+    await view(/^Body$/);
+    await userEvent.click(screen.getByRole('button', { name: '+ Add a body' }));
+    await waitFor(() => { expect(screen.getByRole('textbox', { name: 'Request body' })).toHaveFocus(); });
+  });
+
+  it('says why a call was refused before the route: no sign-in, or no such route', async () => {
+    const { log } = setup({ sent: entry(10, 'POST', '/v1/checkout?currency=EGP', { status: 401 }) });
+    await send();
+    expect(await screen.findByText('This route needs a sign-in, and the call has none.')).toBeInTheDocument();
+    expect(screen.queryByText(/No route of this backend/)).toBeNull();
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Choose a user in Headers' }));
+    expect(screen.getByRole('combobox', { name: 'Act as' })).toBeInTheDocument();
+    expect(log).toHaveLength(3);
+  });
+
   it('AC-D1-49: Act as signs the call in as an app user; Nobody removes it', async () => {
     const { api, calls } = setup();
     await view(/^Headers/);
