@@ -1,0 +1,19 @@
+.md-views { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: 1; }
+.md-views > .md-tab-panel { flex: 1; min-height: 0; overflow: auto; }
+.md-response { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; color: var(--md-chalk); background: var(--md-panel); font: var(--md-fs-sm)/var(--md-lh-ui) var(--md-ui); }
+.md-response-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2) var(--md-s4); padding: var(--md-s3) var(--md-s6); border-bottom: 1px solid var(--md-line); }
+.md-response-head h3 { margin: 0; font-size: var(--md-fs-sm); font-weight: var(--md-fw-semibold); }
+.md-response-status { padding: var(--md-s1) var(--md-s3); border-radius: var(--md-r1); font-weight: var(--md-fw-semibold); }
+.md-response-status[data-tone='ok'] { color: var(--md-healthy); background: var(--md-healthy-dim); }
+.md-response-status[data-tone='warn'] { color: var(--md-warn); background: var(--md-warn-dim); }
+.md-response-status[data-tone='bad'] { color: var(--md-failed); background: var(--md-failed-dim); }
+.md-response-fact { color: var(--md-dim); }
+.md-response-busy { display: flex; align-items: center; gap: var(--md-s3); color: var(--md-dim); }
+.md-response-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-inline-start: auto; }
+.md-response-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.md-response-failure { padding: var(--md-s5) var(--md-s6); border-inline-start: 3px solid var(--md-failed); background: var(--md-failed-dim); }
+.md-response-failure strong { color: var(--md-failed); }
+.md-response-failure p { margin: var(--md-s2) 0; }
+.md-response-note { margin: 0; padding: var(--md-s5) var(--md-s6); color: var(--md-dim); }
+.md-body-text { margin: 0; padding: var(--md-s5) var(--md-s6); font: var(--md-fs-sm)/var(--md-editorLine) var(--md-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.md-body-text:focus-visible { outline: none; box-shadow: var(--md-shadow-focus); }
