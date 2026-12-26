@@ -30,9 +30,9 @@ export type ResponsePaneProps = Readonly<{
   response: RunnerResponse | undefined;
   error: string | null;
   sending: boolean;
-  /** The method sent, for saving the response as a mock scenario. */
+  /** The method sent, for saving the response on its route. */
   method?: string;
-  /** Saves the response as a scenario of the endpoint that answers it; left out when the user can't edit. */
+  /** Saves the response as one of the responses of its route; left out when the user can't edit. */
   saveMock?: (name: string, replace: boolean) => Promise<RunnerSavedScenario>;
   /** The checks run on this response, when the request has any. */
   tests?: TestsOutcome | undefined;
@@ -202,7 +202,7 @@ function TestsView({
   );
 }
 
-/** A scenario name from the path the response came from and its status (`checkout-200`). */
+/** A name for the response, from the path the response came from and its status (`checkout-200`). */
 export function suggestedScenario(url: string, status: number): string {
   let last: string;
   try {
@@ -364,7 +364,7 @@ export function ResponsePane({
               setSavingMock(true);
             }}
           >
-            Save as mock
+            Save as response
           </button>
         )}
         {saveExample !== undefined && response.encoding === 'utf8' && !response.truncated && (

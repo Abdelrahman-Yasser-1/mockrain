@@ -1557,7 +1557,7 @@ describe('Response views', () => {
     expect(within(tree).queryByRole('button', { name: '"ord_4471"' })).not.toBeInTheDocument();
   });
 
-  it('saves the response as a mock scenario, replacing one after asking', async () => {
+  it('W4: saves the response on its route, replacing one after asking', async () => {
     let attempts = 0;
     const { calls } = setup({
       'POST /runner/send': () => orderResponse,
@@ -1575,14 +1575,14 @@ describe('Response views', () => {
       },
     });
     await sendIt();
-    await userEvent.click(screen.getByRole('button', { name: 'Save as mock' }));
-    const dialog = screen.getByRole('dialog', { name: 'Save as mock' });
-    expect(within(dialog).getByRole('textbox', { name: 'Scenario name' })).toHaveValue(
+    await userEvent.click(screen.getByRole('button', { name: 'Save as response' }));
+    const dialog = screen.getByRole('dialog', { name: 'Save as response' });
+    expect(within(dialog).getByRole('textbox', { name: 'Name of the response' })).toHaveValue(
       'checkout-200',
     );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'already has a scenario named',
+      'already has a response named',
     );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
     expect(await screen.findByText(/Left out: content-type/)).toBeInTheDocument();

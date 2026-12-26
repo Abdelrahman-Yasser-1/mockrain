@@ -13,7 +13,7 @@ export type SaveMockDialogProps = Readonly<{
   onClose: () => void;
 }>;
 
-/** The engine's built-in scenarios (`shared/scenarios.ts`), whose names a saved scenario can't take. */
+/** The engine's built-in responses (`shared/scenarios.ts`), whose names a saved response can't take. */
 const BUILT_IN = new Set([
   'notFound',
   'unauthorized',
@@ -25,8 +25,8 @@ const BUILT_IN = new Set([
 ]);
 
 /**
- * Save the response as a scenario of the mock endpoint that answers this request (R8), so the mock can answer the
- * same thing later. The engine finds the endpoint from the method and URL.
+ * Saves a response as one of the responses of the route that this request reaches (R8), so the route can send it again
+ * later. The engine finds the route from the method and URL.
  */
 export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDialogProps) {
   const [name, setName] = useState(suggested);
@@ -37,11 +37,11 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
   const trimmed = name.trim();
   const problem =
     trimmed === ''
-      ? 'Give the scenario a name.'
+      ? 'Give the response a name.'
       : trimmed.length > 100
         ? 'A name is at most 100 characters.'
         : BUILT_IN.has(trimmed)
-          ? `“${trimmed}” is a built-in scenario. Pick another name.`
+          ? `“${trimmed}” is a built-in response. Pick another name.`
           : null;
   const submit = (replace: boolean) => {
     setBusy(true);
@@ -60,16 +60,16 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
   };
   if (saved !== null)
     return (
-      <Modal title="Saved as a mock scenario" onClose={onClose}>
+      <Modal title="Saved as a response" onClose={onClose}>
         <div className="stack">
           <p>
-            The endpoint <code>{saved.endpointId}</code> now has the scenario{' '}
+            The route <code>{saved.endpointId}</code> now has the response{' '}
             <code>{saved.name}</code>
-            {saved.created ? '' : ' (replaced)'}. Pick it under Routes to answer with this response.
+            {saved.created ? '' : ' (replaced)'}. Make it the active response in Routes, and the route sends it.
           </p>
           {saved.droppedHeaders.length > 0 && (
             <p className="runner-muted">
-              Left out: {saved.droppedHeaders.join(', ')}. The mock sets these itself, or they
+              Left out: {saved.droppedHeaders.join(', ')}. The backend sets these itself, or they
               describe the server or a session.
             </p>
           )}
@@ -82,7 +82,7 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
       </Modal>
     );
   return (
-    <Modal title="Save as mock" onClose={onClose}>
+    <Modal title="Save as response" onClose={onClose}>
       <form
         className="stack"
         onSubmit={(event) => {
@@ -91,11 +91,11 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
         }}
       >
         <p className="runner-muted">
-          The status, the headers worth keeping and the JSON body become a scenario of the endpoint
-          that answers {target}.
+          The status, the headers worth keeping and the JSON body become a response of the route for{' '}
+          {target}.
         </p>
         <label>
-          Scenario name
+          Name of the response
           <input
             value={name}
             onChange={(event) => {
@@ -111,7 +111,7 @@ export function SaveMockDialog({ target, suggested, save, onClose }: SaveMockDia
         )}
         {exists && (
           <p role="alert">
-            That endpoint already has a scenario named “{trimmed}”. Replace it, or pick another
+            That route already has a response named “{trimmed}”. Replace it, or pick another
             name.
           </p>
         )}

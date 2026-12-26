@@ -354,7 +354,7 @@ export function saveEnvironment(backend: string, name: string, port?: StoragePor
 }
 
 /** A sent request that the History place gives to Requests: to open in a new tab, or to save too. */
-export type HandedEntry = Readonly<{ entry: RunnerHistoryEntry; save: boolean }>;
+export type HandedEntry = Readonly<{ entry: Omit<RunnerHistoryEntry, 'source'>; save: boolean }>;
 
 /** What Requests opens with: the tabs and the environment of the last visit, and the request that History gave it. */
 export function opening(

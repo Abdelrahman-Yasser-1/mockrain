@@ -1,84 +1,59 @@
 import { useState } from 'react';
 
 import type { BackendStatus } from '../api/types';
-import { LiveRequests } from './LiveRequests';
+import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
+import { LiveRequests, type LiveRequestsProps } from './LiveRequests';
 import { SendToApp } from './SendToApp';
 import { ServerLog } from './ServerLog';
 import './traffic.css';
 
 type Section = 'live' | 'log' | 'send';
+const SECTIONS: readonly Readonly<{ id: Section; title: string }>[] = [
+  { id: 'live', title: 'Requests' },
+  { id: 'log', title: 'Server log' },
+  { id: 'send', title: 'Send to app' },
+];
+const GROUP = 'traffic';
+const none = () => undefined;
+const never = () => '';
+// These tabs cannot be closed, moved or pinned, so the words for that are never shown.
+const LABELS: TabLabels = { list: 'Traffic sections', more: 'More sections', close: never, menu: never, closeTab: '', closeOthers: '', closeAll: '', running: '', unsaved: '' };
 
 /**
- * Traffic (T17.D3): its own section list beside Live requests (T1), the Server log (T3) and Send to app (T4). Live
- * requests stays mounted while another section is open, so Pause, Clear and the filters keep their state, and Send to
- * app stays mounted once opened, so what was sent from it stays listed.
+ * Traffic (T17.D3, T17.W4): Requests, the Server log and Send to app as tabs at its top. Requests stays mounted while
+ * another tab is open, so Pause and the filters keep their state, and Send to app stays mounted once opened, so what was
+ * sent from it stays listed.
  */
-export function TrafficScreen({
-  backend,
-  onSettings,
-  onOpenRequests,
-  shows,
-}: Readonly<{ backend: BackendStatus; onSettings?: () => void; onOpenRequests?: () => void; /** The key of the request to open first. */ shows?: string }>) {
+export function TrafficScreen({ onSettings, ...live }: LiveRequestsProps & Readonly<{ onSettings?: (() => void) | undefined; backend: BackendStatus }>) {
   const [section, setSection] = useState<Section>('live');
-  const [kept, setKept] = useState(0);
   const [sendOpened, setSendOpened] = useState(false);
-  const item = (id: Section, label: string, count?: number) => (
-    <li>
-      <button
-        type="button"
-        aria-current={section === id ? 'page' : undefined}
-        onClick={() => {
-          setSection(id);
-          if (id === 'send') setSendOpened(true);
-        }}
-      >
-        <span>{label}</span>{' '}
-        {count === undefined ? null : <span className="traffic-count">{count.toLocaleString()}</span>}
-      </button>
-    </li>
-  );
   return (
     <div className="traffic">
-      <nav className="traffic-sections" aria-label="Traffic sections">
-        <p className="traffic-group" id="traffic-group-traffic">
-          Traffic
-        </p>
-        <ul aria-labelledby="traffic-group-traffic">
-          {item('live', 'Live requests', kept)}
-          {item('log', 'Server log')}
-        </ul>
-        <p className="traffic-group" id="traffic-group-send">
-          Send
-        </p>
-        <ul aria-labelledby="traffic-group-send">{item('send', 'Send to app')}</ul>
-        {onSettings === undefined ? null : (
-          <>
-            <p className="traffic-group" id="traffic-group-backend">
-              Backend
-            </p>
-            <ul aria-labelledby="traffic-group-backend">
-              <li>
-                <button type="button" onClick={onSettings}>
-                  Settings
-                </button>
-              </li>
-            </ul>
-          </>
-        )}
-      </nav>
-      <div className="traffic-main" hidden={section !== 'live'}>
-        <LiveRequests backend={backend} onKept={setKept} onOpenRequests={onOpenRequests} {...(shows === undefined ? {} : { shows })} />
+      <div className="calls-title">
+        {/* The page has its heading for screen readers already. */}
+        <span aria-hidden="true">Traffic</span>
+        {onSettings === undefined ? null : <button type="button" className="signal-quiet" onClick={onSettings}>Settings</button>}
       </div>
-      {sendOpened ? (
-        <div className="traffic-main" hidden={section !== 'send'}>
-          <SendToApp backend={backend} onSettings={onSettings} />
-        </div>
-      ) : null}
-      {section === 'log' ? (
-        <div className="traffic-main">
-          <ServerLog backend={backend} />
-        </div>
-      ) : null}
+      <Tabs
+        id={GROUP}
+        variant="underline"
+        fixed
+        tabs={SECTIONS}
+        activeId={section}
+        labels={LABELS}
+        onActivate={(id) => {
+          const next = SECTIONS.find((item) => item.id === id)?.id ?? 'live';
+          setSection(next);
+          if (next === 'send') setSendOpened(true);
+        }}
+        onClose={none}
+        onReorder={none}
+      />
+      <TabPanel groupId={GROUP} tabId="live" active={section === 'live'}>
+        <LiveRequests {...live} />
+      </TabPanel>
+      <TabPanel groupId={GROUP} tabId="log" active={section === 'log'}>{section === 'log' ? <ServerLog backend={live.backend} /> : null}</TabPanel>
+      <TabPanel groupId={GROUP} tabId="send" active={section === 'send'}>{sendOpened ? <SendToApp backend={live.backend} onSettings={onSettings} /> : null}</TabPanel>
     </div>
   );
 }

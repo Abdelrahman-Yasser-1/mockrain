@@ -43,8 +43,8 @@ function useSubscribe(store: Store) {
 const changed = (value: unknown): boolean =>
   !(typeof value === 'object' && value !== null && 'base' in value && 'edited' in value && same(value.base, value.edited));
 
-/** What is kept but never saved: the message box of a live route, the call a person tries, its last response, and which response was chosen or shows. */
-const NEVER_SAVED = new Set(['connect', 'call', 'last', 'pick', 'shown']);
+/** What is kept but never saved: the message box of a live route, the call a person tries, its last response, which response was chosen or shows, and what was cleared from Traffic. */
+const NEVER_SAVED = new Set(['connect', 'call', 'last', 'pick', 'shown', 'cleared']);
 /** How many drafts of a backend wait to be saved. */
 export function useDraftCount(backend: string): number {
   const store = storeOf(useQueryClient());

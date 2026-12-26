@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
-import type { BackendStatus } from '../api/types';
+import type { BackendStatus, EndpointDef } from '../api/types';
+import { openTab } from '../mocks/routeTabs';
 import type { HandedEntry } from '../requests/model';
 import type { SectionId } from '../settings/SettingsPage';
 import { createEditors } from '../hooks/unsaved';
@@ -124,6 +125,13 @@ export function useNavigation(list: readonly BackendStatus[]) {
     /** Opens a route and sends it. Routes takes the request at once, so that a page that loads again does not send again. */
     sendRoute: (id: string) => {
       if (backend) travel({ type: 'open', backend: backend.path, place: 'mocks' }, { place: 'mocks', send: id });
+    },
+    /** Opens a route in its tab, without sending it. `endpoints` are the routes of the backend in use. */
+    openRoute: (id: string, endpoints: readonly EndpointDef[]) => {
+      if (!backend) return;
+      travel({ type: 'open', backend: backend.path, place: 'mocks' }, null, () => {
+        changeRoutes(backend.path, (view) => openTab(view, endpoints, id));
+      });
     },
     requestTaken: () => {
       setRequest(null);

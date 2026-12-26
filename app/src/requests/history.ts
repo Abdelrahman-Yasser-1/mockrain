@@ -11,6 +11,9 @@ export const STATUS_FILTERS: readonly { id: StatusFilter; label: string }[] = [
   { id: 'none', label: 'No answer' },
 ];
 
+/** A send, whatever its source: a newer version can write one that this version does not know. */
+type Sent = Omit<RunnerHistoryEntry, 'source'>;
+
 export type HistoryFilter = Readonly<{
   text: string;
   /** A method, or '' for any. */
@@ -40,7 +43,7 @@ export function bodyText(request: RunnerRequest): string {
   return body.text;
 }
 
-const matchesStatus = (entry: RunnerHistoryEntry, status: StatusFilter): boolean => {
+const matchesStatus = (entry: Sent, status: StatusFilter): boolean => {
   if (status === 'any') return true;
   if (entry.status === undefined) return status === 'none';
   if (status === 'ok') return entry.status < 300;
@@ -50,10 +53,12 @@ const matchesStatus = (entry: RunnerHistoryEntry, status: StatusFilter): boolean
 };
 
 /** The sends that pass every filter, newest first as the engine keeps them. */
-export function filterHistory(
-  entries: readonly RunnerHistoryEntry[],
+export function filterHistory<T extends Sent>(
+  entries: readonly T[],
   filter: HistoryFilter,
-): RunnerHistoryEntry[] {
+  /** Words that the entry does not have as text, such as its source. */
+  more: (entry: T) => string = () => '',
+): T[] {
   const text = filter.text.trim().toLowerCase();
   return entries.filter((entry) => {
     if (filter.method !== '' && entry.request.method !== filter.method) return false;
@@ -64,13 +69,14 @@ export function filterHistory(
     if (text === '') return true;
     return (
       entry.request.url.toLowerCase().includes(text) ||
-      bodyText(entry.request).toLowerCase().includes(text)
+      bodyText(entry.request).toLowerCase().includes(text) ||
+      more(entry).toLowerCase().includes(text)
     );
   });
 }
 
 /** The methods and environments the sends used, for the filters' lists. */
-export function historyChoices(entries: readonly RunnerHistoryEntry[]): {
+export function historyChoices(entries: readonly Sent[]): {
   methods: string[];
   environments: string[];
   withoutEnvironment: boolean;
@@ -106,5 +112,5 @@ export function sentAt(at: string, now: Date = new Date()): string {
   return sent.toLocaleDateString();
 }
 
-/** How many sends the engine keeps per backend. */
+/** How many sends of Requests the engine keeps per backend. */
 export const HISTORY_CAP = 200;

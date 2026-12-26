@@ -244,9 +244,8 @@ it('S8-AC-2: every way into Settings leaves Simulate, and switching backend keep
 it('AC-D3-11: mounts the Traffic screen in the Traffic place, with Settings one click away', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'traffic' }));
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
-  const sections = await screen.findByRole('navigation', { name: 'Traffic sections' });
-  expect(screen.getByRole('heading', { level: 2, name: 'Live requests' })).toBeInTheDocument();
-  fireEvent.click(within(sections).getByRole('button', { name: 'Settings' }));
+  expect(await screen.findByRole('tab', { name: 'Requests', selected: true })).toBeInTheDocument();
+  fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Settings' }));
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
 });
 

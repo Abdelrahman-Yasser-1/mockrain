@@ -201,9 +201,23 @@ describe('W3b: a call from Routes', () => {
     await within(response()).findByText('Try it · Normal');
     await userEvent.click(within(response()).getByRole('button', { name: 'Open in Traffic' }));
     await onPage('Traffic');
-    expect(await screen.findByRole('complementary', { name: 'Request detail' })).toBeInTheDocument();
-    const rows = within(screen.getByRole('table', { name: 'Requests' })).getAllByRole('row').slice(1);
-    expect(rows.map((row) => row.querySelector('[aria-current="true"]') !== null)).toEqual([true, false, false]);
+    expect(await screen.findByRole('region', { name: 'Request detail' })).toBeInTheDocument();
+    const rows = within(screen.getByRole('table', { name: 'Requests' })).getAllByRole('button', { name: /^[A-Z]+ \// });
+    expect(rows.map((row) => row.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false']);
+  });
+
+  it('W4: Open route goes from a call in Traffic to its route, and sends nothing', async () => {
+    startIn('mocks');
+    const tryIt = start();
+    await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
+    await within(response()).findByText('Try it · Normal');
+    await userEvent.click(within(response()).getByRole('button', { name: 'Open in Traffic' }));
+    await onPage('Traffic');
+    const sends = vi.mocked(tryIt).mock.calls.length;
+    await userEvent.click(await screen.findByRole('button', { name: 'Open route' }));
+    await onPage('Routes');
+    expect(await screen.findByRole('group', { name: 'Request' })).toBeInTheDocument();
+    expect(tryIt).toHaveBeenCalledTimes(sends);
   });
 
   it('starts from Quick open in any place: the route opens, is sent once and shows its response', async () => {
@@ -238,7 +252,8 @@ describe('W2: going from one place to another', () => {
   it('a request opened from History opens in Requests, with the environment it was sent with', async () => {
     startIn('history');
     openWindow([RUNNING]);
-    await userEvent.click(await screen.findByRole('button', { name: 'Restore into editor' }));
+    await userEvent.click(within(await screen.findByRole('table', { name: 'Sent requests' })).getByRole('button'));
+    await userEvent.click(screen.getByRole('button', { name: 'Open in Requests' }));
     await onPage('Requests');
     expect(await screen.findByRole('button', { name: 'Environment: Staging' })).toBeInTheDocument();
     expect(loadDrafts(RUNNING.path).tabs.map((tab) => tab.input.request.url)).toEqual([sent.request.url]);
