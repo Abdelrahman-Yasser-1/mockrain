@@ -120,6 +120,9 @@ describe('K2: the lines of the engine log', () => {
   it('leaves out a JSON line that was cut, because its fields cannot be told apart', () => {
     expect(redactLog(['{"level":30,"note":"Mona paid', 'plain text'], sam)).toEqual(['(one line left out: it was too long to check)', 'plain text']);
   });
+  it.each(['order {"name":"Mona"}', 'orders [{"name":"Mona"}]', "order { name: 'Mona' }", 'order {"msg":"Mona","error":"Mona', "names [ 'Mona' ]"])('hides an object inside a plain line: %s', (line) => {
+    expect(redactLog([line], sam)[0]).toMatch(/^(order|orders|names) <hidden>$/);
+  });
   it('drops the last word of a line that was cut, because it can be half a secret', () => {
     const line = `${'word '.repeat(119)}${hex}`.slice(0, 600);
     expect(redactLog([line], sam)[0]).not.toContain(hex.slice(0, 5));

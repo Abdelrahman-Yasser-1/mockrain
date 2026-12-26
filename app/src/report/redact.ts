@@ -151,9 +151,13 @@ function readable(line: string): string {
   return [[time, level, words(entry.msg)].filter(Boolean).join(' '), stack].filter(Boolean).join('\n');
 }
 
+/** An object or a list inside a plain line, to the end of the line. Its fields say nothing about what they hold. */
+const DATA = /[{[]\s*(?:["'`{[]|[\w$]+:).*$/;
+
 /** The lines of the engine's log for a report. They are checked together, because a body can go over several lines. */
 export function redactLog(lines: readonly string[], owner: Owner): string[] {
   if (lines.length === 0) return [];
-  const text = lines.map((line) => (line.startsWith('{"') ? readable(line) : line.length >= CUT_AT ? line.replace(/\S*$/, '…') : line));
+  const plain = (line: string) => (line.length >= CUT_AT ? line.replace(/\S*$/, '…') : line).replace(DATA, HIDDEN);
+  const text = lines.map((line) => (line.startsWith('{"') ? readable(line) : plain(line)));
   return redact(text.filter((line) => line !== '').join('\n'), owner).split('\n');
 }
