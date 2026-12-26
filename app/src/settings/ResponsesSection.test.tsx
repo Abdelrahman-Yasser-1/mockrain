@@ -6,7 +6,7 @@ import type { Definition, HttpRequest } from '../api/types';
 import { adminRoutes, makeApi, renderWithApi, RUNNING } from '../test/fakeApi';
 
 import { formFrom } from './draft';
-import { responsesChanges, responsesValue } from './responses';
+import { responsesChanges, responsesValue, withResponses } from './responses';
 import { SettingsPage } from './SettingsPage';
 
 const definition: Definition = {
@@ -115,6 +115,27 @@ describe('Settings, Responses (T17.D4)', () => {
     const off = { ...base, wrapOn: false, format: 'problem' as const, headers: [], templates: [] };
     expect(responsesChanges(base, off)).toEqual(['success wrapper', 'error format', 'common headers', 'response templates']);
     expect(responsesValue(off)).toEqual({});
+  });
+
+  it('N7-AC-1: chooses the status for a wrong request and for a wrong password, and goes back to the usual ones', async () => {
+    const { writes } = setup();
+    const wrong = await within(section()).findByRole('combobox', { name: 'Status for a wrong request' });
+    await userEvent.selectOptions(wrong, '422');
+    await userEvent.selectOptions(within(section()).getByRole('combobox', { name: 'Status for a wrong password' }), '401');
+    expect(bar()).toHaveTextContent('status for a wrong request, status for a wrong password');
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
+    await waitFor(() => { expect(writes).toHaveLength(1); });
+    // What was not changed is left out, so the engine keeps it.
+    expect(body(writes[0])).toEqual({ responses: definition.responses, responseTemplates: definition.responseTemplates, invalidStatus: 422, loginFailureStatus: 401 });
+    await waitFor(() => { expect(bar()).toBeNull(); });
+
+    const base = formFrom({ ...definition, invalidStatus: 422, auth: { ...definition.auth, loginFailureStatus: 401 } }).responses;
+    expect(responsesValue(base)).not.toHaveProperty('invalidStatus');
+    const usual = responsesValue({ ...base, invalidStatus: '', loginStatus: '' }, base);
+    expect(usual).toMatchObject({ invalidStatus: null, loginFailureStatus: null });
+    const next = withResponses({ ...definition, invalidStatus: 422, auth: { accessTtlMin: 30, loginFailureStatus: 401 } }, usual);
+    expect(next).not.toHaveProperty('invalidStatus');
+    expect(next.auth).toEqual({ accessTtlMin: 30 });
   });
 
   it('AC-D4-34: with other changes too, one save writes the definition, then the response defaults', async () => {

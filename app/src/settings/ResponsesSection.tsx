@@ -100,6 +100,20 @@ export function ResponsesSection({ form, saved, problems, update }: { form: Sett
         ) : null}
         <Problem text={problems.errorTemplate} />
       </SettingRow>
+      <SettingRow label="Status for a wrong request" htmlFor="settings-invalid-status" help="What the app gets when a field is wrong, or when a value has to be unique and is taken.">
+        <select id="settings-invalid-status" value={value.invalidStatus} aria-describedby="settings-invalid-status-help" onChange={(event) => { set((r) => ({ ...r, invalidStatus: event.target.value as ResponsesForm['invalidStatus'] })); }}>
+          <option value="">400, and 409 for a taken value</option>
+          <option value="400">400 for both</option>
+          <option value="422">422 for both</option>
+        </select>
+      </SettingRow>
+      <SettingRow label="Status for a wrong password" htmlFor="settings-login-status" help="What the app gets from Log in when the username or the password is wrong.">
+        <select id="settings-login-status" value={value.loginStatus} aria-describedby="settings-login-status-help" onChange={(event) => { set((r) => ({ ...r, loginStatus: event.target.value as ResponsesForm['loginStatus'] })); }}>
+          <option value="">400 (usual)</option>
+          {value.loginStatus === '400' ? <option value="400">400 (written in the file)</option> : null}
+          <option value="401">401</option>
+        </select>
+      </SettingRow>
       <SettingRow label="Common headers" help="Added to every endpoint's responses. A header an endpoint sets wins.">
         <KeyValueTable compact rows={value.headers} onChange={(headers) => { set((r) => ({ ...r, headers: [...headers] })); }} createRow={emptyHeaderRow} labels={headerLabels('Common headers')} />
         <Problem text={problems.responseHeaders} />
