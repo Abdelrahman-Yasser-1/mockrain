@@ -37,6 +37,10 @@ describe('K2: what a report never holds', () => {
     ['a query alone', "search: '?card=4242&name=Mona'", '4242'],
     ['a query of a relative address', 'GET pay?card=4242 failed', '4242'],
     ['a query right after the host', 'connect https://shop.test?card=4242', '4242'],
+    ['a query alone with a space in a value', "search: '?name=Ali Mona&card=4242'", 'Mona'],
+    ['a query alone with a first part without a value', 'GET pay?debug&card=4242', '4242'],
+    ['a query alone with signs in a name', 'GET pay?filter:name+x=4242', '4242'],
+    ['a body with a query in its first line', "  body: 'see ?a=1' +\n    'Mona',\n  next: 1", 'Mona'],
     ['a body as Node prints it over several lines', "  body: 'a\\n' +\n    'name=Mona\\n' +\n    'z',\n  next: 1", 'Mona'],
     ['a body over several lines that was cut', "  body: 'a\\n' +\n    'name=Mona", 'Mona'],
     ['headers without a prototype', "headers: [Object: null prototype] {\n  accept: '*/*',\n  shop: 'Mona'\n}\nnext", 'Mona'],
@@ -88,6 +92,10 @@ describe('K2: what a report never holds', () => {
     expect(redact(stack, sam)).toBe(stack);
     expect(redact('listen EADDRINUSE: address already in use 127.0.0.1:8443', sam)).toBe('listen EADDRINUSE: address already in use 127.0.0.1:8443');
   });
+});
+
+it('K2: a question in a sentence is not a query', () => {
+  expect(redact('Did it work? yes, a=1', sam)).toBe('Did it work? yes, a=1');
 });
 
 it('K2: goes on after a hidden object with a name', () => {
