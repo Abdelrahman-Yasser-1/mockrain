@@ -206,10 +206,13 @@ describe('Mocks route detail', () => {
     expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
   });
 
-  it('AC-D1-15: Mock response lists the scenarios and Checks shows the request validation from the linked file', async () => {
+  it('AC-D1-15: Mock response has every response of the route and Checks shows the request validation from the linked file', async () => {
     setup();
     await userEvent.click(await screen.findByRole('tab', { name: 'Mock response' }));
-    expect(within(screen.getByRole('listbox', { name: 'Scenarios' })).getByRole('option', { name: 'outOfStock, 409' })).toBeInTheDocument();
+    const picker = screen.getByRole('combobox', { name: 'Response to edit' });
+    expect(within(picker).getAllByRole('option').map((option) => option.textContent)).toEqual(['Normal', 'outOfStock', 'Not found', 'Unauthorized', 'Forbidden', 'Rate limited', 'Server error', 'Unavailable', 'Slow']);
+    await userEvent.selectOptions(picker, 'outOfStock');
+    expect(screen.getByRole('textbox', { name: 'Status' })).toHaveValue('409');
     await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
     expect(screen.getByText(/^Checks the /)).toHaveTextContent('Checks the query, body and 1 required header of every request against openapi.yaml.');
     expect(screen.getByRole('switch', { name: 'Strict: respond 400 when a request breaks the spec' })).toHaveAttribute('aria-checked', 'false');

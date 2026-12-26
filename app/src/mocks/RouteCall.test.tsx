@@ -258,7 +258,7 @@ describe('T17.W3b: the call of a route', () => {
     expect(panel()).toHaveTextContent('Send a request to inspect the result.');
     await send();
     expect(await screen.findByText('Try it · declined')).toBeInTheDocument();
-    expect(panel()).toHaveTextContent('matched by when: the request met its when conditions.');
+    expect(panel()).toHaveTextContent('declined was sent, because the request met its conditions.');
     await route(/^GET \/items$|^GET \/items,/);
     expect(panel()).toHaveTextContent('Send a request to inspect the result.');
     await userEvent.click(screen.getByRole('tab', { name: 'POST /checkout' }));
@@ -267,7 +267,7 @@ describe('T17.W3b: the call of a route', () => {
     expect(screen.getByRole('tab', { name: 'Mock response' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('AC-D1-51: copies the call as cURL and the body, and saves the response as a scenario of the route', async () => {
+  it('AC-D1-51: copies the call as cURL and the body, and saves it as a response of the route', async () => {
     const { calls } = setup();
     await send();
     await screen.findByText('Try it · declined');
@@ -281,17 +281,17 @@ describe('T17.W3b: the call of a route', () => {
     );
     await userEvent.click(within(panel()).getByRole('button', { name: 'Copy the response body' }));
     expect(writeText).toHaveBeenLastCalledWith(JSON.stringify({ error: 'card_declined' }, null, 2));
-    await more('Save as scenario…');
-    const naming = within(panel()).getByRole('form', { name: 'Save as scenario' });
-    const name = within(naming).getByRole('textbox', { name: 'Scenario name' });
+    await more('Save as a response…');
+    const naming = within(panel()).getByRole('form', { name: 'Save as a response' });
+    const name = within(naming).getByRole('textbox', { name: 'Name of the response' });
     expect(name).toHaveValue('declinedCopy');
     await userEvent.clear(name);
     await userEvent.type(name, 'declined');
     await userEvent.click(within(naming).getByRole('button', { name: 'Save' }));
-    expect(await within(naming).findByRole('alert')).toHaveTextContent('This route already has a scenario named "declined".');
+    expect(await within(naming).findByRole('alert')).toHaveTextContent('This route already has a response named "declined".');
     await userEvent.type(name, 'Again');
     await userEvent.click(within(naming).getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Saved the scenario "declinedAgain" on POST /checkout.')).toBeInTheDocument();
+    expect(await screen.findByText('Saved the response "declinedAgain" of POST /checkout.')).toBeInTheDocument();
     expect(calls.puts.map((request) => request.path)).toEqual(['/endpoints/post.checkout']);
     const saved = JSON.parse(calls.puts[0]?.body ?? '{}') as EndpointDef;
     expect(saved).toMatchObject({ id: 'post.checkout', status: 201, request: checkout.request });
@@ -348,8 +348,8 @@ describe('T17.W3b: the call of a route', () => {
   it('T17.S3b: a test of a response, saved or not, shows in the same place and says what it was', async () => {
     const { api, calls } = setup();
     await view(/^Mock response/);
-    await userEvent.click(await screen.findByRole('option', { name: /^declined/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Test response' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Response to edit' }), 'declined');
+    await userEvent.click(screen.getByRole('button', { name: 'Test draft' }));
     expect(await screen.findByText('Draft · declined')).toBeInTheDocument();
     expect(calls.drafts).toEqual([{ endpointId: 'post.checkout', name: 'declined', scenario: { status: 402, body: { error: 'card_declined' } } }]);
     expect(sentTo(api)[0]?.headers).toContainEqual(['x-mockrain-draft', 'tok-1']);

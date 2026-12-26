@@ -1,5 +1,5 @@
 import { mergeDraft, mergeItems } from '../hooks/draftMerge';
-import type { CollectionDef, EndpointDef, LatencyDef, ListShape, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
+import type { CollectionDef, EndpointDef, LatencyDef, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
 import { keepOrder } from '../lib/keepRoute';
 
@@ -57,14 +57,7 @@ export interface ScenarioItem {
   extra: Pick<Scenario, 'description' | 'schema'>;
 }
 
-/** A `crud` route's table settings. `searchFields: null` searches every text field. */
-export interface CrudSettings {
-  listShape: ListShape;
-  ownerField: string;
-  searchFields: string[] | null;
-}
-
-/** A fixed route's own response. */
+/** The own response of a fixed route, or what a capture route sends back. */
 export interface FixedResponse {
   status: string;
   bodyText: string;
@@ -73,7 +66,6 @@ export interface FixedResponse {
 
 export interface ResponsesDraft {
   items: ScenarioItem[];
-  crud: CrudSettings | null;
   fixed: FixedResponse | null;
 }
 
@@ -86,6 +78,8 @@ export const newKey = (prefix: string): string => {
 
 /** The key of a saved scenario in a fresh draft. */
 export const savedKey = (name: string): string => `saved:${name}`;
+/** The key of a built-in response that is edited and not saved yet. */
+export const builtKey = (name: string): string => `built:${name}`;
 
 export const needsValue = (test: ScenarioCondition['test']): boolean => test === 'equals' || test === 'contains' || test === 'matches';
 
@@ -125,26 +119,31 @@ export function itemOf(key: string, name: string, scenario: Scenario): ScenarioI
   };
 }
 
-/** The draft of a route as saved: its scenarios in order, and its table settings or fixed response. */
+/** The draft of a route as saved: its scenarios in order, and its fixed response. */
 export function draftOf(endpoint: EndpointDef): ResponsesDraft {
   return {
     items: Object.entries(endpoint.scenarios ?? {}).map(([name, scenario]) => itemOf(savedKey(name), name, scenario)),
-    crud:
-      endpoint.type === 'crud'
-        ? { listShape: endpoint.listShape ?? 'dummyjson', ownerField: endpoint.ownerField ?? '', searchFields: endpoint.searchFields === undefined ? null : [...endpoint.searchFields] }
-        : null,
     fixed:
-      endpoint.type === 'static'
+      endpoint.type === 'static' || endpoint.type === 'inbox'
         ? { status: String(endpoint.status ?? 200), bodyText: endpoint.body === undefined ? '' : pretty(endpoint.body), headers: headerRows(endpoint.headers, 'normal') }
         : null,
   };
 }
 
 /** Unsaved edits over the route as it is saved now: scenario by scenario, then the route's own fields. */
-export const mergeResponses = (base: ResponsesDraft, edited: ResponsesDraft, saved: ResponsesDraft): ResponsesDraft => ({
-  ...mergeDraft(base, edited, saved),
-  items: mergeItems(base.items, edited.items, saved.items),
-});
+export function mergeResponses(base: ResponsesDraft, edited: ResponsesDraft, saved: ResponsesDraft): ResponsesDraft {
+  const items = mergeItems(base.items, edited.items, saved.items);
+  // A built-in response that somebody made the route's own while it was edited here is one response, with these edits.
+  const built = new Map(items.filter((item) => item.key.startsWith('built:')).map((item) => [savedKey(item.key.slice('built:'.length)), item]));
+  const own = new Set(items.map((item) => item.key));
+  return {
+    ...mergeDraft(base, edited, saved),
+    items: items.filter((item) => !own.has(item.key.replace(/^built:/, 'saved:')) || !item.key.startsWith('built:')).map((item) => {
+      const mine = built.get(item.key);
+      return mine === undefined ? item : { ...mine, key: item.key };
+    }),
+  };
+}
 
 const conditionsKey = (rows: readonly ConditionRow[]) => rows.map((row) => [row.part, row.name, row.test, needsValue(row.test) ? row.value : '']);
 const headersKey = (rows: readonly KeyValueRow[]) => rows.map((row) => [row.key, row.value]);
@@ -162,7 +161,6 @@ export function canonical(draft: ResponsesDraft): string {
       when: conditionsKey(item.when),
       then: item.then === null ? null : { scenario: item.then.scenario, mode: item.then.mode, value: item.then.mode === 'after' ? item.then.after : conditionsKey(item.then.when) },
     })),
-    crud: draft.crud,
     fixed: draft.fixed === null ? null : { status: draft.fixed.status, bodyText: draft.fixed.bodyText, headers: headersKey(draft.fixed.headers) },
   });
 }
@@ -200,7 +198,7 @@ function editedScenario(item: ScenarioItem, saved: EndpointDef['scenarios']): Sc
 
 /**
  * The endpoint with the draft applied, for `PUT /endpoints/:id`: scenarios in the draft's order (the order decides which
- * `when` match wins), and the table settings or the fixed response. Only what was edited changes (`keepOrder`).
+ * `when` match wins), and the fixed response. Only what was edited changes (`keepOrder`).
  */
 export const withResponses = (endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef => keepOrder(endpoint, described(endpoint, draftOf(endpoint)), described(endpoint, draft));
 
@@ -210,15 +208,7 @@ function described(endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef {
   const scenarios = Object.fromEntries(draft.items.map((item) => [item.name.trim(), editedScenario(item, endpoint.scenarios)]));
   if (draft.items.length === 0 && endpoint.scenarios === undefined) delete next.scenarios;
   else next.scenarios = scenarios;
-  if (next.type === 'crud' && draft.crud !== null) {
-    if (endpoint.type === 'crud' && endpoint.listShape === undefined && draft.crud.listShape === 'dummyjson') delete next.listShape;
-    else next.listShape = draft.crud.listShape;
-    if (draft.crud.ownerField === '') delete next.ownerField;
-    else next.ownerField = draft.crud.ownerField;
-    if (draft.crud.searchFields === null) delete next.searchFields;
-    else next.searchFields = [...draft.crud.searchFields];
-  }
-  if (next.type === 'static' && draft.fixed !== null) {
+  if ((next.type === 'static' || next.type === 'inbox') && draft.fixed !== null) {
     next.status = Number(draft.fixed.status);
     if (draft.fixed.bodyText.trim() === '') delete next.body;
     else next.body = parse(draft.fixed.bodyText);
@@ -278,10 +268,10 @@ function conditionProblem(rows: readonly ConditionRow[]): string | null {
 /** What is wrong with one scenario, if anything, as a phrase. `names` are every scenario name in the draft. */
 export function itemProblem(item: ScenarioItem, names: readonly string[]): string | null {
   const name = item.name.trim();
-  if (name === '') return 'a scenario needs a name';
+  if (name === '') return 'a response needs a name';
   if (name.length > SCENARIO_LIMITS.name) return `a name has at most ${String(SCENARIO_LIMITS.name)} characters`;
   if (/^\d+$/.test(name)) return 'a name of digits alone cannot keep its place in the order; add a letter';
-  if (names.filter((other) => other.trim() === name).length > 1) return `two scenarios are named "${name}"`;
+  if (names.filter((other) => other.trim() === name).length > 1) return `two responses are named "${name}"`;
   if (item.body === 'none' && !isWhole(item.status, 100, 599)) return 'a response without a body needs a status from 100 to 599';
   if (item.body === 'written' && item.status.trim() !== '' && !isWhole(item.status, 100, 599)) return 'the status is a number from 100 to 599';
   if (item.delay.trim() !== '' && !isWhole(item.delay, 0, SCENARIO_LIMITS.delayMs)) return `the delay is a number of milliseconds up to ${SCENARIO_LIMITS.delayMs.toLocaleString('en-US')}`;
@@ -292,40 +282,40 @@ export function itemProblem(item: ScenarioItem, names: readonly string[]): strin
   if (when !== null) return when;
   if (item.then !== null) {
     const target = item.then.scenario;
-    if (target !== '' && !names.some((other) => other.trim() === target) && !Object.hasOwn(BUILTIN_SCENARIOS, target)) return `"Then" names "${target}", which is not a scenario`;
-    if (item.then.mode === 'after' && !isWhole(item.then.after, 1, SCENARIO_LIMITS.run)) return `"Then" counts from 1 to ${SCENARIO_LIMITS.run.toLocaleString('en-US')} responses`;
+    if (target !== '' && !names.some((other) => other.trim() === target) && !Object.hasOwn(BUILTIN_SCENARIOS, target)) return `"After this" names "${target}", which is not a response of this route`;
+    if (item.then.mode === 'after' && !isWhole(item.then.after, 1, SCENARIO_LIMITS.run)) return `"After this" counts from 1 to ${SCENARIO_LIMITS.run.toLocaleString('en-US')} requests`;
     if (item.then.mode === 'when') {
-      if (item.then.when.length === 0) return '"Then" needs at least one condition';
+      if (item.then.when.length === 0) return '"After this" needs at least one condition';
       const problem = conditionProblem(item.then.when);
-      if (problem !== null) return `"Then": ${problem}`;
+      if (problem !== null) return `"After this": ${problem}`;
     }
   }
   return null;
 }
 
+/** What is wrong with the response of a fixed route, as a phrase. */
+export function fixedProblem(fixed: FixedResponse): string | null {
+  if (!isWhole(fixed.status, 100, 599)) return 'the status is a number from 100 to 599';
+  if (fixed.bodyText.trim() !== '' && !isJson(fixed.bodyText)) return 'the body is not valid JSON';
+  return headerProblem(fixed.headers);
+}
+
 /** Every problem of the draft as a sentence, in order. Save waits until there are none. */
-export function responseProblems(draft: ResponsesDraft, endpoint: EndpointDef): string[] {
+export function responseProblems(draft: ResponsesDraft): string[] {
   const names = draft.items.map((item) => item.name);
   const problems: string[] = [];
   for (const item of draft.items) {
     const problem = itemProblem(item, names);
-    if (problem !== null) problems.push(`${item.name.trim() === '' ? 'A scenario' : item.name.trim()}: ${problem}.`);
+    if (problem !== null) problems.push(`${item.name.trim() === '' ? 'A response' : item.name.trim()}: ${problem}.`);
   }
-  if (draft.crud !== null && draft.crud.ownerField !== '' && endpoint.auth !== 'bearer') {
-    problems.push('Normal: an owner field needs sign-in; turn on Needs sign-in in Request first.');
-  }
-  if (draft.fixed !== null) {
-    if (!isWhole(draft.fixed.status, 100, 599)) problems.push('Normal: the status is a number from 100 to 599.');
-    if (draft.fixed.bodyText.trim() !== '' && !isJson(draft.fixed.bodyText)) problems.push('Normal: the body is not valid JSON.');
-    const headers = headerProblem(draft.fixed.headers);
-    if (headers !== null) problems.push(`Normal: ${headers}.`);
-  }
+  const normal = draft.fixed === null ? null : fixedProblem(draft.fixed);
+  if (normal !== null) problems.push(`Normal: ${normal}.`);
   return problems;
 }
 
 /** The status the route sends as usual, where it is known. */
 export function normalStatus(endpoint: EndpointDef): number | null {
-  if (endpoint.type === 'static') return endpoint.status ?? 200;
+  if (endpoint.type === 'static' || endpoint.type === 'inbox') return endpoint.status ?? 200;
   if (endpoint.type === 'crud') return endpoint.successStatus ?? (endpoint.action === 'create' ? 201 : 200);
   return null;
 }
@@ -341,11 +331,6 @@ export function itemStatus(item: ScenarioItem, endpoint: EndpointDef): number | 
   if (item.body !== 'normal' && isWhole(item.status, 100, 599)) return Number(item.status);
   if (item.body === 'written') return 200;
   return normalStatus(endpoint);
-}
-
-/** What a chip says under its name: the status and the delay. */
-export function chipDetail(status: number | null, delay: string | null): string {
-  return [status === null ? null : String(status), delay].filter((part) => part !== null).join(' · ');
 }
 
 /** A name not yet taken: `base`, then `base2`, `base3`… */
@@ -376,42 +361,35 @@ const blankItem = (name: string): ScenarioItem => ({
   extra: {},
 });
 
-const PRESET_LABELS: Record<string, string> = {
-  notFound: 'Not found',
-  serverError: 'Server error',
-  unauthorized: 'Unauthorized',
-  forbidden: 'Forbidden',
-  rateLimited: 'Rate limited',
-  unavailable: 'Unavailable',
-  slow: 'Slow',
-};
-const PRESET_ORDER = ['notFound', 'serverError', 'unauthorized', 'forbidden', 'rateLimited', 'unavailable'] as const;
+const PRESET_LABELS: Record<string, string> = { unauthorized: 'Unauthorized', forbidden: 'Forbidden', unavailable: 'Unavailable' };
+const PRESET_ORDER = ['unauthorized', 'forbidden', 'unavailable'] as const;
 
 /** The body of an empty list for this route: shaped like its list response for a collection, `[]` otherwise. */
-function emptyListBody(endpoint: EndpointDef, listShape: CrudSettings['listShape']): unknown {
+function emptyListBody(endpoint: EndpointDef): unknown {
   if (endpoint.type !== 'crud') return [];
-  return listShape === 'paged' ? { items: [], total: 0, page: 1, pageSize: endpoint.defaultLimit ?? 30 } : { [endpoint.collection]: [], total: 0, skip: 0, limit: 0 };
+  if (endpoint.listShape === 'paged') return { items: [], total: 0, page: 1, pageSize: endpoint.defaultLimit ?? 30 };
+  return { [endpoint.collection]: [], ...(endpoint.listShape === 'cursor' ? { next: null } : { total: 0, skip: 0, limit: 0 }) };
 }
 
 /**
- * The presets Add scenario offers: the engine's built-ins (a status without a body sends the backend's error document;
- * Slow keeps the normal response), Empty list for routes that list things, then a blank scenario.
+ * What New response offers. Not found, Rate limited and Server error have a button of their own in Active response, so
+ * they are not here: a built-in status sends the error text of the backend, and Slow keeps the response of Normal.
  */
-export function presetsFor(endpoint: EndpointDef, listShape: CrudSettings['listShape'] = 'dummyjson'): Preset[] {
+export function presetsFor(endpoint: EndpointDef): Preset[] {
   const statusPresets: Preset[] = PRESET_ORDER.map((id) => {
     const status = BUILTIN_SCENARIOS[id]?.status ?? 500;
     return { id, label: `${PRESET_LABELS[id] ?? id} · ${String(status)}`, make: (names) => ({ ...blankItem(uniqueName(id, names)), status: String(status) }) };
   });
   const lists = (endpoint.type === 'crud' && endpoint.action === 'list') || (endpoint.type === 'static' && endpoint.method === 'GET');
   const empty: Preset[] = lists
-    ? [{ id: 'emptyList', label: 'Empty list · 200', make: (names) => ({ ...blankItem(uniqueName('emptyList', names)), status: '200', body: 'written', bodyText: pretty(emptyListBody(endpoint, listShape)) }) }]
+    ? [{ id: 'emptyList', label: 'Empty list · 200', make: (names) => ({ ...blankItem(uniqueName('emptyList', names)), status: '200', body: 'written', bodyText: pretty(emptyListBody(endpoint)) }) }]
     : [];
   const slow = BUILTIN_SCENARIOS.slow?.delayMs ?? 3000;
   return [
     ...statusPresets,
     ...empty,
     { id: 'slow', label: `Slow · ${String(slow)} ms`, make: (names) => ({ ...blankItem(uniqueName('slow', names)), body: 'normal', delay: String(slow) }) },
-    { id: 'blank', label: 'Blank scenario', make: (names) => ({ ...blankItem(uniqueName('scenario', names)), status: '200', body: 'written', bodyText: '{}' }) },
+    { id: 'blank', label: 'Blank response', make: (names) => ({ ...blankItem(uniqueName('response', names)), status: '200', body: 'written', bodyText: '{}' }) },
   ];
 }
 
@@ -441,15 +419,3 @@ export const ownerFields = (collection: CollectionDef | undefined): string[] =>
 /** The fields `q` can search: strings and enums. */
 export const textFields = (collection: CollectionDef | undefined): string[] =>
   (collection?.fields ?? []).filter((field) => field.type === 'string' || field.type === 'enum').map((field) => field.name);
-
-/** What a `crud` route would send with these rows: a list in its shape, or one record. Hidden fields are left out. */
-export function crudPreview(endpoint: EndpointDef, rows: readonly Record<string, unknown>[], total: number, listShape: CrudSettings['listShape']): unknown {
-  if (endpoint.type !== 'crud') return null;
-  const hidden = new Set(endpoint.hiddenFields ?? []);
-  const shown = rows.map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => !hidden.has(key))));
-  if (endpoint.action === 'list') {
-    if (listShape === 'paged') return { items: shown, total, page: 1, pageSize: endpoint.defaultLimit ?? 30 };
-    return { [endpoint.collection]: shown, total, skip: 0, limit: shown.length };
-  }
-  return shown[0] ?? null;
-}

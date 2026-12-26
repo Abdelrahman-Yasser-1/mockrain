@@ -1,21 +1,19 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useId, useMemo, useRef } from 'react';
+import { useEffect, useEffectEvent, useId, useRef } from 'react';
 
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef, Rotation, Scenarios } from '../api/types';
 import { useToast } from '../components/Toast';
-import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { MenuButton, RadioGroup } from '../ui/controls';
-import { CHOICES, choicesOf, labelOf, NORMAL, nowGets, ROTATING, sentenceOf, withFailOnce, withoutFailOnce } from './choices';
+import { CHOICES, choicesOf, labelOf, NORMAL, ROTATING, sentenceOf, withFailOnce, withoutFailOnce } from './choices';
 import { presetsFor } from './responses';
 import { statusTone } from './routes';
+import type { Now } from './useNow';
 import type { RouteLog } from './useRouteLog';
 import { useSaveRoute } from './useSaveRoute';
 
-/** What this window chose last: the requests after it count for "after this", and a Fail once is let go when it was sent. */
-type Pick = Readonly<{ name: string; after: number; once: boolean }>;
 /** How a route chooses what it sends: the chosen response, and what happens without one. */
 type State = Readonly<{ picked: string | null; rotation: Rotation }>;
 const rotationOf = (endpoint: EndpointDef): Rotation => endpoint.rotation ?? 'matching';
@@ -29,10 +27,11 @@ const withRotation = (endpoint: EndpointDef, rotation: Rotation): EndpointDef =>
  * What the app gets from a route (T17.W3c): one button per response, New response, and what happens while Normal is
  * active. Choosing changes it at once through `/scenarios/:id`, with Undo. Normal lets the route decide again.
  */
-export function ActiveResponse({ backend, endpoint, scenarios, log, canWrite, onSaved, onShow, onNew }: Readonly<{
+export function ActiveResponse({ backend, endpoint, active: { picked, now, pick, setPick }, log, canWrite, onSaved, onShow, onNew }: Readonly<{
   backend: string;
   endpoint: EndpointDef;
-  scenarios: Scenarios | undefined;
+  /** What the app gets now, and what was chosen here. */
+  active: Now;
   /** The requests to this route, because a response can hand over to the next one. */
   log: RouteLog;
   canWrite: boolean;
@@ -48,13 +47,8 @@ export function ActiveResponse({ backend, endpoint, scenarios, log, canWrite, on
   const said = useRef<number | null>(null);
   const name = useId();
   const saveRoute = useSaveRoute(backend, endpoint.id);
-  const [pick, setPick] = useKeptDraft<Pick>(`pick:${backend}:${endpoint.id}`);
   const id = encodeURIComponent(endpoint.id);
   const route = `${endpoint.method} ${endpoint.path}`;
-  const picked = scenarios?.active[endpoint.id];
-  const since = pick !== null && pick.name === picked ? pick.after : 0;
-  const entries = useMemo(() => log.entries.filter((entry) => entry.id > since), [log.entries, since]);
-  const now = nowGets(endpoint, picked, entries);
   const choices = choicesOf(endpoint, picked);
   const own = Object.keys(endpoint.scenarios ?? {});
 

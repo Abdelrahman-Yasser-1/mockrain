@@ -282,7 +282,7 @@
   height: 360px;
 }
 /* The views of the request have the same side space as the address. */
-.mocks-route .md-views > .md-tab-panel > :is(.mocks-call, .mocks-request, .mocks-responses, .mocks-checks, .mocks-view, .mocks-form) {
+.mocks-route .md-views > .md-tab-panel > :is(.mocks-call, .mocks-request, .mocks-responses, .mocks-mock, .mocks-checks, .mocks-view, .mocks-form) {
   padding: var(--md-s6) var(--md-s8) var(--md-s9);
 }
 .mocks-call {
@@ -611,53 +611,6 @@
   margin: 0;
 }
 
-/* Responses (E3): "Your app gets", the scenario chips, then the selected scenario or Normal in two columns. */
-.mocks-gets {
-  flex-wrap: wrap;
-}
-.mocks-add-scenario {
-  margin-left: auto;
-}
-.mocks-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-s4);
-}
-.mocks-tile {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s4);
-  padding: var(--md-s3) var(--md-s5);
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r3);
-  background: var(--md-panel);
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-  cursor: pointer;
-  user-select: none;
-}
-.mocks-tile b {
-  color: var(--md-chalk);
-  font-weight: var(--md-fw-semibold);
-}
-.mocks-tile .mocks-mono {
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-}
-.mocks-tile[aria-selected='true'] {
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
-}
-.mocks-tile:focus-visible {
-  outline: none;
-  box-shadow: var(--md-focus);
-}
-.mocks-grip {
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  letter-spacing: -0.2em;
-  cursor: grab;
-}
 .mocks-dot {
   width: 7px;
   height: 7px;
@@ -668,33 +621,20 @@
 .mocks-dot.bad {
   background: var(--md-failed);
 }
-.mocks-mark {
-  padding: 0 var(--md-s2);
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-r1);
-  color: var(--md-live);
-  font-size: var(--md-fs-xs);
-}
 .mocks-responses {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--md-s8);
   padding-top: var(--md-s4);
 }
-.mocks-responses .mocks-request-col > .mocks-label:first-child,
-.mocks-responses .mocks-name-line + .mocks-label {
+.mocks-responses .mocks-request-col > .mocks-label:first-child {
   margin-top: 0;
 }
-.mocks-name-line,
-.mocks-fields,
 .mocks-then {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--md-s4);
-}
-.mocks-name-line {
-  margin-bottom: var(--md-s6);
 }
 .mocks-then {
   align-items: center;
@@ -721,37 +661,9 @@
   width: 80px;
   font-family: var(--md-mono);
 }
-.mocks-unit {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s2);
-}
 .mocks-conditions select {
   min-height: var(--md-controlSm);
   font-size: var(--md-fs-sm);
-}
-.mocks-search {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-s3) var(--md-s6);
-  margin: 0;
-  padding: var(--md-s4) 0 0;
-  border: 0;
-  font-size: var(--md-fs-sm);
-}
-.mocks-search legend {
-  padding: 0;
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-}
-.mocks-search label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--md-s2);
-}
-.mocks-search .mocks-muted {
-  flex-basis: 100%;
-  margin: 0;
 }
 .mocks-preview {
   max-height: 320px;
@@ -761,9 +673,6 @@
 .mocks-schema {
   margin-top: var(--md-s5);
   font-size: var(--md-fs-sm);
-}
-.mocks-problems {
-  padding-left: var(--md-s7);
 }
 
 /* A column of a route's own view: GraphQL, live and capture routes. */
@@ -1200,29 +1109,96 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Table settings and the preview open on demand (UX-8). */
-.mocks-disclosure > summary {
-  cursor: pointer;
-  margin-bottom: var(--md-s4);
-}
-.mocks-disclosure:not([open]) {
-  align-self: start;
-}
 
-/* Test response (T17.S3b). What it got shows as the last response. */
-.mocks-test {
-  display: grid;
+/* Mock response (T17.W3c): one line of settings, then the body in a card. */
+.mocks-mock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s5);
+  min-width: 0;
+}
+.mocks-mock p {
+  margin: 0;
+}
+.mocks-mock-line,
+.mocks-mock-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4) var(--md-s6);
+}
+.mocks-mock-field,
+.mocks-then-count {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
   gap: var(--md-s4);
-  margin-top: var(--md-s6);
+  max-width: 100%;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-mock-field select {
+  min-width: 0;
+  max-width: 220px;
+}
+.mocks-part {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-part-value {
+  margin-left: 2px;
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-part[aria-expanded='true'] {
+  border-color: var(--md-live);
+}
+.mocks-mock-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
   padding: var(--md-s5) var(--md-s6);
   border: 1px solid var(--md-line);
-  border-radius: var(--md-r2);
+  border-radius: var(--md-r3);
+  overflow-x: auto;
 }
-.mocks-test-head {
+.mocks-mock-source {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-body {
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+  overflow: hidden;
+}
+.mocks-body .json-editor {
+  gap: 0;
+}
+.mocks-body .json-tools {
+  padding: var(--md-s3) var(--md-s5);
+}
+.mocks-body .json-title {
+  margin-right: auto;
+  font-weight: var(--md-fw-semibold);
+}
+.mocks-body .json-host,
+.mocks-body .json-fallback {
+  border-width: 1px 0;
+  border-radius: 0;
+}
+.mocks-body-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s4);
+  padding: var(--md-s4) var(--md-s5);
+}
+.mocks-body-state {
+  flex: 1 1 200px;
+  color: var(--md-dim);
   font-size: var(--md-fs-sm);
 }
-
+.mocks-body-state.bad {
+  color: var(--md-failed);
+}

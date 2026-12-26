@@ -61,6 +61,7 @@ export type RoutesPane = Readonly<{
 export function MocksScreen({
   backend,
   onOpenTable,
+  onOpenUsers,
   onOpenTraffic,
   asked,
   onAskedTaken,
@@ -69,6 +70,8 @@ export function MocksScreen({
 }: {
   backend: BackendStatus;
   onOpenTable?: (collection: string) => void;
+  /** Opens the app users in the Data place. */
+  onOpenUsers?: () => void;
   /** Opens a request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
   /** The id of a route that Quick open wants to send. It is sent once, and `onAskedTaken` says so. */
@@ -390,6 +393,7 @@ export function MocksScreen({
               }}
               onImport={() => { addRoutes('import'); }}
               {...(onOpenTable === undefined ? {} : { onOpenTable })}
+              {...(onOpenUsers === undefined ? {} : { onOpenUsers })}
               {...(onOpenTraffic === undefined ? {} : { onOpenTraffic })}
             />
           </TabPanel>
