@@ -81,14 +81,14 @@ export const isTextType = (type: string | null): boolean =>
 /** The size of a body in bytes, as UTF-8. */
 export const byteSize = (text: string): number => new TextEncoder().encode(text).length;
 
-/** Why a matched scenario responded, after "matched by …". */
+/** Why a response was sent, after "… was sent, because". */
 export const MATCHED_WHY: Record<MatchedBy, string> = {
-  header: 'the X-Mockrain-Scenario header named it',
-  then: 'the scenario before it handed over',
-  forced: 'it is the scenario picked in Responses',
-  when: 'the request met its when conditions',
-  rotation: 'the route rotates through its scenarios',
-  normal: 'no scenario applied, so the route sent its normal response',
+  header: 'the request asked for it by name',
+  then: 'the response before it handed over to it',
+  forced: 'it is the active response',
+  when: 'the request met its conditions',
+  rotation: 'the route sends its own responses in turn or at random',
+  normal: 'no other response applied',
 };
 
 /** What the engine logs in place of a value it hides. */
@@ -96,7 +96,7 @@ const HIDDEN = '[REDACTED]';
 /** Headers a scenario does not keep: the server sets them, or they describe it or a session (engine/src/runner/save-scenario.ts). */
 const NOT_KEPT = /^(content-type|content-length|content-encoding|transfer-encoding|connection|keep-alive|date|server|etag|last-modified|vary|age|via|alt-svc|set-cookie|strict-transport-security|x-powered-by|access-control-.*|x-mockrain-.*|upgrade|te|trailer)$/i;
 
-/** The response headers worth keeping in a scenario, from the log (hidden values left out). */
+/** The response headers worth keeping, from the log (hidden values left out). */
 export function keptHeaders(entry: RequestEntry | undefined): Record<string, string> {
   const headers = entry?.res.headers ?? {};
   return Object.fromEntries(Object.entries(headers).filter(([name, value]) => !NOT_KEPT.test(name) && !value.includes(HIDDEN)));
@@ -119,13 +119,13 @@ export function scenarioFromResponse(
   names: readonly string[],
 ): { scenario: Scenario } | { error: string } {
   const trimmed = name.trim();
-  if (names.includes(trimmed)) return { error: `This route already has a scenario named "${trimmed}".` };
+  if (names.includes(trimmed)) return { error: `This route already has a response named "${trimmed}".` };
   const scenario: Scenario = { status: response.status };
   if (response.body.trim() !== '') {
     try {
       scenario.body = JSON.parse(response.body) as unknown;
     } catch {
-      return { error: 'This response body is not JSON, and a scenario sends JSON.' };
+      return { error: 'This response body is not JSON, and a response of a route sends JSON.' };
     }
   }
   const headers = keptHeaders(entry);
@@ -135,7 +135,7 @@ export function scenarioFromResponse(
   return { scenario };
 }
 
-/** The route with the scenario added after its others, for `PUT /endpoints/:id`, as the Responses tab saves it. */
+/** The route with the response added after its others, for `PUT /endpoints/:id`. */
 export function withScenario(endpoint: EndpointDef, name: string, scenario: Scenario): EndpointDef {
   return { ...endpoint, scenarios: { ...(endpoint.scenarios ?? {}), [name.trim()]: scenario } };
 }

@@ -60,7 +60,7 @@ describe('the call of a route: cURL and the log', () => {
     expect(sentEntry(entries, 9, 'POST', '/api/x')).toBeUndefined();
   });
 
-  it('AC-D1-47: turns a response into a new scenario of the route, keeping its JSON body and own headers', () => {
+  it('AC-D1-47: turns what came back into a new response of the route, keeping its JSON body and own headers', () => {
     const entry = logged(3, 'POST', '/api/carts/crt_77/checkout', {
       scenario: 'declined',
       matchedBy: 'when',
@@ -77,8 +77,8 @@ describe('the call of a route: cURL and the log', () => {
       expect(next).toMatchObject({ id: 'post.checkout', status: 201, request: checkout.request });
     }
     expect(scenarioFromResponse({ status: 204, body: '' }, undefined, 'empty', names)).toEqual({ scenario: { status: 204 } });
-    expect(scenarioFromResponse({ status: 200, body: '<html>' }, undefined, 'page', names)).toEqual({ error: 'This response body is not JSON, and a scenario sends JSON.' });
-    expect(scenarioFromResponse({ status: 200, body: '{}' }, undefined, 'declined', names)).toEqual({ error: 'This route already has a scenario named "declined".' });
-    expect(scenarioFromResponse({ status: 200, body: '{}' }, undefined, ' ', names)).toEqual({ error: 'A scenario needs a name.' });
+    expect(scenarioFromResponse({ status: 200, body: '<html>' }, undefined, 'page', names)).toEqual({ error: 'This response body is not JSON, and a response of a route sends JSON.' });
+    expect(scenarioFromResponse({ status: 200, body: '{}' }, undefined, 'declined', names)).toEqual({ error: 'This route already has a response named "declined".' });
+    expect(scenarioFromResponse({ status: 200, body: '{}' }, undefined, ' ', names)).toEqual({ error: 'A response needs a name.' });
   });
 });
