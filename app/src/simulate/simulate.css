@@ -45,3 +45,6 @@
   border-color: var(--md-live);
   color: var(--md-live);
 }
+.read-section .simulate-typed > .settings-problem {
+  color: var(--md-failed);
+}

@@ -76,7 +76,9 @@
 .help-page .guide-footer { width: 100%; }
 .help-page ol { margin: 0; padding-left: 20px; }
 .help-page ol li { max-width: 68ch; padding: var(--md-s1) 0; }
-.help-page .signal-shortcut-groups { width: 100%; }
+/* Groups of very different length pack into columns here, so the guide below them is not pushed far down. */
+.help-page .signal-shortcut-groups { display: block; width: 100%; columns: 2 260px; column-gap: var(--md-s8); }
+.help-page .signal-shortcut-groups > section { padding-bottom: var(--md-s6); break-inside: avoid; }
 .help-pages > summary { cursor: pointer; border-radius: var(--md-r1); }
 .help-pages > summary:focus-visible { outline: none; box-shadow: var(--md-focus); }
 .help-pages ul { margin: var(--md-s5) 0 0; padding: 0; list-style: none; columns: 2 260px; }
