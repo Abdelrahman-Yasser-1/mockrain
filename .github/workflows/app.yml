@@ -1,9 +1,8 @@
 name: Mockrain app
 
 # The Mockrain desktop app (Tauri 2). It runs on macOS only and only when the app or its engine change, so the main CI stays
-# fast. The engine is bundled as a Node single executable (SEA) and the app is built into an unsigned .dmg, uploaded as an artifact. Apple silicon only: a
-# single executable is built on the machine it runs on, so an Intel build would need a `macos-15-intel` runner
-# and its own artifact; it is left out to keep this job cheap.
+# fast. The engine is bundled as a Node single executable (SEA) and the app is built into an unsigned .dmg, uploaded as an
+# artifact. Apple silicon only, to keep this job cheap: release-builds.yml makes the packages of every system.
 on:
   # A Mac can be hours away on a busy day, so a pull request asks for one only when something changes that Linux cannot
   # judge: the Rust shell, how the engine is packed, or a dependency. The CI workflow tests everything else there, and
@@ -30,6 +29,7 @@ on:
       - '!.github/workflows/ci.yml'
       - '!.github/workflows/design-check.yml'
       - '!.github/workflows/screenshots.yml'
+      - '!.github/workflows/release-builds.yml'
       - '!.github/workflows/team-server-image.yml'
   workflow_dispatch:
 
@@ -100,6 +100,9 @@ jobs:
       - name: Build the app and the .dmg (unsigned)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: yarn workspace mockrain-app tauri build --bundles app,dmg
+      - name: Open the .dmg and start the engine inside it
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: node app/scripts/check-installer.mjs
       - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         # Artifacts are a convenience; a full storage quota must not fail the check.
