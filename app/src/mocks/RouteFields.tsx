@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useApi } from '../api/context';
 import type { EndpointDef, ResponseTemplateDef } from '../api/types';
@@ -25,6 +25,8 @@ export interface RouteFieldsProps extends FormPart {
   editing?: EndpointDef;
   /** Opens Mock response, where the body of a saved route is. */
   onOpenResponse?: () => void;
+  /** An example of the response, right below what the route does. */
+  preview: ReactNode;
 }
 
 /** What a sign-in step needs or does that its name does not say. */
@@ -135,7 +137,7 @@ function KindFields({ backend, part, templates, editing, onOpenResponse }: { bac
 }
 
 /** Everything about a route but its kind and its responses (T17.W3c). Used for a new route, a copy and a saved one. */
-export function RouteFields({ backend, templates, folders, editing, onOpenResponse, ...part }: RouteFieldsProps) {
+export function RouteFields({ backend, templates, folders, editing, onOpenResponse, preview, ...part }: RouteFieldsProps) {
   const { form, setForm, problem } = part;
   const methods = form.type === 'inbox' ? (['ANY', ...METHODS] as const) : METHODS;
   const missing = form.wrap !== 'inherit' && form.wrap !== 'none' && templates[form.wrap] === undefined;
@@ -146,7 +148,7 @@ export function RouteFields({ backend, templates, folders, editing, onOpenRespon
       <fieldset className="mocks-set-group">
         <legend>Address</legend>
         <div className="mocks-set-row">
-          <SelectField part={part} name="method" label="Method" options={methods.map((method) => [method, method === 'ANY' ? 'Any method' : method] as const)} />
+          <div className="mocks-set-method"><SelectField part={part} name="method" label="Method" options={methods.map((method) => [method, method === 'ANY' ? 'Any method' : method] as const)} /></div>
           <div className="grow"><TextField part={part} name="path" label="Path" placeholder="/products/:id" hint="The part after the server name. A part like :id stands for any value." /></div>
         </div>
         <Check
@@ -158,8 +160,9 @@ export function RouteFields({ backend, templates, folders, editing, onOpenRespon
         {problem('auth') === undefined ? null : <span className="error">{problem('auth')}</span>}
       </fieldset>
       <fieldset className="mocks-set-group">
-        <legend>What it does</legend>
+        <legend>How it works</legend>
         <KindFields backend={backend} part={part} templates={templates} {...(editing === undefined ? {} : { editing })} {...(onOpenResponse === undefined ? {} : { onOpenResponse })} />
+        {preview}
       </fieldset>
       <fieldset className="mocks-set-group">
         <legend>Folder and note</legend>
