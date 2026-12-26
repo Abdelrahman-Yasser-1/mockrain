@@ -1815,7 +1815,7 @@ describe('Environments', () => {
       'GET /runner/environments': () => ({ environments, problems: [], secretsIn: 'keychain' }),
     });
     await manage();
-    expect(await screen.findByText(/kept in this Mac’s keychain/)).toBeInTheDocument();
+    expect(await screen.findByText(/kept in this computer’s keychain/)).toBeInTheDocument();
   });
 
   it('keeps the token of a login as Local’s {{token}}, and forgets it', async () => {

@@ -6,7 +6,7 @@ import { ConnectSheet } from './ConnectSheet';
 it('AC-1 lists the four client addresses and the phone QR on the Your app tab', async () => {
   renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi());
   const addresses = within(await screen.findByRole('list', { name: 'Addresses' }));
-  for (const name of ['This Mac', 'iOS simulator', 'Android emulator', 'Phone on Wi-Fi'])
+  for (const name of ['This computer', 'iOS simulator', 'Android emulator', 'Phone on Wi-Fi'])
     expect(await addresses.findByText(name)).toBeInTheDocument();
   expect(addresses.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
   expect(await addresses.findByText('https://192.168.1.20:8556')).toBeInTheDocument();
@@ -157,7 +157,7 @@ const OFF = (listenOnNetwork: boolean) =>
       'GET /settings/faults': () => ({ faults: {} }),
     }),
   });
-const NOTICE = /This backend listens on this Mac only\. Turn on Listen on your network in Settings › Server to use it from a phone\./;
+const NOTICE = /This backend listens on this computer only\. Turn on Listen on your network in Settings › Server to use it from a phone\./;
 
 it('AC-M2: with Listen on your network off, Connect hides the phone address and QR codes and says why', async () => {
   const onSettings = vi.fn();
@@ -165,7 +165,7 @@ it('AC-M2: with Listen on your network off, Connect hides the phone address and 
   expect(await screen.findByText(NOTICE)).toBeInTheDocument();
   const addresses = within(screen.getByRole('list', { name: 'Addresses' }));
   expect(addresses.queryByText('Phone on Wi-Fi')).toBeNull();
-  expect(addresses.getByText('This Mac')).toBeInTheDocument();
+  expect(addresses.getByText('This computer')).toBeInTheDocument();
   expect(addresses.getByText('Android emulator')).toBeInTheDocument();
   expect(screen.queryByRole('img', { name: /QR code/ })).toBeNull();
   const runsOn = within(screen.getByRole('combobox', { name: 'Runs on' }));

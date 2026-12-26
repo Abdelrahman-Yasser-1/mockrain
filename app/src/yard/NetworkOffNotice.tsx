@@ -2,7 +2,7 @@
 export function NetworkOffNotice({ onSettings }: Readonly<{ onSettings?: (() => void) | undefined }>) {
   return (
     <p className="signal-muted" role="note">
-      This backend listens on this Mac only. Turn on Listen on your network in Settings › Server to use it from a phone.
+      This backend listens on this computer only. Turn on Listen on your network in Settings › Server to use it from a phone.
       {onSettings === undefined ? null : (
         <>
           {' '}

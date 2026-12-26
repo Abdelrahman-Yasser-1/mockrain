@@ -46,7 +46,7 @@ export function ConnectSheet({
   const definition = useAdminQuery<Definition>(backend.path, '/definition', {
     enabled: backend.state === 'running' && api.team === null,
   });
-  // A backend that listens on this Mac only has no address a phone can reach, so none is shown (M2).
+  // A backend that listens on this computer only has no address a phone can reach, so none is shown (M2).
   const networkOff = api.team === null && definition.data?.listenOnNetwork === false;
   const lan = networkOff ? null : (certs.data?.lan ?? null);
   const rows: AddressRow[] =

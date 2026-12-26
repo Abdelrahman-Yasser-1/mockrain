@@ -7,7 +7,7 @@ describe('addressRows', () => {
   it('lists the four ways to reach a running backend', () => {
     const rows = addressRows({ scheme: 'https', port: 8556 }, '192.168.1.20');
     expect(rows.map((row) => [row.label, row.url])).toEqual([
-      ['This Mac', 'https://localhost:8556'],
+      ['This computer', 'https://localhost:8556'],
       ['Phone on Wi-Fi', 'https://192.168.1.20:8556'],
       ['Android emulator', 'https://10.0.2.2:8556'],
       ['iOS simulator', 'https://localhost:8556'],

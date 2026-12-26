@@ -27,7 +27,7 @@ export const FRAMEWORKS: { id: Framework; label: string; target: ClientTarget }[
 ];
 
 export const TARGETS: { id: ClientTarget; label: string }[] = [
-  { id: 'mac', label: 'This Mac' },
+  { id: 'mac', label: 'This computer' },
   { id: 'ios-simulator', label: 'iOS Simulator' },
   { id: 'android-emulator', label: 'Android emulator' },
   { id: 'phone', label: 'Phone on Wi-Fi' },
@@ -40,7 +40,7 @@ export const WEB_ORIGINS: Partial<Record<Framework, string>> = {
 };
 export const isWeb = (framework: Framework): boolean => framework.startsWith('web-');
 
-/** The host a client reaches this Mac on: the Android emulator's alias, the LAN address for a phone (`null` when unknown). */
+/** The host a client reaches this computer on: the Android emulator's alias, the LAN address for a phone (`null` when unknown). */
 export function targetHost(target: ClientTarget, lan: string | null): string | null {
   if (target === 'android-emulator') return '10.0.2.2';
   if (target === 'phone') return lan;

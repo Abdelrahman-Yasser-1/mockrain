@@ -5,8 +5,8 @@ import type { BackendStatus, Definition } from '../api/types';
 import { keys, useAdminQuery } from '../hooks/lb';
 
 /**
- * Who can reach a running backend (M2) and whether its certificate still names this Mac's network address (M12).
- * "Reachable on your network at 192.168.x.x" while Listen on your network is on, "This Mac only" while it is off. With
+ * Who can reach a running backend (M2) and whether its certificate still names this computer's network address (M12).
+ * "Reachable on your network at 192.168.x.x" while Listen on your network is on, "This computer only" while it is off. With
  * `onSettings`, a changed address also gets a short warning that opens Settings, where Server and HTTPS remakes the
  * certificate. Nothing shows for a backend that is not running, or on a team server.
  */
@@ -21,7 +21,7 @@ export function NetworkLine({ backend, onSettings }: Readonly<{ backend: Backend
   const missing = (certs.data?.missingAddresses.length ?? 0) > 0 && backend.scheme === 'https';
   return (
     <>
-      <p className="yard-network signal-muted">{network && lan !== null ? `Reachable on your network at ${lan}` : network ? 'Reachable on your network' : 'This Mac only'}</p>
+      <p className="yard-network signal-muted">{network && lan !== null ? `Reachable on your network at ${lan}` : network ? 'Reachable on your network' : 'This computer only'}</p>
       {missing && onSettings !== undefined ? (
         <p className="yard-network warn" role="status">
           Network address changed.{' '}

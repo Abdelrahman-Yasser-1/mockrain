@@ -33,6 +33,7 @@
 - Settings, Responses has the status for a wrong request and for a wrong password.
 - The calls that you send from the app are marked in From your app, and are not counted there.
 - Fixed: in a narrow window the page jumped to the last response when a view of a route opened.
+- Connect, Settings and the guide say This computer, because the app runs on Windows and Linux too.
 - After Escape, Tab leaves a JSON editor. The list of keyboard shortcuts says it.
 - In the desktop app ⌘W closes the tab, in Routes and in Requests, and ⇧⌘W closes the window. ⌃Tab and ⌃⇧Tab move
   between tabs. On Windows and Linux: Ctrl+W, Ctrl+Shift+W, Ctrl+Tab and Ctrl+Shift+Tab.

@@ -9,7 +9,7 @@ level: basics
 
 Choose Connect in the header or on a Workspace card. Start the backend to see its addresses, then the snippet, then the QR codes, which sit beside them in a wide window. Copy the address appropriate for the device running your app, and use it as the API base address in your app's configuration.
 
-This Mac and iOS simulator use `localhost`. The Android emulator uses `10.0.2.2`, which reaches the host computer from the emulator. Phone on Wi-Fi uses this computer's network address. Your phone must be on the same Wi-Fi network and able to reach that address and port.
+This computer and iOS simulator use `localhost`. The Android emulator uses `10.0.2.2`, which reaches the host computer from the emulator. Phone on Wi-Fi uses this computer's network address. Your phone must be on the same Wi-Fi network and able to reach that address and port.
 
 Under Snippet, pick your framework and where the app runs to copy ready setup code. For a web framework it also shows whether CORS allows your dev server, with a button to allow it.
 

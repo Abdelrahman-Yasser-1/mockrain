@@ -55,7 +55,7 @@ function corsLine(
   };
 }
 
-/** The web frameworks' extra lines: the CORS setting for the dev server's origin, and whether this Mac's browsers trust the CA. */
+/** The web frameworks' extra lines: the CORS setting for the dev server's origin, and whether this computer's browsers trust the CA. */
 function WebChecks({ backend, framework }: { backend: BackendStatus; framework: Framework }) {
   const api = useApi();
   const { trustLocalDevices } = useCapabilities();
@@ -104,7 +104,7 @@ function WebChecks({ backend, framework }: { backend: BackendStatus; framework: 
       {allow.isError && <p role="alert">{errorMessage(allow.error)}</p>}
       {trust && (
         <p className="signal-web-trust">
-          Browsers on this Mac: <StatusChip tone={trust.tone} icon={trust.icon} text={trust.text} />
+          Browsers on this computer: <StatusChip tone={trust.tone} icon={trust.icon} text={trust.text} />
         </p>
       )}
     </div>
@@ -132,7 +132,7 @@ export function SnippetsPanel({ backend, lan, networkOff = false }: { backend: B
   const definition = useAdminQuery<Definition>(backend.path, '/definition');
   const scheme = backend.scheme ?? 'https';
   const port = backend.port ?? backend.configuredPort ?? 8443;
-  // A backend that listens on this Mac only has no phone target (M2); the others stay.
+  // A backend that listens on this computer only has no phone target (M2); the others stay.
   const targets = networkOff ? TARGETS.filter((item) => item.id !== 'phone') : TARGETS;
   const shownTarget = networkOff && target === 'phone' ? 'mac' : target;
   const url = baseUrl(shownTarget, scheme, port, lan);
@@ -184,7 +184,7 @@ export function SnippetsPanel({ backend, lan, networkOff = false }: { backend: B
       <QuickStart framework={framework} />
       {snippet === null ? (
         <p className="signal-muted">
-          The phone address appears once this Mac is on a Wi-Fi or wired network.
+          The phone address appears once this computer is on a Wi-Fi or wired network.
         </p>
       ) : (
         <>
