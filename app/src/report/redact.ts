@@ -10,6 +10,8 @@ export interface Owner {
 }
 
 const HIDDEN = '<hidden>';
+/** Stands for a hidden value until the end: one letter that nobody writes, so a query goes on behind it. */
+const MARK = '\ue000';
 /** The Rust side cuts a line of the log here, so a line this long can end in half a secret. */
 const CUT_AT = 600;
 
@@ -82,7 +84,7 @@ function hideValues(text: string): string {
     if (!SECRET_KEY.test(key) && !HIDDEN_KEY.test(key)) continue;
     const at = found.index + found[0].length;
     const end = valueEnd(text, at);
-    out += text.slice(from, at) + (end > at ? HIDDEN : '');
+    out += text.slice(from, at) + (end > at ? MARK : '');
     from = Math.max(end, at);
     KEY.lastIndex = from;
   }
@@ -126,7 +128,7 @@ export function redact(text: string, owner: Owner): string {
   out = out.replace(/\?[^\s=#"<>?]+=[^\s#"<>]*(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `?${HIDDEN}`);
   for (const [pattern, shown] of TOKENS) out = out.replace(pattern, shown);
   if (owner.user !== null && owner.user.length > 1) out = out.replace(new RegExp(`(^|[^\\p{L}\\p{N}_])${escaped(owner.user)}(?![\\p{L}\\p{N}_])`, 'giu'), '$1<user>');
-  return out;
+  return out.replaceAll(MARK, HIDDEN);
 }
 
 const LEVELS: Readonly<Record<string, string>> = { 10: 'trace', 20: 'debug', 30: 'info', 40: 'warn', 50: 'error', 60: 'fatal' };
