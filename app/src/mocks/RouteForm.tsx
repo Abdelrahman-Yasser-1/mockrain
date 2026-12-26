@@ -9,6 +9,7 @@ import { mergeDraft, same } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { focusView } from './focusView';
 import { draftKeys, newRouteKey, type FormKept } from './drafts';
 import { foldersOf } from './folders';
 import { RouteFields } from './RouteFields';
@@ -108,7 +109,7 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
       onSubmit={(event) => {
         event.preventDefault();
         setShown(true);
-        if (problems.length === 0) save.mutate();
+        if (problems.length === 0 && !save.isPending) save.mutate();
       }}
     >
       <fieldset className={editing ? 'mocks-kinds compact' : 'mocks-kinds'}>
@@ -154,11 +155,11 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
         ) : null}
         <span className="mocks-form-buttons">
           {editing ? (
-            !changed ? null : <button type="button" onClick={onCancel}>Discard</button>
+            !changed ? null : <button type="button" onClick={(event) => { focusView(event.currentTarget); onCancel(); }}>Discard</button>
           ) : (
             <button type="button" onClick={onCancel}>Cancel</button>
           )}
-          <button type="submit" className="primary" disabled={save.isPending}>
+          <button type="submit" className="primary">
             {editing ? 'Save route' : 'Add route'}
           </button>
         </span>

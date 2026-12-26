@@ -8,6 +8,7 @@ import { inferSchema } from '../lib/jsonForm';
 import { JsonEditor } from '../ui/JsonEditor';
 import { same } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
+import { focusView } from './focusView';
 import { draftKeys } from './drafts';
 import { useRequestRules } from './useRequestRules';
 import { LastRequest, problemsIn, wrongIn } from './LastRequest';
@@ -312,10 +313,10 @@ export function RequestTab({
             <p className="mocks-muted">Sign-in becomes {signIn ? 'required' : 'not required'}.</p>
           )}
           <span className="mocks-muted">Unsaved changes</span>
-          <button type="button" disabled={save.isPending} onClick={() => { setKept(null); save.reset(); }}>
+          <button type="button" disabled={save.isPending} onClick={(event) => { focusView(event.currentTarget); setKept(null); save.reset(); }}>
             Discard
           </button>
-          <button type="button" className="primary" disabled={save.isPending || problem !== null} onClick={() => { save.mutate(); }}>
+          <button type="button" className="primary" disabled={save.isPending || problem !== null} onClick={(event) => { focusView(event.currentTarget); save.mutate(); }}>
             {save.isPending ? 'Saving…' : 'Save'}
           </button>
         </div>

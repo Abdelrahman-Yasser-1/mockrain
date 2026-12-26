@@ -109,6 +109,15 @@ describe('W3c: Rules', () => {
     await waitFor(() => { expect(requestOf(engine.route('search'))?.body).toEqual({ type: 'array', items: { type: 'string' } }); });
   });
 
+  it('keeps the keyboard in the view when the save bar goes away', async () => {
+    await setup();
+    await userEvent.click(screen.getByRole('switch', { name: 'Needs sign-in' }));
+    within(screen.getByRole('group', { name: 'Unsaved request changes' })).getByRole('button', { name: 'Save' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => { expect(screen.queryByRole('group', { name: 'Unsaved request changes' })).toBeNull(); });
+    expect(screen.getByRole('tabpanel', { name: 'Rules' })).toHaveFocus();
+  });
+
   it('makes the body fields from the example', async () => {
     const engine = await setup({ route: { ...search, request: { example: { qty: 2, note: 'x' } } } as EndpointDef });
     await userEvent.click(screen.getByRole('button', { name: 'Make the fields from the example' }));
