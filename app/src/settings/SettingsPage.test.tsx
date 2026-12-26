@@ -279,7 +279,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     const section = await server();
     expect(await within(section).findByText(/Device discovery and installing the CA run in the desktop app/)).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Make a new certificate…' })).toBeInTheDocument();
-    expect(within(section).queryByRole('button', { name: /Trust on this Mac/ })).toBeNull();
+    expect(within(section).queryByRole('button', { name: /Trust on this computer/ })).toBeNull();
     // `?` help may mention a simulator; only real buttons are device actions.
     expect(within(section).queryAllByRole('button', { name: /Android|iOS|simulator/i }).filter((el) => el.tagName === 'BUTTON')).toHaveLength(0);
     expect(api.listDevices).not.toHaveBeenCalled();

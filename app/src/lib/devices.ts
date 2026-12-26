@@ -81,7 +81,7 @@ export function installStep(device: Device): InstallStep | null {
       };
     case 'browsers':
       return {
-        label: 'Trust on this Mac…',
+        label: 'Trust on this computer…',
         action: null,
         after:
           'Restart your browser if it was open. Firefox keeps its own list unless it is set to use the system’s.',

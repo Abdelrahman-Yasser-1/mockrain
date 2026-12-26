@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { baseUrl, examplePath, FRAMEWORKS, snippetFor } from './snippets';
 
 describe('connect snippets (T17.F3)', () => {
-  it('AC-1 builds the address each client reaches this Mac on', () => {
+  it('AC-1 builds the address each client reaches this computer on', () => {
     expect(baseUrl('mac', 'https', 8556, null)).toBe('https://localhost:8556');
     expect(baseUrl('ios-simulator', 'https', 8556, null)).toBe('https://localhost:8556');
     expect(baseUrl('android-emulator', 'https', 8556, null)).toBe('https://10.0.2.2:8556');

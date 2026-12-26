@@ -121,7 +121,7 @@ export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: {
           {url === null ? (
             <span className="signal-muted">
               {backend.state === 'running'
-                ? 'This Mac is not on a network.'
+                ? 'This computer is not on a network.'
                 : 'Start the backend to get its address.'}
             </span>
           ) : (
@@ -262,8 +262,8 @@ export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: {
       <HelpLink page="devices">Learn more</HelpLink>
       {confirmMac && (
         <ConfirmDialog
-          title="Trust the CA on this Mac?"
-          confirmLabel="Trust on this Mac"
+          title="Trust the CA on this computer?"
+          confirmLabel="Trust on this computer"
           onCancel={() => {
             setConfirmMac(false);
           }}
@@ -273,12 +273,12 @@ export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: {
           }}
         >
           <p>
-            This adds the local certificate authority to this Mac&apos;s trust stores, so browsers
+            This adds the local certificate authority to this computer&apos;s trust stores, so browsers
             accept it. macOS asks for your password.
           </p>
           <p className="warning">
-            Anyone with the authority&apos;s private key could then create certificates this Mac
-            trusts. The key stays on this Mac.
+            Anyone with the authority&apos;s private key could then create certificates this computer
+            trusts. The key stays on this computer.
           </p>
         </ConfirmDialog>
       )}

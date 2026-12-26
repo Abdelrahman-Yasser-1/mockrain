@@ -550,7 +550,7 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
         <h3 className="runner-section">Secrets</h3>
         <p className="runner-muted">
           {props.secretsIn === 'keychain'
-            ? 'A secret’s value is kept in this Mac’s keychain, never in the environment file,'
+            ? 'A secret’s value is kept in this computer’s keychain, never in the environment file,'
             : 'A secret’s value is kept in this backend’s .data folder, never in the environment file,'}{' '}
           and is masked on every screen. Export writes it as its {'{{name}}'}.
         </p>

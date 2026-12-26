@@ -13,12 +13,12 @@ const setup = (listenOnNetwork: boolean | undefined, cert: Partial<CertInfo> = {
   });
 
 describe('the backend card network line (T17.M2, M12)', () => {
-  it('AC-M2: says "Reachable on your network at <LAN>" while the switch is on, and "This Mac only" while it is off', async () => {
+  it('AC-M2: says "Reachable on your network at <LAN>" while the switch is on, and "This computer only" while it is off', async () => {
     const { unmount } = renderWithApi(<NetworkLine backend={RUNNING} />, setup(true));
     expect(await screen.findByText('Reachable on your network at 192.168.1.20')).toBeInTheDocument();
     unmount();
     renderWithApi(<NetworkLine backend={RUNNING} />, setup(false));
-    expect(await screen.findByText('This Mac only')).toBeInTheDocument();
+    expect(await screen.findByText('This computer only')).toBeInTheDocument();
   });
 
   it('AC-M2: a backend that is not running shows nothing', () => {

@@ -354,8 +354,8 @@ export function Home({
           {devices.data?.hasCa === true
             ? trustSummary(devices.data.devices)
             : devices.data?.hasCa === false
-              ? 'Simulators, emulators and browsers on this Mac. There is no local CA yet, so HTTPS trust is unknown.'
-              : 'Simulators, emulators and browsers on this Mac.'}
+              ? 'Simulators, emulators and browsers on this computer. There is no local CA yet, so HTTPS trust is unknown.'
+              : 'Simulators, emulators and browsers on this computer.'}
         </p>
         {devices.isError && <p role="alert">{devices.error.message}</p>}
         {devices.isPending && api.capabilities.mode === 'desktop' ? (
