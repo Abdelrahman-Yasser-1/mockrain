@@ -52,3 +52,8 @@ describe('What is simulated (T17.D4, S3)', () => {
     expect(delayOf({ network: { preset: 'timeout' } })).toBe('Timeouts');
   });
 });
+
+it('W5: a custom network without a speed simulates nothing', () => {
+  expect(simulationOf({ network: { preset: 'custom' } })).toEqual([]);
+  expect(simulationOf({ network: { preset: 'custom', downloadKbps: 400 } })).toEqual(['Custom network']);
+});

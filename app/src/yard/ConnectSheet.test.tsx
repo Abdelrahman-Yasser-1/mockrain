@@ -233,6 +233,28 @@ it('W5: AI agents turns MCP on and then gives the setup to copy, with a way to t
   expect(onAgents).toHaveBeenCalledOnce();
 });
 
+it('W5: AI agents names the Agents page, because Add agent is not in this sheet', async () => {
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin: adminRoutes({ 'GET /mcp': () => mcp({ enabled: true, profile: 'standard', disabledTools: [] }) }) });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} onAgents={vi.fn()} />, api);
+  fireEvent.click(screen.getByRole('tab', { name: 'AI agents' }));
+  expect(await screen.findByText(/Add agent on the Agents page shows the setup with it\.$/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('radio', { name: /HTTP/ }));
+  expect(screen.getByText(/or add an agent on the Agents page to give it its own\.$/)).toBeInTheDocument();
+  expect(screen.queryByText(/above/)).toBeNull();
+});
+
+it('W5: AI agents has a way on when the backend does not serve MCP', async () => {
+  const onAgents = vi.fn();
+  const reason = 'MCP was turned off when this backend started.';
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin: adminRoutes({ 'GET /mcp': () => ({ ...mcp({ enabled: false, profile: 'standard', disabledTools: [] }), available: false, reason }) }) });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} onAgents={onAgents} />, api);
+  fireEvent.click(screen.getByRole('tab', { name: 'AI agents' }));
+  expect(await screen.findByText(reason)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Learn more' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Open Agents' }));
+  expect(onAgents).toHaveBeenCalledOnce();
+});
+
 it('W5: AI agents asks to start a stopped backend first', () => {
   renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());
   fireEvent.click(screen.getByRole('tab', { name: 'AI agents' }));
