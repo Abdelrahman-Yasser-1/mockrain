@@ -8,7 +8,6 @@ it.each([
   ['content/TablesScreen.tsx', 'content-scroll'],
   ['content/ContentEntries.tsx', 'content-scroll'],
   ['content/UsersScreen.tsx', 'users-table-scroll'],
-  ['traffic/LiveRequests.tsx', 'traffic-table-wrap'],
 ])('AC-M23: UX-13 %s marks its wide table box (%s) as a horizontal scroller', (file, box) => {
   expect(read(file)).toMatch(new RegExp(`className="${box}" data-scroll-x`));
 });

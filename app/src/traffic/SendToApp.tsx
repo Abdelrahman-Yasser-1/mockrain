@@ -305,12 +305,12 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
 
           {kind === 'realtime' ? (
             endpoint === undefined ? (
-              <p className="traffic-empty">{definition.isPending ? 'Reading the endpoints…' : 'This backend has no WebSocket or server-events endpoint. Add one in Routes.'}</p>
+              <p className="traffic-empty">{definition.isPending ? 'Reading the routes…' : 'This backend has no WebSocket or server-events route. Add one in Routes.'}</p>
             ) : (
               <>
                 <div className="traffic-send-row">
                   <label className="traffic-field grow">
-                    <span className="traffic-label">Endpoint</span>
+                    <span className="traffic-label">Route</span>
                     <select
                       value={endpoint.id}
                       onChange={(event) => {
@@ -371,7 +371,7 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
           {canSend ? (
             blocked ? null : (
               <div className="traffic-send-row">
-                <button type="submit" className="primary" disabled={send.isPending}>
+                <button type="submit" className="primary" aria-disabled={send.isPending}>
                   {kind === 'push' ? 'Send push' : kind === 'webhook' ? 'Send test event' : 'Send message'}
                   <kbd aria-hidden="true">{shortcutLabel({ key: 'Enter' })}</kbd>
                 </button>
@@ -404,8 +404,9 @@ export function SendToApp({ backend, onSettings }: Readonly<{ backend: BackendSt
                       type="button"
                       className="signal-quiet"
                       aria-label={`Send ${item.title} again`}
-                      disabled={send.isPending}
+                      aria-disabled={send.isPending}
                       onClick={() => {
+                        if (send.isPending) return;
                         setProblem(null);
                         send.mutate(item.again);
                       }}

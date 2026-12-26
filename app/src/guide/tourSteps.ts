@@ -14,11 +14,11 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
     { target: '[aria-label="Collections"]', title: 'Collections', text: 'Saved requests, one file each in your project, so they go into git with it.' },
     { target: '[aria-label="URL"]', title: 'URL', text: 'Type a URL or paste a curl command. ⌘↵ sends it (Ctrl+Enter on Windows and Linux).' },
     { target: '[aria-label="Request parts"]', title: 'Request parts', text: 'Params, headers, body, auth, tests and settings for this request.' },
-    { target: '[aria-label="Response"]', title: 'Response', text: 'Status, time and body. Save a response as a scenario so the mock sends it back.' },
+    { target: '[aria-label="Response"]', title: 'Response', text: 'Status, time and body. Save as response keeps it on a route, which then sends it.' },
   ],
   traffic: [
-    { target: 'table[aria-label="Requests"]', title: 'Traffic', text: 'Every request your app made, newest first, with its status, how long it took and who served it.' },
-    { target: 'table[aria-label="Requests"] tbody tr', title: 'One request', text: 'Pick a row to see the request and the response in full, then replay it or save the response as a scenario.' },
+    { target: '[role="table"][aria-label="Requests"], .calls-empty', title: 'Traffic', text: 'Every call that reached this backend, newest first, with its status, where it came from and the response it got.' },
+    { target: '[aria-label="Requests"] .call-row', title: 'One call', text: 'Select a row to see the request and the response side by side. From there, open its route, send it again or save the response.' },
     HELP,
   ],
   devices: [

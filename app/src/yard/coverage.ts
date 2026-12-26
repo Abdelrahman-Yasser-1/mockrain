@@ -86,7 +86,6 @@ const section = (name: string): Step => ({ role: 'button', name, within: setting
 const region = (name: string) => ({ role: 'region', name }) as const;
 const contentNav = { role: 'navigation', name: 'Content sections' } as const;
 const dataNav = { role: 'navigation', name: 'Data sections' } as const;
-const trafficNav = { role: 'navigation', name: 'Traffic sections' } as const;
 const connect: readonly Step[] = [{ role: 'button', name: 'Connect' }];
 const connectDialog = { role: 'dialog', name: 'Connect to shop' } as const;
 
@@ -292,28 +291,28 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     tab: 'Logs',
     source: 'tabs/Logs.tsx',
     feature: 'One request with its headers, body and response',
-    home: { status: 'mounted', screens: ['T2'], component: 'traffic/RequestDetail.tsx', where: 'traffic', steps: [{ role: 'button', name: '/api/products' }], probe: { role: 'complementary', name: 'Request detail' } },
+    home: { status: 'mounted', screens: ['T2'], component: 'traffic/RequestDetail.tsx', where: 'traffic', steps: [{ role: 'button', name: /^GET \/api\/products/ }], probe: region('Request detail') },
   },
   {
     id: 'logs.spec',
     tab: 'Logs',
     source: 'tabs/Logs.tsx',
     feature: 'Requests that break the API spec',
-    home: { status: 'mounted', screens: ['T2'], component: 'traffic/RequestDetail.tsx', where: 'traffic', steps: [{ role: 'button', name: '/api/products' }, { role: 'tab', name: /^Checks/ }], probe: region('Breaks the API spec') },
+    home: { status: 'mounted', screens: ['T2'], component: 'traffic/RequestDetail.tsx', where: 'traffic', steps: [{ role: 'button', name: /^GET \/api\/products/ }], probe: { role: 'group', name: 'Did not match the rules' } },
   },
   {
     id: 'logs.engine',
     tab: 'Logs',
     source: 'tabs/Logs.tsx',
     feature: 'The engine log',
-    home: { status: 'mounted', screens: ['T3'], component: 'traffic/ServerLog.tsx', where: 'traffic', steps: [{ role: 'button', name: 'Server log', within: trafficNav }], probe: { role: 'heading', name: 'Server log' } },
+    home: { status: 'mounted', screens: ['T3'], component: 'traffic/ServerLog.tsx', where: 'traffic', steps: [{ role: 'tab', name: 'Server log' }], probe: { role: 'heading', name: 'Server log' } },
   },
   {
     id: 'inbox.list',
     tab: 'Inbox',
     source: 'tabs/Inbox.tsx',
     feature: 'The requests an inbox endpoint captured',
-    home: { status: 'mounted', screens: ['T1'], component: 'traffic/LiveRequests.tsx', where: 'traffic', steps: [{ role: 'button', name: 'Captured', within: { role: 'group', name: 'Served by' } }], probe: { role: 'button', name: '/api/inbox/stripe' } },
+    home: { status: 'mounted', screens: ['T1'], component: 'traffic/LiveRequests.tsx', where: 'traffic', steps: [{ role: 'searchbox', name: /^Filter/, type: 'captured' }], probe: { role: 'button', name: 'POST /api/inbox/stripe' } },
   },
   {
     id: 'inbox.address',

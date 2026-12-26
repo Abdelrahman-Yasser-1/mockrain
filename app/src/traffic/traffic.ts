@@ -51,18 +51,25 @@ export const minuteOf = (iso: string): number => Math.floor(Date.parse(iso) / MI
 
 const text = (value: unknown): string => (value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value));
 
+/** The words of a request, kept with it: the list can hold thousands, and each letter typed looks through all of them. */
+const words = new WeakMap<RequestEntry, string>();
 function searchable(entry: RequestEntry): string {
-  return `${entry.method} ${entry.url}\n${text(entry.req.headers)}\n${text(entry.req.body)}\n${text(entry.res.body)}`.toLowerCase();
+  const known = words.get(entry);
+  if (known !== undefined) return known;
+  const made = `${entry.method} ${entry.url}\n${entry.status === 0 ? 'closed' : String(entry.status)} ${SOURCE_NAMES[servedBy(entry)]}\n${text(entry.req.headers)}\n${text(entry.req.body)}\n${text(entry.res.body)}`.toLowerCase();
+  words.set(entry, made);
+  return made;
 }
 
-export function filterTraffic(entries: readonly RequestEntry[], filters: TrafficFilters): RequestEntry[] {
+/** The entries that pass every filter. `more` gives words that the log itself does not have, such as the source. */
+export function filterTraffic(entries: readonly RequestEntry[], filters: TrafficFilters, more: (entry: RequestEntry) => string = () => ''): RequestEntry[] {
   const needle = filters.text.trim().toLowerCase();
   return entries.filter(
     (entry) =>
       (filters.source === 'all' || servedBy(entry) === filters.source) &&
       (filters.status === 'all' || statusGroup(entry.status) === filters.status) &&
       (filters.minute === null || minuteOf(entry.at) === filters.minute) &&
-      (needle === '' || searchable(entry).includes(needle)),
+      (needle === '' || searchable(entry).includes(needle) || more(entry).toLowerCase().includes(needle)),
   );
 }
 

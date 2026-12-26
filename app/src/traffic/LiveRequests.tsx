@@ -1,33 +1,30 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import { useApi } from '../api/context';
-import type { BackendStatus, RequestEntry } from '../api/types';
+import { atLeast } from '../api/team';
+import type { BackendStatus, Definition, EndpointDef, RequestEntry } from '../api/types';
+import { NO_HEADERS } from '../calls/CallDetail';
+import { responseLabel, routeOf, SENT_FROM, sentFrom } from '../calls/calls';
+import { CallTable, type CallColumn } from '../calls/CallTable';
+import { useEverySend } from '../calls/history';
+import { CallName, CallStatus } from '../calls/parts';
 import { useToast } from '../components';
 import { markUsed } from '../guide/usage';
+import { useAdminQuery } from '../hooks/lb';
+import { useRole } from '../hooks/team';
 import { useRequestLog } from '../hooks/useRequestLog';
 import { errorMessage } from '../lib/errors';
+import { matchSends } from '../lib/sends';
 import { ErrorNote } from '../ui/bits';
+import { Icon } from '../yard/Icon';
+import { useCleared, wasCleared } from './cleared';
 import { replayOf, replayRow } from './detail';
 import { LastHourBars } from './LastHourBars';
-import { RequestDetail } from './RequestDetail';
-import {
-  filterTraffic,
-  isError,
-  lastHour,
-  NO_TRAFFIC_FILTERS,
-  servedBy,
-  SOURCE_NAMES,
-  SOURCES,
-  STATUS_GROUPS,
-  clock,
-  toHar,
-  trafficKey,
-  type Source,
-  type TrafficFilters,
-} from './traffic';
+import { problemsOf, RequestDetail } from './RequestDetail';
+import { clock, filterTraffic, lastHour, NO_TRAFFIC_FILTERS, SOURCE_NAMES, SOURCES, STATUS_GROUPS, toHar, trafficKey, type StatusGroup, type TrafficFilters } from './traffic';
 
-const SOURCE_TONE: Record<Source, string> = { mock: 'mock', passthrough: 'machine', captured: 'neutral', none: 'failed' };
+const STATUS_NAMES: Readonly<Record<StatusGroup, string>> = { all: 'All statuses', '2xx': '2xx Success', '3xx': '3xx Redirect', '4xx': '4xx Client error', '5xx': '5xx Server error', closed: 'Closed' };
 
 /** Ticks every thirty seconds so the last-hour line moves on while nothing arrives. */
 function useNow(): number {
@@ -43,80 +40,81 @@ function useNow(): number {
   return now;
 }
 
-function Status({ status }: Readonly<{ status: number }>) {
-  const tone = status === 0 || status >= 500 ? 'failed' : status >= 400 ? 'live' : 'healthy';
-  return (
-    <span className={`traffic-status ${tone}`}>
-      <span aria-hidden="true">{isError({ status }) ? '▲' : '●'}</span> {status === 0 ? 'closed' : status}
-    </span>
-  );
-}
-
-/** A replay sent and waiting for its row: the newest id before it was sent, and what was sent. */
+/** A call sent again and waiting for its row: the newest id before it was sent, and what was sent. */
 type Awaited = Readonly<{ after: number; method: string; url: string }>;
+const calls = (count: number): string => `${count.toLocaleString('en')} ${count === 1 ? 'call' : 'calls'}`;
+
+export type LiveRequestsProps = Readonly<{
+  backend: BackendStatus;
+  onOpenRequests?: (() => void) | undefined;
+  /** Opens a route by its id, without sending it. */
+  onOpenRoute: (id: string, endpoints: readonly EndpointDef[]) => void;
+  onOpenRoutes: () => void;
+  /** The key of the request that is open first. */
+  shows?: string | null;
+}>;
 
 /**
- * Live requests (T1): the backend's request log, newest first, with who served each one, filters by source, status,
- * text and minute, the last-hour line, Pause, Clear with Undo and Export HAR. The engine redacts entries first. A row
- * opens the request detail (T2) beside the list; Replay there sends the request again and selects the new row.
+ * Requests in Traffic (T17.W4): every call that reached the backend, newest first, with its source and the response it
+ * got. A row opens in place. The filters, the last-hour line, Pause, Export HAR and Clear with Undo change only what
+ * shows here: the engine keeps its log, and History keeps what was sent from this app.
  */
-export function LiveRequests({
-  backend,
-  onKept,
-  onOpenRequests,
-  shows = null,
-}: Readonly<{ backend: BackendStatus; onKept?: (count: number) => void; onOpenRequests?: () => void; /** The key of the request that is open first. */ shows?: string | null }>) {
+export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoutes, shows = null }: LiveRequestsProps) {
   const api = useApi();
   const { addToast } = useToast();
+  const canSend = atLeast(useRole(), 'editor');
   const log = useRequestLog(backend.path);
+  const { rows: history, refresh } = useEverySend(backend.path, log.entries.at(-1)?.at);
+  const definition = useAdminQuery<Definition>(backend.path, '/definition');
   const now = useNow();
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [cleared, setCleared] = useCleared(backend.path);
   const [paused, setPaused] = useState<readonly RequestEntry[] | null>(null);
   const [filters, setFilters] = useState<TrafficFilters>(NO_TRAFFIC_FILTERS);
-  const [selectedKey, setSelectedKey] = useState<string | null>(shows);
+  const [open, setOpen] = useState<string | null>(shows);
+  const [goTo, setGoTo] = useState<string | null>(shows);
+  /** The open call itself, so that it stays when thousands of newer ones push it out of the list. */
+  const [held, setHeld] = useState<RequestEntry | null>(null);
+  const [headers, setHeaders] = useState(NO_HEADERS);
   const [note, setNote] = useState<string | null>(null);
   const [awaited, setAwaited] = useState<Awaited | null>(null);
-  const rows = useRef(new Map<string, HTMLButtonElement>());
+  const search = useRef<HTMLInputElement>(null);
+  const origin = `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? backend.configuredPort ?? 80)}`;
 
-  const visible = useMemo(() => log.entries.filter((entry) => !hidden.has(trafficKey(entry))), [log.entries, hidden]);
-  const held = useMemo(() => (paused === null ? null : new Set(paused.map(trafficKey))), [paused]);
-  const fresh = held === null ? 0 : visible.filter((entry) => !held.has(trafficKey(entry))).length;
-  const base = paused === null ? visible : paused.filter((entry) => !hidden.has(trafficKey(entry)));
-  const shown = useMemo(() => filterTraffic(base, filters).reverse(), [base, filters]);
+  const sends = useMemo(() => matchSends(log.entries, history ?? []), [log.entries, history]);
+  // A call that another place asked for shows also when Traffic was cleared after it.
+  const visible = useMemo(() => log.entries.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === shows), [log.entries, cleared, shows]);
+  const lastPaused = paused?.at(-1);
+  const fresh = lastPaused === undefined ? (paused === null ? 0 : visible.length) : visible.length - 1 - visible.lastIndexOf(lastPaused);
+  const listed = useMemo(() => {
+    const base = paused === null ? visible : paused.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === shows);
+    return held === null || trafficKey(held) !== open || base.includes(held) ? base : [held, ...base];
+  }, [paused, visible, cleared, shows, held, open]);
+  const applied = useDeferredValue(filters);
+  const words = useCallback((entry: RequestEntry) => `${SENT_FROM[sentFrom(entry, sends.get(entry))]} ${responseLabel(entry)}`, [sends]);
+  const shown = useMemo(() => filterTraffic(listed, applied, words).reverse(), [listed, applied, words]);
   const hour = useMemo(() => lastHour(visible, now), [visible, now]);
-  const selected = shown.find((entry) => trafficKey(entry) === selectedKey);
-  useEffect(() => {
-    onKept?.(visible.length);
-  }, [onKept, visible.length]);
-  /** The request that another place asked for takes the focus once, when the log has loaded. */
-  const wanted = useRef(shows);
-  const asked = shows !== null && visible.some((entry) => trafficKey(entry) === shows);
-  useEffect(() => {
-    if (!asked || wanted.current === null) return;
-    rows.current.get(wanted.current)?.focus();
-    wanted.current = null;
-  }, [asked]);
-  // The replay's row, once it arrives: shown live and unfiltered, and selected (state set while rendering, as React
-  // allows for a change that follows from new props or state, so no effect re-renders the list first).
+
+  const openRow = useCallback((key: string | null) => { setOpen(key); }, []);
+  const opened = open === null ? undefined : shown.find((entry) => trafficKey(entry) === open);
+  if (opened !== undefined && held !== opened) setHeld(opened);
+  // The new row of Send again, once it arrives: shown live and unfiltered, open and with the focus (state set while
+  // rendering, as React allows for a change that follows from new props or state, so no effect draws the list first).
   const arrived = awaited === null ? undefined : replayRow(visible, awaited.after, awaited.method, awaited.url);
   if (arrived !== undefined) {
     setAwaited(null);
     setPaused(null);
-    if (filterTraffic([arrived], filters).length === 0) setFilters(NO_TRAFFIC_FILTERS);
-    setSelectedKey(trafficKey(arrived));
+    if (filterTraffic([arrived], filters, words).length === 0) setFilters(NO_TRAFFIC_FILTERS);
+    setOpen(trafficKey(arrived));
+    setGoTo(trafficKey(arrived));
   }
   const filtered = filters.source !== 'all' || filters.status !== 'all' || filters.text.trim() !== '' || filters.minute !== null;
 
   const save = useMutation({
-    mutationFn: () => {
-      const origin = `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? backend.configuredPort ?? 80)}`;
-      return api.saveExport(`${backend.name}-requests`, 'har', toHar(shown.slice().reverse(), origin));
-    },
+    mutationFn: () => api.saveExport(`${backend.name}-requests`, 'har', toHar(shown.slice().reverse(), origin)),
     onSuccess: (path) => {
       if (path !== null) setNote(`Saved ${String(shown.length)} ${shown.length === 1 ? 'request' : 'requests'} to ${path}.`);
     },
   });
-
   const replay = useMutation({
     mutationFn: async (entry: RequestEntry) => {
       const prepared = replayOf(entry);
@@ -127,6 +125,7 @@ export function LiveRequests({
     },
     onSuccess: () => {
       markUsed('replay');
+      void refresh();
     },
     onError: () => {
       setAwaited(null);
@@ -135,229 +134,130 @@ export function LiveRequests({
   const sendAgain = (event: KeyboardEvent) => {
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'r') return;
     event.preventDefault();
-    if (selected !== undefined && replayOf(selected).ok && !replay.isPending) replay.mutate(selected);
+    if (canSend && opened !== undefined && replayOf(opened).ok && !replay.isPending) replay.mutate(opened);
   };
-
   const clear = () => {
-    const before = hidden;
-    const count = visible.length;
-    setHidden(new Set([...hidden, ...log.entries.map(trafficKey)]));
+    const newest = log.entries.at(-1);
+    if (newest === undefined || visible.length === 0) return;
+    const before = cleared;
+    setCleared({ id: newest.id, at: newest.at });
     setPaused(null);
-    setSelectedKey(null);
+    setOpen(null);
     addToast({
-      message: `Cleared ${String(count)} ${count === 1 ? 'request' : 'requests'}.`,
-      undo: {
-        label: 'Undo',
-        onClick: () => {
-          setHidden(before);
-        },
-      },
+      message: `Cleared ${calls(visible.length)}. History keeps what was sent from here.`,
+      undo: { label: 'Undo', onClick: () => { setCleared(before); } },
     });
   };
-
-  const step = (event: KeyboardEvent) => {
-    if (selected === undefined || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
-    const index = shown.indexOf(selected);
-    const next = shown[index + (event.key === 'ArrowDown' ? 1 : -1)];
-    if (next === undefined) return;
-    event.preventDefault();
-    setSelectedKey(trafficKey(next));
-    rows.current.get(trafficKey(next))?.focus();
+  const reset = () => {
+    setFilters(NO_TRAFFIC_FILTERS);
+    // The button goes with the filters.
+    search.current?.focus();
   };
+
+  const columns = useMemo<readonly CallColumn<RequestEntry>[]>(
+    () => [
+      { id: 'time', label: 'Time', cell: (entry) => <time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleTimeString()}</time> },
+      {
+        id: 'request',
+        label: 'Request',
+        main: true,
+        cell: (entry) => {
+          const problems = problemsOf(entry);
+          return (
+            <>
+              <CallName method={entry.method} path={entry.url} />
+              {entry.operation === undefined ? null : <>{' '}<span className="call-quiet">{entry.operation}</span></>}
+              {problems === 0 ? null : <>{' '}<span className="call-flag">{problems} {problems === 1 ? 'problem' : 'problems'}</span></>}
+            </>
+          );
+        },
+      },
+      { id: 'status', label: 'Status', cell: (entry) => <CallStatus status={entry.status} /> },
+      { id: 'source', label: 'Source', cell: (entry) => SENT_FROM[sentFrom(entry, sends.get(entry))] },
+      { id: 'response', label: 'Response', cell: responseLabel },
+      { id: 'duration', label: 'Duration', cell: (entry) => `${String(entry.ms)} ms` },
+    ],
+    [sends],
+  );
 
   const state = paused !== null ? 'Paused' : log.connected ? 'Live' : 'Connecting…';
   return (
-    <div className="traffic-live">
-      <div className="traffic-head">
-        <div>
-          <h2>Live requests</h2>
-          <p className="traffic-muted" role="status">
-            {state} · {visible.length} kept{filtered ? ` · ${String(shown.length)} shown` : ''} · newest first
-          </p>
-        </div>
-        <div className="traffic-actions">
-          <button
-            type="button"
-            className="signal-quiet"
-            onClick={() => {
-              setPaused(paused === null ? visible : null);
-            }}
-          >
+    <div className="calls-place" onKeyDown={sendAgain}>
+      <div className="calls-line">
+        <p className="call-quiet"><span role="status">{state}</span> · Newest first. Select a row to see its request and response.</p>
+        <span className="calls-count">{filtered ? `${shown.length.toLocaleString('en')} of ${calls(listed.length)}` : calls(listed.length)}</span>
+        <div className="call-actions">
+          <button type="button" className="signal-quiet" onClick={() => { setPaused(paused === null ? visible : null); }}>
             {paused === null ? 'Pause' : fresh > 0 ? `Resume (${String(fresh)} new)` : 'Resume'}
           </button>
-          <button type="button" className="signal-quiet" disabled={visible.length === 0} onClick={clear}>
-            Clear
-          </button>
-          <button
-            type="button"
-            className="signal-quiet"
-            disabled={shown.length === 0 || save.isPending}
-            onClick={() => {
-              save.mutate();
-            }}
-          >
+          <button type="button" className="signal-quiet" aria-disabled={shown.length === 0 || save.isPending} onClick={() => { if (shown.length > 0 && !save.isPending) save.mutate(); }}>
             Export HAR
           </button>
+          <button type="button" aria-disabled={visible.length === 0} onClick={clear}>Clear traffic</button>
         </div>
       </div>
-      <LastHourBars
-        hour={hour}
-        minute={filters.minute}
-        onMinute={(minute) => {
-          setFilters({ ...filters, minute });
-        }}
-      />
-      <div className="traffic-filters">
-        <input
-          type="search"
-          className="traffic-search"
-          aria-label="Filter by path, header or body text"
-          placeholder="Filter by path, header or body text"
-          value={filters.text}
-          onChange={(event) => {
-            setFilters({ ...filters, text: event.target.value });
-          }}
-        />
-        <div className="traffic-seg" role="group" aria-label="Served by">
-          {(['all', ...SOURCES] as const).map((source) => (
-            <button
-              key={source}
-              type="button"
-              aria-pressed={filters.source === source}
-              onClick={() => {
-                setFilters({ ...filters, source });
-              }}
-            >
-              {source === 'all' ? 'All' : SOURCE_NAMES[source]}
-            </button>
-          ))}
-        </div>
-        <select
-          aria-label="Status"
-          value={filters.status}
-          onChange={(event) => {
-            setFilters({ ...filters, status: STATUS_GROUPS.find((group) => group === event.target.value) ?? 'all' });
-          }}
-        >
-          {STATUS_GROUPS.map((group) => (
-            <option key={group} value={group}>
-              {group === 'all' ? 'Any status' : group === 'closed' ? 'Closed' : group}
-            </option>
-          ))}
+      <LastHourBars hour={hour} minute={filters.minute} onMinute={(minute) => { setFilters({ ...filters, minute }); }} />
+      <div className="calls-filters">
+        <label className="calls-search">
+          <Icon name="search" />
+          <input ref={search} type="search" aria-label="Filter by method, path, source, status, header or body" placeholder="Filter by method, path, source or status" value={filters.text} onChange={(event) => { setFilters({ ...filters, text: event.target.value }); }} />
+        </label>
+        <select aria-label="Status" value={filters.status} onChange={(event) => { setFilters({ ...filters, status: STATUS_GROUPS.find((group) => group === event.target.value) ?? 'all' }); }}>
+          {STATUS_GROUPS.map((group) => <option key={group} value={group}>{STATUS_NAMES[group]}</option>)}
+        </select>
+        <select aria-label="Served by" value={filters.source} onChange={(event) => { setFilters({ ...filters, source: SOURCES.find((source) => source === event.target.value) ?? 'all' }); }}>
+          <option value="all">Served by anyone</option>
+          {SOURCES.map((source) => <option key={source} value={source}>{SOURCE_NAMES[source]}</option>)}
         </select>
         {filters.minute === null ? null : (
-          <button
-            type="button"
-            className="signal-quiet"
-            aria-label={`Show every minute, not only ${clock(filters.minute)}`}
-            onClick={() => {
-              setFilters({ ...filters, minute: null });
-            }}
-          >
+          <button type="button" className="signal-quiet" aria-label={`Show every minute, not only ${clock(filters.minute)}`} onClick={() => { setFilters({ ...filters, minute: null }); search.current?.focus(); }}>
             {clock(filters.minute)} ×
           </button>
         )}
+        {filtered ? <button type="button" className="signal-quiet" onClick={reset}>Reset filters</button> : null}
       </div>
-      {note === null ? null : <p className="ok">{note}</p>}
+      {note === null ? null : <p className="ok" role="status">{note}</p>}
       <ErrorNote error={log.error ?? (save.error === null ? null : errorMessage(save.error))} />
-      <ErrorNote error={replay.error === null ? null : `Replay failed: ${errorMessage(replay.error)}`} />
-      {visible.length === 0 ? (
-        <p className="traffic-empty">No requests yet. Use your app, or send one with Try in Routes.</p>
-      ) : shown.length === 0 ? (
-        <p className="traffic-empty">
-          No requests match these filters.{' '}
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              setFilters(NO_TRAFFIC_FILTERS);
-            }}
-          >
-            Clear filters
-          </button>
-        </p>
-      ) : (
-        <div className={selected === undefined ? 'traffic-body' : 'traffic-body split'} onKeyDown={sendAgain}>
-          <div className="traffic-table-wrap" data-scroll-x>
-            <table className="traffic-table" aria-label="Requests" onKeyDown={step}>
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Method</th>
-                  <th>Path</th>
-                  <th>Status</th>
-                  <th>Took</th>
-                  <th>Served by</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((entry) => {
-                  const key = trafficKey(entry);
-                  const source = servedBy(entry);
-                  return (
-                    <tr
-                      key={key}
-                      className={key === selectedKey ? 'on' : undefined}
-                      onClick={() => {
-                        setSelectedKey(key);
-                      }}
-                    >
-                      <td className="traffic-mono">
-                        <time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleTimeString()}</time>
-                      </td>
-                      <td>
-                        <span className={`traffic-method ${entry.method.toLowerCase()}`}>{entry.method}</span>
-                      </td>
-                      <td className="traffic-path">
-                        <button
-                          ref={(element) => {
-                            if (element === null) rows.current.delete(key);
-                            else rows.current.set(key, element);
-                          }}
-                          type="button"
-                          className="link traffic-mono"
-                          aria-current={key === selectedKey ? 'true' : undefined}
-                          onClick={() => {
-                            setSelectedKey(key);
-                          }}
-                        >
-                          {entry.url}
-                        </button>
-                        {entry.operation === undefined ? null : <span className="traffic-muted"> {entry.operation}</span>}
-                        {entry.requestIssues === undefined ? null : (
-                          <span className="traffic-chip failed" title="This request breaks the API spec">
-                            breaks spec
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        <Status status={entry.status} />
-                      </td>
-                      <td className="traffic-mono">{entry.ms} ms</td>
-                      <td>
-                        <span className={`traffic-chip ${SOURCE_TONE[source]}`}>{SOURCE_NAMES[source]}</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {selected === undefined ? null : (
-            <RequestDetail
-              backend={backend.path}
-              entry={selected}
-              onClose={() => {
-                setSelectedKey(null);
-              }}
-              onReplay={() => {
-                replay.mutate(selected);
-              }}
-              replaying={replay.isPending}
-              onOpenRequests={onOpenRequests}
-            />
-          )}
+      <ErrorNote error={replay.error === null ? null : `Could not send it again: ${errorMessage(replay.error)}`} />
+      {listed.length === 0 ? (
+        <div className="calls-empty">
+          <p>No calls yet.</p>
+          <p className="call-quiet">Use your app with this backend, or send a call from a route.</p>
+          <button type="button" onClick={onOpenRoutes}>Open Routes</button>
         </div>
+      ) : shown.length === 0 ? (
+        <div className="calls-empty">
+          <p>No matching calls.</p>
+        </div>
+      ) : (
+        <CallTable
+          label="Requests"
+          className="calls-traffic"
+          rows={shown}
+          keyOf={trafficKey}
+          columns={columns}
+          open={open}
+          onOpen={openRow}
+          goTo={goTo}
+          detailLabel="Request detail"
+          detail={(entry) => {
+            const route = routeOf(definition.data, entry.method, entry.url);
+            return (
+              <RequestDetail
+                backend={backend.path}
+                origin={origin}
+                entry={entry}
+                from={sentFrom(entry, sends.get(entry))}
+                shown={headers}
+                onShown={setHeaders}
+                onReplay={() => { replay.mutate(entry); }}
+                replaying={replay.isPending}
+                onOpenRoute={route === undefined ? undefined : () => { onOpenRoute(route.id, definition.data?.endpoints ?? []); }}
+                onOpenRequests={onOpenRequests}
+              />
+            );
+          }}
+        />
       )}
     </div>
   );

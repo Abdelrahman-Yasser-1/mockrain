@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { RunnerHistoryRow } from '../api/admin-api.gen';
 import type { EventsState, RequestEntry, RequestEvent } from '../api/types';
 import { ToastProvider } from '../components';
 import { loadDrafts } from '../requests/model';
@@ -21,7 +23,16 @@ const entry = (id: number, method: string, url: string, status: number, over: Pa
   ...over,
 });
 
-function setup(onSettings?: () => void, options: { onOpenRequests?: () => void; saved?: unknown[] } = {}) {
+const definition = {
+  name: 'shop',
+  endpoints: [
+    { id: 'a', type: 'static', method: 'GET', path: '/a' },
+    { id: 'b', type: 'static', method: 'POST', path: '/b' },
+  ],
+};
+type Options = Readonly<{ onOpenRequests?: () => void; onOpenRoute?: (id: string) => void; onOpenRoutes?: () => void; saved?: unknown[]; history?: () => readonly RunnerHistoryRow[]; shows?: string }>;
+
+function setup(onSettings?: () => void, options: Options = {}) {
   let push: (event: RequestEvent) => void = () => undefined;
   let state: (event: EventsState) => void = () => undefined;
   const api = makeApi({
@@ -37,18 +48,24 @@ function setup(onSettings?: () => void, options: { onOpenRequests?: () => void; 
     saveExport: vi.fn(() => Promise.resolve('/tmp/shop-requests.har')),
     tryIt: vi.fn(() => Promise.resolve(reply({ ok: true }, 201))),
     admin: adminRoutes({
+      'GET /definition': () => definition,
+      'GET /runner/history': () => options.history?.() ?? [],
       'POST /runner/save-scenario': (request) => {
         options.saved?.push(JSON.parse(request.body ?? 'null'));
         return reply({ endpointId: 'POST /b', name: 'Added copy', created: true, scenario: { status: 201 }, droppedHeaders: [] }, 201);
       },
     }),
   });
-  renderWithApi(
-    <ToastProvider label="Notices" dismissLabel="Dismiss">
-      <TrafficScreen backend={RUNNING} onSettings={onSettings} onOpenRequests={options.onOpenRequests} />
-    </ToastProvider>,
-    api,
-  );
+  function Place() {
+    const [here, setHere] = useState(true);
+    return (
+      <ToastProvider label="Notices" dismissLabel="Dismiss">
+        <button type="button" onClick={() => { setHere(!here); }}>Another place</button>
+        {here ? <TrafficScreen backend={RUNNING} onSettings={onSettings} onOpenRequests={options.onOpenRequests} onOpenRoute={options.onOpenRoute ?? (() => undefined)} onOpenRoutes={options.onOpenRoutes ?? (() => undefined)} {...(options.shows === undefined ? {} : { shows: options.shows })} /> : null}
+      </ToastProvider>
+    );
+  }
+  renderWithApi(<Place />, api);
   return {
     api,
     send: (...items: RequestEntry[]) => {
@@ -64,43 +81,87 @@ function setup(onSettings?: () => void, options: { onOpenRequests?: () => void; 
   };
 }
 
-const rows = () => within(screen.getByRole('table', { name: 'Requests' })).getAllByRole('row').slice(1);
-const line = () => screen.getByText(/kept/);
+const table = () => screen.getByRole('table', { name: 'Requests' });
+const rows = () => within(table()).getAllByRole('row').filter((row) => row.classList.contains('call-row'));
+const open = (name: string, at = 0) => {
+  const button = within(table()).getAllByRole('button', { name })[at];
+  if (button === undefined) throw new Error(`No row ${name}`);
+  fireEvent.click(button);
+  return screen.getByRole('region', { name: 'Request detail' });
+};
+const line = () => screen.getByText(/newest first/i);
+const count = () => screen.getByText(/^[\d,]+( of [\d,]+)? calls?$/);
+const clipboard = () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  return writeText;
+};
+const sent = (id: string, method: string, url: string, over: Partial<RunnerHistoryRow> = {}): RunnerHistoryRow => ({ id, at: new Date(Date.now() - 10_000).toISOString(), source: 'route', status: 200, totalMs: 9_000, request: { method, url: `{{baseUrl}}${url}`, headers: [] }, ...over });
 
 describe('TrafficScreen', () => {
-  it('AC-D3-5: shows live requests newest first, each with who served it and a status shape', async () => {
-    const { api, send, connect } = setup();
+  it('AC-D3-5, W4: shows calls newest first, each with its time, method and path, status, source, response and duration', async () => {
+    const onOpenRoutes = vi.fn();
+    const { api, send, connect } = setup(undefined, { onOpenRoutes });
     await waitFor(() => {
       expect(api.subscribeRequests).toHaveBeenCalledWith(RUNNING.path);
     });
-    expect(screen.getByText(/No requests yet/)).toBeInTheDocument();
+    expect(screen.getByText('No calls yet.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Routes' }));
+    expect(onOpenRoutes).toHaveBeenCalledTimes(1);
     connect();
-    send(entry(1, 'GET', '/v1/cart', 200), entry(2, 'GET', '/v1/search', 200, { proxied: true, matchedBy: undefined }), entry(3, 'GET', '/v1/nope', 404, { matchedBy: undefined }));
-    expect(line()).toHaveTextContent('Live · 3 kept · newest first');
-    const [first, second, third] = rows();
-    expect(first).toHaveTextContent('/v1/nope');
-    expect(first).toHaveTextContent('▲ 404');
+    send(entry(1, 'GET', '/v1/cart', 200), entry(2, 'GET', '/v1/search', 200, { proxied: true, matchedBy: undefined }), entry(3, 'DELETE', '/v1/nope', 404, { matchedBy: undefined }), entry(4, 'GET', '/v1/cut', 0, { source: 'shared' }));
+    expect(line()).toHaveTextContent('Live');
+    expect(count()).toHaveTextContent('4 calls');
+    expect(within(table()).getAllByRole('columnheader').map((head) => head.textContent)).toEqual(['Time', 'Request', 'Status', 'Source', 'Response', 'Duration']);
+    const [cut, first, second, third] = rows();
+    expect(cut).toHaveTextContent('Closed');
+    expect(cut).toHaveTextContent('Share link');
+    expect(first).toHaveTextContent('DEL');
+    expect(within(first as HTMLElement).getByRole('button', { name: 'DEL /v1/nope (DELETE)' })).toHaveAttribute('aria-expanded', 'false');
+    expect(first).toHaveTextContent('404');
     expect(first).toHaveTextContent('No route');
     expect(second).toHaveTextContent('Passthrough');
-    expect(third).toHaveTextContent('● 200');
-    expect(third).toHaveTextContent('Mock');
-    expect(within(screen.getByRole('navigation', { name: 'Traffic sections' })).getByRole('button', { name: 'Live requests 3' })).toHaveAttribute('aria-current', 'page');
+    expect(third).toHaveTextContent('200');
+    expect(third).toHaveTextContent('Your app');
+    expect(third).toHaveTextContent('Normal');
+    expect(third).toHaveTextContent('6 ms');
   });
 
-  it('AC-D3-6: filters by source, status and text, and clears the filters', () => {
+  it('W4-AC-1: names the source of a call that was sent from here, from the history', async () => {
+    const history = [sent('d', 'GET', '/d', { source: 'draft' }), sent('r', 'GET', '/r'), sent('q', 'GET', '/q', { source: 'request' })];
+    const { send } = setup(undefined, { history: () => history });
+    send(entry(1, 'GET', '/q', 200), entry(2, 'GET', '/r', 200), entry(3, 'GET', '/d', 200), entry(4, 'GET', '/mine', 200));
+    await waitFor(() => {
+      expect(rows().map((row) => row.querySelector('.call-source')?.textContent)).toEqual(['Your app', 'Draft test', 'Route', 'Requests']);
+    });
+    fireEvent.change(screen.getByRole('searchbox', { name: /^Filter/ }), { target: { value: 'draft test' } });
+    expect(rows()).toHaveLength(1);
+  });
+
+  it('W4-AC-1: reads the history again when calls arrive, so a send from another window gets its source', async () => {
+    let history: RunnerHistoryRow[] = [];
+    const { send } = setup(undefined, { history: () => history });
+    send(entry(1, 'GET', '/r', 200));
+    expect(rows()[0]).toHaveTextContent('Your app');
+    history = [sent('r', 'GET', '/r')];
+    await waitFor(() => { expect(rows()[0]).toHaveTextContent('Route'); }, { timeout: 3000 });
+  });
+
+  it('AC-D3-6, W4: filters by who served it, status and words, says how many are left, and resets', () => {
     const { send } = setup();
     send(entry(1, 'GET', '/v1/cart', 200), entry(2, 'POST', '/v1/checkout', 402), entry(3, 'GET', '/v1/search', 200, { proxied: true, matchedBy: undefined }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Served by' })).getByRole('button', { name: 'Passthrough' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Served by' }), { target: { value: 'passthrough' } });
     expect(rows()).toHaveLength(1);
-    expect(line()).toHaveTextContent('3 kept · 1 shown');
-    fireEvent.click(within(screen.getByRole('group', { name: 'Served by' })).getByRole('button', { name: 'All' }));
+    expect(count()).toHaveTextContent('1 of 3 calls');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Served by' }), { target: { value: 'all' } });
     fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: '4xx' } });
     expect(rows()).toHaveLength(1);
     expect(rows()[0]).toHaveTextContent('/v1/checkout');
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter by path, header or body text' }), { target: { value: 'cart' } });
-    expect(screen.getByText(/No requests match these filters/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: /^Filter/ }), { target: { value: 'cart' } });
+    expect(screen.getByText('No matching calls.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
     expect(rows()).toHaveLength(3);
+    expect(screen.getByRole('searchbox', { name: /^Filter/ })).toHaveFocus();
   });
 
   it('AC-D3-3: draws the last hour per minute and a bar filters the list to its minute', () => {
@@ -134,91 +195,145 @@ describe('TrafficScreen', () => {
     expect(rows()).toHaveLength(3);
   });
 
-  it('AC-D3-8: Clear empties the list and Undo brings the requests back', () => {
-    const { send } = setup();
+  it('AC-D3-8, W4-AC-2: Clear traffic asks nothing, offers Undo and leaves the history alone', async () => {
+    const { api, send } = setup();
     send(entry(1, 'GET', '/a', 200), entry(2, 'GET', '/b', 200));
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.getByText(/No requests yet/)).toBeInTheDocument();
-    expect(screen.getByText('Cleared 2 requests.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear traffic' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByText('No calls yet.')).toBeInTheDocument();
+    expect(screen.getByText('Cleared 2 calls. History keeps what was sent from here.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(rows()).toHaveLength(2);
+    await waitFor(() => { expect(api.admin).toHaveBeenCalled(); });
+    expect(vi.mocked(api.admin).mock.calls.filter(([, request]) => request.method === 'DELETE')).toEqual([]);
   });
 
-  it('AC-D3-9: a row opens the request and its response beside the list, and arrows step through', () => {
+  it('W4-AC-2: what was cleared stays away after another place was open, and Undo still brings it back', () => {
+    const { send } = setup();
+    const [first, second] = [entry(1, 'GET', '/a', 200), entry(2, 'GET', '/b', 200)];
+    send(first, second);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear traffic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
+    // The engine sends its log again.
+    return waitFor(() => {
+      send(first, second, entry(3, 'GET', '/c', 200));
+      expect(rows()).toHaveLength(1);
+    }).then(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+      expect(rows()).toHaveLength(3);
+    });
+  });
+
+  it('W4: a call that another place asked for shows and has the focus, also when it was cleared', () => {
+    const [wanted, other] = [entry(1, 'GET', '/a', 200), entry(2, 'GET', '/b', 200)];
+    const { send } = setup(undefined, { shows: `1@${wanted.at}` });
+    send(wanted, other);
+    expect(within(table()).getByRole('button', { name: 'GET /a' })).toHaveFocus();
+    expect(screen.getByRole('region', { name: 'Request detail' })).toHaveTextContent('Normal was chosen');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear traffic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
+    return waitFor(() => {
+      send(wanted, other);
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0]).toHaveTextContent('/a');
+    });
+  });
+
+  it('AC-D3-9, W4: a row opens in place, with the request and the response side by side', () => {
     const { send } = setup();
     send(
       entry(1, 'GET', '/a', 200),
-      entry(2, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when', res: { headers: { 'x-request-id': 'r1' }, body: { ok: true } } }),
+      entry(2, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when', network: { delayMs: 200, delaySource: 'endpoint' }, req: { headers: { authorization: '[REDACTED]', 'user-agent': 'okhttp/4.12.0' }, body: { password: '[REDACTED]' } }, res: { headers: { 'x-request-id': 'r1' }, body: { ok: true } } }),
     );
-    fireEvent.click(screen.getByRole('button', { name: '/b' }));
-    const detail = screen.getByRole('complementary', { name: 'Request detail' });
-    expect(detail).toHaveTextContent('Matched by a when-condition: scenario "Added".');
-    expect(within(detail).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    const detail = open('POST /b');
+    expect(detail).toHaveTextContent('201 Created');
+    expect(detail).toHaveTextContent('Added was chosen because the request met its conditions.');
+    expect(detail).toHaveTextContent('Android app (okhttp/4.12.0)');
+    expect(detail).toHaveTextContent('7 ms');
+    expect(detail).toHaveTextContent('Held back 200 ms by the setting of the route.');
+    expect(within(detail).getByRole('group', { name: 'Request' })).toBeInTheDocument();
+    expect(within(detail).getByRole('group', { name: 'Response · Added' })).toBeInTheDocument();
     expect(within(detail).getByLabelText('Request body')).toHaveTextContent('"password": "[REDACTED]"');
-    expect(within(detail).queryByRole('table', { name: 'Request headers' })).toBeNull();
-    fireEvent.click(within(detail).getByRole('button', { name: 'Show request headers' }));
-    expect(within(detail).getByRole('table', { name: 'Request headers' })).toHaveTextContent('authorization[REDACTED]');
-    fireEvent.click(within(detail).getByRole('button', { name: 'Hide request headers' }));
-    expect(within(detail).queryByRole('table', { name: 'Request headers' })).toBeNull();
-    fireEvent.keyDown(within(detail).getByRole('tab', { name: 'Request' }), { key: 'ArrowRight' });
-    expect(within(detail).getByRole('tab', { name: 'Response' })).toHaveFocus();
     expect(within(detail).getByLabelText('Response body')).toHaveTextContent('"ok": true');
-    expect(detail).toHaveTextContent('Headers · 1');
-    fireEvent.click(within(detail).getByRole('tab', { name: 'Timing' }));
-    expect(detail).toHaveTextContent('Took7 ms');
-    expect(detail.textContent).not.toMatch(/answer/i);
-    fireEvent.keyDown(screen.getByRole('button', { name: '/b' }), { key: 'ArrowDown' });
-    expect(screen.getByRole('button', { name: '/a' })).toHaveFocus();
-    expect(screen.getByRole('complementary', { name: 'Request detail' })).toHaveTextContent('GET /a');
-    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
-    expect(screen.queryByRole('complementary', { name: 'Request detail' })).toBeNull();
+    expect(within(detail).queryByRole('table', { name: 'Request headers' })).toBeNull();
+    fireEvent.click(within(detail).getByRole('button', { name: 'Request headers · 2' }));
+    expect(within(detail).getByRole('table', { name: 'Request headers' })).toHaveTextContent('authorization[REDACTED]');
+    // The next row opens with its headers too: the person asked to see them.
+    const next = open('GET /a');
+    expect(within(next).getByRole('table', { name: 'Request headers' })).toBeInTheDocument();
+    expect(next).toHaveTextContent('The log has no headers for this response.');
+    fireEvent.click(within(next).getByRole('button', { name: 'Request headers · 1' }));
+    expect(within(next).queryByRole('table', { name: 'Request headers' })).toBeNull();
+    expect(screen.getAllByRole('region', { name: 'Request detail' })).toHaveLength(1);
+    fireEvent.click(within(table()).getByRole('button', { name: 'GET /a' }));
+    expect(screen.queryByRole('region', { name: 'Request detail' })).toBeNull();
   });
 
-  it('AC-D3-17: Checks lists the required headers left out and where the request breaks the API spec', () => {
+  it('W4: Open route opens the route of the call, and Copy response copies its body', async () => {
+    const writeText = clipboard();
+    const onOpenRoute = vi.fn();
+    const { send } = setup(undefined, { onOpenRoute });
+    send(entry(1, 'GET', '/nowhere', 404, { matchedBy: undefined, res: {} }), entry(2, 'POST', '/b', 201));
+    const detail = open('POST /b');
+    fireEvent.click(await within(detail).findByRole('button', { name: 'Open route' }));
+    expect(onOpenRoute).toHaveBeenCalledWith('b', definition.endpoints);
+    fireEvent.click(within(detail).getByRole('button', { name: 'Copy response' }));
+    expect(await screen.findByText('Copied the response.')).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('{\n  "ok": true\n}');
+    fireEvent.click(within(detail).getByRole('button', { name: 'Copy as cURL' }));
+    expect(await screen.findByText('Copied the cURL command.')).toBeInTheDocument();
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringMatching(/^curl -X POST 'https:\/\/localhost:8556\/b'/));
+    const missed = open('GET /nowhere');
+    expect(within(missed).queryByRole('button', { name: 'Open route' })).toBeNull();
+    expect(within(missed).queryByRole('button', { name: 'Copy response' })).toBeNull();
+  });
+
+  it('AC-D3-17, W4: a row says which headers were missing and what did not match the rules', () => {
     const { send } = setup();
     send(entry(1, 'POST', '/v1/checkout', 201, { missingHeaders: ['x-api-key'], requestIssues: [{ path: 'body.shipping', message: 'is required' }] }));
-    fireEvent.click(screen.getByRole('button', { name: '/v1/checkout' }));
-    const detail = screen.getByRole('complementary', { name: 'Request detail' });
-    fireEvent.click(within(detail).getByRole('tab', { name: 'Checks 2' }));
-    expect(detail).toHaveTextContent('Missing required headers: x-api-key.');
-    expect(detail).toHaveTextContent('body.shipping: is required');
+    expect(rows()[0]).toHaveTextContent('2 problems');
+    const problems = within(open('POST /v1/checkout 2 problems')).getByRole('group', { name: 'Did not match the rules' });
+    expect(problems).toHaveTextContent('Missing required header: x-api-key.');
+    expect(problems).toHaveTextContent('body.shipping: is required');
   });
 
-  it('AC-D3-14: Replay sends the request again through the backend and selects the new row', async () => {
+  it('AC-D3-14, W4: Send again sends the request through the backend, and opens its new row with the focus', async () => {
     const { api, send } = setup();
-    send(entry(1, 'GET', '/a', 200), entry(2, 'POST', '/b', 201, { req: { headers: { authorization: '[REDACTED]', 'x-trace': 't1' }, body: { qty: 1 } } }));
-    fireEvent.click(screen.getByRole('button', { name: '/b' }));
-    const detail = screen.getByRole('complementary', { name: 'Request detail' });
-    expect(detail).toHaveTextContent('Replay leaves out authorization: the log hides the value.');
-    fireEvent.click(within(detail).getByRole('button', { name: /^Replay/ }));
+    send(entry(1, 'GET', '/a', 200), entry(2, 'POST', '/b', 201, { req: { headers: { authorization: '[REDACTED]', accept: 'text/plain', 'x-trace': 't1' }, body: { qty: 1 } } }));
+    const detail = open('POST /b');
+    expect(detail).toHaveTextContent('Send again leaves out authorization, because the log hides its value.');
+    expect(detail).toHaveTextContent('Send again leaves out x-trace, because the app cannot set it. Copy as cURL keeps it.');
+    fireEvent.click(within(detail).getByRole('button', { name: /^Send again/ }));
     await waitFor(() => {
-      expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, { method: 'POST', path: '/b', headers: [['x-trace', 't1']], body: '{"qty":1}' });
+      expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, { method: 'POST', path: '/b', headers: [['accept', 'text/plain']], body: '{"qty":1}' });
     });
     send(entry(3, 'POST', '/b', 201, { ms: 99 }));
     await waitFor(() => {
-      expect(screen.getAllByRole('button', { name: '/b' })[0]).toHaveAttribute('aria-current', 'true');
+      expect(within(table()).getAllByRole('button', { name: 'POST /b' })[0]).toHaveAttribute('aria-expanded', 'true');
     });
-    expect(screen.getByRole('complementary', { name: 'Request detail' })).toHaveTextContent('Took99 ms');
-    fireEvent.keyDown(screen.getAllByRole('button', { name: '/b' })[0] as HTMLElement, { key: 'r', ctrlKey: true });
+    expect(screen.getByRole('region', { name: 'Request detail' })).toHaveTextContent('99 ms');
+    const again = within(table()).getAllByRole('button', { name: 'POST /b' })[0] as HTMLElement;
+    expect(again).toHaveFocus();
+    fireEvent.keyDown(again, { key: 'r', ctrlKey: true });
     await waitFor(() => {
       expect(api.tryIt).toHaveBeenCalledTimes(2);
     });
   });
 
-  it('AC-D3-15: Save as scenario saves the response on the endpoint that served it', async () => {
+  it('AC-D3-15, W4: Save as response saves it on the route that sent it', async () => {
     const saved: unknown[] = [];
     const { send } = setup(undefined, { saved });
     send(
       entry(1, 'POST', '/b', 201, { scenario: 'Added', matchedBy: 'when', res: { headers: { 'x-request-id': 'r1' }, body: { id: 7 } } }),
       entry(2, 'GET', '/search', 200, { proxied: true, matchedBy: undefined }),
     );
-    fireEvent.click(screen.getByRole('button', { name: '/search' }));
-    expect(screen.queryByRole('button', { name: 'Save as scenario' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '/b' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save as scenario' }));
-    expect(screen.getByRole('textbox', { name: 'Scenario name' })).toHaveValue('Added copy');
+    expect(within(open('GET /search')).queryByRole('button', { name: 'Save as response' })).toBeNull();
+    fireEvent.click(within(open('POST /b')).getByRole('button', { name: 'Save as response' }));
+    expect(screen.getByRole('textbox', { name: 'Name of the response' })).toHaveValue('Added copy');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText(/now has the scenario/)).toBeInTheDocument();
+    expect(await screen.findByText(/now has the response/)).toBeInTheDocument();
     expect(saved).toEqual([
       { method: 'POST', url: '/b', name: 'Added copy', response: { status: 201, headers: [{ name: 'x-request-id', value: 'r1' }], encoding: 'utf8', body: '{"id":7}' } },
     ]);
@@ -229,13 +344,21 @@ describe('TrafficScreen', () => {
     const onOpenRequests = vi.fn();
     const { send } = setup(undefined, { onOpenRequests });
     send(entry(1, 'GET', '/v1/cart?limit=5', 200, { req: { headers: { accept: 'application/json' } } }));
-    fireEvent.click(screen.getByRole('button', { name: '/v1/cart?limit=5' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open in Requests' }));
+    fireEvent.click(within(open('GET /v1/cart?limit=5')).getByRole('button', { name: 'Open in Requests' }));
     expect(onOpenRequests).toHaveBeenCalledTimes(1);
     const drafts = loadDrafts(RUNNING.path);
     expect(drafts.tabs).toHaveLength(1);
     expect(drafts.active).toBe(drafts.tabs[0]?.id);
     expect(drafts.tabs[0]?.input.request).toEqual({ method: 'GET', url: '{{baseUrl}}/v1/cart?limit=5', headers: [{ name: 'accept', value: 'application/json' }] });
+  });
+
+  it('W4-AC-3: an open row stays open, also when 10,000 newer calls push it out of what is kept', async () => {
+    const { send } = setup();
+    send(entry(1, 'GET', '/a', 200));
+    const detail = open('GET /a');
+    send(...Array.from({ length: 10_050 }, (_, index) => entry(index + 2, 'GET', '/more', 200)));
+    await waitFor(() => { expect(count()).toHaveTextContent('10,001 calls'); });
+    expect(screen.getByRole('region', { name: 'Request detail' })).toBe(detail);
   });
 
   it('AC-D3-4: Export HAR saves the shown requests as a HAR file', async () => {
@@ -246,30 +369,33 @@ describe('TrafficScreen', () => {
     expect(api.saveExport).toHaveBeenCalledWith('shop-requests', 'har', expect.stringContaining('"url": "https://localhost:8556/a"'));
   });
 
-  it('AC-D3-10: keeps the server log one click away and Settings in the section list', async () => {
+  it('AC-D3-10, W4: has Requests, Server log and Send to app at its top, and Settings beside them', async () => {
     const onSettings = vi.fn();
     setup(onSettings);
-    const nav = screen.getByRole('navigation', { name: 'Traffic sections' });
-    fireEvent.click(within(nav).getByRole('button', { name: 'Server log' }));
+    const tabs = screen.getByRole('tablist', { name: 'Traffic sections' });
+    expect(tabs).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Requests', 'Server log', 'Send to app']);
+    expect(screen.getByRole('tab', { name: 'Requests' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Server log' }));
     expect(await screen.findByText('engine started')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Live requests', hidden: true })).not.toBeVisible();
-    fireEvent.click(within(nav).getByRole('button', { name: 'Settings' }));
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(onSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('AC-D3-37: puts Send to app under Send in the section list and keeps it open behind the other sections', async () => {
-    setup();
-    const nav = screen.getByRole('navigation', { name: 'Traffic sections' });
-    fireEvent.click(within(nav).getByRole('button', { name: 'Send to app' }));
+  it('AC-D3-37: keeps Send to app and the list of requests as they are behind the other tabs', async () => {
+    const { send } = setup();
+    send(entry(1, 'GET', '/a', 200));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Send to app' }));
     expect(await screen.findByRole('heading', { name: 'Send to app' })).toBeVisible();
-    expect(within(nav).getByRole('button', { name: 'Send to app' })).toHaveAttribute('aria-current', 'page');
-    fireEvent.click(within(nav).getByRole('button', { name: /Live requests/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Requests' }));
     expect(screen.getByRole('heading', { name: 'Send to app', hidden: true })).not.toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Live requests' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
   });
 
   it('AC-D3-10: leaves Settings out for someone who cannot open it', () => {
     setup();
-    expect(within(screen.getByRole('navigation', { name: 'Traffic sections' })).queryByRole('button', { name: 'Settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   });
 });

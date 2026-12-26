@@ -5,7 +5,6 @@ import { expect, it } from 'vitest';
 /** The section lists that become a strip of tabs below 900 px (UX-10), with the stylesheet that does it. */
 const LISTS = [
   ['settings/settings.css', '.settings-nav'],
-  ['traffic/traffic.css', '.traffic-sections'],
   ['content/content.css', '.content-sections'],
 ] as const;
 

@@ -109,7 +109,7 @@ describe('SendToApp', () => {
     kind('Webhook');
     expect(await screen.findByText(/No webhook is saved yet/)).toBeInTheDocument();
     kind('Realtime');
-    expect(await screen.findByText(/no WebSocket or server-events endpoint/)).toBeInTheDocument();
+    expect(await screen.findByText(/no WebSocket or server-events route/)).toBeInTheDocument();
   });
 
   it('AC-D3-34: sends a test event to a saved webhook and follows the delivery to the target response', async () => {
@@ -147,7 +147,7 @@ describe('SendToApp', () => {
       ],
     });
     kind('Realtime');
-    const endpoint = await screen.findByRole('combobox', { name: 'Endpoint' });
+    const endpoint = await screen.findByRole('combobox', { name: 'Route' });
     expect(within(endpoint).getAllByRole('option').map((option) => option.textContent)).toEqual(['WebSocket · /ws/cart']);
     const to = screen.getByRole('combobox', { name: 'Send to' });
     await within(to).findByRole('option', { name: 'c1 · mona' });

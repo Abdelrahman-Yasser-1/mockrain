@@ -54,6 +54,15 @@ describe('filterTraffic', () => {
     expect(ids({ text: 'X-TRACE' })).toEqual([1, 3, 4]);
     expect(ids({ minute: Date.parse('2026-12-13T20:35:00.000Z') })).toEqual([4]);
   });
+
+  it('W4: finds words of the source, the status and the name of the response too', () => {
+    const more = (item: RequestEntry) => (item.id === 1 ? 'Draft test Card declined' : 'Your app Normal');
+    const found = (words: string) => filterTraffic(list, { ...NO_TRAFFIC_FILTERS, text: words }, more).map((item) => item.id);
+    expect(found('draft')).toEqual([1]);
+    expect(found('your app')).toEqual([2, 3, 4]);
+    expect(found('402')).toEqual([2]);
+    expect(found('passthrough')).toEqual([3]);
+  });
 });
 
 describe('lastHour', () => {

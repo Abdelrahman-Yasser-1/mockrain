@@ -7,11 +7,11 @@ import { keys, useAdminQuery } from '../hooks/lb';
 
 /**
  * The sends of Requests. The engine keeps those from a route and draft tests in the same history (T17.N5); the History
- * place shows them from T17.W4 on.
+ * place shows all of them (`calls/history.ts`).
  */
 export const HISTORY_ROUTE = '/runner/history?source=request';
 
-/** The requests sent from this backend, newest first. The History place and the list beside Requests both read it. */
+/** What Requests sent from this backend, newest first, for the list beside it. */
 export function useHistory(backend: string) {
   const api = useApi();
   const queries = useQueryClient();

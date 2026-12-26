@@ -63,7 +63,7 @@ function setup({ role = 'owner', data = definition }: { role?: Role; data?: Defi
     </ToastProvider>,
     api,
   );
-  /** Another place (Save as mock, or another window) saves the same route, then the tab reads it again. */
+  /** Another place (Save as response, or another window) saves the same route, then the tab reads it again. */
   const changeEndpoint = async (id: string, change: (endpoint: EndpointDef) => EndpointDef) => {
     current = { ...current, endpoints: (current.endpoints ?? []).map((endpoint) => (endpoint.id === id ? change(endpoint) : endpoint)) };
     await act(() => queryClient.invalidateQueries());

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
@@ -35,6 +35,7 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
   const [text, setText] = useState('');
   const [follow, setFollow] = useState(true);
   const [note, setNote] = useState<string | null>(null);
+  const search = useRef<HTMLInputElement>(null);
   const log = useQuery({
     queryKey: keys.admin(backend.path, 'engine-log'),
     queryFn: () => api.engineLog(backend.path),
@@ -90,9 +91,10 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
           <button
             type="button"
             className="signal-quiet"
-            disabled={empty || copy.isPending}
+            disabled={empty}
+            aria-disabled={copy.isPending}
             onClick={() => {
-              copy.mutate();
+              if (!copy.isPending) copy.mutate();
             }}
           >
             Copy all
@@ -100,9 +102,10 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
           <button
             type="button"
             className="signal-quiet"
-            disabled={empty || save.isPending}
+            disabled={empty}
+            aria-disabled={save.isPending}
             onClick={() => {
-              save.mutate();
+              if (!save.isPending) save.mutate();
             }}
           >
             Save as file…
@@ -126,6 +129,7 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
             ))}
           </div>
           <input
+            ref={search}
             type="search"
             className="traffic-search"
             aria-label="Search the log"
@@ -141,7 +145,7 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
           </label>
         </div>
       ) : null}
-      {note === null ? null : <p className="ok">{note}</p>}
+      {note === null ? null : <p className="ok" role="status">{note}</p>}
       <ErrorNote
         error={
           log.error === null
@@ -170,6 +174,8 @@ export function ServerLog({ backend }: Readonly<{ backend: BackendStatus }>) {
             onClick={() => {
               setText('');
               pickLevel('all');
+              // This button goes, now that lines show.
+              search.current?.focus();
             }}
           >
             Show every line
