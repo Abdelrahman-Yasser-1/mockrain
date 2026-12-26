@@ -1,17 +1,29 @@
 ---
 title: Fail, then succeed
-summary: Let a scenario hand over to another one after a few requests or a matching request.
+summary: Let one response hand over to another after a few requests or a matching request.
 screen: [endpoints]
-keywords: [scenario, then, stateful, after, retry, fail, succeed, sequence]
+keywords: [scenario, response, then, after this, fail once, stateful, after, retry, fail, succeed, sequence]
 level: advanced
-questions: [How do I test a retry?]
+questions: [How do I test a retry?, How do I make a route fail once?]
 ---
 # Fail a few times, then succeed
 
-Some app code only shows its worth when a request fails and then works on the next try, such as a retry or a login that locks after two wrong passwords. Turn on Then for a scenario in a route's Responses, or add `then` in `backend.json`, and it hands over to another one.
+Some code only runs when a request fails and the next try works, such as a retry.
 
-`"flaky": { "status": 500, "then": { "after": 2 } }` answers 500 for two requests in a row, then the endpoint answers as usual. With `"then": { "when": [...] }` the scenario hands over after the first request that matches the conditions, and that request still gets the old answer. The conditions work like a scenario's own `when`. Add `"scenario": "name"` to choose what answers next, one of the endpoint's scenarios or a built-in, so one hand-over can lead to the next.
+**To fail once,** open the route in Routes and choose **New response**, then **Fail once**. The next request gets 500, and the one after it gets Normal again.
 
-Select the scenario for the endpoint, or let its `when` conditions pick it. Once it hands over, the new answer wins over the selected scenario and over `when` matches. A request with the `x-mockrain-scenario` header still gets the scenario it names and doesn't count.
+**To fail more often,** or in another way:
 
-The hand-over lasts until you select or clear the endpoint's scenario, a test session starts again, or `backend.json` changes. Requests that it answers show "then" in the request log.
+1. Make a response with New response, and give it a status such as 503.
+2. In Mock response, open **After this**. Choose how many requests get this response, and which one comes next.
+3. Save it, and choose it in Active response.
+
+The next response can have its own After this, so one can lead to another. In place of a number you can write conditions: the first request that meets them still gets the old response, and the next one gets the new.
+
+In `backend.json` this is `then` on a response in `scenarios`:
+
+`"flaky": { "status": 503, "then": { "after": 2 } }`
+
+It sends 503 for two requests and then Normal. `"then": { "when": [...] }` waits for a request, and `"scenario": "name"` says what comes next.
+
+The change lasts until you choose another response, a test session starts again, or `backend.json` changes. A request with the header `x-mockrain-scenario` gets the response it names and does not count. Traffic shows "then" for requests after the change.

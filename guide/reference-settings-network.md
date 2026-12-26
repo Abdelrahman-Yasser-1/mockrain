@@ -17,6 +17,6 @@ The Network section in Settings makes the whole backend as slow as a real connec
 
 Choose Save network settings. It applies to the next request.
 
-An endpoint can set its own delay and network under Speed in its form. A scenario's own delay wins over both.
+An endpoint can set its own delay and network under Speed in its Settings. The delay of a response wins over both.
 
 One request can turn test mode on with the header `x-mockrain-test-mode: 1`. Add `x-mockrain-test-delays: 1` to keep the delays anyway. The `serve` command's `--test-mode` flag starts the backend in test mode.

@@ -8,7 +8,7 @@ questions: [How do I test a profile photo?, How do I send a photo from my app?]
 ---
 # Add a profile photo
 
-The Mobile app preset has both routes. For another backend, add the two routes from the Profile photo page, next to your login route.
+The Mobile app preset has both routes. For another backend, make the two routes as the Profile photo page says.
 
 1. Sign in and keep the `accessToken`.
 2. In your app, read the chosen picture as base64 and send it. Make it smaller first: phones take large pictures.

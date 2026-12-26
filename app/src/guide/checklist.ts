@@ -15,7 +15,7 @@ export const CHECKLIST: readonly ChecklistLevel[] = [
     { flag: 'project', label: 'Create or open a project', target: { page: 'home' }, built: true },
     { flag: 'connect-app', label: 'Connect your app', target: { page: 'connect' }, built: true },
     { flag: 'trust-https', label: 'Trust HTTPS on a device', target: { page: 'troubleshoot-https-trust' }, built: true },
-    { flag: 'switch-scenario', label: 'Switch a scenario', target: { page: 'endpoints', place: 'mocks' }, built: true },
+    { flag: 'switch-scenario', label: 'Choose another response for your app', target: { page: 'endpoints', place: 'mocks' }, built: true },
     { flag: 'send-request', label: 'Send a request', target: { page: 'requests', place: 'runner' }, built: true },
   ] },
   { name: 'Testing', items: [

@@ -1,6 +1,6 @@
 ---
 title: Status for wrong input
-summary: Answer 422 instead of 400 and 409 when a field is wrong or a value is taken.
+summary: Send 422 in place of 400 and 409 when a field is wrong or a value is taken.
 screen: [settings]
 keywords: [validation, invalidStatus, status 422, status 400, status 409, taken, field errors]
 level: advanced
@@ -8,7 +8,7 @@ questions: [How do I get 422 for a wrong field?]
 ---
 # Status for wrong input
 
-A wrong field gives 400 and a taken value, such as a username somebody has, gives 409. Many servers use 422 for both. To do the same, add one line at the top level of `backend.json`:
+A wrong field gives 400 and a taken value, such as a username somebody has, gives 409. Many servers use 422 for both. To do the same, open Settings, Responses, and choose it in **Status for a wrong request**. Or add one line at the top level of `backend.json`:
 
 ```json
 {
@@ -19,7 +19,7 @@ A wrong field gives 400 and a taken value, such as a username somebody has, give
 
 A taken username now gives 422, and the errors list names the field: `body.username`. Use 400 if your app expects 400 for both. Remove the line to go back to 400 and 409.
 
-**It changes** the answer for wrong fields in accounts, tables and content, for a taken value, and for requests that a route rejects.
+**It changes** the status for wrong fields in accounts, tables and content, for a taken value, and for requests that a route rejects.
 
 **It leaves alone** a body that is not valid JSON, a wrong password at sign-in, and every status you wrote yourself.
 

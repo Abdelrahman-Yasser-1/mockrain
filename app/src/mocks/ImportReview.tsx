@@ -190,7 +190,7 @@ export function ImportReview({ backend, source, preview, onBack, onCancel, onDon
               ))}
             </tbody>
           </table>
-          <p className="mocks-muted">Merge adds new scenarios and updates the schemas, and keeps your response bodies, statuses, headers and delays.</p>
+          <p className="mocks-muted">Merge adds new responses and updates the schemas, and keeps your response bodies, statuses, headers and delays.</p>
         </Section>
       )}
 

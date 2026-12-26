@@ -8,7 +8,7 @@ questions: [How do I test deleting an account?, What is removed with an account?
 ---
 # Let a person delete their account
 
-The Mobile app preset has this route. For another backend, add it to `endpoints` in `backend.json`, next to your login route:
+The Mobile app preset has this route. For another backend, choose New route (+) in Routes, Sign in users, then Close the account. Or copy it to `endpoints` in `backend.json`:
 
 ```json
 { "id": "account.delete", "type": "auth", "action": "deleteMe", "auth": "bearer", "method": "POST", "path": "/auth/delete-account" }

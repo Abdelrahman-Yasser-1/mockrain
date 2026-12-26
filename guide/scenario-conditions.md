@@ -1,17 +1,26 @@
 ---
-title: Scenario conditions
-summary: Respond with a scenario when the request matches, without a header.
+title: Choose a response by the request
+summary: Send another response when a header, a param or the body matches.
 screen: [endpoints]
-keywords: [scenario, condition, when, match, header, query, body, request]
+keywords: [scenario, condition, when, match, matching, header, query, body, request, response]
 level: advanced
 questions: [How do I show an error state in my app?, How do I pick a response by header or query?]
 ---
-# Pick a scenario from the request
+# Choose a response by the request
 
-A scenario normally runs when a request sends the `x-mockrain-scenario` header or when it is selected for the endpoint. Add conditions under When the request… in a route's Responses and the backend picks it when the request matches every condition in the list.
+A route can send another response when the request says so, for example an error when a header is missing. Your app does not change.
 
-Each condition names a `part` of the request (`query`, `header`, `body` or `param`), a `name` and a `test`. Header names ignore case. For the body, the name is a JSON path such as `$.user.id` or `$.items[0].sku`. The tests are `equals`, `contains`, `present`, `missing` and `matches`, which takes a regular expression. `equals`, `contains` and `matches` need a `value`. A pattern is checked strictly so it can't slow the backend down: no more than 200 characters, no back-references or lookarounds, and no repeated group that repeats inside, such as `(a+)+`.
+1. Open the route in Routes and choose Mock response.
+2. In **Response**, pick one of the route's own responses, or make one with **New response**.
+3. Open **Conditions**, add one and choose Save.
+4. Keep Normal in Active response, with **Matching** beside it.
 
-The order is fixed: the header first, then the scenario selected for the endpoint, then the first scenario whose conditions all match, then the normal response. A scenario without `when` never matches by itself, and neither do the built-in scenarios.
+A condition names a part of the request, a name and a test. Header names ignore case. For the body, the name is a JSON path such as `$.user.id` or `$.items[0].sku`. The tests are `equals`, `contains`, `present`, `missing` and `matches`, which takes a regular expression of up to 200 characters. A pattern that could slow the backend down is refused.
 
-Each logged request records how its response was chosen: header, then, forced, when or normal. See also "Fail, then succeed". A request's `headers` and `example` describe what the endpoint expects and appear in the OpenAPI export. When a required header is missing, the `missingHeaders` setting decides: `log` responds as usual and notes it in the request log, `reject` refuses the request. Set it for the backend or for one endpoint.
+A request must meet every condition of a response. The first response whose conditions fit is sent. More has Move earlier and Move later.
+
+The order is fixed: the header `x-mockrain-scenario` with the name of a response, then the response chosen in Active response, then the first one whose conditions fit, then Normal.
+
+In `backend.json` these responses are the `scenarios` of the route, and the conditions are `when`. Traffic shows how each response was chosen.
+
+What a request must have at all is in Rules. The `missingHeaders` setting says what happens without a required header: `log` notes it, `reject` refuses the request.

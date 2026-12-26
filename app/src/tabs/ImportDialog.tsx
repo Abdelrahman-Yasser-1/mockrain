@@ -99,7 +99,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
     return (
       <Modal title="Import an API file" onClose={onClose} wide>
         <p className="muted">
-          Choose an OpenAPI 3.0/3.1 or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or a text file of cURL commands. Each request becomes an endpoint; every documented or saved response becomes a scenario.{' '}
+          Choose an OpenAPI 3.0/3.1 or Swagger 2.0 file, a Postman, Insomnia or Bruno collection, a Mockoon environment, a HAR file or a text file of cURL commands. Each request becomes a route, and each of its responses can be chosen as the active one.{' '}
           <HelpLink page="import-collections">About collections</HelpLink>
         </p>
         <div className="row">
@@ -267,7 +267,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
               </Row>
             ))}
           </ul>
-          <p className="muted">Merge adds new scenarios and updates the schemas, and keeps your response bodies, statuses, headers and delays.</p>
+          <p className="muted">Merge adds new responses and updates the schemas, and keeps your response bodies, statuses, headers and delays.</p>
         </section>
       )}
 
@@ -299,7 +299,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
 
       {diff.skipped.length === 0 ? null : (
         <p className="muted">
-          Left out because another endpoint answers the same route: {diff.skipped.map((entry) => `${entry.method} ${entry.path}`).join(', ')}.
+          Left out because another one has the same method and path: {diff.skipped.map((entry) => `${entry.method} ${entry.path}`).join(', ')}.
         </p>
       )}
       {diff.unchanged.length === 0 ? null : <p className="muted">{diff.unchanged.length} endpoint{diff.unchanged.length === 1 ? ' is' : 's are'} the same as before.</p>}

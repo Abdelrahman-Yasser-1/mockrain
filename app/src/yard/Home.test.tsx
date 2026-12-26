@@ -192,7 +192,7 @@ it('AC-8: J4 groups Get started by level, ticks items from real use and leaves u
   expect(screen.getByText('3 of 15 done')).toBeInTheDocument();
   const send = within(basics).getByText('Send a request').closest('li');
   expect(send).toHaveTextContent('Done');
-  expect(within(basics).getByText('Switch a scenario').closest('li')).toHaveTextContent('Not done yet');
+  expect(within(basics).getByText('Choose another response for your app').closest('li')).toHaveTextContent('Not done yet');
   expect(within(screen.getByRole('list', { name: 'Power' })).getByText('Share a link').closest('li')).toHaveTextContent('Not done yet');
   expect(screen.queryByText('Run the collection')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show me: Send a request' }));
