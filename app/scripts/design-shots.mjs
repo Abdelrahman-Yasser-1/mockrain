@@ -145,7 +145,32 @@ const VISITS = [
     screens: 'C1',
     place: 'Routes',
     steps: [{ role: 'button', name: 'Connect', exact: true }],
-    probe: { role: 'dialog' },
+    probe: { role: 'button', name: 'Copy base URL', exact: true },
+  },
+  {
+    id: 'connect-agents',
+    screens: 'C1, G2 (Connect, AI agents)',
+    place: 'Routes',
+    steps: [
+      { role: 'button', name: 'Connect', exact: true },
+      { role: 'tab', name: 'AI agents', exact: true },
+    ],
+    probe: { role: 'tabpanel', name: 'AI agents' },
+  },
+  { id: 'help', screens: 'A7 (T17.W5)', place: 'Help', probe: { role: 'heading', name: 'Help', level: 1 } },
+  {
+    id: 'help-page',
+    screens: 'A7 (a page of the guide)',
+    place: 'Help',
+    steps: [{ role: 'button', name: /^Read more/ }],
+    probe: { role: 'button', name: 'Back to Help', exact: true },
+  },
+  {
+    id: 'quick-open',
+    screens: 'X2 (T17.W5)',
+    place: 'Routes',
+    steps: [{ role: 'button', name: /^Quick open/ }],
+    probe: { role: 'combobox', name: /./, within: { role: 'dialog', name: /./ } },
   },
   { id: 'whats-new', screens: 'A8', place: "What's new", probe: { role: 'heading', name: "What's new", level: 1 } },
   { id: 'about', screens: 'S8', place: 'About', probe: { role: 'heading', name: 'About', level: 1 } },
@@ -365,7 +390,19 @@ const VISITS = [
   },
   { id: 'settings-responses', screens: 'S1', place: 'Settings', steps: [inSettings('Responses')] },
   // Simulate is its own place (T17.S5).
-  { id: 'settings-simulate', screens: 'S3', place: 'Simulate' },
+  {
+    id: 'settings-simulate',
+    screens: 'S3',
+    place: 'Simulate',
+    probe: { role: 'radiogroup', name: 'Delay before each answer' },
+  },
+  {
+    id: 'simulate-parts',
+    screens: 'S3 (every part open)',
+    place: 'Simulate',
+    steps: ['Network', 'Faults', 'Test mode'].map((name) => ({ role: 'heading', name, level: 2 })),
+    probe: { role: 'switch', name: 'Test mode' },
+  },
   {
     id: 'settings-sign-in',
     screens: 'S4',
@@ -453,7 +490,7 @@ async function open(page, visit) {
   }
   await goHome(page);
   if (visit.place === 'Home') return;
-  if (['Agents', 'Share', "What's new", 'About'].includes(visit.place)) {
+  if (['Agents', 'Share', "What's new", 'About', 'Help'].includes(visit.place)) {
     await openPlace(page, visit.place, STEP_TIMEOUT);
     return;
   }

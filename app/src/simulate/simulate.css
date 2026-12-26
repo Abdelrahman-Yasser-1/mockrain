@@ -23,3 +23,25 @@
   gap: var(--md-s3);
   min-width: 0;
 }
+/* The choices stand apart, each with its own line, and go to a second row in a narrow window. */
+.md-seg.simulate-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: var(--md-s3);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.simulate-choices .md-seg-item {
+  height: 30px;
+  padding: 0 var(--md-s6);
+  border: 1px solid var(--md-control-border);
+  border-radius: var(--md-r3);
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+}
+.simulate-choices .md-seg-item.on {
+  border-color: var(--md-live);
+  color: var(--md-live);
+}

@@ -71,10 +71,31 @@ async function narrow(page) {
   if (top < 0) throw new Error(`the view opened ${String(Math.round(-top))} px too low.`);
 }
 
+/** A delay set in Simulate shows in the status bar, and the next call takes at least that long. */
+async function delayed(page) {
+  const place = (name) => page.getByRole('navigation', { name: 'Places' }).getByRole('button', { name, exact: true }).click({ timeout: TIMEOUT });
+  const pick = async (name, shows) => {
+    await place('Simulate');
+    await page.getByRole('radiogroup', { name: 'Delay before each answer' }).getByRole('radio', { name, exact: true }).click({ timeout: TIMEOUT });
+    await page.getByRole('contentinfo', { name: 'Status' }).getByRole('button', { name: shows, exact: true }).waitFor({ timeout: TIMEOUT });
+  };
+  await pick('1500 ms', '1500 ms delay');
+  await page.getByRole('region', { name: 'Check the effect' }).getByRole('button', { name: 'Open Routes', exact: true }).click({ timeout: TIMEOUT });
+  await openRoute(page, /^GET \/products\b(?!\/)/);
+  const from = Date.now();
+  await page.getByRole('group', { name: 'Request' }).getByRole('button', { name: 'Send', exact: true }).click({ timeout: TIMEOUT });
+  const time = response(page).getByText(/^[\d,.]+ (ms|s)$/).filter({ hasText: /^(1[.,]?[5-9]|[2-9][.,]?\d)/ }).first();
+  await time.waitFor({ timeout: TIMEOUT });
+  if (Date.now() - from < 1500) throw new Error('the call came back before the delay was over.');
+  await pick('No delay', 'No delay');
+  await place('Routes');
+}
+
 const WALKS = [
   ['W3c-AC-1', 'send, Server error, send again shows 500 on the same screen', serverError],
   ['W3c', 'a route fails once after two clicks', failOnce],
   ['W3c-AC-2', 'broken JSON says where it breaks and cannot be saved', brokenJson],
+  ['W5-AC-1', 'a delay of 1500 ms shows in the status bar and in the time of the next call', delayed],
   ['W3c', 'in a narrow window a view opens at its start', narrow],
 ];
 
