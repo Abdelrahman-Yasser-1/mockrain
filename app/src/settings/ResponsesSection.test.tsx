@@ -31,7 +31,7 @@ function setup() {
       'GET /stats': () => ({}),
     }),
   });
-  renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'responses', seq: 1 }} />, api);
+  renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} request={{ section: 'responses', seq: 1 }} />, api);
   return { api, writes };
 }
 const section = () => screen.getByRole('region', { name: 'Responses' });

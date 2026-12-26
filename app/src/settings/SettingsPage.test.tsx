@@ -41,7 +41,7 @@ function setup({ backend = RUNNING, role = 'owner', certs = { hasCert: true, has
   });
   renderWithApi(
     <RoleProvider role={role}>
-      <SettingsPage backend={backend} onOpen={vi.fn()} />
+      <SettingsPage backend={backend} onOpen={vi.fn()} onSimulate={vi.fn()} />
     </RoleProvider>,
     api,
   );
@@ -55,7 +55,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
   it('AC-D4-1: lists the sections and shows one at a time', async () => {
     setup();
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Simulate', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Folder trust', 'Backup']);
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Server and HTTPS', 'Responses', 'Sign-in and OAuth', 'Push and webhooks', 'Automated tests', 'Folder trust', 'Backup']);
     expect(within(nav).getByRole('button', { name: 'Server and HTTPS' })).toHaveAttribute('aria-current', 'page');
     expect(await server()).toBeVisible();
     await userEvent.click(within(nav).getByRole('button', { name: 'Automated tests' }));
@@ -214,7 +214,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
       admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
       certInfo: () => Promise.resolve({ hasCert, hasCa: hasCert, lan: null, missingAddresses: [] }),
     });
-    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
+    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} />, api);
     const section = await server();
     const off = await within(section).findByRole('status', { name: 'HTTPS is off' });
     const https = within(section).getByRole('switch', { name: 'HTTPS' });
@@ -275,7 +275,7 @@ describe('Settings (T17.D4, S1 to S3)', () => {
       admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }),
       certInfo: () => Promise.resolve({ hasCert: true, hasCa: true, lan: '192.168.1.20', missingAddresses: [] }),
     });
-    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} />, api);
+    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} />, api);
     const section = await server();
     expect(await within(section).findByText(/Device discovery and installing the CA run in the desktop app/)).toBeInTheDocument();
     expect(within(section).getByRole('button', { name: 'Make a new certificate…' })).toBeInTheDocument();
@@ -327,69 +327,37 @@ describe('Settings (T17.D4, S1 to S3)', () => {
     expect(screen.getByRole('region', { name: 'Responses' })).toHaveTextContent('Start shop to see and change these settings.');
   });
 
-  it('AC-D4-9: Simulate uses the save bar like Server and HTTPS, and token lifetimes too, in one write each', async () => {
+  it('AC-D4-9: Sign-in and OAuth uses the save bar like Server and HTTPS, in one write, and leaves what is simulated alone', async () => {
     const { puts } = setup();
-    const simulateButton = screen.getByRole('button', { name: 'Simulate' });
-    await waitFor(() => {
-      expect(simulateButton).toHaveTextContent('on');
-    });
-    await userEvent.click(simulateButton);
-    const simulate = screen.getByRole('region', { name: 'Simulate' });
-    const network = await within(simulate).findByRole('group', { name: 'Network' });
-    expect(within(network).getByRole('radio', { name: 'None' })).toBeChecked();
-    await userEvent.click(within(network).getByRole('radio', { name: 'Slow 3G' }));
-    const errors = within(simulate).getByLabelText('Server errors');
-    expect(errors).toHaveValue('5');
-    await userEvent.clear(errors);
-    await userEvent.type(errors, '10');
-    expect(within(simulate).queryByRole('button', { name: /^Save/ })).toBeNull();
-    expect(bar()).toHaveTextContent('2 unsaved changes');
-    expect(bar()).toHaveTextContent('network, server errors');
-    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
-    await waitFor(() => {
-      expect(puts).toHaveLength(1);
-    });
-    expect(puts[0]?.path).toBe('/definition');
-    expect(body(puts[0])).toMatchObject({ network: { preset: '3g-slow' }, faults: { failureRate: 0.1 }, cors: definition.cors, port: 8556 });
     await userEvent.click(screen.getByRole('button', { name: 'Sign-in and OAuth' }));
     const signIn = screen.getByRole('region', { name: 'Sign-in and OAuth' });
-    const access = within(signIn).getByLabelText('Access token lifetime');
+    const access = await within(signIn).findByLabelText('Access token lifetime');
     await userEvent.clear(access);
     await userEvent.type(access, '45');
     expect(bar()).toHaveTextContent('access token lifetime');
     await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
     await waitFor(() => {
-      expect(puts).toHaveLength(2);
+      expect(puts).toHaveLength(1);
     });
-    expect(body(puts[1])).toMatchObject({ auth: { accessTtlMin: 45, refreshTtlDays: 30 } });
+    expect(puts[0]?.path).toBe('/definition');
+    expect(body(puts[0])).toMatchObject({ auth: { accessTtlMin: 45, refreshTtlDays: 30 }, faults: definition.faults, cors: definition.cors, port: 8556 });
   });
 
-  it('AC-D4-13: the Simulation switch turns every simulation off in the draft, and on again brings it back', async () => {
-    setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Simulate' }));
-    const simulate = screen.getByRole('region', { name: 'Simulate' });
-    const simulation = await within(simulate).findByRole('switch', { name: 'Simulation' });
-    expect(simulation).toBeChecked();
-    expect(within(simulate).getByText(/5% server errors \(500\)\./)).toBeInTheDocument();
-    expect(within(simulate).getByRole('button', { name: 'Turn it off here or in the header of any place.' })).toBeInTheDocument();
-    await userEvent.click(simulation);
-    expect(simulation).not.toBeChecked();
-    expect(within(simulate).getByLabelText('Server errors')).toHaveValue('0');
-    expect(bar()).toHaveTextContent('server errors');
-    await userEvent.click(simulation);
-    expect(within(simulate).getByLabelText('Server errors')).toHaveValue('5');
-    expect(bar()).toBeNull();
-    await userEvent.click(within(simulate).getByRole('radio', { name: 'Custom' }));
-    await userEvent.type(within(simulate).getByLabelText('Download speed'), 'fast');
-    expect(within(simulate).getByText(/The download speed is a number of kilobits per second/)).toBeInTheDocument();
-    expect(within(bar() as HTMLElement).getByRole('button', { name: 'Save' })).toBeDisabled();
-  });
-
-  it('AC-D4-13: a request from outside the page opens Simulate', async () => {
-    const api = makeApi({ admin: adminRoutes({ 'GET /definition': () => definition, 'GET /stats': () => ({}) }) });
-    renderWithApi(<SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'simulate', seq: 1 }} />, api);
-    expect(screen.getByRole('button', { name: 'Simulate' })).toHaveAttribute('aria-current', 'page');
-    expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
+  it('W5: the session mode is under Sign-in and OAuth, with the note on cookies, and the save bar names it', async () => {
+    const { puts } = setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign-in and OAuth' }));
+    const signIn = within(screen.getByRole('region', { name: 'Sign-in and OAuth' }));
+    const session = await signIn.findByRole('combobox', { name: 'Session mode' });
+    expect(session).toHaveValue('bearer');
+    expect(signIn.queryByText(/x-mockrain-csrf/)).toBeNull();
+    await userEvent.selectOptions(session, 'HttpOnly session cookie');
+    expect(signIn.getByText(/x-mockrain-csrf/)).toBeInTheDocument();
+    expect(bar()).toHaveTextContent('session mode');
+    await userEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    expect(body(puts[0])).toMatchObject({ auth: { mode: 'cookie' }, faults: definition.faults });
   });
 });
 
@@ -410,8 +378,8 @@ describe('Settings drafts that wait (T17.S8)', () => {
       const [place, setPlace] = useState('settings');
       return (
         <RoleProvider role="owner">
-          {['settings', 'simulate', 'elsewhere'].map((name) => <button key={name} type="button" onClick={() => { setPlace(name); }}>{`go ${name}`}</button>)}
-          {place === 'elsewhere' ? null : <SettingsPage key={place} backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} {...(place === 'simulate' ? { only: 'simulate' as const } : {})} />}
+          {['settings', 'elsewhere'].map((name) => <button key={name} type="button" onClick={() => { setPlace(name); }}>{`go ${name}`}</button>)}
+          {place === 'elsewhere' ? null : <SettingsPage key={place} backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} />}
         </RoleProvider>
       );
     }
@@ -440,20 +408,5 @@ describe('Settings drafts that wait (T17.S8)', () => {
     await waitFor(() => { expect(puts).toHaveLength(1); });
     expect(puts[0]).toMatchObject({ publicAccess: 'key', cors: { maxAge: 900 } });
     expect(puts[0]).not.toHaveProperty('latency');
-  });
-
-  it('S8-AC-12: Simulate neither shows nor saves a change that waits in Settings', async () => {
-    const { go } = open();
-    const port = await screen.findByLabelText('Port');
-    await userEvent.clear(port);
-    await userEvent.type(port, '9000');
-    expect(bar()).toHaveTextContent('port');
-    await go('simulate');
-    expect(await screen.findByRole('region', { name: 'Simulate' })).toBeInTheDocument();
-    await screen.findAllByRole('radio');
-    expect(bar()).toBeNull();
-    await go('settings');
-    expect(await screen.findByLabelText('Port')).toHaveValue('9000');
-    expect(bar()).toHaveTextContent('port');
   });
 });

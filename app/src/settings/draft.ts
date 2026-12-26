@@ -2,7 +2,7 @@ import type { Definition } from '../api/types';
 
 import { applyOauth, oauthChanges, oauthFormFrom, oauthProblems, type OauthForm, type OauthProblems } from './oauth';
 import { responsesChanges, responsesFormFrom, responsesProblems, type ResponsesForm, type ResponsesProblems } from './responses';
-import { applySimulate, simulateChanges, simulateFormFrom, simulateProblems, type SimulateForm, type SimulateProblems } from './simulate';
+import type { SessionMode } from './simulate';
 
 /** The CORS rules as `backend.json` keeps them (`engine/src/schema.ts`, CorsSchema). */
 export interface CorsDef {
@@ -24,10 +24,10 @@ export interface CorsForm {
 }
 
 /**
- * The settings the single save bar writes, kept as typed text until saved: Server and HTTPS (S2), Responses, Simulate
- * (S3) and Sign-in and OAuth (S4: the OAuth mock, the token lifetimes and the upload limit). All of them live in
+ * The settings the single save bar writes, kept as typed text until saved: Server and HTTPS (S2), Responses, and Sign-in
+ * and OAuth (S4: the OAuth mock, the session mode, the token lifetimes and the upload limit). All of them live in
  * `backend.json`. The response defaults go out in `PUT /settings/responses` (`definitionFrom` leaves them as they were);
- * the rest in one `PUT /definition`.
+ * the rest in one `PUT /definition`. What Simulate sets is not here: it works at once (T17.W5).
  */
 export interface SettingsForm {
   port: string;
@@ -39,7 +39,7 @@ export interface SettingsForm {
   accessMin: string;
   refreshDays: string;
   maxMb: string;
-  simulate: SimulateForm;
+  session: SessionMode;
   oauth: OauthForm;
   responses: ResponsesForm;
 }
@@ -76,17 +76,17 @@ export function formFrom(definition: Definition): SettingsForm {
     accessMin: String(definition.auth?.accessTtlMin ?? 30),
     refreshDays: String(definition.auth?.refreshTtlDays ?? 30),
     maxMb: String(Math.round((definition.media?.maxBytes ?? 100 * MB) / MB)),
-    simulate: simulateFormFrom(definition),
+    session: definition.auth?.mode ?? 'bearer',
     oauth: oauthFormFrom(definition),
     responses: responsesFormFrom(definition),
   };
 }
 
 /** One problem per field that can't be saved, keyed by the field. */
-export type Problems = Partial<Record<'port' | 'origins' | 'maxAge' | 'accessMin' | 'refreshDays' | 'maxMb', string>> & SimulateProblems & OauthProblems & ResponsesProblems;
+export type Problems = Partial<Record<'port' | 'origins' | 'maxAge' | 'accessMin' | 'refreshDays' | 'maxMb', string>> & OauthProblems & ResponsesProblems;
 
 export function problemsOf(form: SettingsForm): Problems {
-  const problems: Problems = { ...simulateProblems(form.simulate), ...oauthProblems(form.oauth), ...responsesProblems(form.responses) };
+  const problems: Problems = { ...oauthProblems(form.oauth), ...responsesProblems(form.responses) };
   if (whole(form.port, 1, 65_535) === null) problems.port = 'A port is a whole number from 1 to 65535.';
   if (form.cors.on) {
     const origins = form.cors.origins.map((origin) => origin.trim());
@@ -118,8 +118,8 @@ export function changesOf(base: SettingsForm, form: SettingsForm): string[] {
     if (form.cors.maxAge.trim() !== base.cors.maxAge) changed.push('preflight cache');
   }
   changed.push(...responsesChanges(base.responses, form.responses));
-  changed.push(...simulateChanges(base.simulate, form.simulate));
   changed.push(...oauthChanges(base.oauth, form.oauth));
+  if (form.session !== base.session) changed.push('session mode');
   if (form.accessMin.trim() !== base.accessMin) changed.push('access token lifetime');
   if (form.refreshDays.trim() !== base.refreshDays) changed.push('refresh token lifetime');
   if (form.maxMb.trim() !== base.maxMb) changed.push('largest upload');
@@ -143,17 +143,19 @@ export function definitionFrom(definition: Definition, form: SettingsForm, team:
         maxAge: whole(form.cors.maxAge, 0, 86_400) ?? 600,
       }
     : undefined;
-  const simulated = applySimulate({
+  // Bearer tokens are the default, so they are written as no mode at all.
+  const auth = { ...definition.auth };
+  delete auth.mode;
+  return applyOauth({
     ...rest,
     port: whole(form.port, 1, 65_535) ?? 8443,
     https: form.https,
     ...(team || form.publicAccess !== (definition.publicAccess ?? 'open') ? { publicAccess: form.publicAccess } : {}),
     ...(form.listenOnNetwork !== (definition.listenOnNetwork ?? true) ? { listenOnNetwork: form.listenOnNetwork } : {}),
-    auth: { ...definition.auth, accessTtlMin: whole(form.accessMin, 1, 525_600) ?? 30, refreshTtlDays: whole(form.refreshDays, 1, 3650) ?? 30 },
+    auth: { ...auth, ...(form.session === 'bearer' ? {} : { mode: form.session }), accessTtlMin: whole(form.accessMin, 1, 525_600) ?? 30, refreshTtlDays: whole(form.refreshDays, 1, 3650) ?? 30 },
     media: { ...definition.media, maxBytes: (whole(form.maxMb, 1, 100_000) ?? 100) * MB },
     ...(cors === undefined ? {} : { cors }),
-  }, form.simulate);
-  return applyOauth(simulated, form.oauth);
+  }, form.oauth);
 }
 
 export type CorsCheck = { pass: true; text: string } | { pass: false; text: string };

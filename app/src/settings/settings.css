@@ -299,15 +299,6 @@ label.settings-inline,
 }
 
 /* Simulate (S3): "on" beside the section while anything is simulated, and the network presets as one segmented row. */
-.settings-nav-on {
-  float: right;
-  padding: 0 var(--md-s2);
-  border-radius: var(--md-full);
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  font-size: var(--md-fs-xs);
-}
-
 /* Sign-in and OAuth (S4): a client as one bordered block, the addresses to paste and a config snippet. */
 .settings-client {
   display: flex;
@@ -466,10 +457,5 @@ label.settings-field {
   margin: var(--md-s10) 0 0;
   padding-top: var(--md-s6);
   border-top: 1px solid var(--md-line);
-}
-
-/* The Simulate place (T17.S5): the one section fills the page, with no section list beside it. */
-.settings.settings-single {
-  grid-template-columns: minmax(0, 1fr);
 }
 

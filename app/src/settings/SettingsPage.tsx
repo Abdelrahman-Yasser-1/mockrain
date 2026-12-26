@@ -19,24 +19,21 @@ import { responsesChanges, responsesValue, withResponses } from './responses';
 import { ResponsesSection } from './ResponsesSection';
 import { ServerSection, StoppedServer } from './ServerSection';
 import { SignInSection } from './SignInSection';
-import { SimulateSection } from './SimulateSection';
 import { TeamSection } from './TeamSection';
 import { TestsSection } from './TestsSection';
 import { TrustSection } from './TrustSection';
-import { simulationOf } from './simulate';
 
 import './settings.css';
 import { Skeleton } from '../ui/Skeleton';
 import { mergeDraft } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 
-export type SectionId = 'server' | 'responses' | 'simulate' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
+export type SectionId = 'server' | 'responses' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
 
 const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'server', label: 'Server and HTTPS', about: '' },
   { id: 'responses', label: 'Responses', about: 'defaults for every endpoint; an endpoint can set its own' },
-  { id: 'simulate', label: 'Simulate', about: 'slow, failing or offline on purpose, and test mode' },
-  { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, tokens, and who can issue them' },
+  { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, sessions, tokens, and who can issue them' },
   { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
   { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
   { id: 'team', label: 'Team', about: 'who can open this backend and what they may do; changes save at once' },
@@ -52,28 +49,25 @@ function serverAbout(backend: BackendStatus): string {
 
 /**
  * Settings (S1): one page per backend, a section list, and a single save bar that appears only when something changed.
- * Server and HTTPS (S2), Responses, Simulate (S3) and Sign-in and OAuth (S4) are drafts the bar saves together: the
+ * Server and HTTPS (S2), Responses and Sign-in and OAuth (S4) are drafts the bar saves together: the
  * response defaults with `PUT /settings/responses`, the rest in one `PUT /definition`. Push and webhooks (S5) holds
  * secrets, so its keys and targets save at once with their own buttons, and so do Team (S7), kept by the team server,
- * and Backup's tools. Removing the backend calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside, such as Open Simulate on the simulation notice; a
- * new `seq` opens it again.
+ * and Backup's tools. Removing the backend calls `onRemoved`, so the window can leave the page. Roles below admin see every section read-only. `request` opens a section from outside; a new `seq`
+ * opens it again. What is simulated is a place of its own (`simulate/SimulateScreen`).
  */
 export function SettingsPage({
   backend,
   onOpen,
   onRemoved,
   request,
-  only,
   onSimulate,
 }: {
   backend: BackendStatus;
   onOpen: (path: string) => void;
   onRemoved?: () => void;
   request?: { section: SectionId; seq: number };
-  /** Simulate is its own place (T17.S5): the page shows that one section, with no section list, under its own title. */
-  only?: 'simulate';
-  /** Opens the Simulate place, from Automated tests. Without it, the Settings page opens its own Simulate section. */
-  onSimulate?: () => void;
+  /** Opens the Simulate place, from Automated tests. */
+  onSimulate: () => void;
 }) {
   const api = useApi();
   const queryClient = useQueryClient();
@@ -84,23 +78,14 @@ export function SettingsPage({
   const running = backend.state === 'running';
   const definition = useAdminQuery<Definition>(backend.path, '/definition', { enabled: running });
   const certs = useQuery({ queryKey: keys.admin(backend.path, 'certs'), queryFn: () => api.certInfo(backend.path) });
-  const [current, setCurrent] = useState<SectionId>(only ?? 'server');
-  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set([only ?? 'server']));
-  /** `base` is what the edits started from. Simulate keeps its own draft, so neither place saves the other's edits. */
-  const [draft, setDraft] = useKeptDraft<{ base: SettingsForm; edited: SettingsForm }>(`${only ?? 'settings'}:${backend.path}`);
+  const [current, setCurrent] = useState<SectionId>('server');
+  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set(['server']));
+  /** `base` is what the edits started from. */
+  const [draft, setDraft] = useKeptDraft<{ base: SettingsForm; edited: SettingsForm }>(`settings:${backend.path}`);
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const sections =
-    only !== undefined
-      ? SECTIONS.filter((section) => section.id === only)
-      : SECTIONS.filter(
-          (section) =>
-            (section.id !== 'team' || (team && canEdit)) &&
-            (section.id !== 'trust' || role === 'owner') &&
-            // Simulate has its own place in the bar when the window can open it.
-            (section.id !== 'simulate' || onSimulate === undefined),
-        );
+  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft === null || base === null ? base : mergeDraft(draft.base, draft.edited, base);
@@ -162,7 +147,6 @@ export function SettingsPage({
   };
 
   const dirty = canEdit && changes.length > 0;
-  const simulating = data !== undefined && simulationOf(data).length > 0;
   const needsRunning = (body: ReactNode) => (running ? body : <p className="settings-note">Start {backend.name} to see and change these settings.</p>);
   const loaded = (body: (value: Definition) => ReactNode) =>
     needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <Skeleton label="Reading the settings" variant="settings" /> : body(data));
@@ -178,7 +162,6 @@ export function SettingsPage({
       </>
     ),
     responses: () => loaded(() => (form === null || base === null ? null : <ResponsesSection form={form} saved={base.responses} problems={problems} update={update} />)),
-    simulate: () => loaded(() => (form === null ? null : <SimulateSection backend={backend} form={form} problems={problems} update={update} />)),
     signin: () => loaded(() => (form === null ? null : <SignInSection backend={backend} team={team} form={form} problems={problems} update={update} />)),
     push: () => loaded((value) => <PushSection backend={backend} definition={value} canEdit={canEdit} />),
     tests: () => null,
@@ -190,7 +173,7 @@ export function SettingsPage({
 
   return (
     <div
-      className={only === undefined ? 'settings' : 'settings settings-single'}
+      className="settings"
       onKeyDown={(event) => {
         if (!dirty) return;
         if (event.key === 's' && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
@@ -202,34 +185,25 @@ export function SettingsPage({
         }
       }}
     >
-      {only !== undefined ? null : (
-        <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
-          <p className="settings-nav-group">{backend.name}</p>
-          <ul>
-            {sections.map((section) => (
-              <li key={section.id}>
-                <button type="button" aria-current={section.id === currentSection?.id ? 'page' : undefined} onClick={() => { open(section.id); }}>
-                  {section.label}
-                  {section.id === 'simulate' && simulating ? (
-                    <span className="settings-nav-on" aria-hidden="true">
-                      on
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <nav className="settings-nav" aria-label="Settings sections" data-scroll-x>
+        <p className="settings-nav-group">{backend.name}</p>
+        <ul>
+          {sections.map((section) => (
+            <li key={section.id}>
+              <button type="button" aria-current={section.id === currentSection?.id ? 'page' : undefined} onClick={() => { open(section.id); }}>
+                {section.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className="settings-main">
         <div className="settings-head">
           <h2>{currentSection?.label}</h2>
           <p>
             {currentSection?.id === 'server'
               ? serverAbout(backend)
-              : only === undefined
-                ? currentSection?.about
-                : `${backend.name}: ${currentSection?.about ?? ''}`}
+              : currentSection?.about}
           </p>
         </div>
         {/* The save bar explains itself when a change appears; no tip repeats it (UX-19). */}
@@ -249,7 +223,7 @@ export function SettingsPage({
           .map((section) => (
             <section key={section.id} className="settings-section" aria-label={section.label} hidden={section.id !== currentSection?.id}>
               {section.id === 'tests' ? (
-                <TestsSection backend={backend} canEdit={canEdit} onSimulate={onSimulate ?? (() => { open('simulate'); })} />
+                <TestsSection backend={backend} canEdit={canEdit} onSimulate={onSimulate} />
               ) : (
                 <fieldset className="settings-fieldset" disabled={!canEdit}>
                   {body[section.id]()}

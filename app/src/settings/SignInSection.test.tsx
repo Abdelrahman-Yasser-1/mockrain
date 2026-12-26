@@ -47,7 +47,7 @@ function setup({ role = 'owner', secretConfigured = false, team = false }: { rol
   });
   renderWithApi(
     <RoleProvider role={role}>
-      <SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'signin', seq: 1 }} />
+      <SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} request={{ section: 'signin', seq: 1 }} />
     </RoleProvider>,
     api,
   );

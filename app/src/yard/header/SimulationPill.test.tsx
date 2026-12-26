@@ -112,10 +112,9 @@ describe('the simulation pill (T17.D4, S3 and X5, in the header since T17.W2)', 
     await userEvent.click(await pill());
     await userEvent.click(screen.getByRole('button', { name: 'Open Simulate' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Simulate' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
     expect(barButton('Simulate')).toHaveAttribute('aria-current', 'page');
-    expect(await within(screen.getByRole('region', { name: 'Simulate' })).findByRole('switch', { name: 'Simulation' })).toBeChecked();
+    expect(await screen.findByRole('button', { name: 'Turn everything off' })).toBeInTheDocument();
     expect(await pill()).toBeInTheDocument();
     // Settings no longer lists Simulate, since the bar has it.
     await openPlace('Settings');

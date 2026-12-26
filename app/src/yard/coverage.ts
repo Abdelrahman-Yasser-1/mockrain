@@ -364,7 +364,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Network',
     source: 'tabs/SettingsNetwork.tsx',
     feature: 'Network presets, delay and test mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'simulate', probe: { setting: 'Test mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3'], component: 'simulate/SimulateScreen.tsx', where: 'simulate', probe: { setting: 'Test mode', within: region('Test mode') } },
   },
   {
     id: 'settings.responses',
@@ -380,7 +380,7 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     section: 'Faults, CORS and sessions',
     source: 'tabs/SettingsFaults.tsx',
     feature: 'Failures, rate limit and session mode',
-    home: { status: 'mounted', screens: ['S3'], component: 'settings/SimulateSection.tsx', where: 'simulate', probe: { setting: 'Session mode', within: region('Simulate') } },
+    home: { status: 'mounted', screens: ['S3', 'S4'], component: 'settings/OtherSections.tsx', where: 'settings', steps: [section('Sign-in and OAuth')], probe: { setting: 'Session mode', within: region('Sign-in and OAuth') } },
   },
   {
     id: 'settings.cors',

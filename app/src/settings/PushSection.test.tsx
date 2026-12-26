@@ -52,7 +52,7 @@ function setup({ role = 'owner', addressChanged = false }: { role?: Role; addres
   });
   renderWithApi(
     <RoleProvider role={role}>
-      <SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'push', seq: 1 }} />
+      <SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} request={{ section: 'push', seq: 1 }} />
     </RoleProvider>,
     api,
   );

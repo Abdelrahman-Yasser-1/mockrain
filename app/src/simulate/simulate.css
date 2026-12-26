@@ -1,0 +1,25 @@
+/* Simulate (T17.W5). The rows of a part are those of Settings. */
+.simulate-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.simulate-now p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--md-dim);
+}
+.simulate-now b {
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-semibold);
+}
+.simulate-typed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+  min-width: 0;
+}
