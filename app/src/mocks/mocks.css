@@ -331,26 +331,57 @@
 /* Which saved response the app gets (T17.S3): one row of choices that wraps on a narrow window. */
 .mocks-active {
   display: flex;
+  flex-direction: column;
+  gap: var(--md-s3);
+}
+.mocks-active-line {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s3) var(--md-s5);
 }
 .mocks-active-label {
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
   font-weight: var(--md-fw-semibold);
 }
-.mocks-active .md-seg {
+/* One button per response (T17.W3c). A route with very many keeps three lines and scrolls the rest. */
+.mocks-active-set.md-seg {
   flex-wrap: wrap;
-  max-width: 100%;
-}
-.mocks-active .md-seg-item {
   gap: var(--md-s3);
+  max-width: 100%;
+  max-height: 116px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  overflow-y: auto;
+}
+.mocks-active-set .md-seg-item {
+  height: 32px;
+  max-width: 260px;
+  border: 1px solid var(--md-line);
+  background: var(--md-ink);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-active-set .md-seg-item:hover {
+  border-color: var(--md-line3);
+}
+.mocks-active-set .md-seg-item.on {
+  border-color: var(--md-live);
+  background: var(--md-live-dim);
+  color: var(--md-live);
+}
+.mocks-active-set .md-radio-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .mocks-active-status {
-  margin-left: var(--md-s3);
+  margin-right: 2px;
   font-family: var(--md-mono);
   font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
 }
 .mocks-active-status.ok {
   color: var(--md-healthy);
@@ -360,6 +391,27 @@
 }
 .mocks-active-status.bad {
   color: var(--md-failed);
+}
+.mocks-active-now {
+  margin: 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-active-now:empty {
+  display: none;
+}
+.mocks-active-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-s4);
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-active-choice select {
+  min-width: 0;
+  max-width: 380px;
 }
 .mocks-summary {
   margin: 0;

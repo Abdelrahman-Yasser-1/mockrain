@@ -48,14 +48,14 @@ export function curlOf(built: BuiltRequest, origin: string): string {
 const pathOf = (url: string): string => url.split('?')[0] ?? url;
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Whether a logged request reached this route: the same method and a path the route's pattern matches. */
+/** Whether a logged request reached this route: the same method and a path the route's pattern matches. A capture route takes every method. */
 export function forRoute(endpoint: EndpointDef, basePath: string | undefined): (entry: RequestEntry) => boolean {
   const pattern = mountPath(basePath, endpoint.path)
     .split(/(:[A-Za-z0-9_]+)/)
     .map((part) => (part.startsWith(':') ? '[^/]+' : escape(part)))
     .join('');
   const regex = new RegExp(`^${pattern}/?$`);
-  return (entry) => entry.method.toUpperCase() === endpoint.method && regex.test(pathOf(entry.url));
+  return (entry) => (endpoint.method === 'ANY' || entry.method.toUpperCase() === endpoint.method) && regex.test(pathOf(entry.url));
 }
 
 /** The log entry of a call: the first one after `after` with its method and path, because the engine logs a call when it ends. `own` are the entries of other calls. */
