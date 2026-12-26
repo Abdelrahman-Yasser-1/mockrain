@@ -41,8 +41,8 @@ export interface DemoItem {
 }
 
 export const DEMO_ITEMS: readonly DemoItem[] = [
-  { label: 'Endpoints and scenarios', text: 'GET /products has a normal, empty, 401, 500 and slow response.', page: 'endpoints', place: 'mocks' },
-  { label: 'Scenario conditions', text: 'Searching for "nothing" picks the empty list by itself.', page: 'scenario-conditions', place: 'mocks' },
+  { label: 'Routes and responses', text: 'GET /products has a normal, empty, 401, 500 and slow response.', page: 'endpoints', place: 'mocks' },
+  { label: 'A response by the request', text: 'Searching for "nothing" sends the empty list by itself.', page: 'scenario-conditions', place: 'mocks' },
   { label: 'Data and app users', text: 'Categories, 20 products, orders and the user sam (password sampass).', page: 'data', place: 'mocks' },
   { label: 'Saved requests with tests', text: 'The Shop API collection runs green in Local; Staging and Production hold a secret.', page: 'requests', place: 'runner' },
   { label: 'Traffic', text: 'Every call to the demo shows here, with its response.', page: 'traffic', place: 'traffic' },

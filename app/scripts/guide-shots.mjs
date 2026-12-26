@@ -15,7 +15,7 @@ export const RECIPE_SHOTS = [
   {
     id: 'recipe-error-states',
     open: { place: 'Routes' },
-    shows: 'Routes, with each endpoint and its Scenario selector',
+    shows: 'Routes, with a route and its active response',
   },
   {
     id: 'recipe-offline-slow',

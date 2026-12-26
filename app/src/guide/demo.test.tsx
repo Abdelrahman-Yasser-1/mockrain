@@ -35,7 +35,7 @@ it('AC-11: the card opens each part where it lives and its guide page', async ()
   expect(within(list).getAllByRole('listitem')).toHaveLength(DEMO_ITEMS.length);
   fireEvent.click(screen.getByRole('button', { name: 'Open: Saved requests with tests' }));
   expect(onOpen).toHaveBeenCalledWith(RUNNING.path, 'runner');
-  fireEvent.click(screen.getByRole('button', { name: 'Learn more: Scenario conditions' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Learn more: A response by the request' }));
   expect(onGuide).toHaveBeenCalledWith('scenario-conditions');
   expect(screen.queryByRole('button', { name: 'Open: Snapshot' })).toBeNull();
   await waitFor(() => { expect(screen.getByRole('button', { name: 'Reset demo' })).toBeEnabled(); });

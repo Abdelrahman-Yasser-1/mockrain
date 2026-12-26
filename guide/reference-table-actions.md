@@ -8,11 +8,10 @@ questions: [How do I count unread rows?, How do I mark every row as read?, How d
 ---
 # Actions of a table route
 
-A route of type `crud` names a `collection` and an `action`:
+In Routes, choose New route (+) and Serve a table: every action and setting here is in the form, with an example of the response. In `backend.json` it is a route of type `crud` with a `collection` and an `action`:
 
 - `list` GET `/notes`. For endless lists add `"listShape":"cursor"`. It responds `{"notes":[…],"next":42}`, newest first. Send `next` as `before` to get the following page. It is `null` on the last one.
-- `get` GET `/notes/:id`
-- `create` POST `/notes`
+- `get` GET `/notes/:id`, `create` POST `/notes`
 - `update` PUT, PATCH or POST `/notes/:id`. A PUT replaces the row. With `"partial":true` it changes only what you send, as PATCH and POST do.
 - `delete` DELETE `/notes/:id`
 - `values` GET `/notes/topics`, with `"field":"topic"`: `["news","sale"]`

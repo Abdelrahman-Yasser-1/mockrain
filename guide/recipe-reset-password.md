@@ -8,9 +8,9 @@ questions: [How do I test forgot password?, Which code do I enter to reset a pas
 ---
 # Set a new password with a code
 
-No email is sent. The code is always `123456`, or what you set in `auth.otpCode`.
+No email is sent. The code is `123456`, or what you set in `auth.otpCode`.
 
-The Mobile app preset has these routes. For another backend, add them to `endpoints` in `backend.json`, next to your login route:
+The Mobile app preset has these routes. For another backend, choose New route (+) in Routes and Sign in users, then Forgot password and Set a new password with a code. Or copy them to `endpoints` in `backend.json`:
 
 ```json
 [

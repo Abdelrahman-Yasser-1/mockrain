@@ -10,7 +10,7 @@ questions: [How do I mock a notifications screen?, How do I load the next page o
 
 The Mobile app preset has all of this. For another backend, add a sign-in route and a table `notifications` with `person` (number), `title` (string) and `read` (boolean, default false). `person` is the id of the user who gets the row.
 
-Then add these to `endpoints` in `backend.json`:
+Then make the routes in Routes with Serve a table: List records, Count records, Update a record and Update every matching record. Or copy them to `endpoints`:
 
 ```json
 [

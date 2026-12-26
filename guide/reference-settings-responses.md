@@ -20,8 +20,10 @@ The Responses section in Settings sets the defaults for every endpoint, so each 
 
 **Common headers** are added to every endpoint's responses. Headers set on an endpoint win.
 
-**Response templates** are responses you reuse. Type a name in New template name and choose Add template. Delete removes one from the draft. A name starts with a letter and holds letters, digits, `-` and `_`. Each template has a Status, a body and headers. Use one as an endpoint or scenario body with `{ "template": "notFound", "with": { "message": "Gone" } }`, and `{{with.message}}` is filled in.
+**Response templates** are responses you reuse. Type a name in New template name and choose Add template. Delete removes one from the draft. A name starts with a letter and holds letters, digits, `-` and `_`. Each template has a Status, a body and headers. Use one as the body of a response with `{ "template": "notFound", "with": { "message": "Gone" } }`, and `{{with.message}}` is filled in.
 
-Changes wait in the save bar with the other settings. Save writes them, and they apply to the next request.
+**Status for a wrong request** and **Status for a wrong password** set those two statuses.
 
-In an endpoint's form, Success wrapper under Answer shape can be Same as the backend, No wrapper, or a template.
+Save writes the changes, and they apply to the next request.
+
+In a route's Settings, Success wrapper under Around the response can be Same as the backend, No wrapper, or a template.

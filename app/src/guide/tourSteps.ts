@@ -6,6 +6,7 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
   mocks: [
     { target: '[role="tree"][aria-label="Routes"]', title: 'Routes', text: 'Every route, in folders. A click or Enter opens one; Shift+F10 sends, copies or deletes it.' },
     { target: '.md-address', title: 'Address and Send', text: 'The full address of the route, with the values from Params. Send, or ⌘↵ (Ctrl+Enter on Windows and Linux), calls it.' },
+    { target: '.mocks-active', title: 'Active response', text: 'What your app gets from this route. Pick Server error and the next request fails. Normal or Undo puts it back.' },
     { target: '[role="tablist"][aria-label="Route views"]', title: 'Route views', text: 'Params, Headers and Body are only for this call. Mock response, Rules, Checks and Settings change the route.' },
     HELP,
   ],

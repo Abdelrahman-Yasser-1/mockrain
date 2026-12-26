@@ -1,23 +1,26 @@
 ---
-title: Rotate through scenarios
-summary: Answer each request with the next scenario in order, or a random one, to test retries, polling and flaky networks.
+title: Send responses in turn
+summary: Send the next response for each request, or a random one, to test retries, polling and flaky networks.
 screen: [endpoints]
-keywords: [rotation, sequential, random, scenario, retry, polling, flaky, reset, seed]
+keywords: [rotation, in turn, sequential, random, scenario, response, retry, polling, flaky, reset, seed]
 level: advanced
 questions: [How do I make a route fail twice and then succeed?, How do I get a different response on every call?]
 ---
-# Rotate through scenarios
+# Send responses in turn
 
-A route can answer with a different scenario on each request. Set `rotation` on the route in `backend.json`:
+A route can send a different response for each request.
 
-- `matching` is the default. The first scenario whose conditions match answers, or the normal response when none does.
-- `sequential` uses the route's own scenarios in the order you wrote them, one per request, and goes back to the first after the last.
-- `random` picks one of them at random. Start the backend with `--seed <text>` and the same requests get the same picks.
+1. Open the route in Routes and make its responses with **New response**, in the order you want, such as `pending`, `stillPending` and `done` for a screen that asks again and again.
+2. Keep Normal active and choose what happens beside **When Normal is active**:
 
-Name the scenarios in the order you want to see them, such as `pending`, `pending` and `done` for a polling screen. A route with no scenarios ignores `rotation`.
+- **Matching** is the default. The first response whose conditions fit is sent, or Normal when none does.
+- **In turn** sends the route's own responses one after the other, then the first again.
+- **Random** sends any one of them each time.
 
-The `x-mockrain-scenario` header, a scenario you selected for the route and a hand-over from `then` still come first. Built-in scenarios never join the rotation.
+3. Send the route a few times and watch the last response.
 
-The position lives in memory, so a restart begins again at the first scenario. To start again without restarting, send `POST /__admin/endpoints/<route id>/rotation/reset` with the admin token. The request log names the scenario each response used.
+**Start again** goes back to the first one. A restart of the backend does that too. More, in Mock response, has Move earlier and Move later.
 
-In the app, Responses has a Rotation control with Matching, Sequential and Random, and a Reset rotation button.
+A response that you choose in Active response comes first, and so does the header `x-mockrain-scenario`. Not found, Rate limited and Server error never take a turn, unless you save your own version of them.
+
+In `backend.json` this is `rotation` on the route: `matching`, `sequential` or `random`. Start the backend with `--seed <text>` and the same requests get the same random picks. To start again from a script, send `POST /__admin/endpoints/<route id>/rotation/reset` with the admin token.
