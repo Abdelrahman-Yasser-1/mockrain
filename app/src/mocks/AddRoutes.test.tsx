@@ -107,7 +107,7 @@ describe('Mocks Add routes (E6)', () => {
     expect(panel()).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'New route' })).toBeChecked();
     const kinds = within(screen.getByRole('group', { name: 'What should it do?' })).getAllByRole('radio');
-    expect(kinds.map((kind) => kind.getAttribute('value'))).toEqual(['crud', 'static', 'auth', 'users', 'upload', 'download', 'handler', 'graphql', 'websocket', 'sse']);
+    expect(kinds.map((kind) => kind.getAttribute('value'))).toEqual(['crud', 'static', 'auth', 'users', 'upload', 'download', 'handler', 'graphql', 'websocket', 'sse', 'inbox']);
     expect(screen.getByRole('radio', { name: 'Serve a table' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'WebSocket' })).toHaveAccessibleDescription('Two-way messages with your app.');
     await userEvent.click(screen.getByRole('radio', { name: 'WebSocket' }));
