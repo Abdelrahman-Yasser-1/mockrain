@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { BRAND } from '../brand';
 import { issueUrl, makeReport, urlLimit, type Problem, type SystemInfo } from './reportText';
 
 const system: SystemInfo = { version: '1.2.0', system: 'macOS', systemVersion: '27.2', processor: 'aarch64', home: '/Users/sam', user: 'sam' };
@@ -66,7 +67,7 @@ describe('K2: the address of a new issue', () => {
   it('fills in the title and the text', () => {
     const { url, cut } = issueUrl('It broke & burned', 'Line 1\nLine 2 #3', 6000);
     const parsed = new URL(url);
-    expect(parsed.origin + parsed.pathname).toBe('https://github.com/Abdelrahman-Yasser-1/mockrain/issues/new');
+    expect(parsed.origin + parsed.pathname).toBe(`${BRAND.docker.sourceUrl}/issues/new`);
     expect(parsed.searchParams.get('title')).toBe('It broke & burned');
     expect(parsed.searchParams.get('body')).toBe('Line 1\nLine 2 #3');
     expect(cut).toBe(false);
