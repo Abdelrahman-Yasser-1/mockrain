@@ -14,6 +14,12 @@ export const KIND_LABELS: Record<EndpointDef['type'], string> = {
   sse: 'Server events',
 };
 
+/** The method as the narrow places draw it. */
+export const drawnMethod = (method: string): string => (method === 'DELETE' ? 'DEL' : method);
+/** The name of a route where its method is drawn short: it starts with the drawn words, so a person can say them. */
+export const drawnName = ({ method, path }: Pick<EndpointDef, 'method' | 'path'>): string =>
+  `${drawnMethod(method)} ${path}${drawnMethod(method) === method ? '' : ` (${method})`}`;
+
 /** The full address of an endpoint: the backend's origin, its base path, then the endpoint path. */
 export function endpointUrl(origin: string, definition: Readonly<Record<string, unknown>>, path: string): string {
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : '';

@@ -149,6 +149,13 @@ describe('Mocks', () => {
     await waitFor(() => { expect(screen.getByRole('region', { name: 'Last response' })).toHaveTextContent('201'); });
   });
 
+  it('W3b: a DELETE route says what it draws, DEL, and the whole method', async () => {
+    setup({ data: { ...definition, endpoints: [{ id: 'del', type: 'static', method: 'DELETE', path: '/orders/:id', status: 204 }] } });
+    const row = await screen.findByRole('treeitem', { name: /^DEL \/orders\/:id \(DELETE\)/ });
+    expect(row).toHaveTextContent('DEL/orders/:id');
+    expect(screen.getByRole('tab', { name: 'DEL /orders/:id (DELETE)' })).toBeInTheDocument();
+  });
+
   it('W3a: the menu of a route does not open the route', async () => {
     setup();
     fireEvent.contextMenu(await screen.findByRole('treeitem', { name: /^POST \/orders/ }), { clientX: 10, clientY: 10 });
