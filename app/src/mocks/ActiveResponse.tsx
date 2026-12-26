@@ -67,12 +67,15 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
     return { picked: active[endpoint.id] ?? null, rotation: rotationOf(before) };
   };
   const failed = (error: Error) => { addToast({ message: errorMessage(error), tone: 'error' }); };
-  const undo = useMutation({ mutationFn: (work: () => Promise<unknown>) => work(), onError: failed, onSettled: onSaved });
+  // One after the other, in the order of the clicks. Nothing is disabled meanwhile: that would take the keyboard away.
+  const scope = { id: `active:${backend}:${endpoint.id}` };
+  const undo = useMutation({ scope, mutationFn: (work: () => Promise<unknown>) => work(), onError: failed, onSettled: onSaved });
   const say = (words: string, back: () => Promise<unknown>) => {
     if (said.current !== null) dismissToast(said.current);
     said.current = addToast({ message: `${route}: ${words}`, duration: 8000, undo: { label: 'Undo', onClick: () => { undo.mutate(back); } } });
   };
   const change = useMutation({
+    scope,
     mutationFn: (next: State) => put(next),
     onSuccess: (before, next) => {
       const words = next.picked !== null ? `your app gets ${labelOf(next.picked)}.` : next.rotation === 'matching' ? 'your app gets Normal.' : next.rotation === 'random' ? 'your app gets its responses at random.' : 'your app gets its responses in turn.';
@@ -82,6 +85,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
     onSettled: onSaved,
   });
   const failOnce = useMutation({
+    scope,
     mutationFn: async () => {
       let made = withFailOnce(endpoint);
       await saveRoute((current) => {
@@ -131,11 +135,14 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
     if (over !== null) release(over);
   }, [over]);
 
-  const busy = change.isPending || failOnce.isPending || undo.isPending;
+  /** What was asked for last, while it is saved: it shows at once, and the next arrow key goes on from it. */
+  const asked = change.isPending ? change.variables : null;
+  const rotation = asked?.rotation ?? rotationOf(endpoint);
+  const shown = asked === null ? now.key : (asked.picked ?? (rotation === 'matching' || own.length === 0 ? NORMAL : ROTATING));
   const choose = (key: string) => {
-    if (key === now.key) return;
+    if (key === shown) return;
     onShow(key);
-    change.mutate({ picked: key === NORMAL || key === ROTATING ? null : key, rotation: key === NORMAL ? 'matching' : rotationOf(endpoint) });
+    change.mutate({ picked: key === NORMAL || key === ROTATING ? null : key, rotation: key === NORMAL ? 'matching' : rotation });
   };
   const sentence = sentenceOf(endpoint, now);
   const presets = presetsFor(endpoint);
@@ -148,8 +155,8 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
           variant="segmented"
           className="mocks-active-set"
           label="Active response"
-          value={now.key}
-          disabled={!canWrite || busy}
+          value={shown}
+          disabled={!canWrite}
           onChange={choose}
           options={choices.map(({ key, label, status }) => ({
             value: key,
@@ -165,10 +172,9 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
           <MenuButton
             label="New response"
             className="ghost"
-            disabled={busy}
             items={[{ id: 'once', label: 'Fail once · 500, then Normal' }, ...presets.map(({ id: preset, label }) => ({ id: preset, label }))]}
             onSelect={(preset) => {
-              if (preset === 'once') failOnce.mutate();
+              if (preset === 'once') { if (!failOnce.isPending) failOnce.mutate(); }
               else onNew(preset);
             }}
           >
@@ -185,7 +191,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
           {own.length === 0 ? null : (
             <label className="mocks-active-choice">
               When Normal is active
-              <select value={rotationOf(endpoint)} disabled={!canWrite || busy} onChange={(event) => { change.mutate({ picked: null, rotation: event.target.value as Rotation }); }}>
+              <select value={rotation} disabled={!canWrite} onChange={(event) => { change.mutate({ picked: null, rotation: event.target.value as Rotation }); }}>
                 {CHOICES.map((choice) => <option key={choice.id} value={choice.id}>{choice.about}</option>)}
               </select>
             </label>
