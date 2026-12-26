@@ -1039,17 +1039,26 @@
 }
 .mocks-set-names legend,
 .mocks-set-fixed legend {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s2);
   padding: 0 0 var(--md-s2);
+}
+.mocks-set-method {
+  flex: none;
+  width: 140px;
 }
 .mocks-set-more {
   padding-top: var(--md-s4);
 }
 .mocks-set {
   display: flex;
-  flex: 1 1 200px;
   flex-direction: column;
   gap: var(--md-s2);
   min-width: 0;
+}
+.mocks-set-row > .mocks-set {
+  flex: 1 1 200px;
 }
 .mocks-set-row > .mocks-set:has(> .short) {
   flex: 0 1 auto;
@@ -1101,12 +1110,33 @@
   border-color: var(--md-line);
   border-radius: var(--md-r3);
 }
+/* The kinds of a saved route are names only: it has one already, and the settings are what a person came for. */
+.mocks-kinds.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-s3);
+}
+.mocks-kinds.compact legend {
+  flex-basis: 100%;
+  margin-bottom: var(--md-s3);
+}
+.mocks-kinds.compact .mocks-kind {
+  padding: var(--md-s2) var(--md-s4);
+}
+/* Save, and what is wrong, stay in view while the rest of the view scrolls (T17.W3c). */
+.mocks-form-foot[data-edited='true'],
+.mocks-body-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  background: var(--md-panel);
+}
 .mocks-form-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s4);
-  padding-top: var(--md-s5);
+  padding: var(--md-s4) 0;
   border-top: 1px solid var(--md-line);
 }
 .mocks-form-buttons {
@@ -1275,7 +1305,11 @@
   border: 1px solid var(--md-line);
   border-radius: var(--md-r3);
   background: var(--md-panel);
-  overflow: hidden;
+  /* "hidden" would be a scroll box of its own, and the foot could not stay in view. */
+  overflow: clip;
+}
+.mocks-body .json-tools select {
+  max-width: 150px;
 }
 .mocks-body .json-editor {
   gap: 0;
@@ -1289,7 +1323,7 @@
 }
 .mocks-body .json-host,
 .mocks-body .json-fallback {
-  border-width: 1px 0;
+  border-width: 1px 0 0;
   border-radius: 0;
 }
 .mocks-body-foot {
@@ -1298,6 +1332,8 @@
   align-items: center;
   gap: var(--md-s4);
   padding: var(--md-s4) var(--md-s5);
+  border-top: 1px solid var(--md-line);
+  background: var(--md-panel);
 }
 .mocks-body-state {
   flex: 1 1 200px;

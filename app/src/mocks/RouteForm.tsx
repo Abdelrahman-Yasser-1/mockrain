@@ -67,6 +67,7 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
       return { base: saved, edited: typeof next === 'function' ? next(now) : next };
     });
   };
+  const changed = kept !== null && !same(kept.base, kept.edited);
   const [shown, setShown] = useState(false);
   const saveRoute = useSaveRoute(backend, editing ? mode.endpoint.id : '');
   const problems = problemsOf(form);
@@ -110,7 +111,7 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
         if (problems.length === 0) save.mutate();
       }}
     >
-      <fieldset className="mocks-kinds">
+      <fieldset className={editing ? 'mocks-kinds compact' : 'mocks-kinds'}>
         <legend className="mocks-label">What should it do?</legend>
         {ROUTE_KINDS.map((kind) => (
           <label key={kind.value} className="mocks-kind">
@@ -124,7 +125,7 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
               onChange={() => { pickKind(kind.value); }}
             />
             <b id={`${ids}-kind-${kind.value}-name`}>{kind.label}</b>
-            <span id={`${ids}-kind-${kind.value}-help`}>{kind.help}</span>
+            <span id={`${ids}-kind-${kind.value}-help`} className={editing ? 'sr-only' : undefined}>{kind.help}</span>
           </label>
         ))}
       </fieldset>
@@ -141,11 +142,11 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
           folders={foldersOf(definition.endpoints ?? []).map((folder) => folder.name)}
           {...(editing ? { editing: mode.endpoint } : {})}
           {...(onOpenResponse === undefined ? {} : { onOpenResponse })}
+          preview={<RoutePreview backend={backend} definition={definition} route={described} />}
         />
-        <RoutePreview backend={backend} definition={definition} route={described} />
       </div>
       <ErrorNote error={save.error === null ? null : errorMessage(save.error)} />
-      <div className="mocks-form-foot">
+      <div className="mocks-form-foot" data-edited={!editing || changed}>
         {shown && problems.length > 0 ? (
           <span className="mocks-muted" role="status">
             {problems.length === 1 ? '1 field needs a fix.' : `${String(problems.length)} fields need a fix.`}
@@ -153,7 +154,7 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved, onOpen
         ) : null}
         <span className="mocks-form-buttons">
           {editing ? (
-            kept === null || same(kept.base, kept.edited) ? null : <button type="button" onClick={onCancel}>Discard</button>
+            !changed ? null : <button type="button" onClick={onCancel}>Discard</button>
           ) : (
             <button type="button" onClick={onCancel}>Cancel</button>
           )}

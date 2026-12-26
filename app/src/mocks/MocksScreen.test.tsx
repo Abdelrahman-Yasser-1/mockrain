@@ -271,7 +271,7 @@ describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', 
     });
     expect(screen.queryByText(/since it started/)).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
-    expect(within(screen.getByRole('tabpanel', { name: 'Settings' })).getByText('Collection · 12 hits · last status 200')).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel', { name: 'Settings' })).getByText('Table · 12 hits · last status 200')).toBeInTheDocument();
   });
 
   it('keeps Import and Export in the Routes header menu', async () => {

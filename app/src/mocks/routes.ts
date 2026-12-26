@@ -2,7 +2,7 @@ import type { Definition, EndpointDef, EndpointStat } from '../api/types';
 
 /** The kinds as the Mocks list names them. */
 export const KIND_LABELS: Record<EndpointDef['type'], string> = {
-  crud: 'Collection',
+  crud: 'Table',
   static: 'Fixed response',
   auth: 'Sign-in',
   users: 'Users',
