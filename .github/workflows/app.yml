@@ -100,7 +100,7 @@ jobs:
       - name: Build the app and the .dmg (unsigned)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: yarn workspace mockrain-app tauri build --bundles app,dmg
-      - name: Open the .dmg and start the engine inside it
+      - name: Open the .dmg, and start the engine and the app inside it
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: node app/scripts/check-installer.mjs
       - uses: actions/upload-artifact@v7
