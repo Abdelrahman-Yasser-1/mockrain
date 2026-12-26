@@ -9,6 +9,7 @@ use tauri::async_runtime::JoinHandle;
 
 use crate::fleet::Fleet;
 use crate::login_env;
+use crate::report::LastProblem;
 
 #[derive(Default)]
 pub struct AppState {
@@ -26,6 +27,8 @@ pub struct AppState {
     /// The backends behind the tray menu's items, in menu order.
     pub tray_projects: Mutex<Vec<PathBuf>>,
     pub quitting: AtomicBool,
+    /// Why the last run ended, until the person has seen it.
+    last_problem: Mutex<Option<LastProblem>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -77,6 +80,14 @@ impl AppState {
 
     pub fn set_dropped(&self, paths: Vec<PathBuf>) {
         *lock(&self.dropped) = paths;
+    }
+
+    pub fn set_last_problem(&self, problem: Option<LastProblem>) {
+        *lock(&self.last_problem) = problem;
+    }
+
+    pub fn last_problem(&self) -> Option<LastProblem> {
+        lock(&self.last_problem).clone()
     }
 
     pub fn take_dropped(&self) -> Vec<PathBuf> {
