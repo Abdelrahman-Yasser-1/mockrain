@@ -1102,8 +1102,8 @@ starts after W3c. N8 is last.
     has tests with values that look real. Log lines pass only their time, level, message and error stack. A run that ended
     with the computer or with an update is no crash; on Windows only the version is compared, because there is no name for
     a start of the computer to read. The address of a new issue is cut to 2,000 characters on Windows and 6,000 elsewhere.
-  - Not proven: the first start on a computer that shows the warnings (the steps come from the systems' own pages), and how
-    the window looks on Windows and Linux.
+  - Not proven: the first start on a computer that shows the warnings (the steps come from the systems' own pages), how
+    the window looks on Windows and Linux, and the draft release on a real tag.
 - [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 
