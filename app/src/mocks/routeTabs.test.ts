@@ -5,7 +5,7 @@ import type { RoutesView } from '../yard/signalStore';
 import { closeTabs, openTab, orderTabs, putTab, shownTabs } from './routeTabs';
 
 const routes = (...ids: string[]) => ids.map((id): EndpointDef => ({ id, type: 'static', method: 'GET', path: `/${id}` }));
-const view = (tabs: string[], active: string | null): RoutesView => ({ tabs, active, folded: ['orders'], width: 300 });
+const view = (tabs: string[], active: string | null): RoutesView => ({ tabs, active, folded: ['orders'], width: 300, split: 50 });
 const all = routes('a', 'b', 'c', 'd');
 const seen = (next: RoutesView | undefined, endpoints = all) => {
   const { tabs, active } = shownTabs(next, endpoints);
@@ -27,7 +27,7 @@ describe('W3a: the open routes', () => {
   });
 
   it('opens a route once, at the end, and keeps the folders and the width', () => {
-    expect(openTab(view(['a'], 'a'), all, 'c')).toEqual({ tabs: ['a', 'c'], active: 'c', folded: ['orders'], width: 300 });
+    expect(openTab(view(['a'], 'a'), all, 'c')).toEqual({ tabs: ['a', 'c'], active: 'c', folded: ['orders'], width: 300, split: 50 });
     expect(seen(openTab(view(['a', 'c'], 'c'), all, 'a'))).toEqual(['ac', 'a']);
     expect(seen(openTab(undefined, all, 'b'))).toEqual(['ab', 'b']);
   });

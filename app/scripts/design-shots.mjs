@@ -420,7 +420,7 @@ async function open(page, visit) {
   const backend = visit.backend ?? 'Shop';
   if (visit.place === 'Routes') {
     // Open tabs and unsaved edits stay from one visit to the next, so Routes starts without them (T17.W3a).
-    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v4'); });
+    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v5'); });
     await page.reload();
   }
   await goHome(page);

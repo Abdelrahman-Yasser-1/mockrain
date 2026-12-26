@@ -1,5 +1,5 @@
 import type { EndpointDef } from '../api/types';
-import type { RoutesView } from '../yard/signalStore';
+import { SPLIT, type RoutesView } from '../yard/signalStore';
 import { TREE_WIDTH } from './folders';
 
 /** What the window kept for a backend, or undefined when Routes was never open there. */
@@ -7,7 +7,7 @@ type Kept = RoutesView | undefined;
 
 /** The first visit to a backend opens its first route, so that the page is not empty. */
 export const viewOf = (kept: Kept, endpoints: readonly EndpointDef[]): RoutesView =>
-  kept ?? { tabs: endpoints.slice(0, 1).map((endpoint) => endpoint.id), active: endpoints[0]?.id ?? null, folded: [], width: TREE_WIDTH.usual };
+  kept ?? { tabs: endpoints.slice(0, 1).map((endpoint) => endpoint.id), active: endpoints[0]?.id ?? null, folded: [], width: TREE_WIDTH.usual, split: SPLIT.usual };
 
 /** The tabs with a route that exists, and the active one (T17.W3a). When its route is gone, a neighbour takes its place. */
 export function shownTabs(kept: Kept, endpoints: readonly EndpointDef[]): Readonly<{ tabs: readonly EndpointDef[]; active: EndpointDef | undefined }> {
