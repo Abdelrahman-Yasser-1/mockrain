@@ -357,6 +357,8 @@ export interface Definition {
     refreshTtlDays?: number;
     otpCode?: string;
     otpResendSec?: number;
+    /** The status for a wrong username or password. Without it, 400. */
+    loginFailureStatus?: 400 | 401;
     mode?: 'bearer' | 'cookie' | 'both';
     seedUsers?: unknown[];
   };

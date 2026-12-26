@@ -119,7 +119,7 @@ export function SettingsPage({
   const save = useMutation({
     mutationFn: async () => {
       if (data === undefined || form === null) return false;
-      const responses = responseChanges.length > 0 ? responsesValue(form.responses) : null;
+      const responses = base !== null && responseChanges.length > 0 ? responsesValue(form.responses, base.responses) : null;
       let next = data;
       if (changes.length > responseChanges.length) {
         next = definitionFrom(data, form, team);

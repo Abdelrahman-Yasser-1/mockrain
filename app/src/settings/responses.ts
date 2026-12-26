@@ -20,9 +20,13 @@ export interface TemplateForm {
 /**
  * The response defaults (Responses section): the success wrapper, the error format, the common headers and the response
  * templates. They are the `responses` and `responseTemplates` keys of `backend.json`, which the save bar writes through
- * `PUT /settings/responses`.
+ * `PUT /settings/responses`, with the two statuses that a backend can choose.
  */
 export interface ResponsesForm {
+  /** The status for a request that breaks the rules. Empty is the usual: 400, and 409 for a value that is taken. */
+  invalidStatus: '' | '400' | '422';
+  /** The status for a wrong username or password. Empty is the usual 400. */
+  loginStatus: '' | '400' | '401';
   wrapOn: boolean;
   wrapper: string;
   format: ErrorFormat;
@@ -46,7 +50,10 @@ const rowsOf = (headers: Record<string, string> | undefined, prefix: string): Ke
 
 export function responsesFormFrom(definition: Definition): ResponsesForm {
   const responses = definition.responses;
+  const login = definition.auth?.loginFailureStatus;
   return {
+    invalidStatus: definition.invalidStatus === undefined ? '' : definition.invalidStatus === 422 ? '422' : '400',
+    loginStatus: login === undefined ? '' : login === 401 ? '401' : '400',
     wrapOn: responses?.success !== undefined,
     wrapper: responses?.success === undefined ? DEFAULT_WRAPPER : writeText(responses.success),
     format: responses?.error?.format ?? 'problem',
@@ -121,8 +128,19 @@ export function responsesProblems(form: ResponsesForm): ResponsesProblems {
   return problems;
 }
 
-/** What `PUT /settings/responses` takes. Call only when `responsesProblems` found nothing. A key left out is removed. */
-export function responsesValue(form: ResponsesForm): { responses?: ResponsesDef; responseTemplates?: Record<string, ResponseTemplateDef> } {
+export interface ResponsesValue {
+  responses?: ResponsesDef;
+  responseTemplates?: Record<string, ResponseTemplateDef>;
+  /** `null` goes back to the usual status. The engine keeps a status that is left out. */
+  invalidStatus?: 400 | 422 | null;
+  loginFailureStatus?: 400 | 401 | null;
+}
+
+/**
+ * What `PUT /settings/responses` takes. Call only when `responsesProblems` found nothing. A key left out is removed, but
+ * for the two statuses: they are there only when they changed from `base`.
+ */
+export function responsesValue(form: ResponsesForm, base: ResponsesForm = form): ResponsesValue {
   const responses: ResponsesDef = {};
   if (form.wrapOn) {
     const read = readText(form.wrapper);
@@ -142,15 +160,24 @@ export function responsesValue(form: ResponsesForm): { responses?: ResponsesDef;
     const headers = headerRecord(item.headers);
     templates[item.name] = { ...(typeof status === 'number' ? { status } : {}), ...(headers === undefined ? {} : { headers }), ...(body.ok && body.value !== undefined ? { body: body.value } : {}) };
   }
-  return { ...(Object.keys(responses).length === 0 ? {} : { responses }), ...(Object.keys(templates).length === 0 ? {} : { responseTemplates: templates }) };
+  return {
+    ...(Object.keys(responses).length === 0 ? {} : { responses }),
+    ...(Object.keys(templates).length === 0 ? {} : { responseTemplates: templates }),
+    ...(form.invalidStatus === base.invalidStatus ? {} : { invalidStatus: form.invalidStatus === '' ? null : form.invalidStatus === '422' ? 422 : 400 }),
+    ...(form.loginStatus === base.loginStatus ? {} : { loginFailureStatus: form.loginStatus === '' ? null : form.loginStatus === '401' ? 401 : 400 }),
+  };
 }
 
 /** The definition with these response defaults in place of the ones it had. */
-export function withResponses(definition: Definition, value: ReturnType<typeof responsesValue>): Definition {
-  const rest: Definition = { ...definition };
-  delete rest.responses;
-  delete rest.responseTemplates;
-  return { ...rest, ...value };
+export function withResponses(definition: Definition, { responses, responseTemplates, invalidStatus, loginFailureStatus }: ResponsesValue): Definition {
+  const next: Definition = { ...definition, ...(definition.auth === undefined ? {} : { auth: { ...definition.auth } }) };
+  delete next.responses;
+  delete next.responseTemplates;
+  if (invalidStatus === null) delete next.invalidStatus;
+  else if (invalidStatus !== undefined) next.invalidStatus = invalidStatus;
+  if (loginFailureStatus === null) delete next.auth?.loginFailureStatus;
+  else if (loginFailureStatus !== undefined) next.auth = { ...next.auth, loginFailureStatus };
+  return { ...next, ...(responses === undefined ? {} : { responses }), ...(responseTemplates === undefined ? {} : { responseTemplates }) };
 }
 
 /** A JSON text in one canonical spelling, so reformatting is not a change; text that is not JSON stays as typed. */
@@ -164,6 +191,8 @@ const templatesKey = (form: ResponsesForm): string =>
 /** What changed, in the words the save bar names. */
 export function responsesChanges(base: ResponsesForm, form: ResponsesForm): string[] {
   const changed: string[] = [];
+  if (form.invalidStatus !== base.invalidStatus) changed.push('status for a wrong request');
+  if (form.loginStatus !== base.loginStatus) changed.push('status for a wrong password');
   if (form.wrapOn !== base.wrapOn || (form.wrapOn && canonical(form.wrapper) !== canonical(base.wrapper))) changed.push('success wrapper');
   if (form.format !== base.format || (form.format === 'custom' && canonical(form.errorTemplate) !== canonical(base.errorTemplate))) changed.push('error format');
   if (JSON.stringify(headerRecord(form.headers) ?? {}) !== JSON.stringify(headerRecord(base.headers) ?? {})) changed.push('common headers');
