@@ -27,4 +27,4 @@ Open Share from More and choose Share a link… beside the backend. The tester c
 
 The backend folder is plain files, so you can also commit it to git and let the tester open it with Open folder… in the File menu.
 
-**On a team server**, people with an account there can call the backend at its Public API address, which Connect shows.
+**On a team server**, people with an account there can call the backend at its base URL, which Connect shows.

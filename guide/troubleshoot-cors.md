@@ -12,13 +12,13 @@ A web app on `http://localhost:5173` is a different origin from the backend. The
 
 The quickest fix is in Connect. Under Snippet, pick Web (Vite) or Web (Next.js). The line under the snippet says whether CORS allows your dev server. If it does not, choose the Allow button beside it.
 
-For other origins, open Settings and find Faults, CORS and sessions:
+For other origins, open Settings and find Server and HTTPS:
 
-1. Turn on Send CORS headers.
-2. In Allowed origins, type `*` for any origin, or a comma-separated list such as `http://localhost:5173`. An origin has no path.
-3. Turn on Allow credentials only if the page sends cookies. Credentials need a list of origins, not `*`.
-4. Max age (s) is how long the browser may cache a preflight answer.
-5. Choose Save faults and CORS. It applies to the next request.
+1. Turn on CORS.
+2. Under Allowed origins, choose Every origin, or Add origin for each one, such as `http://localhost:5173`. An origin has no path.
+3. Turn on Cookies only if the page sends cookies. It needs a list of origins.
+4. Preflight cache is how long the browser may cache a preflight answer.
+5. Choose Save. It applies to the next request.
 
 The `x-mockrain-*` headers are allowed in a preflight by default. When the proxy forwards a request, the CORS headers still come from this backend's settings.
 
