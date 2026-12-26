@@ -72,6 +72,8 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
   const [filters, setFilters] = useState<TrafficFilters>(NO_TRAFFIC_FILTERS);
   const [open, setOpen] = useState<string | null>(shows);
   const [goTo, setGoTo] = useState<string | null>(shows);
+  /** The call that another place asked for. It shows also when Traffic was cleared after it, until it is cleared here. */
+  const [asked, setAsked] = useState(shows);
   /** The open call itself, so that it stays when thousands of newer ones push it out of the list. */
   const [held, setHeld] = useState<RequestEntry | null>(null);
   const [headers, setHeaders] = useState(NO_HEADERS);
@@ -81,14 +83,13 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
   const origin = `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? backend.configuredPort ?? 80)}`;
 
   const sends = useMemo(() => matchSends(log.entries, history ?? []), [log.entries, history]);
-  // A call that another place asked for shows also when Traffic was cleared after it.
-  const visible = useMemo(() => log.entries.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === shows), [log.entries, cleared, shows]);
+  const visible = useMemo(() => log.entries.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === asked), [log.entries, cleared, asked]);
   const lastPaused = paused?.at(-1);
   const fresh = lastPaused === undefined ? (paused === null ? 0 : visible.length) : visible.length - 1 - visible.lastIndexOf(lastPaused);
   const listed = useMemo(() => {
-    const base = paused === null ? visible : paused.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === shows);
+    const base = paused === null ? visible : paused.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === asked);
     return held === null || trafficKey(held) !== open || base.includes(held) ? base : [held, ...base];
-  }, [paused, visible, cleared, shows, held, open]);
+  }, [paused, visible, cleared, asked, held, open]);
   const applied = useDeferredValue(filters);
   const words = useCallback((entry: RequestEntry) => `${SENT_FROM[sentFrom(entry, sends.get(entry))]} ${responseLabel(entry)}`, [sends]);
   const shown = useMemo(() => filterTraffic(listed, applied, words).reverse(), [listed, applied, words]);
@@ -141,6 +142,7 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
     if (newest === undefined || visible.length === 0) return;
     const before = cleared;
     setCleared({ id: newest.id, at: newest.at });
+    setAsked(null);
     setPaused(null);
     setOpen(null);
     addToast({
