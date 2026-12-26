@@ -324,7 +324,7 @@
 }
 .mocks-last .mocks-try-banner,
 .mocks-last .mocks-try-save {
-  margin: var(--md-s4) var(--md-s6);
+  margin: var(--md-s4) var(--md-s8);
 }
 
 /* The two columns of Rules. */

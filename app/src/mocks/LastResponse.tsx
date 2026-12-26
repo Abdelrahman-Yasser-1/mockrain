@@ -115,17 +115,27 @@ function Headers({ entry }: { entry: RequestEntry | undefined }) {
 }
 
 /** Why this response came, when it is not the normal one of the route. */
-function Why({ outcome, onOpenMock }: { outcome: Reply; onOpenMock: () => void }) {
+function Why({ outcome, onOpenView }: { outcome: Reply; onOpenView: LastResponseProps['onOpenView'] }) {
   const { entry, built, source } = outcome;
   if (entry === undefined || source === 'draft' || entry.matchedBy === 'normal') return null;
+  const link = (text: string, view: 'mock' | 'headers') => <button type="button" className="mocks-link" onClick={() => { onOpenView(view); }}>{text}</button>;
+  // A call that the backend refused before it reached a route has no match either, and its body says why.
+  const signedIn = built.allHeaders.some(([name]) => name.toLowerCase() === 'authorization');
+  const refused = entry.matchedBy === undefined && entry.status !== 404;
+  if (refused && (entry.status !== 401 || signedIn)) return null;
   return (
     <p className="mocks-try-banner">
-      {entry.matchedBy === undefined ? (
+      {refused ? (
+        <>
+          <span>This route needs a sign-in, and the call has none.</span>
+          {link('Choose a user in Headers', 'headers')}
+        </>
+      ) : entry.matchedBy === undefined ? (
         <span>No route of this backend matched {built.request.method} {built.path}.</span>
       ) : (
         <>
           <span><b>{entry.scenario}</b> · matched by <b>{entry.matchedBy}</b>: {MATCHED_WHY[entry.matchedBy]}.</span>
-          <button type="button" className="mocks-link" onClick={onOpenMock}>Open Mock response</button>
+          {link('Open Mock response', 'mock')}
         </>
       )}
     </p>
@@ -176,13 +186,14 @@ export interface LastResponseProps {
   onCancel: () => void;
   onSaved: () => Promise<void>;
   /** Shows the view with the responses of the route. */
-  onOpenMock: () => void;
+  /** Opens a view of the route: its responses, or the headers of the call. */
+  onOpenView: (view: 'mock' | 'headers') => void;
   /** Opens the request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
 }
 
 /** What the last call of this route got, from Send or from a test of a response (T17.W3b). */
-export function LastResponse({ backend, endpoint, origin, last, recent, logError, canWrite, onCancel, onSaved, onOpenMock, onOpenTraffic }: LastResponseProps) {
+export function LastResponse({ backend, endpoint, origin, last, recent, logError, canWrite, onCancel, onSaved, onOpenView, onOpenTraffic }: LastResponseProps) {
   const { addToast } = useToast();
   const [picked, setPicked] = useState<View>('body');
   /** The run whose response is being saved. Another call closes the form. */
@@ -246,7 +257,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
         reply === null ? null : (
           <>
             {naming !== null && naming === last?.run ? <SaveAs key={naming} backend={backend} endpoint={endpoint} outcome={reply} onDone={() => { setNaming(null); }} onSaved={onSaved} /> : null}
-            <Why outcome={reply} onOpenMock={onOpenMock} />
+            <Why outcome={reply} onOpenView={onOpenView} />
           </>
         )
       }

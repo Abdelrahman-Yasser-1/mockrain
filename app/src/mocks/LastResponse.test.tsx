@@ -25,7 +25,7 @@ function show(call: LastCall | null, props: Partial<LastResponseProps> = {}) {
   const openMock = vi.fn();
   renderWithApi(
     <ToastProvider label="Notices" dismissLabel="Dismiss">
-      <LastResponse backend="/work/shop" endpoint={endpoint} origin="http://localhost:8443" last={call} recent={[]} logError={null} canWrite onCancel={cancel} onSaved={() => Promise.resolve()} onOpenMock={openMock} {...props} />
+      <LastResponse backend="/work/shop" endpoint={endpoint} origin="http://localhost:8443" last={call} recent={[]} logError={null} canWrite onCancel={cancel} onSaved={() => Promise.resolve()} onOpenView={openMock} {...props} />
     </ToastProvider>,
     makeApi(),
   );

@@ -19,6 +19,8 @@ interface Props {
   invalid?: boolean;
   /** Show the text without letting it be edited (a captured request body). */
   readOnly?: boolean;
+  /** Takes the focus when it opens, because the button that opened it is gone. */
+  takesFocus?: boolean;
 }
 
 /**
@@ -26,9 +28,10 @@ interface Props {
  * text and a light or dark theme. Monaco loads the first time one opens; until then (and if it cannot load) a plain text box
  * holds the same value.
  */
-export function JsonEditor({ label, value, onChange, schema, saved, height = 200, invalid = false, readOnly = false }: Props) {
+export function JsonEditor({ label, value, onChange, schema, saved, height = 200, invalid = false, readOnly = false, takesFocus = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<EditorHandle | null>(null);
+  const wantsFocus = useRef(takesFocus);
   const [adapter, setAdapter] = useState(peekAdapter);
   const [failed, setFailed] = useState(false);
   const [minimap, setMinimap] = useState(false);
@@ -61,6 +64,8 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
     const current = latest.current;
     const mounted = adapter.mount(host.current, { value: current.value, label: current.label, dark: current.dark, minimap: current.minimap, schema: current.schema, readOnly: current.readOnly });
     handle.current = mounted;
+    if (wantsFocus.current) mounted.focus();
+    wantsFocus.current = false;
     const stop = mounted.onChange((next) => {
       latest.current.onChange(next);
     });
@@ -132,6 +137,7 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
       </div>
       {adapter === undefined ? (
         <textarea
+          autoFocus={takesFocus}
           className="code-area json-fallback"
           style={{ height }}
           rows={Math.max(4, Math.round(height / 18))}
