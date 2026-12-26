@@ -929,6 +929,8 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
       change for the app. An unsaved draft stays when another response is chosen or the file changes, and Save writes
       only the response that shows, on the route as it is now.
     - Deleting or renaming a response changes the ones that hand over to it, and the active one. Delete has Undo.
+    - The arrow keys choose too, one response after the other, as radio buttons do. Undo goes one step back.
+    - Send uploads a small text file, because the call holds text. A picture or several files go through Requests.
     - Fail once is an own response `failOnce` (500, then Normal). It is let go when it was sent.
     - Typing in an example makes it a response that is written. A built-in one becomes the route's own with the first
       Save, and says so before.
