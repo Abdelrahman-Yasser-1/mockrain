@@ -30,7 +30,7 @@ export const NAMES = Object.fromEntries([...BAR, ...MORE].map(({ id, label }) =>
 /** The guide page of each place. The guide has its own page ids. */
 export const PLACE_GUIDE: Readonly<Record<Place, GuideScreen>> = {
   mocks: 'endpoints',
-  history: 'requests',
+  history: 'traffic',
   traffic: 'traffic',
   simulate: 'settings',
   data: 'data',
