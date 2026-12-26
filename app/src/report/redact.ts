@@ -90,6 +90,30 @@ function hideValues(text: string): string {
   }
 }
 
+/** The start of an object or a list with values in it, in JSON or as Node prints it. */
+const DATA = /[{[]\s*(?:["'`{[]|[\w$]+:|-?[\d.]+,)/g;
+/** What only looks like one: `{{closure}}` in a stack of Rust, and `props['path']` in a line of code. */
+const CODE = /^(?:\{+[\w.#:]+\}+|\[(["'`])[\w$.-]+\1\])/;
+
+/** Hides every object and list, also over several lines. Their names say nothing about what they hold. */
+function hideData(text: string): string {
+  let out = '';
+  let from = 0;
+  for (DATA.lastIndex = 0; ; ) {
+    const found = DATA.exec(text);
+    if (found === null) return out + text.slice(from);
+    const at = found.index;
+    const code = CODE.exec(text.slice(at, at + 80));
+    if (code !== null && /[\w:)\]]/.test(text[at - 1] ?? '')) {
+      DATA.lastIndex = at + code[0].length;
+      continue;
+    }
+    out += text.slice(from, at) + MARK;
+    from = bracketEnd(text, at);
+    DATA.lastIndex = from;
+  }
+}
+
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PREFIX = '(?:\\\\+\\?\\\\+)?';
 /** Any home folder: `/Users/x`, `/home/x`, `C:\Users\x`, with one or more separators of either kind. */
@@ -104,6 +128,10 @@ function homePattern(home: string): RegExp | null {
 
 // No lookbehind in these patterns: a Mac with an old Safari cannot read one, and then the whole app would not start.
 const TOKENS: readonly [RegExp, string][] = [
+  // An error of `JSON.parse` shows a part of what it read: Node and Chrome, then Safari.
+  [/(?:\.\.\.)?"[^]{0,300}?"(?:\.\.\.)?(?= is not valid JSON)/g, HIDDEN],
+  [/(JSON Parse error: [^"\n]*)"[^\n]*/g, `$1${HIDDEN}`],
+  [/[\w.%+[\]-]+=[^\s&"'<>]*(?:&[\w.%+[\]-]+=[^\s&"'<>]*)+/g, HIDDEN],
   [/\b(Bearer|Basic|Digest)\s+[^\s"',;]+/gi, `$1 ${HIDDEN}`],
   [/\beyJ[\w-]{5,}(?:\.[\w-]*)*/g, HIDDEN],
   [/\b(?:(?:mkr|sk|pk|rk|gh[opsu]|npm)_[\w-]+|github_pat_\w+|(?:xox[a-z]|glpat)-[\w-]+|AKIA\w{8,}|AIza[\w-]{8,}|ya29\.[\w.-]+)/g, HIDDEN],
@@ -120,7 +148,7 @@ export function redact(text: string, owner: Owner): string {
   if (home !== null) out = out.replace(home, '~');
   out = out.replace(ANY_HOME, (found) => `${/^\/\/+[^/]/.test(found) ? '//' : ''}~`);
   // Before the queries: hiding one can take a closing quote with it, and then the end of a value is not found.
-  out = hideValues(out);
+  out = hideData(hideValues(out));
   out = out.replace(/(:\/\/)[^\s/@"']+@/g, `$1${HIDDEN}@`);
   // Everything behind the `?` of an address or a path, up to the end of the line when it can go on after a space.
   out = out.replace(/(\/[^\s?#"<>]*)\?[^\s#"<>]+(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `$1?${HIDDEN}`);
@@ -151,13 +179,10 @@ function readable(line: string): string {
   return [[time, level, words(entry.msg)].filter(Boolean).join(' '), stack].filter(Boolean).join('\n');
 }
 
-/** An object or a list inside a plain line, to the end of the line. Its fields say nothing about what they hold. */
-const DATA = /[{[]\s*(?:["'`{[]|[\w$]+:).*$/;
-
 /** The lines of the engine's log for a report. They are checked together, because a body can go over several lines. */
 export function redactLog(lines: readonly string[], owner: Owner): string[] {
   if (lines.length === 0) return [];
-  const plain = (line: string) => (line.length >= CUT_AT ? line.replace(/\S*$/, '…') : line).replace(DATA, HIDDEN);
+  const plain = (line: string) => (line.length >= CUT_AT ? line.replace(/\S*$/, '…') : line);
   const text = lines.map((line) => (line.startsWith('{"') ? readable(line) : plain(line)));
   return redact(text.filter((line) => line !== '').join('\n'), owner).split('\n');
 }
