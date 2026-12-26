@@ -1,12 +1,12 @@
 ---
-title: Send responses in turn
+title: Responses in turn
 summary: Send the next response for each request, or a random one, to test retries, polling and flaky networks.
 screen: [endpoints]
 keywords: [rotation, in turn, sequential, random, scenario, response, retry, polling, flaky, reset, seed]
 level: advanced
 questions: [How do I make a route fail twice and then succeed?, How do I get a different response on every call?]
 ---
-# Send responses in turn
+# Responses in turn
 
 A route can send a different response for each request.
 
