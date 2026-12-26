@@ -28,7 +28,15 @@ function valueEnd(text: string, at: number): number {
     const line = text.indexOf('\n', from);
     return line === -1 ? text.length : line;
   };
-  if (/["'`]/.test(text[at] ?? '')) return quoteEnd(text, at) ?? lineEnd(at);
+  if (/["'`]/.test(text[at] ?? '')) {
+    let end = quoteEnd(text, at);
+    if (end === null) return lineEnd(at);
+    // Node prints a text of several lines as `'a' +` with the next one below it. A part that was cut goes to the end.
+    for (let more = /^\s*\+\s*(?=["'`])/.exec(text.slice(end)); more !== null; more = /^\s*\+\s*(?=["'`])/.exec(text.slice(end))) {
+      end = quoteEnd(text, end + more[0].length) ?? text.length;
+    }
+    return end;
+  }
   if (/[{[]/.test(text[at] ?? '') && !/^\[[\w: ]+\] ?\{/.test(text.slice(at, at + 60))) return bracketEnd(text, at);
   let end = lineEnd(at);
   for (let i = at; i < end; i += 1) {
@@ -112,6 +120,8 @@ export function redact(text: string, owner: Owner): string {
   out = out.replace(/(:\/\/)[^\s/@"']+@/g, `$1${HIDDEN}@`);
   // Everything behind the `?` of an address or a path, up to the end of the line when it can go on after a space.
   out = out.replace(/(\/[^\s?#"<>]*)\?[^\s#"<>]+(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `$1?${HIDDEN}`);
+  // And a query without a path before it.
+  out = out.replace(/\?[\w.$%[\]-]+=[^\s#"<>]*/g, `?${HIDDEN}`);
   out = hideValues(out);
   for (const [pattern, shown] of TOKENS) out = out.replace(pattern, shown);
   if (owner.user !== null && owner.user.length > 1) out = out.replace(new RegExp(`(^|[^\\p{L}\\p{N}_])${escaped(owner.user)}(?![\\p{L}\\p{N}_])`, 'giu'), '$1<user>');
