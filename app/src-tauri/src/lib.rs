@@ -22,6 +22,7 @@ mod proxy;
 mod registry;
 mod simulators;
 mod state;
+mod sys;
 mod tray;
 
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
@@ -86,7 +87,12 @@ pub fn run() {
                 let state = window.app_handle().state::<state::AppState>();
                 if !state.quitting.load(std::sync::atomic::Ordering::SeqCst) {
                     api.prevent_close();
-                    let _ = window.hide();
+                    // Some Linux desktops (GNOME) show no tray, so a hidden window could never come back.
+                    let _ = if cfg!(target_os = "linux") {
+                        window.minimize()
+                    } else {
+                        window.hide()
+                    };
                 }
             }
         })

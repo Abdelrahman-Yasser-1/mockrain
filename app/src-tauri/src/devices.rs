@@ -83,7 +83,7 @@ pub struct SystemRunner {
 
 impl Runner for SystemRunner {
     fn run(&self, program: &str, args: &[&str]) -> Option<Output> {
-        let mut command = Command::new(program);
+        let mut command = crate::sys::command(program);
         command
             .args(args)
             .stdin(Stdio::null())
@@ -124,16 +124,17 @@ pub fn tool_path(login_path: Option<String>, home: Option<&Path>) -> Option<Stri
     if let Some(home) = home {
         extra.push(home.join("Library/Android/sdk/platform-tools"));
         extra.push(home.join("Android/Sdk/platform-tools"));
+        extra.push(home.join("AppData/Local/Android/Sdk/platform-tools"));
     }
-    let extra: Vec<String> = extra
-        .into_iter()
-        .filter(|dir| dir.is_dir())
-        .map(|dir| dir.display().to_string())
-        .collect();
-    match (base, extra.is_empty()) {
-        (base, true) => base,
-        (Some(base), false) => Some(format!("{base}:{}", extra.join(":"))),
-        (None, false) => Some(extra.join(":")),
+    extra.retain(|dir| dir.is_dir());
+    if extra.is_empty() {
+        return base;
+    }
+    // Windows separates the folders with `;`, the others with `:`.
+    let folders = base.iter().flat_map(std::env::split_paths).chain(extra);
+    match std::env::join_paths(folders) {
+        Ok(joined) => Some(joined.to_string_lossy().into_owned()),
+        Err(_) => base,
     }
 }
 
@@ -516,7 +517,7 @@ impl Discovery<'_> {
 }
 
 pub fn list(login_path: Option<String>) -> DeviceList {
-    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let home = crate::sys::home_dir();
     let run = SystemRunner {
         path: tool_path(login_path, home.as_deref()),
     };
@@ -533,7 +534,7 @@ pub fn open_android_security(login_path: Option<String>, serial: &str) -> Result
     if !crate::cli::valid_serial(serial) {
         return Err("That is not a device serial.".to_string());
     }
-    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let home = crate::sys::home_dir();
     let run = SystemRunner {
         path: tool_path(login_path, home.as_deref()),
     };
@@ -618,6 +619,24 @@ mod tests {
             file: dir.join("rootCA.pem"),
             sha256: FP.to_string(),
             android_hash: Some("a1b2c3d4".to_string()),
+        }
+    }
+
+    #[test]
+    fn the_android_sdk_folder_is_added_to_the_path_of_this_system() {
+        let home = tempfile::tempdir().unwrap();
+        for sdk in [
+            "Library/Android/sdk",
+            "Android/Sdk",
+            "AppData/Local/Android/Sdk",
+        ] {
+            let tools = home.path().join(sdk).join("platform-tools");
+            std::fs::create_dir_all(&tools).unwrap();
+            let first = std::env::temp_dir();
+            let path = tool_path(Some(first.display().to_string()), Some(home.path())).unwrap();
+            let folders: Vec<PathBuf> = std::env::split_paths(&path).collect();
+            assert_eq!(folders.first(), Some(&first));
+            assert!(folders.contains(&tools), "{path}");
         }
     }
 
