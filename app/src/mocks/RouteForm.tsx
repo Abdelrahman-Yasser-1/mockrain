@@ -5,7 +5,7 @@ import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { Definition, EndpointDef, EndpointType } from '../api/types';
 import { blankForm, changeType, endpointFrom, formFrom, newId, problemsOf, type EndpointForm } from '../lib/endpointForm';
-import { mergeDraft } from '../hooks/draftMerge';
+import { mergeDraft, same } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
@@ -131,7 +131,11 @@ export function RouteForm({ backend, definition, mode, onCancel, onSaved }: Rout
           </span>
         ) : null}
         <span className="mocks-form-buttons">
-          <button type="button" onClick={onCancel}>Cancel</button>
+          {editing ? (
+            kept === null || same(kept.base, kept.edited) ? null : <button type="button" onClick={onCancel}>Discard</button>
+          ) : (
+            <button type="button" onClick={onCancel}>Cancel</button>
+          )}
           <button type="submit" className="primary" disabled={save.isPending}>
             {editing ? 'Save route' : 'Add route'}
           </button>

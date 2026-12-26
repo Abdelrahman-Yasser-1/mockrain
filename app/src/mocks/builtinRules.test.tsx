@@ -45,7 +45,7 @@ function setup(answer: unknown = rules) {
 describe('built-in route bodies (T17.M8)', () => {
   it('AC-M8: the Request tab lists the login body rules and the example', async () => {
     setup();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Request' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Rules' }));
     const fields = await screen.findByRole('table', { name: 'Body fields' });
     expect(within(fields).getByText('username')).toBeInTheDocument();
     expect(within(fields).getByText('password')).toBeInTheDocument();
@@ -54,14 +54,13 @@ describe('built-in route bodies (T17.M8)', () => {
     expect(screen.getByRole('textbox', { name: 'Example body' })).toHaveValue(JSON.stringify(rules.example, null, 2));
   });
 
-  it('AC-M8: Try it fills the example body and sends it', async () => {
+  it('AC-M8: the call starts with the example body, and Send sends it', async () => {
     const api = setup();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Try it' }));
-    const form = screen.getByRole('form', { name: 'Request' });
+    await userEvent.click(await screen.findByRole('tab', { name: 'Body' }));
     await waitFor(() => {
-      expect(within(form).getByRole('textbox', { name: 'Request body' })).toHaveValue(JSON.stringify(rules.example, null, 2));
+      expect(screen.getByRole('textbox', { name: 'Request body' })).toHaveValue(JSON.stringify(rules.example, null, 2));
     });
-    await userEvent.click(within(form).getByRole('button', { name: /^Send/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => {
       expect(api.tryIt).toHaveBeenCalled();
     });
@@ -70,7 +69,7 @@ describe('built-in route bodies (T17.M8)', () => {
 
   it('AC-M8: a route without built-in rules keeps "No body rules"', async () => {
     setup({ source: 'none' });
-    await userEvent.click(await screen.findByRole('tab', { name: 'Request' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Rules' }));
     expect(await screen.findByText('No body rules: anything is accepted.')).toBeInTheDocument();
   });
 });

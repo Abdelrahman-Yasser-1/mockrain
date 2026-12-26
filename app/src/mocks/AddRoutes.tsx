@@ -242,36 +242,35 @@ export function AddRoutes({ backend, definition, tab, curl = '', onTab, onClose,
   );
 }
 
-export interface EditRouteProps {
+export interface CopyRouteProps {
   backend: string;
   definition: Definition;
-  mode: { kind: 'edit' | 'copy'; endpoint: EndpointDef };
+  endpoint: EndpointDef;
   onClose: () => void;
   onSaved: (id: string) => void;
 }
 
-/** Edit or Duplicate a route in the same place, with the same form as New route. */
-export function EditRoute({ backend, definition, mode, onClose, onSaved }: EditRouteProps) {
+/** Duplicate a route, with the same form as New route. */
+export function CopyRoute({ backend, definition, endpoint, onClose, onSaved }: CopyRouteProps) {
   const ids = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
   }, []);
-  const { endpoint } = mode;
   return (
     <section className="mocks-detail mocks-add-routes" aria-labelledby={`${ids}-title`}>
       <div className="mocks-detail-head">
         <h2 id={`${ids}-title`} tabIndex={-1} ref={heading}>
-          {mode.kind === 'edit' ? 'Edit' : 'Duplicate'} <span className={`mocks-method ${endpoint.method.toLowerCase()}`}>{endpoint.method}</span>{' '}
+          Duplicate <span className={`mocks-method ${endpoint.method.toLowerCase()}`}>{endpoint.method}</span>{' '}
           <span className="mocks-path">{endpoint.path}</span>
         </h2>
         <div className="mocks-actions">
-          <button type="button" className="mocks-icon" aria-label={`Close ${mode.kind === 'edit' ? 'Edit' : 'Duplicate'}`} onClick={onClose}>
+          <button type="button" className="mocks-icon" aria-label="Close Duplicate" onClick={onClose}>
             ✕
           </button>
         </div>
       </div>
-      <RouteForm key={`${mode.kind}:${endpoint.id}`} backend={backend} definition={definition} mode={mode} onCancel={onClose} onSaved={onSaved} />
+      <RouteForm key={endpoint.id} backend={backend} definition={definition} mode={{ kind: 'copy', endpoint }} onCancel={onClose} onSaved={onSaved} />
     </section>
   );
 }

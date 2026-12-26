@@ -92,7 +92,7 @@ function setup({ role = 'owner' }: { role?: Role } = {}) {
 
 const openResponses = async (route?: RegExp) => {
   if (route !== undefined) await userEvent.click(await screen.findByRole('treeitem', { name: route }));
-  await userEvent.click(await screen.findByRole('tab', { name: 'Responses' }));
+  await userEvent.click(await screen.findByRole('tab', { name: /^Mock response/ }));
   return screen.findByRole('listbox', { name: 'Scenarios' });
 };
 const chipNames = (list: HTMLElement) => within(list).getAllByRole('option').map((chip) => chip.getAttribute('aria-label'));
@@ -269,10 +269,10 @@ describe('Mocks route Responses', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Status' }), '409');
     const section = screen.getByRole('region', { name: 'Test response' });
     await userEvent.click(within(section).getByRole('button', { name: 'Test response' }));
-    const result = await within(section).findByRole('status', { name: 'Test result' });
-    expect(result).toHaveTextContent('40914 ms');
-    expect(result).toHaveTextContent('"error": "conflict"');
-    expect(drafts).toEqual([{ endpointId: 'post.checkout', scenario: expect.objectContaining({ status: 409, body: { error: 'card_declined' } }) as unknown }]);
+    const result = screen.getByRole('region', { name: 'Last response' });
+    await waitFor(() => { expect(result).toHaveTextContent('409 Conflict14 ms'); });
+    expect(within(result).getByText('Draft · card_declined')).toBeInTheDocument();
+    expect(drafts).toEqual([{ endpointId: 'post.checkout', name: 'card_declined', scenario: expect.objectContaining({ status: 409, body: { error: 'card_declined' } }) as unknown }]);
     expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, expect.objectContaining({ method: 'POST', path: '/checkout', headers: expect.arrayContaining([['x-mockrain-draft', 'tok-1']]) as unknown }));
     expect(puts).toEqual([]);
     expect(picks).toEqual([]);
@@ -437,7 +437,7 @@ describe('Mocks route Responses', () => {
     await userEvent.click(within(list).getByRole('option', { name: /^card_declined/ }));
     await userEvent.clear(screen.getByLabelText('Delay in ms'));
     await userEvent.type(screen.getByLabelText('Delay in ms'), '77');
-    await userEvent.click(screen.getByRole('tab', { name: 'Request' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     await changeElsewhere('post.checkout', (endpoint) => ({ ...endpoint, scenarios: { ...endpoint.scenarios, from_traffic: { status: 418 } } }));
     const again = await openResponses();
     await waitFor(() => { expect(within(again).getByRole('option', { name: /^from_traffic/ })).toBeInTheDocument(); });

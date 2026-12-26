@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type Keybo
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
-import type { CollectionDef, DataPage, EndpointDef, HttpReply, Rotation, Scenario, Scenarios } from '../api/types';
+import type { CollectionDef, DataPage, EndpointDef, Rotation, Scenario, Scenarios } from '../api/types';
 import { RadioGroup } from '../ui/controls';
 import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
 import { KeyValueTable, type KeyValueLabels, type KeyValueRow } from '../components/KeyValueTable';
@@ -51,7 +51,6 @@ import {
 } from './responses';
 import { draftKeys, type ResponsesKept } from './drafts';
 import { statusTone } from './routes';
-import { buildRequest, draftFor } from './tryIt';
 import { Skeleton } from '../ui/Skeleton';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 
@@ -504,15 +503,6 @@ function OtherNormal({ endpoint }: { endpoint: EndpointDef }) {
   );
 }
 
-/** A reply body for reading: JSON indented, anything else as it came. */
-function prettyBody(text: string): string {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-}
-
 export interface ResponsesTabProps {
   backend: string;
   endpoint: EndpointDef;
@@ -520,8 +510,8 @@ export interface ResponsesTabProps {
   scenarios: Scenarios | undefined;
   canWrite: boolean;
   onSaved: () => Promise<void>;
-  /** The backend's base path, so Test response sends the route's request where the engine mounts it. */
-  basePath?: string;
+  /** Sends the call of the route and asks for this response, saved or not (T17.S3b). Its result shows as the last response. */
+  onTest: (name: string, scenario: Scenario) => void;
 }
 
 /**
@@ -529,7 +519,7 @@ export interface ResponsesTabProps {
  * their order (⌥↑ and ⌥↓ or dragging move them), and the selected scenario or the normal response. Changes stay a draft
  * until Save writes them to backend.json through `PUT /endpoints/:id`. Picking a scenario uses `/scenarios/:id` at once.
  */
-export function ResponsesTab({ backend, endpoint, collections, scenarios, canWrite, onSaved, basePath }: ResponsesTabProps) {
+export function ResponsesTab({ backend, endpoint, collections, scenarios, canWrite, onSaved, onTest }: ResponsesTabProps) {
   const api = useApi();
   const { addToast } = useToast();
   const groupName = useId();
@@ -609,18 +599,6 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
       addToast({
         message: activate === null ? `Saved the responses of ${route}.` : `Saved the responses of ${route}. Your app now gets ${activate} from it.`,
       });
-    },
-  });
-  /**
-   * Test response (T17.S3b): the engine keeps the selected scenario, saved or not, for one request (`POST /drafts`), and
-   * the route's example request is sent with its token. Nothing is saved, and what the app gets stays as it was.
-   */
-  const test = useMutation({
-    mutationFn: async (scenario: Scenario): Promise<HttpReply> => {
-      const { token, header } = await adminSend<{ token: string; header: string }>(api, backend, 'POST', '/drafts', { endpointId: endpoint.id, scenario });
-      const request = draftFor(endpoint, basePath);
-      const headers = [...request.headers, { id: 'draft', enabled: true, key: header, value: token, description: '' }];
-      return api.tryIt(backend, buildRequest({ ...request, headers }, null).request);
     },
   });
   const testable = canWrite && current !== undefined && itemProblem(current, names) === null;
@@ -877,21 +855,9 @@ export function ResponsesTab({ backend, endpoint, collections, scenarios, canWri
       {testable ? (
         <section className="mocks-test" aria-label="Test response">
           <div className="mocks-test-head">
-            <button type="button" disabled={test.isPending} onClick={() => { test.mutate(scenarioOf(current)); }}>
-              {test.isPending ? 'Testing…' : 'Test response'}
-            </button>
-            <span className="mocks-muted">Sends the route's example request with this response, saved or not. Your app keeps what it gets.</span>
+            <button type="button" onClick={() => { onTest(current.name.trim(), scenarioOf(current)); }}>Test response</button>
+            <span className="mocks-muted">Sends the call of this route and asks for this response, saved or not. Your app keeps what it gets.</span>
           </div>
-          {test.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(test.error)}</p>}
-          {test.data === undefined ? null : (
-            <div className="mocks-test-result" role="status" aria-label="Test result">
-              <p className="mocks-test-line">
-                <span className={`mocks-status ${statusTone(test.data.status)}`}>{test.data.status}</span>
-                <span className="mocks-muted">{test.data.ms} ms</span>
-              </p>
-              {test.data.body === '' ? null : <pre className="logbox mocks-test-body">{prettyBody(test.data.body)}</pre>}
-            </div>
-          )}
         </section>
       ) : null}
 

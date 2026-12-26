@@ -70,6 +70,7 @@ describe('W3a: the keys of the tabs in the desktop app', () => {
   it('asks about unsaved edits, and the key does nothing more while it asks', async () => {
     const { choose } = await openWindow();
     await open('/b');
+    await userEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     await userEvent.click(screen.getByRole('switch', { name: 'Needs sign-in' }));
     choose('tab:close');
     const question = screen.getByRole('alertdialog', { name: 'Save the changes to GET /b?' });
@@ -93,7 +94,7 @@ describe('W3a: the keys of the tabs in the desktop app', () => {
     choose('tab:close');
     expect(tabs()).toEqual(['GET /a', 'GET /b*']);
     // Quick open itself can still close the tab.
-    await userEvent.type(screen.getByRole('combobox'), '>Close tab{Enter}');
+    await userEvent.type(within(screen.getByRole('dialog')).getByRole('combobox'), '>Close tab{Enter}');
     expect(tabs()).toEqual(['GET /a*']);
   });
 

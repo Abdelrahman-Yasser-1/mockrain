@@ -13,6 +13,7 @@ import { useChangedDrafts, useDrafts } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import type { RoutesView } from '../yard/signalStore';
 import { applyDrafts, draftKeys, type EditedView, type RouteDrafts } from './drafts';
+import { callKeys } from './useCalls';
 import { kindOf } from './kinds';
 import type { DetailTab } from './RouteDetail';
 import { closeTabs, openTab, orderTabs, putTab, shownTabs, viewOf } from './routeTabs';
@@ -47,23 +48,16 @@ export function useRouteTabs(
   /** The view of each tab. A new tab starts on the one picked last, and a GraphQL, live or capture route on its own. */
   const [views, setViews] = useState<Readonly<Record<string, DetailTab | null>>>({});
   const [lastView, setLastView] = useState<DetailTab | null>(null);
-  const [editing, setEditing] = useState<Readonly<Record<string, boolean>>>({});
   const viewFor = (id: string): DetailTab | null => {
     const endpoint = endpoints.find((item) => item.id === id);
     return views[id] ?? (endpoint !== undefined && kindOf(endpoint) !== null ? 'kind' : lastView);
   };
-  const isEditing = (id: string) => editing[id] ?? changedKeys.has(draftKeys(backend, id).form);
   const setView = (id: string, view: DetailTab) => {
     setViews((current) => ({ ...current, [id]: view }));
     setLastView(view);
   };
-  const setEdit = (id: string, on: boolean) => {
-    setEditing((current) => ({ ...current, [id]: on }));
-  };
   const forgetViews = (ids: readonly string[]) => {
-    const others = <T,>(from: Readonly<Record<string, T>>) => Object.fromEntries(Object.entries(from).filter(([id]) => !ids.includes(id)));
-    setViews(others);
-    setEditing(others);
+    setViews((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
   };
 
   /** After a step that can take the focused element away, the focus goes to the active tab, or to the + without one. */
@@ -88,9 +82,12 @@ export function useRouteTabs(
     });
     change((view) => openTab(view, latest(), id));
   };
+  /** The call of a route and its response are kept for as long as its tab is open. Nothing saves them, so nothing asks. */
+  const forgetCalls = (ids: readonly string[]) => drafts.take(ids.flatMap((id) => Object.values(callKeys(backend, id))));
   const closeNow = (ids: readonly string[]) => {
     change((view) => closeTabs(view, latest(), ids));
     forgetViews(ids);
+    forgetCalls(ids);
     settle();
   };
 
@@ -121,8 +118,7 @@ export function useRouteTabs(
     };
   };
   const show = (id: string, view: EditedView) => {
-    setEdit(id, view === 'edit');
-    if (view !== 'edit') setView(id, view);
+    setView(id, view);
     open(id);
   };
   /** Saves every edited route with one request each. A tab whose edits could not be saved stays, on the view that has them. */
@@ -140,7 +136,7 @@ export function useRouteTabs(
         await adminSend(api, backend, 'PUT', `/endpoints/${encodeURIComponent(endpoint.id)}`, result.endpoint);
         saved.push(endpoint);
       } catch (error) {
-        failed.push({ endpoint, view: mine.form !== null ? 'edit' : mine.request !== null ? 'request' : 'responses', why: errorMessage(error) });
+        failed.push({ endpoint, view: mine.form !== null ? 'settings' : mine.request !== null ? 'rules' : 'mock', why: errorMessage(error) });
       }
     }
     if (saved.length > 0) await refresh();
@@ -174,7 +170,7 @@ export function useRouteTabs(
       return;
     }
     const index = tabs.findIndex((tab) => tab.id === endpoint.id);
-    const taken = drafts.take(keysOf(endpoint.id));
+    const taken = drafts.take([...keysOf(endpoint.id), callKeys(backend, endpoint.id).call]);
     if (index >= 0) closeNow([endpoint.id]);
     await refresh();
     addToast({
@@ -189,8 +185,9 @@ export function useRouteTabs(
   const lookForGone = useEffectEvent((now: readonly EndpointDef[]) => {
     const saved = viewOf(value, now).tabs;
     for (const id of saved.filter((tab) => !now.some((item) => item.id === tab))) {
-      const taken = drafts.take(keysOf(id));
-      if (taken.size === 0) continue;
+      const edits = drafts.take(keysOf(id));
+      const taken = new Map([...edits, ...forgetCalls([id])].filter(([key]) => key !== callKeys(backend, id).last));
+      if (edits.size === 0) continue;
       const endpoint = before.current?.find((item) => item.id === id);
       addToast(
         endpoint === undefined
@@ -242,8 +239,6 @@ export function useRouteTabs(
     changed,
     viewFor,
     setView,
-    isEditing,
-    setEdit,
     open,
     close,
     remove,

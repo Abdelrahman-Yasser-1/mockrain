@@ -139,7 +139,7 @@ describe('Mocks, other kinds (E7)', () => {
   it('AC-D1-84: a WebSocket route opens on Live with its clients, what it sends on connect and the recent messages', async () => {
     setup();
     expect(await screen.findByText('2 clients connected · 2 recent messages')).toBeInTheDocument();
-    expect(views()).toEqual(['Live', 'Request', 'Responses']);
+    expect(views()).toEqual(['Live', 'Mock response', 'Rules', 'Settings']);
     expect(screen.getByRole('tab', { name: 'Live' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('button', { name: /^Live / })).toBeNull();
     const list = screen.getByRole('list', { name: 'Connected clients' });
@@ -218,8 +218,8 @@ describe('Mocks, other kinds (E7)', () => {
     setup({ role: 'viewer' });
     await choose(/^GET \/events/);
     expect(screen.getByRole('heading', { level: 2, name: 'GET /events' })).toBeInTheDocument();
-    expect(screen.getByText(/^Server events/)).toBeInTheDocument();
-    expect(views()).toEqual(['Live', 'Request', 'Responses']);
+    expect(screen.getByRole('textbox', { name: 'Address' })).toHaveTextContent('/events');
+    expect(views()).toEqual(['Live', 'Mock response', 'Rules', 'Settings']);
     expect(await screen.findByRole('list', { name: 'Connected clients' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Welcome message' })).toBeNull();
     expect(screen.queryByRole('form', { name: 'Send a message' })).toBeNull();
@@ -231,7 +231,7 @@ describe('Mocks, other kinds (E7)', () => {
   it('AC-D1-89: a GraphQL route reads its schema, then runs an operation with variables, signed in as an app user', async () => {
     const { api, calls } = setup();
     await choose(/^POST \/graphql/);
-    expect(views()).toEqual(['Query', 'Request', 'Responses']);
+    expect(views()).toEqual(['Query', 'Mock response', 'Rules', 'Settings']);
     const schema = await screen.findByRole('complementary', { name: 'Schema' });
     expect(await within(schema).findByText('9 types')).toBeInTheDocument();
     expect(body(calls.schemas[0])).toEqual({ request: { method: 'POST', url: 'https://localhost:8556/api/graphql', headers: [] } });
@@ -289,8 +289,8 @@ describe('Mocks, other kinds (E7)', () => {
   it('AC-D1-91: a capture route lists what it caught; a request opens with headers and body, copies as cURL and replays', async () => {
     const { calls } = setup();
     await choose(/^ANY \/hooks\/stripe/);
-    expect(views()).toEqual(['Captured', 'Request']);
-    expect(screen.getByText(/^Capture · /)).toBeInTheDocument();
+    expect(views()).toEqual(['Captured', 'Rules', 'Settings']);
+    expect(screen.getByRole('textbox', { name: 'Address' })).toHaveTextContent('/api/hooks/stripe');
     expect(await screen.findByText('1 captured request · responds 202')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Capture address' })).toHaveValue('https://localhost:8556/api/hooks/stripe');
     expect(calls.inbox[0]?.path).toBe('/inbox?endpoint=hook.stripe');
@@ -342,13 +342,13 @@ describe('Mocks, other kinds (E7)', () => {
     }
   });
 
-  it('AC-D1-94: choosing a REST route after a kind shows its Request, and a kind route opens on its own view again', async () => {
+  it('AC-D1-94: choosing a REST route after a kind shows the call it sends, and a kind route opens on its own view again', async () => {
     setup();
     await screen.findByRole('tab', { name: 'Live' });
     await choose(/^GET \/products/);
-    expect(views()).toEqual(['Request', 'Responses', 'Try it', 'Checks']);
-    expect(screen.getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
-    await userEvent.click(screen.getByRole('tab', { name: 'Responses' }));
+    expect(views()).toEqual(['Params', 'Headers', 'Body', 'Mock response', 'Rules', 'Checks', 'Settings']);
+    expect(screen.getByRole('tab', { name: 'Params' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(screen.getByRole('tab', { name: 'Mock response' }));
     await choose(/^POST \/graphql/);
     expect(screen.getByRole('tab', { name: 'Query' })).toHaveAttribute('aria-selected', 'true');
     await choose(/^GET \/live\/orders/);

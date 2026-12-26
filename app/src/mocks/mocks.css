@@ -151,9 +151,6 @@
 .mocks-detail-head .mocks-actions {
   margin-left: auto;
 }
-.mocks-detail-tabs {
-  min-width: 0;
-}
 .mocks-empty {
   display: flex;
   flex: 1;
@@ -176,7 +173,134 @@
   font-size: var(--md-fs-title);
 }
 
-/* The route detail (E2): the segmented views, then the Request tab's two columns. */
+/*
+ * An open route (T17.W3b): the address and the active response stay in place, and below them the views of the request
+ * and the last response each scroll, with a line between them that can be moved.
+ */
+.mocks-main > .md-tab-panel {
+  display: flex;
+  flex-direction: column;
+}
+.mocks-route {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mocks-route-top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--md-s6);
+  padding: var(--md-s7) var(--md-s8) var(--md-s5);
+}
+.mocks-route > .md-split-pane {
+  flex: 1;
+}
+/* Only the view inside scrolls, so its tabs stay in place. */
+.mocks-route .md-split-content {
+  display: flex;
+  overflow: hidden;
+}
+.mocks-route .md-split-content > *,
+.mocks-last {
+  flex: 1;
+  min-width: 0;
+}
+.mocks-last {
+  min-height: 0;
+}
+.mocks-route .md-views > .md-tabs {
+  flex: none;
+  padding-inline: var(--md-s8);
+}
+.mocks-route .md-views > .md-tabs .md-tab-wrap {
+  border: 0;
+}
+.mocks-route .mocks-last .md-tabs,
+.mocks-route .md-response-head {
+  padding-inline: var(--md-s8);
+}
+.mocks-route .md-tab-panel:focus-visible {
+  outline: none;
+  box-shadow: var(--md-shadow-focus);
+}
+.mocks-route-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+/* One column: the page scrolls as a whole, so its parts have the height that they need. */
+.mocks-route[data-one-column='true'] {
+  flex: none;
+  min-height: 100%;
+}
+.mocks-route[data-one-column='true'] .mocks-route-page {
+  overflow: visible;
+}
+.mocks-route[data-one-column='true'] .md-views,
+.mocks-route[data-one-column='true'] .md-tab-panel,
+.mocks-route[data-one-column='true'] .md-response,
+.mocks-route[data-one-column='true'] .mocks-last {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+.mocks-route[data-one-column='true'] .mocks-last {
+  border-top: 1px solid var(--md-line);
+}
+.mocks-route[data-one-column='true'] .mocks-last .md-code-editor {
+  height: 360px;
+}
+/* The views of the request have the same side space as the address. */
+.mocks-route .md-views > .md-tab-panel > :is(.mocks-call, .mocks-request, .mocks-responses, .mocks-checks, .mocks-view, .mocks-form) {
+  padding: var(--md-s6) var(--md-s8) var(--md-s9);
+}
+.mocks-call {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--md-s4);
+}
+.mocks-call > .mocks-label {
+  margin: var(--md-s3) 0 0;
+}
+.mocks-call > .mocks-link {
+  align-self: start;
+}
+.mocks-call > p,
+.mocks-one-line {
+  margin: 0;
+}
+.mocks-only {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.mocks-only .mocks-link {
+  margin-inline-start: var(--md-s4);
+}
+.mocks-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s4);
+  padding: var(--md-s5) var(--md-s6);
+}
+.mocks-sent p {
+  margin: 0;
+}
+.mocks-sent-line {
+  overflow-wrap: anywhere;
+  font-size: var(--md-fs-sm);
+}
+.mocks-last .mocks-try-banner,
+.mocks-last .mocks-try-save {
+  margin: var(--md-s4) var(--md-s6);
+}
+
+/* The two columns of Rules. */
 /* Which saved response the app gets (T17.S3): one row of choices that wraps on a narrow window. */
 .mocks-active {
   display: flex;
@@ -563,46 +687,12 @@
   padding-left: var(--md-s7);
 }
 
-/* Try it (E4): the editable request beside the response. */
-.mocks-try {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--md-s8);
-  padding-top: var(--md-s4);
-}
-.mocks-try[data-stacked='true'] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.mocks-try-col,
-.mocks-try-details {
+/* A column of a route's own view: GraphQL, live and capture routes. */
+.mocks-try-col {
   display: flex;
   flex-direction: column;
   gap: var(--md-s3);
   min-width: 0;
-}
-.mocks-try-details[hidden],
-.mocks-try-col[hidden] {
-  display: none;
-}
-/* Request and Response as tabs, when the pane can't hold both (UX-3). */
-.mocks-try-views {
-  display: flex;
-  gap: var(--md-s5);
-  margin-top: var(--md-s4);
-  border-bottom: 1px solid var(--md-line);
-}
-.mocks-try-views [role='tab'] {
-  min-height: var(--md-control);
-  padding: 0 var(--md-s1);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--md-dim);
-  box-shadow: none;
-}
-.mocks-try-views [role='tab'][aria-selected='true'] {
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-tab);
 }
 .mocks-try-col > .mocks-label {
   margin-bottom: 0;
@@ -620,46 +710,6 @@
 .mocks-try-act .mocks-label,
 .mocks-try-line .mocks-label {
   margin: 0;
-}
-.mocks-try-method {
-  min-height: 32px;
-  font-family: var(--md-mono);
-}
-.mocks-urlbar {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  /* The URL never gets narrower than this, at any width (UX-3, M7). */
-  min-width: min(360px, 100%);
-  height: 32px;
-  padding: 0 0 0 var(--md-s5);
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-r3);
-  background: var(--md-input);
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-sm);
-}
-.mocks-urlbar:focus-within {
-  box-shadow: var(--md-focus);
-}
-.mocks-try-base {
-  flex: 0 1 auto;
-  overflow: hidden;
-  color: var(--md-dim);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mocks-urlbar input {
-  flex: 1;
-  min-width: 80px;
-  height: 100%;
-  padding: 0 var(--md-s4) 0 0;
-  border: 0;
-  background: transparent;
-  color: var(--md-chalk);
-  font: inherit;
-  outline: none;
-  box-shadow: none;
 }
 .mocks-try-actions {
   display: inline-flex;
@@ -849,7 +899,6 @@
 @media (max-width: 959px) {
   .mocks-request,
   .mocks-responses,
-  .mocks-try,
   .mocks-live,
   .mocks-graphql,
   .mocks-graphql-pair {
@@ -1081,7 +1130,7 @@
   align-self: start;
 }
 
-/* Test response (T17.S3b): the button, then the status, time and body the engine sent for the draft. */
+/* Test response (T17.S3b). What it got shows as the last response. */
 .mocks-test {
   display: grid;
   gap: var(--md-s4);
@@ -1096,18 +1145,5 @@
   align-items: center;
   gap: var(--md-s4);
   font-size: var(--md-fs-sm);
-}
-.mocks-test-line {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s4);
-  margin: 0;
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-sm);
-}
-.mocks-test-body {
-  max-height: 240px;
-  margin: 0;
-  overflow: auto;
 }
 

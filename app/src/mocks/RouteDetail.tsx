@@ -1,58 +1,60 @@
-import { useEffect, type Ref } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type Ref } from 'react';
 
-import type { Definition, EndpointDef, Scenarios } from '../api/types';
-import { TabPanel, Tabs, type TabItem, type TabLabels } from '../components/Tabs';
+import type { Definition, EndpointDef, HttpMethodName, Scenarios } from '../api/types';
+import { AddressLine } from '../components/AddressLine';
+import { SplitPane } from '../components/SplitPane';
+import { ViewTabs, type ViewTab } from '../components/ViewTabs';
 import { Tip } from '../guide/Tip';
-import { Write } from '../hooks/team';
+import { SEND_KEYS, useSendCommand } from '../hooks/sendCommand';
+import { useChangedDrafts } from '../hooks/useKeptDraft';
+import { NARROW, useMedia } from '../hooks/useMedia';
+import { METHODS } from '../lib/endpointForm';
+import { SPLIT } from '../yard/signalStore';
 import { ActiveResponse } from './ActiveResponse';
+import { addressOf, paramNames } from './call';
+import { CallBody, CallHeaders, CallParams } from './CallViews';
 import { CaptureView } from './CaptureView';
 import { ChecksTab } from './ChecksTab';
+import { draftKeys } from './drafts';
 import { GraphqlView } from './GraphqlView';
-import { KIND_VIEW_TITLES, kindOf } from './kinds';
+import { KIND_VIEW_TITLES, kindOf, liveAddress } from './kinds';
+import { LastResponse } from './LastResponse';
 import { LiveView } from './LiveView';
 import { RequestTab } from './RequestTab';
 import { ResponsesTab } from './ResponsesTab';
-import { TryItTab } from './TryItTab';
+import { RouteForm } from './RouteForm';
 import { endpointUrl, KIND_LABELS } from './routes';
+import { useRulesPending } from './useRequestRules';
+import { useRouteCall } from './useRouteCall';
+import { useRouteLog } from './useRouteLog';
 
-/** `kind` is the route kind's own view (E7): Query, Live or Captured. */
-export type DetailTab = 'kind' | 'request' | 'responses' | 'try' | 'checks';
+/**
+ * The views of a route (T17.W3b). Params, Headers and Body are the call that Send sends. Mock response, Rules, Checks
+ * and Settings are the route. `kind` is the own view of a GraphQL, live or capture route (E7).
+ */
+export type DetailTab = 'kind' | 'params' | 'headers' | 'body' | 'mock' | 'rules' | 'checks' | 'settings';
 
-const TAB_TITLES: Record<Exclude<DetailTab, 'kind'>, string> = { request: 'Request', responses: 'Responses', try: 'Try it', checks: 'Checks' };
-const LABELS: TabLabels = {
-  list: 'Route views',
-  more: 'More views',
-  close: (title) => `Close ${title}`,
-  menu: (title) => `${title} actions`,
-  closeTab: 'Close',
-  closeOthers: 'Close others',
-  closeAll: 'Close all',
-  pin: 'Pin',
-  unpin: 'Unpin',
-  pinnedReason: 'Always shown',
-  running: 'Running',
-  unsaved: 'Unsaved changes',
+const TITLES: Record<Exclude<DetailTab, 'kind'>, string> = {
+  params: 'Params',
+  headers: 'Headers',
+  body: 'Body',
+  mock: 'Mock response',
+  rules: 'Rules',
+  checks: 'Checks',
+  settings: 'Settings',
 };
-const none = () => undefined;
+/** The window is too narrow or too low for the request and the response with a line between them. */
+const ONE_COLUMN = `${NARROW}, (max-height: 640px)`;
 
 /** Whether the Checks view applies: the engine checks requests against a linked OpenAPI file on fixed-response routes only. */
 export const hasChecks = (endpoint: EndpointDef): boolean => endpoint.type === 'static';
 
-/**
- * The views a route has. GraphQL, WebSocket, server events and capture routes open on their own view in place of Try it
- * (a capture route answers one fixed response, so it has no Responses); Checks on the routes the engine can check.
- */
+/** The views a route has. A capture route sends one fixed response, so it has no Mock response. */
 export function detailTabs(endpoint: EndpointDef): DetailTab[] {
   const kind = kindOf(endpoint);
-  if (kind !== null) return kind === 'capture' ? ['kind', 'request'] : ['kind', 'request', 'responses'];
-  return ['request', 'responses', 'try', ...(hasChecks(endpoint) ? ['checks' as const] : [])];
+  if (kind !== null) return ['kind', ...(kind === 'capture' ? [] : ['mock' as const]), 'rules', 'settings'];
+  return ['params', 'headers', 'body', 'mock', 'rules', ...(hasChecks(endpoint) ? ['checks' as const] : []), 'settings'];
 }
-
-/** The title of a view of this route. */
-export const tabTitle = (endpoint: EndpointDef, id: DetailTab): string => {
-  const kind = kindOf(endpoint);
-  return id === 'kind' ? (kind === null ? '' : KIND_VIEW_TITLES[kind]) : TAB_TITLES[id];
-};
 
 export interface RouteDetailProps {
   backend: string;
@@ -67,15 +69,19 @@ export interface RouteDetailProps {
   /** The view picked; null, or one this route lacks, shows the route's first view. */
   tab: DetailTab | null;
   onTab: (tab: DetailTab) => void;
-  /** Counts the Sends from the menu: each one mounts a fresh Try it. */
-  sends: number;
-  /** A Send from the menu waits for this route's Try it to show; `onSendStarted` clears it once it sent. */
+  /** How much of the height the request has, in percent. */
+  split: number;
+  onSplit: (split: number) => void;
+  /** A Send from outside, such as the menu of the tree, waits for this route to show; `onSendStarted` clears it. */
   sendPending: boolean;
   onSendStarted: () => void;
   canWrite: boolean;
-  headingRef: Ref<HTMLHeadingElement>;
-  onEdit: () => void;
+  addressRef: Ref<HTMLDivElement>;
   onSaved: () => Promise<void>;
+  /** Drops the edits in Settings. */
+  onDiscardForm: () => void;
+  /** After the form in Settings was saved. */
+  onFormSaved: () => void;
   onOpenTable?: (collection: string) => void;
   /** Opens Import a file, from Checks when no OpenAPI file is linked. */
   onImport?: () => void;
@@ -88,132 +94,195 @@ export interface RouteDetailProps {
 export const describes = (summary: string | undefined): summary is string =>
   summary !== undefined && summary.trim().split(/\s+/).length > 4;
 
-/** The selected route (E2): its heading and actions, then Request, Responses, Try it (E4) and Checks as a segmented control. */
-export function RouteDetail({
-  backend,
-  endpoint,
-  facts = [],
-  definition,
-  scenarios,
-  spec,
-  origin,
-  tab,
-  onTab,
-  sends,
-  sendPending,
-  onSendStarted,
-  canWrite,
-  headingRef,
-  onEdit,
-  onSaved,
-  onOpenTable,
-  onImport,
-}: RouteDetailProps) {
-  const tabs = detailTabs(endpoint);
-  const active = tab !== null && tabs.includes(tab) ? tab : (tabs[0] ?? 'request');
-  const items: TabItem[] = tabs.map((id) => ({ id, title: tabTitle(endpoint, id) }));
+/** An open route (T17.W3b): its address with Send, the views of its request, and the last response below them. */
+export function RouteDetail(props: RouteDetailProps) {
+  const { backend, endpoint, facts = [], definition, scenarios, spec, origin, tab, onTab, split, onSplit, sendPending, onSendStarted, canWrite, addressRef, onSaved } = props;
   const kind = kindOf(endpoint);
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : undefined;
   const url = endpointUrl(origin, definition, endpoint.path);
-  const method = endpoint.method.toLowerCase();
-  // Try it sends in its own effect, which runs before this one, so the Send is used once and a later visit does not repeat it.
+  const log = useRouteLog(backend, endpoint, basePath);
+  const call = useRouteCall(backend, endpoint, basePath, log);
+  const oneColumn = useMedia(ONE_COLUMN);
+  const response = useRef<HTMLDivElement>(null);
+  const [dragged, setDragged] = useState<number | null>(null);
+
+  const ids = detailTabs(endpoint);
+  const active = tab !== null && ids.includes(tab) ? tab : (ids[0] ?? 'settings');
+  const keys = draftKeys(backend, endpoint.id);
+  const changed = useChangedDrafts(Object.values(keys));
+  const dirty: Partial<Record<DetailTab, boolean>> = { mock: changed.has(keys.responses), rules: changed.has(keys.request), settings: changed.has(keys.form) };
+  const counts: Partial<Record<DetailTab, number>> = {
+    params: paramNames(call.call).length + call.call.query.filter((row) => row.enabled && row.key.trim() !== '').length,
+    headers: call.built.allHeaders.length,
+  };
+  const tabs: ViewTab[] = ids.map((id) => ({ id, title: id !== 'kind' ? TITLES[id] : kind === null ? '' : KIND_VIEW_TITLES[kind], count: counts[id] ?? 0, dirty: dirty[id] ?? false }));
+
+  /** In one column the response can be under the edge of the window, so it comes into view. */
+  const showResponse = () => {
+    if (oneColumn && typeof response.current?.scrollIntoView === 'function') response.current.scrollIntoView({ block: 'nearest' });
+  };
+  const send = () => {
+    call.send();
+    showResponse();
+  };
+  useSendCommand(kind === null ? send : null);
+  const rulesPending = useRulesPending(backend, endpoint);
+  const sendAsked = useEffectEvent(() => {
+    onSendStarted();
+    send();
+  });
   useEffect(() => {
-    if (sendPending && active === 'try') onSendStarted();
-  }, [sendPending, active, onSendStarted]);
-  return (
-    <section className="mocks-detail" aria-labelledby="mocks-detail-title">
-      <div className="mocks-detail-head">
-        <h2 id="mocks-detail-title" tabIndex={-1} ref={headingRef}>
-          <span className={`mocks-method ${method}`}>{endpoint.method}</span> <span className="mocks-path">{endpoint.path}</span>
-        </h2>
-        {/* The row in the tree has room for the method, the path and a status only (T17.W3a). The rest is here. */}
-        <span className="mocks-muted">
-          {[kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type], ...(endpoint.auth === 'bearer' ? ['Needs sign-in'] : []), ...facts].join(' · ')}
-        </span>
-        <div className="mocks-detail-tabs">
-          <Tabs
-            id="mocks-route"
-            variant="segmented"
-            fixed
-            tabs={items}
-            activeId={active}
-            labels={LABELS}
-            onActivate={(id) => { onTab(id as DetailTab); }}
-            onClose={none}
-            onPin={none}
-            onReorder={none}
+    if (sendPending && !rulesPending) sendAsked();
+  }, [sendPending, rulesPending]);
+
+  const view = (id: string) => {
+    switch (id as DetailTab) {
+      case 'params':
+        return <CallParams endpoint={endpoint} call={call} />;
+      case 'headers':
+        return <CallHeaders backend={backend} endpoint={endpoint} call={call} canWrite={canWrite} />;
+      case 'body':
+        return <CallBody call={call} />;
+      case 'mock':
+        return (
+          <ResponsesTab
+            backend={backend}
+            endpoint={endpoint}
+            collections={definition.collections ?? []}
+            scenarios={scenarios}
+            canWrite={canWrite}
+            onSaved={onSaved}
+            onTest={(name, scenario) => {
+              call.test(name, scenario);
+              showResponse();
+            }}
           />
-        </div>
-        <div className="mocks-actions">
-          <Write>
-            <button type="button" aria-label={`Edit ${endpoint.method} ${endpoint.path}`} onClick={onEdit}>
-              Edit
-            </button>
-          </Write>
-        </div>
+        );
+      case 'rules':
+        return (
+          <RequestTab
+            backend={backend}
+            endpoint={endpoint}
+            collections={definition.collections ?? []}
+            canWrite={canWrite}
+            onSaved={onSaved}
+            {...(props.onOpenTable === undefined ? {} : { onOpenTable: props.onOpenTable })}
+          />
+        );
+      case 'checks':
+        return (
+          <ChecksTab
+            backend={backend}
+            endpoint={endpoint}
+            definition={definition}
+            spec={spec}
+            canWrite={canWrite}
+            onSaved={onSaved}
+            {...(props.onImport === undefined ? {} : { onImport: props.onImport })}
+          />
+        );
+      case 'settings':
+        return (
+          <div className="mocks-call">
+            <p className="mocks-muted">
+              {[kind === 'capture' ? 'Capture' : KIND_LABELS[endpoint.type], ...(endpoint.auth === 'bearer' ? ['Needs sign-in'] : []), ...facts].join(' · ')}
+            </p>
+            {describes(endpoint.summary) ? <p className="mocks-summary">{endpoint.summary}</p> : null}
+            {canWrite ? (
+              <RouteForm backend={backend} definition={definition} mode={{ kind: 'edit', endpoint }} onCancel={props.onDiscardForm} onSaved={props.onFormSaved} />
+            ) : (
+              <p className="mocks-muted">Changing a route needs the editor role.</p>
+            )}
+          </div>
+        );
+      case 'kind':
+        return kind === 'graphql' ? (
+          <GraphqlView backend={backend} endpoint={endpoint} url={url} basePath={basePath} canWrite={canWrite} />
+        ) : kind === 'capture' ? (
+          <CaptureView backend={backend} endpoint={endpoint} url={url} canWrite={canWrite} />
+        ) : kind === null ? null : (
+          <LiveView backend={backend} endpoint={endpoint} kind={kind} url={url} canWrite={canWrite} onSaved={onSaved} />
+        );
+    }
+  };
+
+  const request = (
+    <ViewTabs id="mocks-route" label="Route views" tabs={tabs} active={active} onActivate={(id) => { onTab(id as DetailTab); }} words={{ more: 'More views', unsaved: 'Unsaved changes' }}>
+      {view}
+    </ViewTabs>
+  );
+  // A route with a view of its own shows its results there. Only a test of its response needs this panel.
+  const last =
+    kind !== null && call.last === null ? null : (
+      <div ref={response} className="mocks-last">
+        <LastResponse
+          backend={backend}
+          endpoint={endpoint}
+          origin={origin}
+          last={call.last}
+          recent={log.entries}
+          logError={log.error}
+          canWrite={canWrite}
+          onCancel={call.cancel}
+          onSaved={onSaved}
+          onOpenMock={() => { onTab('mock'); }}
+        />
       </div>
-      {kind === null && (
-        <ActiveResponse backend={backend} endpoint={endpoint} scenarios={scenarios} canWrite={canWrite} onSaved={onSaved} />
+    );
+  return (
+    <section className="mocks-route" aria-labelledby="mocks-detail-title" data-one-column={oneColumn}>
+      <div className="mocks-route-top">
+        <h2 id="mocks-detail-title" className="signal-sr-only">{endpoint.method} {endpoint.path}</h2>
+        {kind === null ? (
+          <AddressLine
+            label="Request"
+            method={call.call.method}
+            methodLabel="Method"
+            methods={METHODS}
+            onMethod={(method) => { call.edit({ method: method as HttpMethodName }); }}
+            address={addressOf(call.call, origin)}
+            addressLabel="Address"
+            addressRef={addressRef}
+            copyLabel="Copy the address"
+            sendLabel="Send"
+            sendKeys={SEND_KEYS}
+            onSend={send}
+            notice={call.notice ?? undefined}
+          />
+        ) : (
+          <AddressLine
+            label="Request"
+            method={endpoint.method}
+            methodLabel="Method"
+            address={kind === 'websocket' || kind === 'sse' ? liveAddress(url, kind) : url}
+            addressLabel="Address"
+            addressRef={addressRef}
+            copyLabel="Copy the address"
+            sendLabel="Send"
+          />
+        )}
+        {kind === null ? <ActiveResponse backend={backend} endpoint={endpoint} scenarios={scenarios} canWrite={canWrite} onSaved={onSaved} /> : null}
+        <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
+      </div>
+      {last === null || oneColumn ? (
+        <div className="mocks-route-page">{request}{last}</div>
+      ) : (
+        <SplitPane
+          label="Resize the response"
+          orientation="vertical"
+          first={request}
+          second={last}
+          size={dragged ?? split}
+          minSize={SPLIT.min}
+          maxSize={SPLIT.max}
+          defaultSize={SPLIT.usual}
+          onChange={setDragged}
+          onPersist={(size) => {
+            setDragged(null);
+            onSplit(Math.round(size));
+          }}
+        />
       )}
-      {describes(endpoint.summary) ? <p className="mocks-summary">{endpoint.summary}</p> : null}
-      <Tip id="mocks-routes" screen="endpoints">Right-click a route, or press Shift+F10, to send it, copy its URL or cURL, duplicate it or delete it.</Tip>
-      {tabs.map((id) => (
-        <TabPanel key={id} groupId="mocks-route" tabId={id} active={id === active}>
-          {id !== active ? null : id === 'kind' ? (
-            kind === 'graphql' ? (
-              <GraphqlView key={endpoint.id} backend={backend} endpoint={endpoint} url={url} basePath={basePath} canWrite={canWrite} />
-            ) : kind === 'capture' ? (
-              <CaptureView key={endpoint.id} backend={backend} endpoint={endpoint} url={url} canWrite={canWrite} />
-            ) : kind === null ? null : (
-              <LiveView key={endpoint.id} backend={backend} endpoint={endpoint} kind={kind} url={url} canWrite={canWrite} onSaved={onSaved} />
-            )
-          ) : id === 'request' ? (
-            <RequestTab
-              key={endpoint.id}
-              backend={backend}
-              endpoint={endpoint}
-              collections={definition.collections ?? []}
-              canWrite={canWrite}
-              onSaved={onSaved}
-              {...(onOpenTable === undefined ? {} : { onOpenTable })}
-            />
-          ) : id === 'responses' ? (
-            <ResponsesTab
-              key={endpoint.id}
-              backend={backend}
-              endpoint={endpoint}
-              collections={definition.collections ?? []}
-              scenarios={scenarios}
-              canWrite={canWrite}
-              onSaved={onSaved}
-              {...(basePath === undefined ? {} : { basePath })}
-            />
-          ) : id === 'try' ? (
-            <TryItTab
-              key={`${endpoint.id}:${String(sends)}`}
-              backend={backend}
-              endpoint={endpoint}
-              origin={origin}
-              basePath={basePath}
-              canWrite={canWrite}
-              sendOnOpen={sendPending}
-              onSaved={onSaved}
-              onOpenResponses={() => { onTab('responses'); }}
-            />
-          ) : (
-            <ChecksTab
-              key={endpoint.id}
-              backend={backend}
-              endpoint={endpoint}
-              definition={definition}
-              spec={spec}
-              canWrite={canWrite}
-              onSaved={onSaved}
-              {...(onImport === undefined ? {} : { onImport })}
-            />
-          )}
-        </TabPanel>
-      ))}
     </section>
   );
 }

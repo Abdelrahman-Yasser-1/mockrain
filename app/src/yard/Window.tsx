@@ -20,6 +20,7 @@ import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { useMe } from '../hooks/team';
+import { createSendCommand, SendCommandContext, useCanSend } from '../hooks/sendCommand';
 import { createOpenTabs, OpenTabsContext, useOpenTabCount } from '../hooks/tabCommands';
 import { LeavingContext } from '../hooks/unsaved';
 import { NARROW, useMedia } from '../hooks/useMedia';
@@ -80,6 +81,8 @@ function SignalWindow() {
   const [routesOver, setRoutesOver] = useState(false);
   /** The tabs of Routes or Requests, whichever shows, for ⌘W and ⌃Tab. */
   const [pageTabs] = useState(createOpenTabs);
+  const [sendCommand] = useState(createSendCommand);
+  const canSend = useCanSend(sendCommand);
   const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
@@ -316,6 +319,7 @@ function SignalWindow() {
     <GuideContext value={showGuide}>
     <LeavingContext value={nav.leavingContext}>
     <OpenTabsContext value={pageTabs}>
+    <SendCommandContext value={sendCommand}>
     <div className="signal-app">
       <div className="signal-window yard-window" data-guide={guideOpen}>
         <Header
@@ -432,8 +436,8 @@ function SignalWindow() {
         <StatusBar
           backend={backend}
           platform={platform}
-          // Only Requests sends with ⌘ Enter today, and a viewer cannot send.
-          sends={route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor')}
+          // Routes says itself when there is something to send. In Requests a viewer cannot send.
+          sends={canSend || (route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor'))}
           run={run}
           helpOpen={guideOpen}
           onHelp={toggleGuide}
@@ -546,6 +550,7 @@ function SignalWindow() {
         />
       </div>
     </div>
+    </SendCommandContext>
     </OpenTabsContext>
     </LeavingContext>
     </GuideContext>
