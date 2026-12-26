@@ -25,6 +25,7 @@ import { factsOf, factsText } from './folders';
 import { viewOf } from './routeTabs';
 import { RouteTree } from './RouteTree';
 import { useRunningCalls } from './useCalls';
+import type { RouteAsk } from '../yard/useNavigation';
 import { routeName, TAB_GROUP, useRouteTabs, type KeptView } from './useRouteTabs';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
@@ -74,8 +75,8 @@ export function MocksScreen({
   onOpenUsers?: () => void;
   /** Opens a request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
-  /** The id of a route that Quick open wants to send. It is sent once, and `onAskedTaken` says so. */
-  asked?: string;
+  /** What Quick open asks for: a route to open or to send, or a new one. It is done once, and `onAskedTaken` says so. */
+  asked?: RouteAsk;
   onAskedTaken?: () => void;
   pane?: RoutesPane;
   /** The window keeps it between starts. Alone, the screen keeps it itself. */
@@ -94,17 +95,24 @@ export function MocksScreen({
   const [own, setOwn] = useState<RoutesView>();
   const keptView: KeptView = kept ?? { value: own, change: setOwn };
   const [ownPanel, setPanel] = useState<Panel | null>(null);
-  // A route that Quick open asked for shows at once, over a form for a new route.
-  const panel = asked === undefined ? ownPanel : null;
+  const askedSend = asked?.do === 'send' ? asked.id : undefined;
+  const [seenAsk, setSeenAsk] = useState<RouteAsk>();
+  if (asked !== seenAsk) {
+    setSeenAsk(asked);
+    if (asked?.do === 'open') setPanel(null);
+    if (asked?.do === 'new') setPanel({ kind: 'add', tab: 'new' });
+  }
+  // A route that Quick open wants to send shows at once, over a form for a new route.
+  const panel = askedSend === undefined ? ownPanel : null;
   const open = useRouteTabs(path, definition.data, keptView, panel === null ? undefined : () => { setPanel(null); });
   const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const running = useRunningCalls(path, open.tabs.map((tab) => tab.id));
-  /** The route that a Send from the menu opens, until it has sent. `asked` is the same from Quick open. */
+  /** The route that a Send from the menu opens, until it has sent. `askedSend` is the same from Quick open. */
   const [pendingSend, setPendingSend] = useState<string | null>(null);
   const sendStarted = () => {
     setPendingSend(null);
-    if (asked === undefined) return;
+    if (askedSend === undefined) return;
     setPanel(null);
     // Quick open closed, and what had the focus before it can be gone with its place.
     setToAddress((count) => count + 1);
@@ -116,6 +124,13 @@ export function MocksScreen({
   useEffect(() => {
     if (toAddress > 0) address.current?.focus();
   }, [toAddress]);
+  /** Set when Quick open opened a route, until its page shows and its address has the focus. */
+  const askedOpen = useRef(false);
+  useEffect(() => {
+    if (!askedOpen.current) return;
+    askedOpen.current = false;
+    address.current?.focus();
+  });
   const canWrite = atLeast(role, 'editor');
   const leaveOver = useEffectEvent(() => pane.over?.onClose());
   // The tree over the page belongs to this visit: coming back to Routes starts without it.
@@ -145,13 +160,28 @@ export function MocksScreen({
     openTab(endpoint.id);
     setPendingSend(endpoint.id);
   };
-  const openAsked = useEffectEvent((id: string) => {
-    if (definition.data?.endpoints?.some((endpoint) => endpoint.id === id) === true) open.open(id);
-    else onAskedTaken?.();
+  /** Closes the tree when it lies over the page. The focus goes back to what opened it, or to the open tab. */
+  const over = pane.over;
+  const closeOver =
+    over === undefined
+      ? undefined
+      : () => {
+          over.onClose();
+          open.settle();
+        };
+  const takeAsked = useEffectEvent((ask: RouteAsk) => {
+    if (ask.do === 'new') closeOver?.();
+    else if (definition.data?.endpoints?.some((endpoint) => endpoint.id === ask.id) === true) {
+      open.open(ask.id);
+      // The call is still to come. `sendStarted` says when it is on its way.
+      if (ask.do === 'send') return;
+      askedOpen.current = true;
+    }
+    onAskedTaken?.();
   });
   const loaded = definition.data !== undefined;
   useEffect(() => {
-    if (asked !== undefined && loaded) openAsked(asked);
+    if (asked !== undefined && loaded) takeAsked(asked);
   }, [asked, loaded]);
 
   const report = (error: unknown) => {
@@ -197,15 +227,6 @@ export function MocksScreen({
       { id: 'delete', label: 'Delete', danger: true, disabledReason: blocked, onSelect: () => { removeRoute(endpoint); } },
     ];
   };
-  /** Closes the tree when it lies over the page. The focus goes back to what opened it, or to the open tab. */
-  const over = pane.over;
-  const closeOver =
-    over === undefined
-      ? undefined
-      : () => {
-          over.onClose();
-          open.settle();
-        };
   const openRoute = (id: string, focus: boolean) => {
     openTab(id);
     if (closeOver !== undefined) closeOver();
@@ -375,7 +396,7 @@ export function MocksScreen({
               onTab={(tab) => { open.setView(selected.id, tab); }}
               split={view.split}
               onSplit={(split) => { keep({ split }); }}
-              sendPending={(asked ?? pendingSend) === selected.id}
+              sendPending={(askedSend ?? pendingSend) === selected.id}
               onSendStarted={sendStarted}
               canWrite={canWrite}
               addressRef={address}

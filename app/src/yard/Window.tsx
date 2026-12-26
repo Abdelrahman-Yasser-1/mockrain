@@ -46,7 +46,7 @@ import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import type { Destination } from './signalStore';
 import { useNavigation } from './useNavigation';
-import { useSendResults } from './useSendResults';
+import { useRouteResults } from './useRouteResults';
 import { Skeleton } from '../ui/Skeleton';
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
@@ -108,7 +108,7 @@ function SignalWindow() {
   const report = (error: unknown) => {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
-  const sendResults = useSendResults(backend, palette !== null, nav.sendRoute);
+  const found = useRouteResults(nav.target, roleFor(nav.target?.path ?? ''), palette !== null, nav.askRoutes);
   const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
   const routesPane: RoutesPane = {
     hidden: routesHidden,
@@ -502,7 +502,7 @@ function SignalWindow() {
             }}
             onRun={run}
             onGuide={openHelp}
-            found={sendResults}
+            {...(found === undefined ? {} : { found })}
           />
         )}
         {(dialog === 'create' || dialog === 'import') && (

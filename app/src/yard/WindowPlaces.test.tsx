@@ -248,6 +248,59 @@ describe('W3b: a call from Routes', () => {
   });
 });
 
+describe('W5: routes in Quick open', () => {
+  const items = { id: 'get.items', type: 'static', method: 'GET', path: '/items', status: 200 } as const;
+  const orders = { id: 'get.orders', type: 'static', method: 'GET', path: '/v1/orders/:id/lines', status: 200 } as const;
+  const routes = { 'GET /definition': () => ({ name: 'shop', port: 8556, endpoints: [items, orders], collections: [] }) };
+  const find = async (text: string) => {
+    press('k');
+    await userEvent.type(screen.getByRole('combobox', { name: /^Search / }), text);
+  };
+
+  it('W5-AC-3: a part of the path and Enter open the route, from a place, from Help and from the Workspace', async () => {
+    startIn('settings');
+    openWindow([RUNNING], routes);
+    await onPage('Settings');
+    for (const leave of [undefined, 'Help', 'Workspace']) {
+      if (leave !== undefined) {
+        await (leave === 'Help' ? userEvent.click(barButton('Help')) : openPlace(leave));
+        await onPage(leave);
+      }
+      await find('orders/:id');
+      expect(await screen.findByRole('option', { name: 'GET /v1/orders/:id/lines' })).toHaveAttribute('aria-selected', 'true');
+      await userEvent.keyboard('{Enter}');
+      await onPage('Routes');
+      expect(await screen.findByRole('tab', { name: /\/v1\/orders\/:id\/lines/, selected: true })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Address' })).toHaveFocus();
+    }
+    // It opens the route, and sends nothing.
+    expect(screen.queryByText(/Try it/)).toBeNull();
+  });
+  it('New route opens the form in any place, also when Routes is open already', async () => {
+    startIn('settings');
+    openWindow([RUNNING], routes);
+    await onPage('Settings');
+    for (const again of [false, true]) {
+      if (again) await userEvent.click(await screen.findByRole('treeitem', { name: /^GET \/items/ }));
+      await find('zzz');
+      await userEvent.click(screen.getByRole('option', { name: 'New route' }));
+      await onPage('Routes');
+      const form = await screen.findByRole('region', { name: 'Add routes' });
+      await waitFor(() => { expect(form).toContainElement(document.activeElement as HTMLElement); });
+    }
+  });
+  it('says why New route cannot be used while the backend is stopped', async () => {
+    startIn('settings', STOPPED.path);
+    openWindow([STOPPED]);
+    await onPage('Settings');
+    press('k');
+    const last = screen.getAllByRole('option').at(-1);
+    expect(last).toHaveAccessibleName('New route');
+    expect(last).toHaveAttribute('aria-disabled', 'true');
+    expect(last).toHaveTextContent('Start shop first');
+  });
+});
+
 describe('W2: going from one place to another', () => {
   it('a request opened from History opens in Requests, with the environment it was sent with', async () => {
     startIn('history');
