@@ -24,6 +24,8 @@ export interface BackendStatus {
   notice: string | null;
   /** The engine's last words when it stopped on its own. */
   error: string | null;
+  /** True when the engine had started and then stopped by itself. The desktop app says so; a browser does not know. */
+  crashed?: boolean;
   /** A free port the engine offers after a start failed because the port was taken (UX-4). */
   suggestedPort?: number | null;
   logTail: string[];
