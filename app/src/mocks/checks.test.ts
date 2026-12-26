@@ -32,7 +32,7 @@ describe('Checks helpers', () => {
     expect(strictness(withStrict(strict, 'inherit'), { missingHeaders: 'reject' })).toEqual({ schemas: 'log', headers: 'reject', ownSetting: false });
   });
 
-  it('AC-D1-62: reads the violations of a logged request, let through or refused with 400', () => {
+  it('AC-D1-62: reads the violations of a logged request, let through or refused with 400 or 422', () => {
     expect(whereOf('body.card.number')).toBe('body $.card.number');
     expect(whereOf('headers.Idempotency-Key')).toBe('header Idempotency-Key');
     expect(whereOf('params.id')).toBe('path :id');
@@ -48,6 +48,9 @@ describe('Checks helpers', () => {
       res: { headers: { 'content-type': 'application/problem+json' }, body: { status: 400, errors: [{ path: 'body.card.number', message: 'Expected string' }] } },
     });
     expect(violationsOf(refused).map((item) => item.where)).toEqual(['body $.card.number']);
+    // A backend can respond 422 to a wrong field, as the Mobile app preset does.
+    expect(violationsOf({ ...refused, status: 422 }).map((item) => item.where)).toEqual(['body $.card.number']);
+    expect(violationsOf({ ...refused, status: 409 })).toEqual([]);
     // A scenario of the route that responds 400 with its own body is not a violation.
     expect(violationsOf(entry({ status: 400, res: { headers: { 'content-type': 'application/json' }, body: { errors: [{ path: 'a', message: 'b' }] } } }))).toEqual([]);
     expect(violationsOf(entry({}))).toEqual([]);

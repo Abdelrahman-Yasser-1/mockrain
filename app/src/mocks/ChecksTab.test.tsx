@@ -116,6 +116,13 @@ describe('Mocks Checks (E5)', () => {
     expect(JSON.parse(puts[1]?.body ?? '{}')).toMatchObject({ request: { invalidRequests: 'inherit', missingHeaders: 'inherit' } });
   });
 
+  it('names the status that the backend uses for a wrong field', async () => {
+    setup({ data: { ...linked, invalidStatus: 422 } });
+    await openChecks();
+    await userEvent.click(screen.getByRole('switch', { name: 'Strict: respond 422 when a request breaks the spec' }));
+    expect(await screen.findByText(/gets 422 naming the wrong fields/)).toBeInTheDocument();
+  });
+
   it('AC-D1-65: a viewer sees Strict but cannot change it', async () => {
     setup({ role: 'viewer' });
     await openChecks();
