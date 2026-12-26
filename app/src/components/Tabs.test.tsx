@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { editedTab, TabPanel, Tabs, tabWiring } from './Tabs';
 import { readFileSync } from 'node:fs';
@@ -166,11 +166,38 @@ describe('Tabs', () => {
       expect(screen.getByRole('menu', { name: 'POST /products actions' })).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
     });
-    it('brings the whole active tab into view, with its close button', () => {
-      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
-      strip({ activeId: 'post' });
-      expect(scroll.mock.contexts.at(-1)).toContainElement(screen.getByRole('button', { name: 'Close POST /products' }));
-      scroll.mockRestore();
+    describe('the place of the active tab', () => {
+      // The strip shows 0 to 200. The tab of POST, with its close button, ends at 260.
+      const boxes = () => vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        if (this.classList.contains('md-tab-scroll')) return new DOMRect(0, 0, 200, 30);
+        if (this.classList.contains('md-tab-wrap')) return this.textContent.includes('POST') ? new DOMRect(150, 0, 110, 30) : new DOMRect(0, 0, 150, 30);
+        return new DOMRect();
+      });
+      const place = () => document.querySelector('.md-tab-scroll')?.scrollLeft;
+      const strips = (more: Partial<Parameters<typeof Tabs>[0]>) => <Tabs id="strip" variant="underline" tabs={open} activeId="get" labels={labels}
+        onActivate={vi.fn()} onClose={closed} onReorder={reordered} {...more} />;
+      afterEach(() => { vi.restoreAllMocks(); });
+
+      it('moves the strip until the whole active tab shows, with its close button', () => {
+        boxes();
+        render(strips({ activeId: 'post' }));
+        expect(place()).toBe(60);
+      });
+      it('never scrolls the page around it', () => {
+        boxes();
+        const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+        const { rerender } = render(strips({ activeId: 'post' }));
+        rerender(strips({ activeId: 'get', tabs: [...open] }));
+        expect(scroll).not.toHaveBeenCalled();
+      });
+      it('leaves the strip where the person moved it when the same tabs are drawn again', () => {
+        boxes();
+        const { rerender } = render(strips({ activeId: 'post' }));
+        const strip = document.querySelector('.md-tab-scroll');
+        if (strip) strip.scrollLeft = 5;
+        rerender(strips({ activeId: 'post', tabs: open.map((tab) => ({ ...tab })) }));
+        expect(place()).toBe(5);
+      });
     });
     it('has no Pin when nothing can be pinned, and no Close others for the only tab', () => {
       const { unmount } = strip();
