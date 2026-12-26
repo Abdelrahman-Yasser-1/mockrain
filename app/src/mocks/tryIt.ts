@@ -1,31 +1,20 @@
 import type { EndpointDef, HttpMethodName, HttpRequest, MatchedBy, RequestEntry, Scenario } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
-import { headerRows, exampleText, paramRows, schemaRows } from './request';
-import { itemOf, itemProblem, newKey, uniqueName } from './responses';
+import { itemOf, itemProblem, uniqueName } from './responses';
 import { quote } from './routes';
 
 /**
- * The headers the engine sends for Try it (`PUBLIC_HEADERS` in src-tauri/src/proxy.rs and engine/src/hub-backends.ts).
+ * The headers the engine sends for a call from a route (`PUBLIC_HEADERS` in engine/src/try-it.ts).
  * Any other header is left out of the request, so the screen names it.
  */
 export const SENDABLE_HEADERS = ['accept', 'authorization', 'content-type', 'x-mockrain-scenario', 'x-mockrain-draft'] as const;
-const SENDABLE = new Set<string>(SENDABLE_HEADERS);
-
-/** The request as Try it edits it. `path` holds the backend's base path and any filled-in path params. */
-export interface TryDraft {
-  method: HttpMethodName;
-  path: string;
-  query: KeyValueRow[];
-  headers: KeyValueRow[];
-  body: string;
-}
 
 /** The request as built for sending: what the engine gets, what it leaves out, and every header for cURL. */
 export interface BuiltRequest {
   request: HttpRequest;
   /** The path without its query, as the engine's request log keeps it. */
   path: string;
-  /** Header names Try it cannot send. */
+  /** Header names Send cannot send. */
   leftOut: string[];
   /** Every header the request has, the left-out ones too, for Copy as cURL. */
   allHeaders: [string, string][];
@@ -39,28 +28,6 @@ export function mountPath(basePath: string | undefined, path: string): string {
   return joined === '' ? '/' : joined;
 }
 
-const row = (key: string, value: string, enabled: boolean, description: string): KeyValueRow => ({ id: newKey('try'), enabled, key, value, description });
-
-/**
- * The first draft of a route's request, from its Request definition: the path with the path params that have an example
- * filled in, the query params, the headers and the example body. A route that takes a body starts with Content-Type.
- */
-export function draftFor(endpoint: EndpointDef, basePath: string | undefined): TryDraft {
-  let path = endpoint.path;
-  for (const param of paramRows(endpoint)) {
-    if (param.example !== undefined) path = path.replace(`:${param.name}`, encodeURIComponent(param.example));
-  }
-  const query = schemaRows(endpoint.type === 'static' ? endpoint.request?.query : undefined).map((field) =>
-    row(field.name, field.example ?? '', field.required || field.example !== undefined, field.required ? `${field.type}, required` : field.type),
-  );
-  const headers = headerRows(endpoint)
-    .filter((header) => !(endpoint.auth === 'bearer' && header.name.toLowerCase() === 'authorization'))
-    .map((header) => row(header.name, header.example, header.required || header.example !== '', header.required ? 'Required' : ''));
-  const sendsBody = takesBody(endpoint.method);
-  if (sendsBody && !headers.some((header) => header.key.toLowerCase() === 'content-type')) headers.push(row('Content-Type', 'application/json', true, ''));
-  return { method: endpoint.method, path: mountPath(basePath, path), query, headers, body: sendsBody ? exampleText(endpoint) : '' };
-}
-
 /** The query string of the enabled rows that have a name, without the `?`. */
 export function queryString(rows: readonly KeyValueRow[]): string {
   const params = new URLSearchParams();
@@ -68,29 +35,7 @@ export function queryString(rows: readonly KeyValueRow[]): string {
   return params.toString();
 }
 
-/**
- * The request to send. A token from Act as becomes the Authorization header (and replaces one typed in the table); a body
- * without a Content-Type gets `application/json`; a GET sends no body.
- */
-export function buildRequest(draft: TryDraft, token: string | null): BuiltRequest {
-  const path = draft.path.trim() === '' ? '/' : draft.path.trim();
-  const search = queryString(draft.query);
-  const body = draft.method === 'GET' || draft.body.trim() === '' ? null : draft.body;
-  const all: [string, string][] = [];
-  for (const header of draft.headers) {
-    const name = header.key.trim();
-    if (!header.enabled || name === '') continue;
-    if (token !== null && name.toLowerCase() === 'authorization') continue;
-    all.push([name, header.value]);
-  }
-  if (token !== null) all.push(['Authorization', `Bearer ${token}`]);
-  if (body !== null && !all.some(([name]) => name.toLowerCase() === 'content-type')) all.push(['Content-Type', 'application/json']);
-  const sent = all.filter(([name]) => SENDABLE.has(name.toLowerCase()));
-  const leftOut = all.filter(([name]) => !SENDABLE.has(name.toLowerCase())).map(([name]) => name);
-  return { request: { method: draft.method, path: search === '' ? path : `${path}?${search}`, headers: sent, body }, path, leftOut, allHeaders: all };
-}
-
-/** A cURL command for the request as built, with every header (cURL can send the ones Try it leaves out). */
+/** A cURL command for the request as built, with every header (cURL can send the ones Send leaves out). */
 export function curlOf(built: BuiltRequest, origin: string): string {
   const parts = ['curl'];
   if (built.request.method !== 'GET') parts.push('-X', built.request.method);
