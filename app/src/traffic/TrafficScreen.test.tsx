@@ -253,7 +253,8 @@ describe('TrafficScreen', () => {
     expect(detail).toHaveTextContent('Android app (okhttp/4.12.0)');
     expect(detail).toHaveTextContent('7 ms');
     expect(detail).toHaveTextContent('Held back 200 ms by the setting of the route.');
-    expect(within(detail).getByRole('group', { name: 'Request' })).toBeInTheDocument();
+    // The row cuts a long address, so the whole one is here.
+    expect(within(detail).getByRole('group', { name: 'Request' })).toHaveTextContent('POST /b');
     expect(within(detail).getByRole('group', { name: 'Response · Added' })).toBeInTheDocument();
     expect(within(detail).getByLabelText('Request body')).toHaveTextContent('"password": "[REDACTED]"');
     expect(within(detail).getByLabelText('Response body')).toHaveTextContent('"ok": true');

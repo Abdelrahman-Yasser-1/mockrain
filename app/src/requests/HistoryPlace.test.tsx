@@ -66,6 +66,7 @@ it('W4: History shows what was sent, and opens or saves it in Requests', async (
   const detail = await open('POST https://staging.example.com/v1/orders');
   expect(detail).toHaveTextContent('201 Created');
   expect(detail).toHaveTextContent('Environment Staging');
+  expect(within(detail).getByRole('group', { name: 'Request' })).toHaveTextContent('POST https://staging.example.com/v1/orders');
   expect(detail).toHaveTextContent('2.0 KB');
   expect(within(detail).getByLabelText('Request body')).toHaveTextContent('{ "sku": 7 }');
   fireEvent.click(within(detail).getByRole('button', { name: 'Request headers · 2' }));

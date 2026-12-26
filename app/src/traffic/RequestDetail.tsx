@@ -76,7 +76,7 @@ export function RequestDetail({ backend, origin, entry, from, shown, onShown, on
       shown={shown}
       onShown={onShown}
       notes={notes}
-      request={{ title: 'Request', headers: headerList(entry.req.headers), body: prettyBody(entry.req.body), cut: entry.req.truncated === true }}
+      request={{ title: 'Request', address: `${entry.method} ${entry.url}`, headers: headerList(entry.req.headers), body: prettyBody(entry.req.body), cut: entry.req.truncated === true }}
       response={{
         title: `Response · ${responseLabel(entry)}`,
         headers: entry.res.headers === undefined ? null : headerList(entry.res.headers),
