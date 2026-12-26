@@ -323,6 +323,8 @@ export interface Definition {
   name: string;
   port?: number;
   https?: boolean;
+  /** The status of a wrong field, 400 when it is not set. */
+  invalidStatus?: 400 | 422;
   /** Team server: `key` makes the public API need an access key. */
   publicAccess?: 'open' | 'key';
   /** Listen on 0.0.0.0 (true, the default) or only on 127.0.0.1. Applies when the backend starts. */
