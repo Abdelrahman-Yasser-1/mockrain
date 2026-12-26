@@ -50,7 +50,7 @@ describe('T17.W3b: the call of one route', () => {
     const upload = { id: 'post.files', type: 'upload', method: 'POST', path: '/files' } as EndpointDef;
     const call = defaultCall(upload, undefined, undefined);
     expect(noticeOf(call)).toBeNull();
-    expect(buildCall(call).request).toEqual({ method: 'POST', path: '/files?name=example.txt', headers: [['Content-Type', 'text/plain']], body: 'Hello from Mockrain' });
+    expect(buildCall(call).request).toEqual({ method: 'POST', path: '/files?name=example.txt', headers: [['Content-Type', 'text/plain']], body: 'This is a sample file.' });
   });
 
   it('fills the address at once, and shows a name that has no value yet', () => {
