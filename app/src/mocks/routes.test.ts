@@ -22,7 +22,7 @@ describe('Mocks routes', () => {
       request: { headers: [{ name: 'X-Tenant', required: true, example: "acme's" }, { name: 'X-Optional' }], example: { a: 1 } },
     } as EndpointDef;
     expect(curlFor(post, 'http://x/o')).toBe(
-      `curl -X POST 'http://x/o' -H 'Authorization: Bearer <token>' -H 'X-Tenant: acme'\\''s' -H 'Content-Type: application/json' --data '{"a":1}'`,
+      `curl -X POST 'http://x/o' -H 'Authorization: Bearer <token>' -H 'X-Tenant: acme'\\''s' -H 'Content-Type: application/json' --data-raw '{"a":1}'`,
     );
   });
 

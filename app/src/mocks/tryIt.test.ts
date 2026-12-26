@@ -41,9 +41,14 @@ describe('the call of a route: cURL and the log', () => {
       allHeaders: [['Idempotency-Key', 'c0ffee-02'], ['Content-Type', 'application/json']],
     } satisfies BuiltRequest;
     expect(curlOf(built, 'https://localhost:8556/')).toBe(
-      `curl -X POST 'https://localhost:8556/api/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' --data '${body}'`,
+      `curl -X POST 'https://localhost:8556/api/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' --data-raw '${body}'`,
     );
     expect(curlOf({ ...built, request: { method: 'GET', path: '/items', headers: [], body: null }, allHeaders: [] }, 'https://localhost:8556')).toBe("curl 'https://localhost:8556/items'");
+  });
+
+  it('W4: a body that starts with @ is sent as it is, and never as a file of the person who runs the command', () => {
+    const request = { method: 'POST', path: '/a', headers: [], body: '@/etc/hosts' } as const;
+    expect(curlOf({ request: { ...request, headers: [] }, path: '/a', leftOut: [], allHeaders: [] }, 'http://x')).toBe("curl -X POST 'http://x/a' --data-raw '@/etc/hosts'");
   });
 
   it('AC-D1-46: finds the log entry of the request sent and the requests that reached the route', () => {

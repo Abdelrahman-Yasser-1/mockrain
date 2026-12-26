@@ -133,7 +133,7 @@ describe('Mocks', () => {
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });
     await userEvent.click(screen.getByRole('menuitem', { name: 'Copy as cURL' }));
     expect(writeText).toHaveBeenLastCalledWith(
-      `curl -X POST 'https://localhost:8556/api/orders' -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' --data '{"qty":1}'`,
+      `curl -X POST 'https://localhost:8556/api/orders' -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' --data-raw '{"qty":1}'`,
     );
     expect(await screen.findByText('Copied the cURL command.')).toBeInTheDocument();
     fireEvent.contextMenu(row, { clientX: 10, clientY: 10 });

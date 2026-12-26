@@ -42,7 +42,7 @@ export function curlFor(endpoint: EndpointDef, url: string): string {
       parts.push('-H', quote(`${header.name}: ${header.example ?? ''}`));
   }
   const example = endpoint.type === 'static' ? endpoint.request?.example : undefined;
-  if (example !== undefined) parts.push('-H', quote('Content-Type: application/json'), '--data', quote(JSON.stringify(example)));
+  if (example !== undefined) parts.push('-H', quote('Content-Type: application/json'), '--data-raw', quote(JSON.stringify(example)));
   return parts.join(' ');
 }
 

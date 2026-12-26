@@ -38,6 +38,7 @@
 - History shows what you send from every place, not only from Requests. A send can be sent again from there.
 - Clear traffic keeps the calls away when you come back, with Undo, and never touches History.
 - Traffic keeps 10,000 calls in place of 500, and an open call stays open and in its place while new ones arrive.
+- Fixed: a cURL command copied from the app read a file of your computer when the body of the call started with `@`.
 - Traffic has Requests, Server log and Send to app as tabs at its top. Save as mock and Save as scenario are now called
   Save as response.
 - Send works on a route that accepts uploads: it sends a small text file that you can change.

@@ -277,7 +277,7 @@ describe('T17.W3b: the call of a route', () => {
     };
     await more('Copy as cURL');
     expect(writeText).toHaveBeenLastCalledWith(
-      `curl -X POST 'https://localhost:8556/v1/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' --data '${JSON.stringify({ cartId: 'crt_77' }, null, 2)}'`,
+      `curl -X POST 'https://localhost:8556/v1/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' --data-raw '${JSON.stringify({ cartId: 'crt_77' }, null, 2)}'`,
     );
     await userEvent.click(within(panel()).getByRole('button', { name: 'Copy the response body' }));
     expect(writeText).toHaveBeenLastCalledWith(JSON.stringify({ error: 'card_declined' }, null, 2));
