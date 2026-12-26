@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
+import type { RunnerHistoryRow } from '../api/admin-api.gen';
 import type { EndpointDef, RequestEntry } from '../api/types';
 import { BodyText } from '../components/BodyText';
 import { ResponsePanel } from '../components/ResponsePanel';
@@ -8,11 +9,13 @@ import type { ViewTab } from '../components/ViewTabs';
 import { useToast } from '../components/Toast';
 import { maskToken } from '../content/users';
 import { markUsed } from '../guide/usage';
+import { useAdminQuery } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
 import { MenuButton } from '../ui/controls';
 import { NORMAL } from './choices';
 import { failureOf } from './failure';
+import { ownCalls } from './ownCalls';
 import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
 import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
@@ -72,7 +75,7 @@ function Sent({ built, origin }: { built: BuiltRequest; origin: string }) {
   );
 }
 
-function Recent({ entries, error }: { entries: readonly RequestEntry[]; error: string | null }) {
+function Recent({ entries, own, error }: { entries: readonly RequestEntry[]; own: ReadonlySet<number>; error: string | null }) {
   if (error !== null) return <p className="md-response-note">The request log could not be read: {error}</p>;
   if (entries.length === 0) return <p className="md-response-note">Your app has not called this route since the backend started.</p>;
   return (
@@ -84,7 +87,7 @@ function Recent({ entries, error }: { entries: readonly RequestEntry[]; error: s
         {entries.map((item) => (
           <tr key={item.id}>
             <td className="v"><time dateTime={new Date(item.at).toISOString()}>{clock(item.at)}</time></td>
-            <td className="v">{item.url}</td>
+            <td className="v">{item.url}{own.has(item.id) ? <span className="mocks-own">Sent from here</span> : null}</td>
             <td><span className={`mocks-status ${statusTone(item.status)}`}>{item.status === 0 ? 'closed' : item.status}</span></td>
             <td className="v">{item.ms} ms</td>
           </tr>
@@ -203,7 +206,12 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
   const outcome = last?.outcome ?? null;
   const reply = outcome?.kind === 'reply' ? outcome : null;
   const built = outcome === null || outcome.kind === 'cancelled' ? undefined : outcome.built;
-  const fromApp = recent.filter((entry) => last?.ownIds.includes(entry.id) !== true).slice(-RECENT_SHOWN).reverse();
+  /** The sends of this tab are known at once. The ones from before a reload, or from another window, are in the history. */
+  const history = useAdminQuery<RunnerHistoryRow[]>(backend, '/runner/history', { enabled: recent.length > 0 });
+  const own = useMemo(() => new Set([...(last?.ownIds ?? []), ...ownCalls(recent, history.data ?? [])]), [last?.ownIds, recent, history.data]);
+  const fromApp = recent.filter((entry) => !own.has(entry.id)).slice(-RECENT_SHOWN);
+  const oldest = fromApp[0]?.id ?? Number.POSITIVE_INFINITY;
+  const listed = [...fromApp, ...recent.filter((entry) => own.has(entry.id) && entry.id > oldest).slice(-RECENT_SHOWN)].sort((a, b) => b.id - a.id);
 
   const tabs: ViewTab[] = [
     ...(reply === null ? [] : [{ id: 'body', title: 'Body' }, { id: 'headers', title: 'Headers', count: Object.keys(reply.entry?.res.headers ?? {}).length }]),
@@ -274,7 +282,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
               onActivate: (id) => { setPicked(id as View); },
               words: { more: 'More views', unsaved: '' },
               children: (id) =>
-                id === 'body' && reply !== null ? <Body outcome={reply} /> : id === 'headers' && reply !== null ? <Headers entry={reply.entry} /> : id === 'request' && built !== undefined ? <Sent built={built} origin={origin} /> : <Recent entries={fromApp} error={logError} />,
+                id === 'body' && reply !== null ? <Body outcome={reply} /> : id === 'headers' && reply !== null ? <Headers entry={reply.entry} /> : id === 'request' && built !== undefined ? <Sent built={built} origin={origin} /> : <Recent entries={listed} own={own} error={logError} />,
             }
       }
     />

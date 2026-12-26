@@ -193,7 +193,7 @@ describe('Mocks route detail', () => {
     expect(within(body).getByRole('switch', { name: 'note required' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.queryByRole('textbox', { name: 'Example body' })).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Open the cart_items table in Data' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fields from cart_items →' }));
     expect(onOpenTable).toHaveBeenCalledWith('cart_items');
   });
 

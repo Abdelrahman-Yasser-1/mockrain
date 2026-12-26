@@ -1009,6 +1009,12 @@
   color: var(--md-dim);
   font-size: var(--md-fs-xs);
 }
+.mocks-own {
+  margin-left: var(--md-s3);
+  color: var(--md-dim);
+  font-family: var(--md-ui);
+  font-size: var(--md-fs-xs);
+}
 /* The fields of a route in groups, each with its name (T17.W3c). */
 .mocks-set-group,
 .mocks-set-more {
