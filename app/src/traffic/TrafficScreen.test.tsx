@@ -298,6 +298,9 @@ describe('TrafficScreen', () => {
     expect(rows()[0]).toHaveTextContent('2 problems');
     const problems = within(open('POST /v1/checkout 2 problems')).getByRole('group', { name: 'Did not match the rules' });
     expect(problems).toHaveTextContent('Missing required header: x-api-key.');
+    send(entry(2, 'GET', '/v1/cart', 200), entry(3, 'GET', '/v1/nope', 404, { matchedBy: undefined }));
+    expect(open('GET /v1/cart')).toHaveTextContent('The request met the rules of the route.');
+    expect(open('GET /v1/nope')).not.toHaveTextContent('met the rules');
     expect(problems).toHaveTextContent('body.shipping: is required');
   });
 
