@@ -40,7 +40,8 @@ window handles it, not the native menu.
 | `backend:new`            | New backend…               | ⌘N                          | Ctrl+N                     |
 | `backend:open-folder`    | Open folder…               | ⌘O                          | Ctrl+O                     |
 | `backend:import`         | Import an API file…        | —                           | —                          |
-| `app:help`               | Help for this screen       | ⇧⌘/, F1                     | Ctrl+Shift+/, F1             |
+| `go:help`                | Help                       | F1                          | F1                         |
+| `app:help`               | Help for this screen       | ⇧⌘/                         | Ctrl+Shift+/               |
 | `app:shortcuts`          | Keyboard shortcuts         | ⌘/                          | Ctrl+/                     |
 | `app:search`             | Search and actions         | ⌘K                          | Ctrl+K                     |
 | `app:appearance:system`  | System                     | —                           | —                          |
@@ -88,9 +89,12 @@ empty groups. Appearance is a View submenu; all non-role ids also appear in the
 palette. Web mode has no in-page menu bar. A command can have a second key, `also`:
 Help has F1. A menu shows only the first key. Once native accelerators are installed,
 the keyboard handler leaves the first key to the OS and keeps handling the second one.
-Help uses the current route, or Connect while its sheet is open. ⌘K
-keeps action ranking and appends a Guide group with page summaries; choosing a
-page opens Help. Help can open above Connect and yields to other dialogs.
+Help for this screen uses the current place, or Connect while its sheet is open. Help can open above Connect and
+yields to other dialogs.
+
+Quick open (⌘K, T17.W5) has the routes of the backend first (`findRoutes.ts`: every word is a part of the method, the path
+or the summary), then places and actions, then the guide, and New route is always its last line. Eight routes show before
+a person types, and up to twenty after. `Send GET /products` comes with a typed word only.
 
 On macOS a shortcut needs ⌘ without ⌃; on Windows and
 Linux it needs Ctrl and not the Windows or Super key. Dialogs, IME composition and key

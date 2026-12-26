@@ -982,7 +982,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - The list of History beside Requests stays as it was, with the sends of Requests only. W6 rebuilds that place.
     - W4-AC-1, W4-AC-2 and the open row of W4-AC-3 are walked in a real browser by `scripts/calls-walk.mjs`, which
       `design-shots.mjs` runs after its pictures.
-- [ ] **T17.W5** Simulate, Help, Quick open and Connect.
+- [x] **T17.W5** Simulate, Help, Quick open and Connect.
   - **Simulate** starts with the delay: No delay, 250 ms, 1500 ms, 3000 ms or your own. Then "Check the effect", with
     Open Routes and View Traffic. Then network, faults and test mode, folded until used. A change works at once and
     says so.
@@ -993,6 +993,28 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W5-AC-1: a delay set here shows in the status bar and in the next call's duration. W5-AC-2: every
     guide page can be found by its title and opens inside Help. W5-AC-3: Quick open finds a route by any part of its
     path and opens it with Enter.
+  - Done as (2026-12-26): the three criteria pass. `scripts/route-walk.mjs` walks W5-AC-1 in a real browser: 1500 ms
+    chosen in Simulate shows in the status bar, and the next Send takes at least that long. Choices where the plan left
+    them open:
+    - Simulate has no draft and no save bar. A choice is saved with its click, a typed number with Enter or when the
+      person leaves it. Each change is made on the settings as they are at that moment, so it keeps what a teammate
+      changed, and Undo takes back only that change. The pill in the header, the status bar and Simulate share
+      `simulate/useSimulation.ts`.
+    - "Turn everything off" at the top replaces the Simulation switch. Until the person leaves the place it is "Turn on
+      again", which brings the same settings back. It no longer turns Slow 3G on when nothing was simulated.
+    - A preset such as Slow 3G waits by itself. No delay then writes a delay of 0, which wins over the preset.
+    - The session mode is not a simulation. It moved to Settings, Sign-in and OAuth, and its entry in
+      `yard/coverage.ts` moved with it.
+    - The route form does not say what Simulate does. "Why this response" has the reason of the match only, and
+      `mocks/failure.ts` names Simulate when a call times out or is cut off.
+    - Help is a page of the window, not of a backend. F1, the bar and the status bar open it. ⇧⌘/ and Learn more still
+      open the guide beside the place, so nobody loses their place, and over Connect help stays a dialog.
+    - Quick open shows the routes of the backend that places open on, also on the Workspace and in Help. Eight routes
+      show before a word is typed, twenty after, and a line says how many more there are. "Send GET /products" comes
+      with a typed word only.
+    - Connect has no tabs on a team server, because devices, a link and MCP belong to the computer of the backend. AI
+      agents turns MCP on and gives the setup of one agent. Tokens, permissions and what agents did stay on Agents.
+    - The guide has a new screen, `simulate`, so help in Simulate opens "Test offline and slow networks".
 - [ ] **T17.W6** Data, Content and Requests in the new look.
   - Data holds Tables, and Users and tokens. Content holds Entries, Content types, Languages and Media. Both use the
     page of the design: title, count, one quiet line, filters, a table, rows that open.

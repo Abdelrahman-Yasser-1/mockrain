@@ -20,6 +20,14 @@
 - Send tells you before the call about a param without a value or a body that is not valid JSON, and sends it anyway.
   A call can be cancelled, and a call that fails says what happened and what to do.
 - Open in Traffic goes from a response to its request in Traffic. Quick open sends a route: type a part of its path.
+- Simulate starts with the delay: No delay, 250 ms, 1500 ms, 3000 ms or your own. Check the effect opens Routes or
+  Traffic. The network, the faults and test mode are folded until you use them. A change works at once, says so and has
+  Undo, so there is no Save here any more. The session mode is now in Settings, Sign-in and OAuth.
+- Help is a page: how to show an error, test a draft and connect your app, the shortcuts of your computer, then the whole
+  guide with its search, the tours and What's new. F1 opens it, and ⇧⌘/ opens the guide beside the place you are in.
+- Quick open lists routes first. Type any part of a path and press Enter to open the route. Then come places and actions,
+  then the guide, and New route is always the last line.
+- Connect starts with the base URL and Copy base URL, and has a new tab, AI agents, with the setup to copy.
 - Active response: one button for each response of a route, with its status: Normal, your own, Not found, Rate limited
   and Server error. A click changes what your app gets at once, with Undo. New response makes your own, and Fail once
   makes one request fail in two clicks. Beside it you choose Matching, In turn or Random.

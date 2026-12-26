@@ -27,7 +27,7 @@ export const CHECKLIST: readonly ChecklistLevel[] = [
   { name: 'Observe and simulate', items: [
     { flag: 'replay', label: 'Send a request again from Traffic', target: { page: 'traffic', place: 'traffic' }, built: true },
     { flag: 'save-as-scenario', label: 'Save a response on a route', target: { page: 'requests', place: 'runner' }, built: true },
-    { flag: 'simulate-offline', label: 'Simulate offline', target: { page: 'settings', place: 'simulate' }, built: true },
+    { flag: 'simulate-offline', label: 'Simulate offline', target: { page: 'recipe-offline-slow', place: 'simulate' }, built: true },
     { flag: 'proxy-record', label: 'Record with the proxy', target: { page: 'settings-proxy-record', place: 'settings' }, built: false },
   ] },
   { name: 'Power', items: [
