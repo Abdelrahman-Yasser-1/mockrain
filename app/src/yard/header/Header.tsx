@@ -68,14 +68,14 @@ export function Header({ backend, backends, menus, routesShown, tone, account, c
       <button
         type="button"
         className="yard-search"
-        aria-label="Quick open"
+        aria-label={`Quick open ${keysOf('app:search')}`}
         title={`Quick open (${keysOf('app:search')})`}
         onClick={() => {
           run('app:search');
         }}
       >
         <Icon name="search" />
-        <span>Quick open</span>
+        <span>Quick open</span>{' '}
         <kbd>{keysOf('app:search')}</kbd>
       </button>
       {backend && (

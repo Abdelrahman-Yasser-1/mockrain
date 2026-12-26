@@ -9,8 +9,8 @@ export type FormKept = Readonly<{ base: EndpointForm; edited: EndpointForm }>;
 export type ResponsesKept = Readonly<{ base: ResponsesDraft; edited: ResponsesDraft }>;
 /** The unsaved edits of one route, by the view that edits them. */
 export type RouteDrafts = Readonly<{ form: FormKept | null; request: RequestKept | null; responses: ResponsesKept | null }>;
-/** Where a route is edited: its form (Edit), Request or Responses. */
-export type EditedView = 'edit' | 'request' | 'responses';
+/** The view where a part of a route is edited: its form, its description, or its responses. */
+export type EditedView = 'settings' | 'rules' | 'mock';
 
 /** Where `useKeptDraft` keeps them. A folder on Windows has a colon, so a key is made and never taken apart. */
 export const draftKeys = (backend: string, id: string) => ({
@@ -35,20 +35,20 @@ export function applyDrafts(
   if (form !== null) {
     const edited = mergeDraft(form.base, form.edited, formFrom(next, collections));
     const [problem] = problemsOf(edited);
-    if (problem !== undefined) return { view: 'edit', problem: problem.message };
+    if (problem !== undefined) return { view: 'settings', problem: problem.message };
     next = endpointFrom(edited, next.id, next);
   }
   if (request !== null) {
     const { signIn, headers, example } = mergeRequest(request, next);
     const parsed = parseExample(example);
     const problem = headerProblem(headers, signIn) ?? (parsed !== undefined && 'error' in parsed ? 'The example body is not valid JSON.' : null);
-    if (problem !== null) return { view: 'request', problem };
+    if (problem !== null) return { view: 'rules', problem };
     next = withDraft(next, { signIn, headers, example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined });
   }
   if (responses !== null) {
     const edited = mergeResponses(responses.base, responses.edited, draftOf(next));
     const [problem] = responseProblems(edited, next);
-    if (problem !== undefined) return { view: 'responses', problem };
+    if (problem !== undefined) return { view: 'mock', problem };
     next = withResponses(next, edited);
   }
   return { endpoint: next };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EndpointDef, RequestEntry } from '../api/types';
-import { buildRequest, curlOf, draftFor, forRoute, scenarioFromResponse, sentEntry, suggestedName, withScenario } from './tryIt';
+import { curlOf, forRoute, scenarioFromResponse, sentEntry, suggestedName, withScenario, type BuiltRequest } from './tryIt';
 
 const checkout: EndpointDef = {
   id: 'post.checkout',
@@ -31,49 +31,19 @@ const logged = (id: number, method: string, url: string, extra: Partial<RequestE
   ...extra,
 });
 
-describe('Try it requests', () => {
-  it('AC-D1-44: the first draft comes from the Request definition: path params, base path, query, headers and example body', () => {
-    const draft = draftFor(checkout, '/api');
-    expect(draft.method).toBe('POST');
-    expect(draft.path).toBe('/api/carts/crt_77/checkout');
-    expect(draft.query.map((row) => [row.key, row.value, row.enabled])).toEqual([
-      ['currency', 'EGP', true],
-      ['coupon', '', false],
-    ]);
-    expect(draft.headers.map((row) => [row.key, row.value, row.enabled, row.description])).toEqual([
-      ['Idempotency-Key', 'c0ffee-02', true, 'Required'],
-      ['X-Debug', '', false, ''],
-      ['Content-Type', 'application/json', true, ''],
-    ]);
-    expect(JSON.parse(draft.body)).toEqual({ cardNumber: '4000' });
-    const list = draftFor({ id: 'get.items', type: 'crud', method: 'GET', path: '/items/:id', collection: 'items', action: 'get' }, undefined);
-    expect([list.path, list.body, list.headers]).toEqual(['/items/:id', '', []]);
-  });
-
-  it('AC-D1-45: builds the request the engine sends, with the Act as token, and names the headers Try it leaves out', () => {
-    const draft = draftFor(checkout, '/api');
-    draft.headers.push({ id: 'typed', enabled: true, key: 'Authorization', value: 'Bearer typed', description: '' });
-    const signedIn = buildRequest(draft, 'test.access.token.for.emily');
-    expect(signedIn.request).toEqual({
-      method: 'POST',
-      path: '/api/carts/crt_77/checkout?currency=EGP',
-      headers: [
-        ['Content-Type', 'application/json'],
-        ['Authorization', 'Bearer test.access.token.for.emily'],
-      ],
-      body: draft.body,
-    });
-    expect(signedIn.path).toBe('/api/carts/crt_77/checkout');
-    expect(signedIn.leftOut).toEqual(['Idempotency-Key']);
-    const typed = buildRequest(draft, null);
-    expect(typed.request.headers).toContainEqual(['Authorization', 'Bearer typed']);
-    expect(curlOf(signedIn, 'https://localhost:8556/')).toBe(
-      `curl -X POST 'https://localhost:8556/api/carts/crt_77/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' ` +
-        `-H 'Authorization: Bearer test.access.token.for.emily' --data '${draft.body}'`,
+describe('the call of a route: cURL and the log', () => {
+  it('AC-D1-45: cURL has every header, the ones that Send leaves out too', () => {
+    const body = JSON.stringify({ cardNumber: '4000' });
+    const built = {
+      request: { method: 'POST', path: '/api/checkout?currency=EGP', headers: [['Content-Type', 'application/json']], body },
+      path: '/api/checkout',
+      leftOut: ['Idempotency-Key'],
+      allHeaders: [['Idempotency-Key', 'c0ffee-02'], ['Content-Type', 'application/json']],
+    } satisfies BuiltRequest;
+    expect(curlOf(built, 'https://localhost:8556/')).toBe(
+      `curl -X POST 'https://localhost:8556/api/checkout?currency=EGP' -H 'Idempotency-Key: c0ffee-02' -H 'Content-Type: application/json' --data '${body}'`,
     );
-    const get = buildRequest({ ...draft, method: 'GET', headers: [] }, null);
-    expect([get.request.body, get.request.headers]).toEqual([null, []]);
-    expect(buildRequest({ ...draft, headers: [], body: '{"a":1}' }, null).request.headers).toEqual([['Content-Type', 'application/json']]);
+    expect(curlOf({ ...built, request: { method: 'GET', path: '/items', headers: [], body: null }, allHeaders: [] }, 'https://localhost:8556')).toBe("curl 'https://localhost:8556/items'");
   });
 
   it('AC-D1-46: finds the log entry of the request sent and the requests that reached the route', () => {
@@ -84,7 +54,9 @@ describe('Try it requests', () => {
     expect(matches(logged(4, 'POST', '/api/carts/a/b/checkout'))).toBe(false);
     expect(matches(logged(5, 'POST', '/carts/crt_1/checkout'))).toBe(false);
     const entries = [logged(7, 'POST', '/api/x?currency=EGP'), logged(9, 'POST', '/api/x?currency=USD'), logged(8, 'GET', '/api/x')];
-    expect(sentEntry(entries, 6, 'POST', '/api/x')?.id).toBe(9);
+    expect(sentEntry(entries, 6, 'POST', '/api/x')?.id).toBe(7);
+    // The call before it was sent twice in a row, so its entry is known already.
+    expect(sentEntry(entries, 6, 'POST', '/api/x', [7])?.id).toBe(9);
     expect(sentEntry(entries, 9, 'POST', '/api/x')).toBeUndefined();
   });
 

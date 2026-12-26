@@ -1,10 +1,10 @@
 import type { EndpointDef, LiveClient, LiveLine } from '../api/types';
 
-/** The kinds of route that have their own view in place of Try it (E7). `capture` is the engine's `inbox` type. */
+/** The kinds of route that have their own view in place of the call that Send sends (E7). `capture` is the engine's `inbox` type. */
 export type EndpointKind = 'graphql' | 'websocket' | 'sse' | 'capture';
 
 /**
- * The route's own kind, or null for a route that Try it sends. The app's endpoint types do not list the engine's `inbox`
+ * The route's own kind, or null for a route that Send calls. The app's endpoint types do not list the engine's `inbox`
  * type, so it is read from the raw type, as Settings does for the capture address.
  */
 export function kindOf(endpoint: EndpointDef): EndpointKind | null {

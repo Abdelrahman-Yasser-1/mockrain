@@ -871,8 +871,8 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - ⌘W, ⇧⌘W and ⌃Tab work in Requests too. While a question about unsaved edits is open, ⌘W does nothing.
     - 500 routes in 60 folders, in Chromium with the processor slowed down 4 times: the filter needs 12 to 36 ms, and
       scrolling keeps 60 frames a second. So all rows are drawn, with `content-visibility`.
-    - Edits in Try it are not kept between tabs, as before. W3b rebuilds Try it.
-- [ ] **T17.W3b** Routes: the address line, the request and the last response.
+    - Edits in Try it were not kept between tabs. W3b changed that.
+- [x] **T17.W3b** Routes: the address line, the request and the last response.
   - **The address line:** method, the full address with the values of Params filled in, Copy, Send (⌘ Enter).
   - **Request tabs:** Params · n, Headers · n, Body, Mock response, Rules, Checks, Settings. A tab with nothing in it
     says so in one line; there are no empty tables.
@@ -885,6 +885,28 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
   - **Done when** W3b-AC-1: the address line is at least 360 px wide at 1180 px, and never cut without a way to read
     it. W3b-AC-2: Send works from every tab with the shortcut, and the response says which one the app would get.
     W3b-AC-3: the shared parts have no import from a place.
+  - **Done as** `components/AddressLine`, `ViewTabs`, `ResponsePanel`, `NamedValues` and `BodyText` (a test keeps them
+    free of `mocks/`), with `mocks/RouteDetail`, `CallViews`, `LastResponse`, `useCalls` and `useRouteCall`, and
+    `hooks/sendCommand` for the key. The signal store is version 5: per backend it also holds where the line is.
+    - Params, Headers and Body are the call and say so. They start from what the route describes, stay in memory while
+      the tab is open, and never change the route. They are not unsaved edits, so closing the tab asks nothing. Undo of
+      Delete brings them back.
+    - Nothing of a call is written to disk by the app, because a header or a param can hold a secret. The panel hides
+      the value of Authorization.
+    - Rules has what a request must look like, Mock response the scenarios, and Settings the form that Edit opened. W3c
+      rebuilds these three. The facts of a route (kind, hits, last status, delay) moved from its title to Settings.
+    - Test response, and Send in the tree's menu, show their result in the same panel ("Draft · declined").
+    - The last send wins. A call of another tab goes on, and its tab is marked while it runs. Cancel stops the wait;
+      the backend may have got the request.
+    - Send tells about a missing param or a body that is not valid JSON before the call, and sends all the same.
+    - GraphQL, WebSocket, server-sent events and captured webhooks keep their own view as the first tab, with the
+      address and Copy but without Send. The panel shows there only after a test of a response.
+    - Below 940 px wide, or 640 px low, it is one column. The address stays at the top, and Send brings the response
+      into view.
+    - Send goes through `POST /try`, so the history has it. "Open in Traffic" needs the request in the engine's log,
+      which keeps the last 500; without it the button is off and says why.
+    - Quick open lists "Send GET /products" only after a word is typed. Its list with routes first is W5.
+    - After Escape, Tab leaves a JSON editor. The list of shortcuts says it. The next visit indents again.
 - [ ] **T17.W3c** Routes: the active response, the mock response, and everything about a route.
   - **Active response:** one button per response with its status and name, Normal first, then the route's own, then
     Not found, Rate limited and Server error. Choosing one changes what the app gets at once, with Undo. Then

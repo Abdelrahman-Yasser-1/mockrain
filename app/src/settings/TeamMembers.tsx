@@ -12,7 +12,7 @@ import { Skeleton } from '../ui/Skeleton';
 
 const ROLES: readonly MemberRole[] = ['viewer', 'editor', 'admin'];
 const ROLE_HELP: Record<MemberRole, string> = {
-  viewer: 'Reads everything in this backend, uses Try it and sees the logs.',
+  viewer: 'Reads everything in this backend, sends calls from Routes and sees the logs.',
   editor: 'Also changes endpoints, data, media, content and app users.',
   admin: 'Also manages members, API keys, settings and backups.',
 };

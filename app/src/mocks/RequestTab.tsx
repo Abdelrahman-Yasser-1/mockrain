@@ -252,7 +252,7 @@ export function RequestTab({
         {describes ? (
           <div className="mocks-editor">
             <div className="mocks-editor-tool">
-              <span className="mocks-muted">Example body · used by Try it</span>
+              <span className="mocks-muted">Example body · Send starts with it</span>
               {parsed === undefined ? null : (
                 <span className={exampleError ? 'mocks-chip failed' : 'mocks-chip healthy'}>{exampleError ? 'not valid JSON' : 'valid JSON'}</span>
               )}
@@ -281,7 +281,7 @@ export function RequestTab({
             {builtin.example === undefined ? null : (
               <div className="mocks-editor">
                 <div className="mocks-editor-tool">
-                  <span className="mocks-muted">Example body · used by Try it</span>
+                  <span className="mocks-muted">Example body · Send starts with it</span>
                 </div>
                 <JsonEditor label="Example body" value={JSON.stringify(builtin.example, null, 2)} onChange={() => undefined} schema={builtin.schema} height={120} readOnly />
               </div>

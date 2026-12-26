@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import type { RunnerGraphqlSchema, RunnerRequest } from '../api/admin-api.gen';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef, HttpReply, UsersPage } from '../api/types';
 import { shortcutLabel } from '../commands/registry';
-import { matchesShortcut } from '../commands/useShortcuts';
 import { useAdminQuery } from '../hooks/lb';
+import { SEND_KEY, useSendCommand } from '../hooks/sendCommand';
 import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
 import { graphqlBody, liveAddress, prettyJson } from './kinds';
@@ -15,7 +15,6 @@ import { LiveClients, liveSummary, MessageLog, useLive } from './LiveView';
 import { statusTone } from './routes';
 import { byteSize, mountPath } from './tryIt';
 
-const RUN = { key: 'Enter' } as const;
 const SAMPLE = '{\n  __typename\n}';
 const KINDS = ['query', 'mutation', 'subscription'] as const;
 
@@ -74,12 +73,7 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
     setProblem(null);
     run.mutate(made.body);
   };
-  const onKey = (event: KeyboardEvent) => {
-    if (!matchesShortcut(event.nativeEvent, RUN)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    runNow();
-  };
+  useSendCommand(runNow);
 
   // The engine sends the introspection query to the route, with the sign-in token when there is one.
   const schema = useMutation({
@@ -152,7 +146,6 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
           <form
             className="mocks-try-col"
             aria-label="GraphQL operation"
-            onKeyDownCapture={onKey}
             onSubmit={(event) => {
               event.preventDefault();
               runNow();
@@ -163,7 +156,7 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
                 Operation
               </label>
               <button type="submit" className="primary mocks-live-go" disabled={run.isPending} aria-keyshortcuts="Meta+Enter Control+Enter">
-                {run.isPending ? 'Running…' : 'Run'} <kbd aria-hidden="true">{shortcutLabel(RUN)}</kbd>
+                {run.isPending ? 'Running…' : 'Run'} <kbd aria-hidden="true">{shortcutLabel(SEND_KEY)}</kbd>
               </button>
             </div>
             <textarea
@@ -242,7 +235,7 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
             {run.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(run.error)}</p>}
             {result === null ? (
               run.isPending || run.error !== null ? null : (
-                <p className="mocks-muted">Press Run or {shortcutLabel(RUN)} to run the operation against your running backend. Subscriptions need a WebSocket client.</p>
+                <p className="mocks-muted">Press Run or {shortcutLabel(SEND_KEY)} to run the operation against your running backend. Subscriptions need a WebSocket client.</p>
               )
             ) : (
               <>

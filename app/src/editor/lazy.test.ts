@@ -28,25 +28,29 @@ describe('AC-LP-6 Monaco loads only when an editor opens', () => {
     const monaco = chunks.find((chunk) => chunk.src === 'src/editor/monacoAdapter.ts');
     expect(entry).toBeDefined();
     expect(monaco).toBeDefined();
-    // The entry does not import the adapter statically, directly or through the chunks it imports.
-    const staticImports = new Set<string>();
-    const walk = (chunk: Chunk): void => {
-      for (const key of chunk.imports ?? []) {
-        if (staticImports.has(key)) continue;
-        staticImports.add(key);
-        const next = manifest[key];
-        if (next !== undefined) walk(next);
+    /** What a chunk loads with it: the chunks it imports statically, directly or through another. */
+    const importsOf = (chunk: Chunk | undefined, found = new Set<string>()): Set<string> => {
+      for (const key of chunk?.imports ?? []) {
+        if (found.has(key)) continue;
+        found.add(key);
+        importsOf(manifest[key], found);
       }
+      return found;
     };
-    if (entry !== undefined) walk(entry);
+    // The entry does not import the adapter statically, directly or through the chunks it imports.
+    const staticImports = importsOf(entry);
     expect([...staticImports].some((key) => manifest[key]?.src?.includes('monaco'))).toBe(false);
     // Something loads the adapter with a dynamic import: the entry itself, or a place that loads on demand.
     expect(chunks.some((chunk) => chunk.dynamicImports?.some((key) => manifest[key]?.src === 'src/editor/monacoAdapter.ts'))).toBe(true);
-    // The entry file holds none of Monaco: it stays far smaller than the adapter chunk, and its text has no Monaco service.
-    const entrySize = statSync(join(out, entry?.file ?? '')).size;
-    const monacoSize = statSync(join(out, monaco?.file ?? '')).size;
-    expect(monacoSize).toBeGreaterThan(entrySize * 3);
-    expect(readFileSync(join(out, entry?.file ?? ''), 'utf8')).not.toContain('ICodeEditorService');
+    // The entry holds none of Monaco, and neither does a chunk that loads with it. The adapter and the part of Monaco
+    // that it shares with the languages of the code editor load later, and are far larger than the entry.
+    const sizeOf = (chunk: Chunk | undefined) => statSync(join(out, chunk?.file ?? '')).size;
+    const later = [...importsOf(monaco)].filter((key) => !staticImports.has(key) && manifest[key] !== entry);
+    expect(sizeOf(monaco) + later.reduce((sum, key) => sum + sizeOf(manifest[key]), 0)).toBeGreaterThan(sizeOf(entry) * 3);
+    for (const chunk of [entry, ...[...staticImports].map((key) => manifest[key])])
+      expect(readFileSync(join(out, chunk?.file ?? ''), 'utf8')).not.toContain('ICodeEditorService');
+    // The npm package takes only plain file names (engine/scripts/package-rules.ts), and Monaco has modules with a dot.
+    expect(chunks.map((chunk) => chunk.file).filter((file) => !/^assets\/[\w-]+(\.worker-[\w-]+)?\.\w+$/.test(file))).toEqual([]);
     // Both workers are separate files.
     expect(readdirSync(join(out, 'assets')).filter((name) => /worker.*\.js$/.test(name)).length).toBeGreaterThanOrEqual(2);
   }, 60_000);

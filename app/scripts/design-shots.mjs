@@ -127,6 +127,7 @@ const manyTabs = [
   route(/^GET \/app-config\b/),
   route(/^POST \/graphql/),
   route(/^POST \/products,/),
+  { role: 'tab', name: 'Rules', exact: true },
   { role: 'switch', name: 'Needs sign-in', exact: true },
 ];
 const VISITS = [
@@ -152,23 +153,30 @@ const VISITS = [
   { id: 'about', screens: 'S8', place: 'About', probe: { role: 'heading', name: 'About', level: 1 } },
   { id: 'share', screens: 'I2', place: 'Share', probe: { role: 'heading', name: 'Share', level: 1 } },
   {
+    id: 'mocks-params',
+    screens: 'E1',
+    place: 'Routes',
+    steps: [products],
+    probe: { role: 'button', name: 'Send', exact: true, within: { role: 'group', name: 'Request' } },
+  },
+  {
     id: 'mocks-request',
     screens: 'E1, E2',
     place: 'Routes',
-    steps: [products],
-    probe: { role: 'tab', name: 'Request' },
+    steps: [products, { role: 'tab', name: 'Rules' }],
   },
   {
     id: 'mocks-responses',
     screens: 'E3',
     place: 'Routes',
-    steps: [products, { role: 'tab', name: 'Responses' }],
+    steps: [products, { role: 'tab', name: 'Mock response' }],
   },
   {
     id: 'mocks-try-it',
     screens: 'E4',
     place: 'Routes',
-    steps: [products, { role: 'tab', name: 'Try it' }],
+    steps: [products, { role: 'button', name: 'Send', exact: true, within: { role: 'group', name: 'Request' } }],
+    probe: { role: 'button', name: 'Copy the response body' },
   },
   {
     id: 'mocks-checks',
@@ -420,7 +428,7 @@ async function open(page, visit) {
   const backend = visit.backend ?? 'Shop';
   if (visit.place === 'Routes') {
     // Open tabs and unsaved edits stay from one visit to the next, so Routes starts without them (T17.W3a).
-    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v4'); });
+    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v5'); });
     await page.reload();
   }
   await goHome(page);

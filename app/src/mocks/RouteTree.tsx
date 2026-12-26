@@ -10,6 +10,7 @@ import { ExportMenu } from '../tabs/ExportMenu';
 import { Checkbox } from '../ui/controls';
 import './route-tree.css';
 import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, TREE_WIDTH, type RouteFacts, type RouteFilter, type StatusFilter } from './folders';
+import { drawnMethod, drawnName } from './routes';
 
 const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
   ['all', 'Any status'],
@@ -25,7 +26,7 @@ function RowContent({ endpoint, pin, blocked }: Readonly<{ endpoint: EndpointDef
   const [start, end] = splitPath(endpoint.path);
   return (
     <>
-      <span className={`mocks-method ${endpoint.method.toLowerCase()}`} aria-hidden="true">{endpoint.method === 'DELETE' ? 'DEL' : endpoint.method}</span>
+      <span className={`mocks-method ${endpoint.method.toLowerCase()}`} aria-hidden="true">{drawnMethod(endpoint.method)}</span>
       <span className="mocks-tree-path" aria-hidden="true">
         {start === '' ? null : <span className="start">{start}</span>}
         <span className="end">{end}</span>
@@ -86,7 +87,7 @@ export function RouteTree({ backend, name, spec, endpoints, active, stats, block
             about: { last: about.last, pinned: about.pin !== null },
             item: {
               id: endpoint.id,
-              name: [route, ...said].join(', '),
+              name: [drawnName(endpoint), ...said].join(', '),
               typed: endpoint.path,
               title: [route, ...(endpoint.summary === undefined ? [] : [endpoint.summary]), said.join(', ')].join('\n'),
               content: <RowContent endpoint={endpoint} pin={about.pin} blocked={stopped} />,

@@ -20,6 +20,7 @@ import { useShortcuts } from '../commands/useShortcuts';
 import { useAppearance } from '../commands/useAppearance';
 import { keys, useBackends } from '../hooks/lb';
 import { useMe } from '../hooks/team';
+import { createSendCommand, SendCommandContext, useCanSend } from '../hooks/sendCommand';
 import { createOpenTabs, OpenTabsContext, useOpenTabCount } from '../hooks/tabCommands';
 import { LeavingContext } from '../hooks/unsaved';
 import { NARROW, useMedia } from '../hooks/useMedia';
@@ -44,6 +45,7 @@ import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import { useNavigation } from './useNavigation';
+import { useSendResults } from './useSendResults';
 import { Skeleton } from '../ui/Skeleton';
 
 /** What's new loads on its own chunk; it has nothing to draw on most launches. */
@@ -80,6 +82,8 @@ function SignalWindow() {
   const [routesOver, setRoutesOver] = useState(false);
   /** The tabs of Routes or Requests, whichever shows, for ⌘W and ⌃Tab. */
   const [pageTabs] = useState(createOpenTabs);
+  const [sendCommand] = useState(createSendCommand);
+  const canSend = useCanSend(sendCommand);
   const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
@@ -99,6 +103,7 @@ function SignalWindow() {
   const report = (error: unknown) => {
     addToast({ message: error instanceof Error ? error.message : String(error), tone: 'error' });
   };
+  const sendResults = useSendResults(backend, palette !== null, nav.sendRoute);
   const onRoutes = route.kind === 'place' && route.place === 'mocks' && backend?.state === 'running';
   const routesPane: RoutesPane = {
     hidden: routesHidden,
@@ -316,6 +321,7 @@ function SignalWindow() {
     <GuideContext value={showGuide}>
     <LeavingContext value={nav.leavingContext}>
     <OpenTabsContext value={pageTabs}>
+    <SendCommandContext value={sendCommand}>
     <div className="signal-app">
       <div className="signal-window yard-window" data-guide={guideOpen}>
         <Header
@@ -432,8 +438,8 @@ function SignalWindow() {
         <StatusBar
           backend={backend}
           platform={platform}
-          // Only Requests sends with ⌘ Enter today, and a viewer cannot send.
-          sends={route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor')}
+          // Routes says itself when there is something to send. In Requests a viewer cannot send.
+          sends={canSend || (route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor'))}
           run={run}
           helpOpen={guideOpen}
           onHelp={toggleGuide}
@@ -469,6 +475,7 @@ function SignalWindow() {
             }}
             onRun={run}
             onGuide={showGuide}
+            found={sendResults}
           />
         )}
         {(dialog === 'create' || dialog === 'import') && (
@@ -546,6 +553,7 @@ function SignalWindow() {
         />
       </div>
     </div>
+    </SendCommandContext>
     </OpenTabsContext>
     </LeavingContext>
     </GuideContext>

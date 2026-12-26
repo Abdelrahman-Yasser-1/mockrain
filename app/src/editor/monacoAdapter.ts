@@ -62,6 +62,21 @@ function publishSchemas(): void {
 
 const themeName = (dark: boolean): string => (dark ? 'vs-dark' : 'vs');
 
+/**
+ * Tab writes an indent in the editor, so a person with only a keyboard needs a way out (WCAG 2.1.2): after Escape, Tab
+ * leaves it. An Escape that closes the list of suggestions or the search does only that. The next visit indents again.
+ */
+function leaveWithTab(editor: monaco.editor.ICodeEditor): void {
+  editor.onKeyDown((event) => {
+    if (event.keyCode !== monaco.KeyCode.Escape) return;
+    const busy = editor.getDomNode()?.querySelector('.suggest-widget.visible, .find-widget.visible') ?? null;
+    if (busy === null) editor.updateOptions({ tabFocusMode: true });
+  });
+  editor.onDidBlurEditorWidget(() => {
+    editor.updateOptions({ tabFocusMode: false });
+  });
+}
+
 function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
   counter += 1;
   const address = `inmemory://mockrain/model-${String(counter)}.json`;
@@ -75,6 +90,7 @@ function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
   const common = { automaticLayout: true, scrollBeyondLastLine: false, tabSize: 2, fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', folding: true, wordWrap: 'on' as const, renderWhitespace: 'none' as const, padding: { top: 6, bottom: 6 } };
   monaco.editor.setTheme(themeName(options.dark));
   const editor = monaco.editor.create(editorEl, { ...common, model, ariaLabel: options.label, readOnly: options.readOnly === true, minimap: { enabled: options.minimap }, theme: themeName(options.dark) });
+  leaveWithTab(editor);
   let diff: monaco.editor.IStandaloneDiffEditor | undefined;
   let original: monaco.editor.ITextModel | undefined;
 
@@ -150,7 +166,10 @@ function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
       diffEl.style.display = 'block';
       original?.dispose();
       original = monaco.editor.createModel(text, 'json');
-      diff ??= monaco.editor.createDiffEditor(diffEl, { ...common, renderSideBySide: true, originalEditable: false, readOnly: options.readOnly === true, minimap: { enabled: false } });
+      if (diff === undefined) {
+        diff = monaco.editor.createDiffEditor(diffEl, { ...common, renderSideBySide: true, originalEditable: false, readOnly: options.readOnly === true, minimap: { enabled: false } });
+        leaveWithTab(diff.getModifiedEditor());
+      }
       diff.setModel({ original, modified: model });
     },
     focus: () => (diff === undefined ? editor.focus() : diff.getModifiedEditor().focus()),

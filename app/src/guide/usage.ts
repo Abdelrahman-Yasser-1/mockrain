@@ -13,7 +13,7 @@ export type UsageFlag = (typeof USAGE_FLAGS)[number];
 
 const KEY = 'mockrain.usage';
 const EVENT = 'mockrain.usage.changed';
-/** Requests that reach the backend this long after the app sent one itself (Try it, the runner) are not the person's app. */
+/** Requests that reach the backend this long after the app sent one itself (Send in Routes, the runner) are not the person's app. */
 export const OWN_REQUEST_MS = 3000;
 
 function isFlag(value: unknown): value is UsageFlag {
@@ -78,7 +78,7 @@ export function flagForAdmin(request: HttpRequest): UsageFlag | null {
 
 /**
  * The same API, recording real use as it happens (T17.J4): a feature counts when the app made the call that uses it
- * and the call succeeded, not when the checklist was clicked. A request that the app did not send itself (Try it, the
+ * and the call succeeded, not when the checklist was clicked. A request that the app did not send itself (Send, the
  * runner) and that did not come through a share link marks "connect your app".
  */
 export function withUsage(api: Api, now: () => number = Date.now): Api {

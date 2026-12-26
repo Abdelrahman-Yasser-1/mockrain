@@ -43,26 +43,28 @@ function useSubscribe(store: Store) {
 const changed = (value: unknown): boolean =>
   !(typeof value === 'object' && value !== null && 'base' in value && 'edited' in value && same(value.base, value.edited));
 
-/** How many drafts of a backend wait to be saved. The message box of a live route is not one: nothing saves it. */
+/** What is kept but never saved: the message box of a live route, the call a person tries and its last response. */
+const NEVER_SAVED = new Set(['connect', 'call', 'last']);
+/** How many drafts of a backend wait to be saved. */
 export function useDraftCount(backend: string): number {
   const store = storeOf(useQueryClient());
   const read = () =>
     [...store.values].filter(([key, value]) => {
       const [kind, rest] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
-      return kind !== 'connect' && (rest === backend || rest.startsWith(`${backend}:`)) && changed(value);
+      return !NEVER_SAVED.has(kind) && (rest === backend || rest.startsWith(`${backend}:`)) && changed(value);
     }).length;
   return useSyncExternalStore(useSubscribe(store), read);
 }
 
-/** Which of these drafts hold edits that wait to be saved, by their keys. */
-export function useChangedDrafts(keys: readonly string[]): ReadonlySet<string> {
+/** Which of these keys hold a value that passes a test. */
+export function useDraftsWhere(keys: readonly string[], test: (value: unknown) => boolean): ReadonlySet<string> {
   const store = storeOf(useQueryClient());
   // A snapshot has to be the same value while nothing changed, so it is one string.
-  const found = useSyncExternalStore(useSubscribe(store), () =>
-    JSON.stringify(keys.filter((key) => store.values.has(key) && changed(store.values.get(key)))),
-  );
+  const found = useSyncExternalStore(useSubscribe(store), () => JSON.stringify(keys.filter((key) => store.values.has(key) && test(store.values.get(key)))));
   return useMemo(() => new Set(JSON.parse(found) as string[]), [found]);
 }
+/** Which of these drafts hold edits that wait to be saved, by their keys. */
+export const useChangedDrafts = (keys: readonly string[]): ReadonlySet<string> => useDraftsWhere(keys, changed);
 
 export type Drafts = Readonly<{
   /** What is kept under a key, or null. */

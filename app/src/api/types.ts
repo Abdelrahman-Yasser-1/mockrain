@@ -196,7 +196,7 @@ export interface RequestSchemas {
   missingHeaders?: 'inherit' | 'log' | 'reject';
   /** When a request breaks `params`, `query` or `body`: `inherit` (the backend's setting), `log` or `reject` (400). */
   invalidRequests?: 'inherit' | 'log' | 'reject';
-  /** An example request body, used by Try it. */
+  /** An example request body, that a call from Routes starts with. */
   example?: unknown;
 }
 
@@ -323,6 +323,8 @@ export interface Definition {
   name: string;
   port?: number;
   https?: boolean;
+  /** The status of a wrong field, 400 when it is not set. */
+  invalidStatus?: 400 | 422;
   /** Team server: `key` makes the public API need an access key. */
   publicAccess?: 'open' | 'key';
   /** Listen on 0.0.0.0 (true, the default) or only on 127.0.0.1. Applies when the backend starts. */

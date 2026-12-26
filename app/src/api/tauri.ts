@@ -2,8 +2,8 @@ import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { listen as tauriListen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
-import { DESKTOP_CAPABILITIES, type Backend } from './client';
-import type { EventsState, RequestEvent, UploadProgress } from './types';
+import { DESKTOP_CAPABILITIES, problemMessage, type Backend } from './client';
+import type { EventsState, HttpReply, RequestEvent, UploadProgress } from './types';
 
 /** The two Tauri calls the transport needs. Tests pass fakes; the app passes the real ones. */
 export interface TauriDeps {
@@ -33,7 +33,12 @@ export function createTauriTransport({ invoke, listen }: TauriDeps): Backend {
     startBackend: (path, port) => invoke('start_backend', { path, port }),
     stopBackend: (path) => invoke('stop_backend', { path }),
     admin: (path, request) => invoke('admin', { path, request }),
-    tryIt: (path, request) => invoke('try_it', { path, request }),
+    // The engine sends it, so that it is in the history as a call from a route (T17.N5).
+    tryIt: async (path, request) => {
+      const sent = await invoke<HttpReply>('admin', { path, request: { method: 'POST', path: '/try', body: JSON.stringify(request) } });
+      if (sent.status >= 400) throw new Error(problemMessage(sent.status, sent.body));
+      return JSON.parse(sent.body) as HttpReply;
+    },
     certInfo: (path) => invoke('cert_info', { path }),
     engineCli: (path, action) => invoke('engine_cli', { path, action }),
     checkOpenapi: (path) => invoke('check_openapi', { path }),

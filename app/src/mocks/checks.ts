@@ -83,16 +83,18 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 const isIssue = (value: unknown): value is { path: string; message: string } =>
   isObject(value) && typeof value.path === 'string' && typeof value.message === 'string';
 
-/** The issues of a 400 the engine sent for a broken request (strict): a problem body with `errors`. */
+/** The statuses a backend can use for a wrong field (`invalidStatus`): 400, or 422 as in the Mobile app preset. */
+const REFUSED: readonly number[] = [400, 422];
+/** The issues of a broken request that the engine refused (strict): a problem body with `errors`. */
 function refusedIssues(entry: RequestEntry): { path: string; message: string }[] {
-  if (entry.status !== 400) return [];
+  if (!REFUSED.includes(entry.status)) return [];
   const type = Object.entries(entry.res.headers ?? {}).find(([name]) => name.toLowerCase() === 'content-type')?.[1] ?? '';
   if (!type.includes('problem+json') || !isObject(entry.res.body)) return [];
   const errors = entry.res.body.errors;
   return Array.isArray(errors) ? errors.filter(isIssue) : [];
 }
 
-/** Every way a logged request broke the spec: the issues it was let through with, the required headers it left out, or why it got 400. */
+/** Every way a logged request broke the spec: the issues it was let through with, the required headers it left out, or why it was refused. */
 export function violationsOf(entry: RequestEntry): Violation[] {
   const issues = [
     ...(entry.missingHeaders ?? []).map((name) => ({ path: `headers.${name}`, message: 'This header is required.' })),

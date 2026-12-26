@@ -38,4 +38,15 @@ describe('KeyValueTable', () => {
     expect(headers.map((cell) => cell.textContent)).toEqual(['On', 'Name', 'Value', 'Note', '']);
     expect(headers.map((cell) => cell.getAttribute('aria-label'))).toEqual([labels.enabled, labels.key, labels.value, labels.description, labels.rowMenu]);
   });
+  it('T17.W3b: says that it is empty in one line with the button that adds the first row, and has no empty table', async () => {
+    const change = vi.fn();
+    render(<KeyValueTable rows={[]} onChange={change} createRow={() => row} labels={labels} empty="This call sends no headers." />);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByText('This call sends no headers.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Add row' }));
+    expect(change).toHaveBeenCalledWith([row]);
+    await userEvent.click(screen.getByRole('button', { name: 'Bulk edit' }));
+    expect(screen.getByLabelText('Header lines')).toHaveFocus();
+    expect(screen.queryByText('This call sends no headers.')).toBeNull();
+  });
 });

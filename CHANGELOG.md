@@ -12,6 +12,15 @@
 - Routes has a tree of folders that you can fold, filter and make wider, and every route opens in a tab. Edits you have
   not saved stay while you move between tabs, and closing a tab asks: Save, Discard or Cancel. The tabs, the folded
   folders and the width come back after a restart. In a narrow window the tree opens over the page.
+- A route shows its full address with Send. Send works from every view with ⌘ Enter (Ctrl+Enter), also inside an
+  editor, and the last response shows below the request, with its status, time and size and why it came. Drag the line
+  between them, or move it with the arrow keys. In a narrow window they are one column. This replaces Try it.
+- Params, Headers and Body are the call that Send sends. They stay while you use other tabs, and never change the route.
+  Mock response, Rules, Checks and Settings are the route itself. Settings has the form that Edit opened before.
+- Send tells you before the call about a param without a value or a body that is not valid JSON, and sends it anyway.
+  A call can be cancelled, and a call that fails says what happened and what to do.
+- Open in Traffic goes from a response to its request in Traffic. Quick open sends a route: type a part of its path.
+- After Escape, Tab leaves a JSON editor. The list of keyboard shortcuts says it.
 - In the desktop app ⌘W closes the tab, in Routes and in Requests, and ⇧⌘W closes the window. ⌃Tab and ⌃⇧Tab move
   between tabs. On Windows and Linux: Ctrl+W, Ctrl+Shift+W, Ctrl+Tab and Ctrl+Shift+Tab.
 - What is simulated shows in the header in place of the amber bar, with Open Simulate and Turn off.
@@ -23,7 +32,7 @@
   A visible ring shows which control has keyboard focus.
 - Fixed: Settings could not be saved on a backend whose allowed origins use any port (`http://localhost:*`), which
   every new backend except Mobile app starts with. Check an origin understands them too.
-- Fixed: leaving Settings, or a route's Request or Responses, dropped unsaved edits without asking. They now wait
+- Fixed: leaving Settings, or a route with edits, dropped unsaved edits without asking. They now wait
   until you save, discard or close the app, and saving them keeps whatever was saved elsewhere since. A record or an
   entry with unsaved changes asks before you leave it for another place.
 - Fixed: switching the backend while Requests was open wrote the open requests of the first backend over those of the
@@ -34,6 +43,8 @@
   and Linux; Workspace cards in one row were not level.
 - Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
   which one is on; the choices in Set up and the checkbox in a parameter row are drawn as they should be.
+- Fixed: Checks did not list the requests that a backend refused with 422, as new backends from the Mobile app preset
+  do, and Strict said 400 there. It reads both and names the status that the backend uses.
 
 ### Engine and package
 

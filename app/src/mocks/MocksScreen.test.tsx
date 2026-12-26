@@ -111,10 +111,13 @@ describe('Mocks', () => {
     expect(second).toHaveFocus();
     expect(second).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'POST /orders' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByText(/^Fixed response · Needs sign-in/)).toBeInTheDocument();
+    second.focus();
     await userEvent.keyboard('{End}{Enter}');
-    expect(screen.getByRole('heading', { level: 2, name: 'GET /live/orders' })).toHaveFocus();
-    expect(screen.queryByRole('region', { name: 'Try it' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'GET /live/orders' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Address' })).toHaveFocus();
+    expect(within(screen.getByRole('group', { name: 'Request' })).queryByRole('button', { name: 'Send' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Live' })).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -143,7 +146,14 @@ describe('Mocks', () => {
         body: JSON.stringify({ qty: 1 }, null, 2),
       });
     });
-    expect(await screen.findByLabelText('Response')).toHaveTextContent('201');
+    await waitFor(() => { expect(screen.getByRole('region', { name: 'Last response' })).toHaveTextContent('201'); });
+  });
+
+  it('W3b: a DELETE route says what it draws, DEL, and the whole method', async () => {
+    setup({ data: { ...definition, endpoints: [{ id: 'del', type: 'static', method: 'DELETE', path: '/orders/:id', status: 204 }] } });
+    const row = await screen.findByRole('treeitem', { name: /^DEL \/orders\/:id \(DELETE\)/ });
+    expect(row).toHaveTextContent('DEL/orders/:id');
+    expect(screen.getByRole('tab', { name: 'DEL /orders/:id (DELETE)' })).toBeInTheDocument();
   });
 
   it('W3a: the menu of a route does not open the route', async () => {
@@ -245,25 +255,23 @@ describe('W3a: a row marks a response that is not Normal, and its name says the 
     const orders = within(routes).getByRole('treeitem', { name: /^POST \/orders,/ });
     expect(orders).toHaveAccessibleName(/delay 250 ms$/);
     expect(orders.textContent).toBe('POST/orders');
-    // What the row only says in its name stands beside the open route.
+    // What the row only says in its name stands in Settings of the open route.
     await userEvent.click(orders);
+    await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     expect(screen.getByText('Fixed response · Needs sign-in · 3 hits · last status 402 · delay 250 ms')).toBeInTheDocument();
   });
 });
 
 describe('AC-M23: UX-7 Mocks detail puts the tabs first and repeats no header', () => {
-  it('shows the counts in the Routes header, the tabs beside the route title, and no place header', async () => {
+  it('shows the counts in the Routes header, the facts of the route in Settings, and no place header', async () => {
     setup();
     const routes = await screen.findByRole('complementary', { name: /Routes/ });
     await waitFor(() => {
       expect(routes).toHaveTextContent('3 routes · 15 hits');
     });
     expect(screen.queryByText(/since it started/)).toBeNull();
-    const heading = screen.getByRole('heading', { level: 2, name: 'GET /products' });
-    const head = heading.closest('.mocks-detail-head');
-    expect(head).not.toBeNull();
-    expect(within(head as HTMLElement).getByRole('tablist')).toBeInTheDocument();
-    expect(within(head as HTMLElement).getByText('Collection · 12 hits · last status 200')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(within(screen.getByRole('tabpanel', { name: 'Settings' })).getByText('Collection · 12 hits · last status 200')).toBeInTheDocument();
   });
 
   it('keeps Import and Export in the Routes header menu', async () => {

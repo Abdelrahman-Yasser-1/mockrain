@@ -20,6 +20,10 @@ it('AC-5 lists every registry shortcut in its group, including second keys', () 
   expect(within(sheet).getByText('F1')).toBeInTheDocument();
   expect(within(sheet).getByText('Delete (asks first)')).toBeInTheDocument();
   expect(within(sheet).getByText('Help for this screen')).toBeInTheDocument();
+  // Keys that no command has: Send works in every view of a call, and Escape is the way out of an editor.
+  const calls = within(sheet).getByRole('region', { name: 'Calls' });
+  expect(within(calls).getByText('Send the open route or request').previousElementSibling).toHaveTextContent(shortcutLabel({ key: 'Enter' }));
+  expect(within(calls).getByText('Leave a JSON editor').previousElementSibling).toHaveTextContent('Esc then Tab');
 });
 
 it('AC-5 wraps focus in the sheet and supports the close button', async () => {

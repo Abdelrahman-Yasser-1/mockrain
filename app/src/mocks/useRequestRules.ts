@@ -16,3 +16,9 @@ export function useRequestRules(backend: string, endpoint: EndpointDef): { schem
   if (!asks || data === undefined || data.source !== 'builtin') return null;
   return { schema: isSchema(data.body) ? data.body : undefined, example: data.example, required: data.bodyRequired === true };
 }
+
+/** Whether the rules of a built-in route are still being read, so its example body is not known yet. */
+export function useRulesPending(backend: string, endpoint: EndpointDef): boolean {
+  const asks = endpoint.type !== 'static' && endpoint.type !== 'crud';
+  return useAdminQuery<EndpointRequestRules>(backend, `/endpoints/${encodeURIComponent(endpoint.id)}/request`, { enabled: asks }).isPending && asks;
+}

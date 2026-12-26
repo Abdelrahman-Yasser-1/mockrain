@@ -22,4 +22,4 @@ Without seed users the example is a made-up `username` and `password`. A wrong b
 
 The pages Account actions and Profile photo in this Help explain what those routes do.
 
-In Routes, the Request tab lists these rules and the example. Try it fills the example body, so Send works at once.
+In Routes, Rules lists these rules and the example. The Body of a new call starts with the example, so Send works at once.

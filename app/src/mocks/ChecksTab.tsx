@@ -174,6 +174,7 @@ export function ChecksTab({ backend, endpoint, definition, spec, canWrite, onSav
   const on = strict.schemas === 'reject' && strict.headers === 'reject';
   const mixed = strict.schemas !== strict.headers;
   const request = endpoint.type === 'static' ? endpoint.request : undefined;
+  const refused = String(definition.invalidStatus ?? 400);
   return (
     <div className="mocks-view">
       <section className="mocks-card" aria-labelledby="mocks-checks-title">
@@ -193,17 +194,17 @@ export function ChecksTab({ backend, endpoint, definition, spec, canWrite, onSav
               <div className="mocks-row-line">
                 <Switch
                   checked={on}
-                  label="Strict: respond 400 when a request breaks the spec"
+                  label={`Strict: respond ${refused} when a request breaks the spec`}
                   disabled={!canWrite || save.isPending}
                   onChange={() => { save.mutate(on ? 'log' : 'reject'); }}
                 />
-                <span>Strict: respond 400 when a request breaks the spec</span>
+                <span>Strict: respond {refused} when a request breaks the spec</span>
               </div>
               <p className="mocks-muted">
                 {on
-                  ? 'A request that breaks it gets 400 naming the wrong fields; the route does not run.'
+                  ? `A request that breaks it gets ${refused} naming the wrong fields; the route does not run.`
                   : mixed
-                    ? `Only ${strict.schemas === 'reject' ? 'wrong params, query and body fields' : 'missing required headers'} get 400; the rest is only listed here.`
+                    ? `Only ${strict.schemas === 'reject' ? 'wrong params, query and body fields' : 'missing required headers'} get ${refused}; the rest is only listed here.`
                     : 'A request that breaks it gets the normal response and is only listed here.'}{' '}
                 {strict.ownSetting ? 'Set on this route.' : 'Same as the backend.'}
                 {strict.ownSetting && canWrite ? (

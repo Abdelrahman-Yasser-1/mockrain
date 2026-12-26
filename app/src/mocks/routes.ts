@@ -14,6 +14,12 @@ export const KIND_LABELS: Record<EndpointDef['type'], string> = {
   sse: 'Server events',
 };
 
+/** The method as the narrow places draw it. */
+export const drawnMethod = (method: string): string => (method === 'DELETE' ? 'DEL' : method);
+/** The name of a route where its method is drawn short: it starts with the drawn words, so a person can say them. */
+export const drawnName = ({ method, path }: Pick<EndpointDef, 'method' | 'path'>): string =>
+  `${drawnMethod(method)} ${path}${drawnMethod(method) === method ? '' : ` (${method})`}`;
+
 /** The full address of an endpoint: the backend's origin, its base path, then the endpoint path. */
 export function endpointUrl(origin: string, definition: Readonly<Record<string, unknown>>, path: string): string {
   const basePath = typeof definition.basePath === 'string' ? definition.basePath : '';
@@ -61,6 +67,17 @@ export function statusTone(status: number): 'ok' | 'warn' | 'bad' {
   if (status >= 400) return 'warn';
   return 'ok';
 }
+
+const STATUS_TEXT: Readonly<Record<number, string>> = {
+  200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content', 206: 'Partial Content',
+  301: 'Moved Permanently', 302: 'Found', 303: 'See Other', 304: 'Not Modified', 307: 'Temporary Redirect', 308: 'Permanent Redirect',
+  400: 'Bad Request', 401: 'Unauthorized', 402: 'Payment Required', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed',
+  406: 'Not Acceptable', 408: 'Request Timeout', 409: 'Conflict', 410: 'Gone', 412: 'Precondition Failed', 413: 'Content Too Large',
+  415: 'Unsupported Media Type', 418: "I'm a teapot", 422: 'Unprocessable Content', 423: 'Locked', 429: 'Too Many Requests',
+  500: 'Internal Server Error', 501: 'Not Implemented', 502: 'Bad Gateway', 503: 'Service Unavailable', 504: 'Gateway Timeout',
+};
+/** The name of a status, or nothing for one without a common name. */
+export const statusText = (status: number): string => STATUS_TEXT[status] ?? '';
 
 /** The engine's built-in responses, which every route has (`shared/scenarios.ts`), with the names the app shows. */
 export const BUILT_IN_RESPONSES: Readonly<Record<string, { label: string; status?: number }>> = {
