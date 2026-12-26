@@ -352,7 +352,7 @@ fn ca_file(dir: &Path) -> PathBuf {
 pub struct CertInfo {
     pub has_cert: bool,
     pub has_ca: bool,
-    /// This Mac's address on the local network, for a phone on Wi-Fi.
+    /// This computer's address on the local network, for a phone on Wi-Fi.
     pub lan: Option<String>,
     /// Current LAN addresses the certificate does not name, so a phone would not trust it (M12).
     pub missing_addresses: Vec<String>,

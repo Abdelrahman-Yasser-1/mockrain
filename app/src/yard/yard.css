@@ -706,6 +706,22 @@
 }
 
 /* Connect's Your app: addresses and the snippet first, the QR codes beside them when the window is 900 px or wider (UX-18). */
+.signal-connect-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s3) var(--md-s5);
+  padding: var(--md-s5) 0 var(--md-s6);
+}
+.signal-connect-base code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--md-fs-lg);
+}
+.signal-connect-base p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .signal-connect-app {
   display: grid;
   gap: var(--md-s7);

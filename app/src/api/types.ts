@@ -66,7 +66,7 @@ export interface Simulator {
   runtime: string;
 }
 
-/** Where an app can run (T17.F1). `browsers` is the Mac's own trust store, which Safari, Chrome and Edge use. */
+/** Where an app can run (T17.F1). `browsers` is this computer's own trust store, which Safari, Chrome and Edge use. */
 /** `networkDevice` is a phone or computer that called the backend over Wi-Fi; the engine lists those, not Rust (T17.F1). */
 export type DeviceKind = 'iosSimulator' | 'androidEmulator' | 'androidDevice' | 'browsers' | 'networkDevice';
 

@@ -36,7 +36,7 @@ function firstLine(output: CliOutput): string {
 }
 
 /**
- * The Connect sheet's Devices tab (C2, C3): every simulator, emulator, USB device and the Mac's browsers, with the base
+ * The Connect sheet's Devices tab (C2, C3): every simulator, emulator, USB device and the browsers of this computer, with the base
  * URL each one uses, its CA trust state and an Install action. Nothing changes a device until its button is pressed.
  */
 export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: { backend: BackendStatus; lan: string | null; networkOff?: boolean; onSettings?: () => void }) {
@@ -228,7 +228,7 @@ export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: {
         {networkOff ? null : !https ? (
           <p className="signal-muted">
             Use the Phone on Wi-Fi address from Your app. It needs the same Wi-Fi network as this
-            Mac.
+            computer.
           </p>
         ) : phoneCa === null ? (
           <p className="signal-muted">
@@ -274,7 +274,7 @@ export function DevicesPanel({ backend, lan, networkOff = false, onSettings }: {
         >
           <p>
             This adds the local certificate authority to this computer&apos;s trust stores, so browsers
-            accept it. macOS asks for your password.
+            accept it. Your computer may ask for your password.
           </p>
           <p className="warning">
             Anyone with the authority&apos;s private key could then create certificates this computer
