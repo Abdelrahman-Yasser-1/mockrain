@@ -4,37 +4,47 @@ import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
 import { keys, useAdminQuery } from '../hooks/lb';
-import { useMe } from '../hooks/team';
 import { addressRows, type AddressRow } from '../lib/addresses';
 import { CopyButton } from '../ui/CopyButton';
 import { Modal } from '../ui/Modal';
 import { QrCode } from '../ui/QrCode';
+import { ConnectAgents } from './AgentsScreen';
 import { DevicesPanel } from './DevicesPanel';
 import { NetworkOffNotice } from './NetworkOffNotice';
 import { SharePanel } from '../share/SharePanel';
 import { ShareSummary } from '../share/ShareSummary';
 import { SnippetsPanel } from './SnippetsPanel';
+import { useBackendAddress } from './useBackendMenu';
 
-type Tab = 'app' | 'devices' | 'share';
+type Tab = 'app' | 'devices' | 'share' | 'agents';
 const TABS: readonly { id: Tab; title: string }[] = [
   { id: 'app', title: 'Your app' },
   { id: 'devices', title: 'Devices' },
   { id: 'share', title: 'Share a link' },
+  { id: 'agents', title: 'AI agents' },
 ];
+
+/**
+ * Connect (T17.W5): the base URL with one button that copies it, then how to use it from your app, from a device, over a
+ * link and from an AI agent. A team server has one public address, so it needs no tabs.
+ */
 export function ConnectSheet({
   backend,
   onClose,
   children,
   onSettings,
+  onAgents,
 }: {
   backend: BackendStatus;
   onClose: () => void;
   children?: ReactNode;
   /** Opens Settings, where Server has Listen on your network. */
   onSettings?: () => void;
+  /** Opens the Agents page, with what agents may do and what they did. */
+  onAgents?: () => void;
 }) {
   const api = useApi();
-  const me = useMe();
+  const addressOf = useBackendAddress();
   const [tab, setTab] = useState<Tab>('app');
   // A team server's backends are reached on its public address, so there are no local devices to set up.
   const tabbed = api.team === null;
@@ -53,13 +63,9 @@ export function ConnectSheet({
     backend.state !== 'running'
       ? []
       : api.team !== null
-        ? [
-            {
-              label: 'Public API',
-              url: `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`,
-            },
-          ]
+        ? []
         : addressRows(backend, lan).filter((row) => !(networkOff && row.label === 'Phone on Wi-Fi'));
+  const base = addressOf(backend);
   const phone = rows.find((row) => row.label === 'Phone on Wi-Fi')?.url ?? null;
   const pick = (next: Tab) => {
     setTab(next);
@@ -83,6 +89,13 @@ export function ConnectSheet({
   };
   return (
     <Modal title={`Connect to ${backend.name}`} onClose={onClose} wide>
+      {base !== null && (
+        <div className="signal-connect-base" role="group" aria-label="Base URL">
+          <code>{base}</code>
+          <CopyButton text={base} label="Copy base URL" name="Copy base URL" primary />
+          <p className="signal-muted">{tabbed ? 'For an app on this computer. A phone and an Android emulator have their own address below.' : 'The API address for your app.'}</p>
+        </div>
+      )}
       {tabbed && (
         <div className="tabs small" role="tablist" aria-label="Connect" onKeyDown={onTabKey}>
           {TABS.map((item) => (
@@ -112,6 +125,15 @@ export function ConnectSheet({
         >
           <SharePanel backend={backend} />
         </div>
+      ) : tabbed && tab === 'agents' ? (
+        <div
+          id="signal-connect-panel-agents"
+          role="tabpanel"
+          aria-labelledby="signal-connect-tab-agents"
+          className="signal-connect"
+        >
+          <ConnectAgents backend={backend} onAgents={onAgents} />
+        </div>
       ) : tabbed && tab === 'devices' ? (
         <div
           id="signal-connect-panel-devices"
@@ -132,19 +154,12 @@ export function ConnectSheet({
               }
             : {})}
         >
-          {/* The tab already says Your app; only the untabbed sheet needs the heading (UX-18). */}
-          {!tabbed && (
-            <div className="signal-section-heading">
-              <h3>Your app</h3>
-            </div>
-          )}
           {backend.state !== 'running' ? (
             <p>Start {backend.name} to connect your app.</p>
-          ) : (
+          ) : !tabbed ? null : (
             // Addresses, then the snippet, then the QR codes, which sit in a side column when there is room (UX-18).
             <div className="signal-connect-app">
               <div className="signal-connect-main">
-                <p className="signal-muted">Use one of these as the API address in your app.</p>
                 {networkOff && <NetworkOffNotice onSettings={onSettings} />}
                 {certs.isError && <p role="alert">{certs.error.message}</p>}
                 <ul className="signal-addresses" aria-label="Addresses">
@@ -164,15 +179,13 @@ export function ConnectSheet({
                     </li>
                   ))}
                 </ul>
-                {tabbed && (
-                  <ShareSummary
-                    backend={backend}
-                    onDetails={() => {
-                      pick('share');
-                    }}
-                  />
-                )}
-                {tabbed && <SnippetsPanel backend={backend} lan={lan} networkOff={networkOff} />}
+                <ShareSummary
+                  backend={backend}
+                  onDetails={() => {
+                    pick('share');
+                  }}
+                />
+                <SnippetsPanel backend={backend} lan={lan} networkOff={networkOff} />
               </div>
               {phone && (
                 <div className="signal-connect-qr">

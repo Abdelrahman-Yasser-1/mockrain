@@ -57,7 +57,7 @@ export function trustSummary(devices: readonly Device[]): string {
 /** What Install does on a device, and the manual step that is left after it (T17.F2, "honest next steps"). */
 export interface InstallStep {
   label: string;
-  /** `null` for the Mac, which asks for confirmation first. */
+  /** `null` for this computer, which asks for confirmation first. */
   action: CliAction | null;
   after: string;
 }

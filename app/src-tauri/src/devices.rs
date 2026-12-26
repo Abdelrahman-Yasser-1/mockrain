@@ -388,7 +388,7 @@ impl Discovery<'_> {
             devices.push(Device {
                 id: "browsers".to_string(),
                 kind: DeviceKind::Browsers,
-                name: "Browsers on this Mac".to_string(),
+                name: "Browsers on this computer".to_string(),
                 detail: None,
                 host: Some("localhost".to_string()),
                 trust,

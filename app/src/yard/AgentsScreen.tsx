@@ -284,6 +284,30 @@ function McpOff({ backend, running }: { backend: BackendStatus; running: readonl
   );
 }
 
+/** The AI agents tab of Connect (T17.W5): MCP on for this backend, then the setup of one agent to copy. */
+export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: BackendStatus; onAgents: (() => void) | undefined }>) {
+  const running = backend.state === 'running';
+  const backends = useBackends();
+  const status = useAdminQuery<McpStatus>(backend.path, '/mcp', { enabled: running });
+  if (!running) return <p>Start {backend.name} to connect an agent to it.</p>;
+  if (status.isError) return <p role="alert">{errorMessage(status.error)}</p>;
+  if (status.data === undefined) return <Skeleton label="Reading the agent settings" variant="settings" rows={3} />;
+  if (!status.data.available) return <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>;
+  return (
+    <>
+      {status.data.settings.enabled ? <Connect backend={backend} status={status.data} /> : <McpOff backend={backend} running={runningFirst(backends.data ?? [backend], [backend.path])} />}
+      {onAgents === undefined ? null : (
+        <p className="signal-muted">
+          What agents may do, their tokens and what they changed are on the Agents page.{' '}
+          <button type="button" className="signal-quiet" onClick={onAgents}>
+            Open Agents
+          </button>
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The Agents place: the AI & MCP page (T17.G4). Settings, setup snippets and the activity feed of one running backend. */
 export function AgentsScreen({ recent }: { recent: readonly string[] }) {
   const backends = useBackends();

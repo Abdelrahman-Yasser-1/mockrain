@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import type { DeviceList } from '../api/types';
+import type { McpSettingsInfo, McpStatus } from '../api/admin-api.gen';
+import type { DeviceList, HttpRequest } from '../api/types';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { ConnectSheet } from './ConnectSheet';
 it('AC-1 lists the four client addresses and the phone QR on the Your app tab', async () => {
@@ -11,6 +13,7 @@ it('AC-1 lists the four client addresses and the phone QR on the Your app tab', 
   expect(addresses.getByText('https://10.0.2.2:8556')).toBeInTheDocument();
   expect(await addresses.findByText('https://192.168.1.20:8556')).toBeInTheDocument();
   expect(addresses.getAllByRole('button', { name: /^Copy / })).toHaveLength(4);
+  expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Your app', 'Devices', 'Share a link', 'AI agents']);
   expect(screen.getByRole('img', { name: 'QR code for the phone API address' })).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Your app' })).toHaveAttribute('aria-selected', 'true');
 });
@@ -40,7 +43,7 @@ const LIST: DeviceList = {
   hasCa: true,
   problems: ['adb was not found. Install Android platform-tools to see Android devices.'],
   devices: [
-    { id: 'browsers', kind: 'browsers', name: 'Browsers on this Mac', detail: null, host: 'localhost', trust: 'trusted', trustNote: null, ready: true },
+    { id: 'browsers', kind: 'browsers', name: 'Browsers on this computer', detail: null, host: 'localhost', trust: 'trusted', trustNote: null, ready: true },
     { id: 'AAAA-1111', kind: 'iosSimulator', name: 'iPhone 16', detail: 'iOS 18.0', host: 'localhost', trust: 'notInstalled', trustNote: null, ready: true },
     { id: 'emulator-5554', kind: 'androidEmulator', name: 'Pixel 8', detail: 'API 35', host: '10.0.2.2', trust: 'unknown', trustNote: 'Android does not show its user CAs.', ready: true },
     { id: 'R58N', kind: 'androidDevice', name: 'Galaxy', detail: 'unauthorized', host: null, trust: 'unknown', trustNote: 'Allow USB debugging on the device, then refresh.', ready: false },
@@ -63,7 +66,7 @@ it('AC-6 the Devices tab lists each device with its URL, CA state and the step l
   const phone = within(list).getByRole('listitem', { name: 'Galaxy' });
   expect(within(phone).getByText('https://192.168.1.20:8556')).toBeInTheDocument();
   expect(within(phone).queryByRole('button', { name: /Copy CA/ })).toBeNull();
-  const browsers = within(list).getByRole('listitem', { name: 'Browsers on this Mac' });
+  const browsers = within(list).getByRole('listitem', { name: 'Browsers on this computer' });
   expect(within(browsers).getByText('Trusted')).toBeInTheDocument();
   expect(within(browsers).queryByRole('button', { name: /Trust/ })).toBeNull();
   expect(screen.getByText(/adb was not found/)).toBeInTheDocument();
@@ -187,4 +190,64 @@ it('AC-M2: with Listen on your network on, the phone address and QR codes stay',
   renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, OFF(true));
   expect(await screen.findByRole('img', { name: 'QR code for the phone API address' })).toBeInTheDocument();
   expect(screen.queryByText(NOTICE)).toBeNull();
+});
+
+it('W5: opens on the base URL, above every tab, with one button that copies it', async () => {
+  const user = userEvent.setup();
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi({ listDevices: () => Promise.resolve(LIST) }));
+  const base = within(screen.getByRole('group', { name: 'Base URL' }));
+  expect(base.getByText('https://localhost:8556')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Base URL' }).compareDocumentPosition(screen.getByRole('tablist', { name: 'Connect' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await user.click(base.getByRole('button', { name: 'Copy base URL' }));
+  expect(await navigator.clipboard.readText()).toBe('https://localhost:8556');
+  await user.click(screen.getByRole('tab', { name: 'Devices' }));
+  expect(screen.getByRole('button', { name: 'Copy base URL' })).toBeInTheDocument();
+});
+
+it('W5: a team server gives its public address as the base URL, and no tabs for local devices', () => {
+  const api = { ...makeApi(), team: {} as NonNullable<ReturnType<typeof makeApi>['team']> };
+  renderWithApi(<ConnectSheet backend={{ ...RUNNING, path: 'shop' }} onClose={vi.fn()} />, api);
+  expect(within(screen.getByRole('group', { name: 'Base URL' })).getByText(`${window.location.origin}/b/shop`)).toBeInTheDocument();
+  expect(screen.queryByRole('tab')).toBeNull();
+});
+
+const mcp = (settings: McpSettingsInfo): McpStatus => ({ available: true, url: settings.enabled ? 'http://127.0.0.1:47011/mcp' : null, dir: RUNNING.path, settings, tools: [] });
+
+it('W5: AI agents turns MCP on and then gives the setup to copy, with a way to the Agents page', async () => {
+  let settings: McpSettingsInfo = { enabled: false, profile: 'standard', disabledTools: [] };
+  const onAgents = vi.fn();
+  const api = makeApi({
+    listBackends: () => Promise.resolve([RUNNING]),
+    admin: adminRoutes({
+      'GET /mcp': () => mcp(settings),
+      'PUT /mcp/settings': (request: HttpRequest) => ((settings = { ...settings, ...(JSON.parse(request.body ?? '{}') as Partial<McpSettingsInfo>) }), mcp(settings)),
+    }),
+  });
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} onAgents={onAgents} />, api);
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Your app' }), { key: 'End' });
+  expect(screen.getByRole('tab', { name: 'AI agents' })).toHaveAttribute('aria-selected', 'true');
+  await userEvent.click(await screen.findByRole('button', { name: 'Turn on MCP for shop' }));
+  expect(await screen.findByLabelText('Claude Code setup')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Copy for Claude Code' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Open Agents' }));
+  expect(onAgents).toHaveBeenCalledOnce();
+});
+
+it('W5: AI agents asks to start a stopped backend first', () => {
+  renderWithApi(<ConnectSheet backend={STOPPED} onClose={vi.fn()} />, makeApi());
+  fireEvent.click(screen.getByRole('tab', { name: 'AI agents' }));
+  expect(screen.getByText('Start shop to connect an agent to it.')).toBeInTheDocument();
+});
+
+it('W5: says this computer, whatever the system is', async () => {
+  const untrusted = { ...LIST, devices: LIST.devices.map((device) => (device.kind === 'browsers' ? { ...device, trust: 'notInstalled' as const } : device)) };
+  const { unmount } = renderWithApi(<ConnectSheet backend={{ ...RUNNING, scheme: 'http' }} onClose={vi.fn()} />, makeApi({ listDevices: () => Promise.resolve(LIST) }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Devices' }));
+  expect(screen.getByText(/It needs the same Wi-Fi network as this computer\./)).toBeInTheDocument();
+  unmount();
+  renderWithApi(<ConnectSheet backend={RUNNING} onClose={vi.fn()} />, makeApi({ listDevices: () => Promise.resolve(untrusted) }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Devices' }));
+  await userEvent.click(within(await screen.findByRole('listitem', { name: 'Browsers on this computer' })).getByRole('button', { name: /on Browsers on this computer$/ }));
+  expect(screen.getByText(/Your computer may ask for your password\./)).toBeInTheDocument();
+  expect(document.body.textContent).not.toMatch(/this Mac|macOS/);
 });

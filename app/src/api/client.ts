@@ -103,7 +103,7 @@ export interface Backend {
   exportSnapshot: (path: string) => Promise<string | null>;
   restoreSnapshot: () => Promise<BackendStatus | null>;
   listSimulators: () => Promise<Simulator[]>;
-  /** Simulators, emulators, USB devices and the Mac's browsers, each with its CA trust state. Desktop only. */
+  /** Simulators, emulators, USB devices and this computer's browsers, each with its CA trust state. Desktop only. */
   listDevices: () => Promise<DeviceList>;
   /** Opens the security settings on an Android device, where the copied CA is installed. Desktop only. */
   openAndroidSecurity: (serial: string) => Promise<void>;

@@ -45,6 +45,7 @@ import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import type { Destination } from './signalStore';
+import { useBackendAddress } from './useBackendMenu';
 import { useNavigation } from './useNavigation';
 import { useRouteResults } from './useRouteResults';
 import { Skeleton } from '../ui/Skeleton';
@@ -68,6 +69,7 @@ function SignalWindow() {
   const queries = useQueryClient();
   const backends = useBackends();
   const me = useMe();
+  const addressOf = useBackendAddress();
   const engine = useEngineActions();
   const { addToast } = useToast();
   const theme = useAppearance();
@@ -262,12 +264,8 @@ function SignalWindow() {
         if (backend) setSharing(backend);
       },
       copyAddress: async () => {
-        if (backend)
-          await navigator.clipboard.writeText(
-            api.team !== null
-              ? `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`
-              : `${backend.scheme}://localhost:${backend.port}`,
-          );
+        const url = backend ? addressOf(backend) : null;
+        if (url !== null) await navigator.clipboard.writeText(url);
       },
       reveal: async () => {
         if (backend) await api.reveal(backend.path, 'folder');
@@ -543,6 +541,10 @@ function SignalWindow() {
                   },
                 }
               : {})}
+            onAgents={() => {
+              setConnecting(null);
+              nav.go('agents');
+            }}
           >
             {helpPage !== null && <HelpSheet key={helpPage} screen="connect" pageId={helpPage} onClose={() => { setHelpPage(null); }} />}
           </ConnectSheet>
