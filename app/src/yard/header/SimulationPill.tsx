@@ -1,16 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { adminSend } from '../../api/client';
-import { useApi } from '../../api/context';
 import type { BackendStatus } from '../../api/types';
-import { Popover, useToast } from '../../components';
-import { keys } from '../../hooks/lb';
-import { errorMessage } from '../../lib/errors';
+import { Popover } from '../../components';
 import { simulationOf } from '../../settings/simulate';
+import { allOff } from '../../simulate/changes';
+import { useSimulation, useSimulationChange } from '../../simulate/useSimulation';
 import { Icon } from '../Icon';
 import { STATE_PILL_ID } from './StatePill';
-import { useSimulation, type FaultsPage, type NetworkPage } from './useSimulation';
 
 export type SimulationPillProps = Readonly<{
   backend: BackendStatus;
@@ -26,39 +22,10 @@ export type SimulationPillProps = Readonly<{
  * notice offers Undo.
  */
 export function SimulationPill({ backend, canManage, onOpen }: SimulationPillProps) {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  const { addToast } = useToast();
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const now = useSimulation(backend);
-  const write = async (network: NetworkPage, faults: FaultsPage) => {
-    await adminSend(api, backend.path, 'PUT', '/settings/network', network);
-    await adminSend(api, backend.path, 'PUT', '/settings/faults', faults);
-  };
-  const refresh = () => queryClient.invalidateQueries({ queryKey: keys.of(backend.path) });
-  const report = (error: unknown) => {
-    addToast({ message: errorMessage(error), tone: 'error' });
-  };
-  const turnOff = useMutation({
-    mutationFn: async (before: { network: NetworkPage; faults: FaultsPage }) => {
-      await write(before.network.testMode === true ? { testMode: true } : {}, before.faults.cors === undefined ? {} : { cors: before.faults.cors });
-      return before;
-    },
-    onSuccess: (before) => {
-      addToast({
-        message: `Simulation is off. ${backend.name} answers normally.`,
-        undo: {
-          label: 'Undo',
-          onClick: () => {
-            void write(before.network, before.faults).then(refresh).catch(report);
-          },
-        },
-      });
-    },
-    onError: report,
-    onSettled: refresh,
-  });
+  const { change, pending } = useSimulationChange(backend);
   const parts = now === undefined ? [] : simulationOf({ ...now.network, ...now.faults });
   if (now === undefined || parts.length === 0) return null;
   const words = parts.length === 1 ? `Simulating: ${parts.join('')}` : `Simulating ${String(parts.length)} things`;
@@ -116,12 +83,12 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
             {canManage && (
               <button
                 type="button"
-                disabled={turnOff.isPending}
+                disabled={pending}
                 onClick={() => {
                   // The pill leaves with its panel, so the focus goes to the pill beside it.
                   document.getElementById(STATE_PILL_ID)?.focus();
                   setOpen(false);
-                  turnOff.mutate(now);
+                  void change(allOff, `Simulation is off. ${backend.name} answers normally.`);
                 }}
               >
                 Turn off

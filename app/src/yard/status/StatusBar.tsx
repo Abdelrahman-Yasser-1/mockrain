@@ -6,7 +6,7 @@ import { useAdminQuery } from '../../hooks/lb';
 import { useOpenEditors } from '../../hooks/unsaved';
 import { useDraftCount } from '../../hooks/useKeptDraft';
 import { delayOf } from '../../settings/simulate';
-import { useSimulation } from '../header/useSimulation';
+import { useSimulation } from '../../simulate/useSimulation';
 import { Icon } from '../Icon';
 import './status.css';
 

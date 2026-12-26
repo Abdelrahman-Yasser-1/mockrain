@@ -293,7 +293,7 @@ describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
   const settings = (team: TeamApi | null, role: Role) =>
     renderWithApi(
       <RoleProvider role={role}>
-        <SettingsPage backend={RUNNING} onOpen={vi.fn()} request={{ section: 'team', seq: 1 }} />
+        <SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} request={{ section: 'team', seq: 1 }} />
       </RoleProvider>,
       makeApi({ capabilities: WEB_CAPABILITIES, ...(team === null ? {} : { team }), admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', port: 8556, https: true, endpoints: [], collections: [] }), 'GET /stats': () => ({}) }) }),
     );
@@ -316,7 +316,7 @@ describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
     const puts: unknown[] = [];
     renderWithApi(
       <RoleProvider role="admin">
-        <SettingsPage backend={RUNNING} onOpen={vi.fn()} />
+        <SettingsPage backend={RUNNING} onOpen={vi.fn()} onSimulate={vi.fn()} />
       </RoleProvider>,
       makeApi({
         capabilities: WEB_CAPABILITIES,
