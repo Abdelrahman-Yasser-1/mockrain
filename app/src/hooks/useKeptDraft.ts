@@ -56,15 +56,15 @@ export function useDraftCount(backend: string): number {
   return useSyncExternalStore(useSubscribe(store), read);
 }
 
-/** Which of these drafts hold edits that wait to be saved, by their keys. */
-export function useChangedDrafts(keys: readonly string[]): ReadonlySet<string> {
+/** Which of these keys hold a value that passes a test. */
+export function useDraftsWhere(keys: readonly string[], test: (value: unknown) => boolean): ReadonlySet<string> {
   const store = storeOf(useQueryClient());
   // A snapshot has to be the same value while nothing changed, so it is one string.
-  const found = useSyncExternalStore(useSubscribe(store), () =>
-    JSON.stringify(keys.filter((key) => store.values.has(key) && changed(store.values.get(key)))),
-  );
+  const found = useSyncExternalStore(useSubscribe(store), () => JSON.stringify(keys.filter((key) => store.values.has(key) && test(store.values.get(key)))));
   return useMemo(() => new Set(JSON.parse(found) as string[]), [found]);
 }
+/** Which of these drafts hold edits that wait to be saved, by their keys. */
+export const useChangedDrafts = (keys: readonly string[]): ReadonlySet<string> => useDraftsWhere(keys, changed);
 
 export type Drafts = Readonly<{
   /** What is kept under a key, or null. */

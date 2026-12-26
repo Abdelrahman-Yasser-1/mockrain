@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useApi } from '../api/context';
 import type { HttpReply, RequestEntry } from '../api/types';
-import { useDrafts, useKeptDraft } from '../hooks/useKeptDraft';
+import { useDrafts, useDraftsWhere, useKeptDraft } from '../hooks/useKeptDraft';
 import { errorMessage } from '../lib/errors';
 import type { CallKept } from './call';
 import type { BuiltRequest } from './tryIt';
@@ -35,6 +35,12 @@ export type LastCall = Readonly<{
 export const callKeys = (backend: string, id: string) => ({ call: `call:${backend}:${id}`, last: `last:${backend}:${id}` });
 export const useKeptCall = (backend: string, id: string) => useKeptDraft<CallKept>(callKeys(backend, id).call);
 export const useLastCall = (backend: string, id: string): LastCall | null => useKeptDraft<LastCall>(callKeys(backend, id).last)[0];
+/** Which of these routes have a call that still runs. */
+export function useRunningCalls(backend: string, ids: readonly string[]): ReadonlySet<string> {
+  const keyOf = (id: string) => callKeys(backend, id).last;
+  const running = useDraftsWhere(ids.map(keyOf), (value) => (value as LastCall).running);
+  return new Set(ids.filter((id) => running.has(keyOf(id))));
+}
 
 export type SendCall = About &
   Readonly<{
