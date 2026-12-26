@@ -28,7 +28,7 @@ const typeText = (type: string, required: boolean) => (required ? `${type}, requ
 const isJson = (type: string) => /json/i.test(type);
 
 /** What Send uploads until the person writes something else. The engine takes any body as the file, with its type and name. */
-const SAMPLE_FILE = { name: 'example.txt', type: 'text/plain', text: 'Hello from Mockrain' };
+const SAMPLE_FILE = { name: 'example.txt', type: 'text/plain', text: 'This is a sample file.' };
 
 /** The call as the route describes it: its path, the examples of its params and headers, and its example body. */
 export function defaultCall(endpoint: EndpointDef, basePath: string | undefined, builtinExample: unknown): Call {
