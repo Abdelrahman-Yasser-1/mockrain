@@ -10,20 +10,6 @@ import { limitProblems, limitSettings, limitsText } from './routeLimits';
 
 export { blankFixed, type FixedValue } from './fixedValues';
 
-export const ENDPOINT_TYPES: { value: EndpointType; label: string; hint: string }[] = [
-  { value: 'crud', label: 'Collection (list, get, create...)', hint: 'Serves a collection of records from the database.' },
-  { value: 'static', label: 'Fixed answer', hint: 'Always answers with the status and JSON you write.' },
-  { value: 'auth', label: 'Sign-in', hint: 'Login, refresh, profile and the other sign-in steps, for the app users.' },
-  { value: 'users', label: 'Users', hint: 'Add, update or read an app user.' },
-  { value: 'upload', label: 'File upload', hint: 'Accepts a file and stores it in Media.' },
-  { value: 'download', label: 'File download', hint: 'Sends back a stored file by its id.' },
-  { value: 'handler', label: 'Custom code', hint: 'Runs a JavaScript file you write. Only for backends you trust.' },
-  { value: 'graphql', label: 'GraphQL', hint: 'A GraphQL API built from your collections (queries, mutations, subscriptions) or from a schema you write.' },
-  { value: 'websocket', label: 'Live socket (WebSocket)', hint: 'A WebSocket: echo, or answers chosen by rules, plus the data changes you pick, to every connected app.' },
-  { value: 'inbox', label: 'Captured webhooks', hint: 'Keeps every request that another service sends, and responds with what you write.' },
-  { value: 'sse', label: 'Live events (SSE)', hint: 'A stream of server-sent events: a script of messages and the data changes you pick, to every connected app.' },
-];
-
 export const CRUD_ACTIONS: { value: CrudAction; label: string; method: HttpMethodName }[] = [
   { value: 'list', label: 'List records', method: 'GET' },
   { value: 'get', label: 'Get one record', method: 'GET' },

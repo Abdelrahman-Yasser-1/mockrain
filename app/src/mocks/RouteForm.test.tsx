@@ -8,7 +8,7 @@ import { RoleProvider } from '../hooks/team';
 import { FULL_COLLECTIONS, FULL_ROUTES, presetDefinition } from '../test/presetRoutes';
 import { renderWithApi } from '../test/fakeApi';
 import { routeEngine } from '../test/routeEngine';
-import { RouteForm, type RouteFormMode } from './RouteForm';
+import { ROUTE_KINDS, RouteForm, type RouteFormMode } from './RouteForm';
 
 const collections: CollectionDef[] = [
   { name: 'notes', fields: [{ name: 'title', type: 'string' }, { name: 'kind', type: 'enum', enumValues: ['info', 'offer'] }, { name: 'read', type: 'boolean' }, { name: 'stars', type: 'number' }, { name: 'person', type: 'number' }] },
@@ -152,6 +152,14 @@ describe('W3c: the settings of a route', () => {
     await write('Status', '202');
     await write('Requests to keep', '20');
     expect(await add(posts)).toMatchObject({ type: 'inbox', method: 'ANY', status: 202, keep: 20, body: { received: true } });
+  });
+
+  it.each(ROUTE_KINDS.map(({ value, label }) => [label, value] as const))('W3c-AC-3: makes a route of the kind "%s"', async (label, type) => {
+    const { posts } = setup();
+    await kind(label);
+    await write('Path', '/made');
+    if (type === 'handler') await write('File name', 'handlers/made.js');
+    expect(await add(posts)).toMatchObject({ type, path: '/made' });
   });
 
   it('puts a route in a folder that is there, and gives it more paths', async () => {
