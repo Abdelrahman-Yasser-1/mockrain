@@ -64,6 +64,15 @@ describe('W3c: the mock response', () => {
     await waitFor(() => { expect(state()).toHaveTextContent('Saved'); });
   });
 
+  it.each(['Save', 'Reset'])('keeps the keyboard in the view after %s, which has nothing more to do then', async (name) => {
+    await setup();
+    await write('{ "ok": false }');
+    screen.getByRole('button', { name }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => { expect(state()).toHaveTextContent('Saved'); });
+    expect(screen.getByRole('tabpanel', { name: 'Mock response' })).toHaveFocus();
+  });
+
   it('follows a choice in Active response, and the list edits another one without changing what the app gets', async () => {
     const engine = await setup();
     fireEvent.click(await screen.findByRole('radio', { name: '402 declined' }));

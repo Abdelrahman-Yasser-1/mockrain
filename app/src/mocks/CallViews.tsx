@@ -8,6 +8,7 @@ import { maskToken } from '../content/users';
 import { useAdminQuery } from '../hooks/lb';
 import { errorMessage } from '../lib/errors';
 import { JsonEditor } from '../ui/JsonEditor';
+import { focusView } from './focusView';
 import { paramNames } from './call';
 import { paramRows } from './request';
 import { newKey } from './responses';
@@ -38,7 +39,7 @@ function OnlyThisCall({ call }: { call: RouteCall }) {
       Only for this call. Nothing here is saved in the route: its description is in Rules.
       {call.changed ? <button type="button" className="mocks-link" onClick={(event) => {
         // The button goes away with the edits, so the view gets the focus.
-        event.currentTarget.closest<HTMLElement>('[role="tabpanel"]')?.focus();
+        focusView(event.currentTarget);
         call.reset();
       }}>Start again from the route</button> : null}
     </p>

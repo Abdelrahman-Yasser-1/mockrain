@@ -9,6 +9,7 @@ import { MenuButton } from '../ui/controls';
 import { DynamicValuesHelp } from '../ui/DynamicValuesHelp';
 import { ResponseEditor } from '../ui/ResponseEditor';
 import { SchemaView } from '../ui/SchemaView';
+import { focusView } from './focusView';
 import { labelOf, NORMAL, ROTATING } from './choices';
 import { errorExample, wrapperOf } from './example';
 import { useNormalExample } from './useExample';
@@ -263,7 +264,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
                   <MenuButton label="Use template" className="ghost" items={templates.map((name) => ({ id: name, label: name }))} onSelect={(name) => { editText(pretty({ template: name, with: {} })); }}>Use template</MenuButton>
                 )}
                 {readOnly ? null : <DynamicValuesHelp />}
-                {canWrite && source === null ? <button type="button" className="ghost" disabled={!dirty || actions.busy} onClick={() => { actions.reset(item); }}>Reset</button> : null}
+                {canWrite && source === null ? <button type="button" className="ghost" disabled={!dirty || actions.busy} onClick={(event) => { focusView(event.currentTarget); actions.reset(item); }}>Reset</button> : null}
               </>
             }
           />
@@ -271,8 +272,8 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
             <div className="mocks-body-foot">
               <p role="status" aria-label="State of this response" className={broken === null ? 'mocks-body-state' : 'mocks-body-state bad'}>{state}</p>
               <button type="button" disabled={problem !== null} onClick={test}>Test draft</button>
-              {dirty && item !== null && !isActive ? <button type="button" disabled={problem !== null || actions.busy} onClick={() => { actions.save.mutate({ item, use: true }); }}>Save and use</button> : null}
-              <button type="button" className="primary" disabled={!dirty || problem !== null || actions.busy} onClick={() => { actions.save.mutate({ item, use: false }); }}>{actions.save.isPending ? 'Saving…' : 'Save'}</button>
+              {dirty && item !== null && !isActive ? <button type="button" disabled={problem !== null || actions.busy} onClick={(event) => { focusView(event.currentTarget); actions.save.mutate({ item, use: true }); }}>Save and use</button> : null}
+              <button type="button" className="primary" disabled={!dirty || problem !== null || actions.busy} onClick={(event) => { focusView(event.currentTarget); actions.save.mutate({ item, use: false }); }}>{actions.save.isPending ? 'Saving…' : 'Save'}</button>
             </div>
           )}
         </div>
