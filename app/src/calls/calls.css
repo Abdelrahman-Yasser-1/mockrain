@@ -1,0 +1,443 @@
+/* Traffic and History (T17.W4): one table of calls, with a row that opens in place. */
+.calls-place,
+.traffic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s7);
+  max-width: 1450px;
+  min-width: 0;
+  margin: 0 auto;
+}
+.calls-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s6);
+  min-height: var(--md-control);
+}
+.calls-title > span {
+  color: var(--md-chalk);
+  font-size: var(--md-fs-page);
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
+}
+.calls-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4) var(--md-s7);
+}
+.calls-line > p {
+  flex: 1 1 260px;
+}
+.calls-count {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.call-quiet {
+  margin: 0;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.call-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4);
+}
+/* A button that is off for a moment keeps the focus, so it is not `disabled`. */
+.calls-place button[aria-disabled='true'],
+.traffic button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.calls-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4);
+}
+.calls-search {
+  position: relative;
+  display: block;
+  flex: 0 1 380px;
+  min-width: 200px;
+}
+.calls-search .signal-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--md-s5);
+  color: var(--md-dim);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.calls-search input {
+  width: 100%;
+  padding-left: calc(var(--md-s5) + 16px + var(--md-s4));
+  text-overflow: ellipsis;
+}
+
+.calls-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--md-s4);
+  padding: 48px var(--md-s8);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  text-align: center;
+}
+.calls-empty p {
+  margin: 0;
+}
+.calls-empty button {
+  margin-top: var(--md-s4);
+}
+
+/* The table. Only the rows in view are drawn, each at its own `top`, so the heights here are the ones in CallTable.tsx. */
+.calls {
+  --call-gap: var(--md-s6);
+  /* `clip` and not `hidden`: the head has to stick to the page and not to the table. */
+  overflow: clip;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  font-size: var(--md-fs-base);
+}
+.calls-traffic {
+  --call-columns: 18px 96px minmax(130px, 1fr) 90px 100px 130px 90px;
+}
+.calls-history {
+  --call-columns: 18px 96px minmax(130px, 1fr) 100px 90px;
+}
+.calls-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--md-elev);
+}
+.call-heads,
+.call-row {
+  display: grid;
+  grid-template-columns: var(--call-columns);
+  align-items: center;
+  gap: var(--call-gap);
+  padding: 0 15px;
+}
+.call-heads {
+  height: 36px;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
+}
+.calls-body {
+  position: relative;
+  /* The table keeps what is read in its place by itself, in every browser. */
+  overflow-anchor: none;
+}
+.call-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 46px;
+  border-top: 1px solid var(--md-line);
+}
+.call-row:hover {
+  background: var(--md-elev);
+}
+.call-row[data-open='true'] {
+  background: var(--md-live-dim);
+  box-shadow: var(--md-shadow-selected);
+}
+.call-chevron svg,
+.call-headers svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--md-dim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.call-row[data-open='true'] .call-chevron svg,
+.call-headers[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .call-chevron svg,
+  .call-headers svg {
+    transition: transform var(--md-d1) var(--md-ease);
+  }
+}
+.call-cell {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--md-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-row .call-time,
+.call-row .call-duration {
+  font-size: var(--md-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.calls .call-open {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--md-chalk);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The whole row is the button. */
+.calls .call-open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.calls .call-open:focus-visible {
+  box-shadow: none;
+}
+.calls .call-open:focus-visible::after {
+  box-shadow: var(--md-shadow-focus);
+}
+.call-method {
+  display: inline-block;
+  min-width: 42px;
+  color: var(--md-dim);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+}
+.call-method.get {
+  color: var(--md-healthy);
+}
+.call-method.post {
+  color: var(--md-machine);
+}
+.call-method.put {
+  color: var(--md-mock);
+}
+.call-method.patch {
+  color: var(--md-warn);
+}
+.call-method.delete {
+  color: var(--md-failed);
+}
+.call-path {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.call-status,
+.call-flag {
+  display: inline-block;
+  padding: 1px var(--md-s4);
+  border-radius: var(--md-full);
+  font-size: var(--md-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.call-status[data-tone='ok'] {
+  background: var(--md-healthy-dim);
+  color: var(--md-healthy);
+}
+.call-status[data-tone='warn'],
+.call-flag {
+  background: var(--md-warn-dim);
+  color: var(--md-warn);
+}
+.call-status[data-tone='bad'] {
+  background: var(--md-failed-dim);
+  color: var(--md-failed);
+}
+
+/* An opened row. */
+.call-detail {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--md-elev);
+  box-shadow: var(--md-shadow-selected);
+}
+.call-opened {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s6);
+  padding: 16px 18px;
+}
+.call-opened-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--md-s4) var(--md-s6);
+}
+.call-result[data-tone='ok'] {
+  color: var(--md-healthy);
+}
+.call-result[data-tone='warn'] {
+  color: var(--md-warn);
+}
+.call-result[data-tone='bad'] {
+  color: var(--md-failed);
+}
+.call-facts {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  gap: 0 var(--md-s6);
+}
+.call-opened kbd {
+  margin-left: var(--md-s2);
+  color: inherit;
+  font-family: var(--md-ui);
+  font-size: var(--md-fs-xs);
+}
+.call-why {
+  margin: 0;
+  max-width: 90ch;
+}
+.call-problems {
+  padding: var(--md-s5) var(--md-s6);
+  border-radius: var(--md-r3);
+  background: var(--md-warn-dim);
+  color: var(--md-warn);
+}
+.call-problems ul,
+.call-notes {
+  margin: var(--md-s2) 0 0;
+  padding-left: var(--md-s8);
+}
+.call-problems li {
+  color: var(--md-chalk);
+  overflow-wrap: anywhere;
+}
+.call-problems .call-quiet {
+  margin-top: var(--md-s3);
+  color: var(--md-chalk);
+}
+.call-notes {
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+}
+.call-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.call-side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--md-s4);
+  min-width: 0;
+}
+.call-side h4 {
+  margin: 0;
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+  font-weight: var(--md-fw-semibold);
+}
+.call-opened .call-headers {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--md-s2);
+  padding: 0 var(--md-s4) 0 var(--md-s2);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--md-dim);
+}
+.call-opened .call-headers:hover {
+  color: var(--md-chalk);
+}
+.call-opened .call-headers:focus-visible {
+  box-shadow: var(--md-focus);
+}
+.call-side pre {
+  max-height: 340px;
+  margin: 0;
+  padding: var(--md-s6) var(--md-s7);
+  overflow: auto;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  background: var(--md-panel);
+  color: var(--md-chalk);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.call-pairs {
+  width: 100%;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  border-spacing: 0;
+  background: var(--md-panel);
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+  table-layout: fixed;
+}
+.call-pairs th,
+.call-pairs td {
+  padding: var(--md-s3) var(--md-s5);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.call-pairs th {
+  width: 38%;
+  color: var(--md-dim);
+  font-weight: var(--md-fw-regular);
+}
+.call-pairs td {
+  color: var(--md-chalk);
+}
+.call-pairs tr + tr > * {
+  border-top: 1px solid var(--md-line);
+}
+
+@media (max-width: 1030px) {
+  .calls {
+    --call-gap: 7px;
+  }
+  .calls-traffic {
+    --call-columns: 16px 83px minmax(100px, 1fr) 66px 78px 74px;
+  }
+  .calls-history {
+    --call-columns: 16px 83px minmax(100px, 1fr) 80px 70px;
+  }
+  /* The name of the response is in the opened row. */
+  .calls .call-response {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .calls-traffic {
+    --call-columns: 16px minmax(100px, 1fr) 66px 68px;
+  }
+  .calls-history {
+    --call-columns: 16px minmax(100px, 1fr) 76px 60px;
+  }
+  .calls .call-time,
+  .calls-traffic .call-source {
+    display: none;
+  }
+  .call-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calls-search {
+    flex-basis: 100%;
+  }
+}
