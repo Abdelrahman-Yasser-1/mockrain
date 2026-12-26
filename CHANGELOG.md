@@ -34,6 +34,12 @@
   and Linux; Workspace cards in one row were not level.
 - Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
   which one is on; the choices in Set up and the checkbox in a parameter row are drawn as they should be.
+- Installers for macOS (Apple silicon and Intel), Windows and Linux (AppImage and .deb), with SHA-256 sums. They are not
+  signed yet; the guide page "Install the app and open it the first time" says what to press.
+- When the window, an engine or the app itself crashes, the app says so and offers a report. You see the exact text first,
+  without secrets, headers, bodies, your home folder and your name, and can change it. Nothing is sent by itself.
+- On Windows and Linux: a second start shows the window that is already open, folders open in the system's file manager,
+  the engine and what it started end with the app, and shortcuts are shown with Ctrl.
 
 ### Engine and package
 
