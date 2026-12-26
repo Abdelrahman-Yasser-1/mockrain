@@ -4,6 +4,12 @@ import { guidePages, searchGuideHits, type GuidePage } from './index';
 import { useTips } from './Tip';
 import './guide.css';
 
+/** The text of a page, without a first heading that only repeats the title above it. */
+function bodyOf({ title, body }: GuidePage): string {
+  const [first = '', ...rest] = body.trimStart().split('\n');
+  return first.trim() === `# ${title}` ? rest.join('\n') : body;
+}
+
 /**
  * Search, the chosen page and its related pages, and the tip controls. Shared by the Guide panel, the Help sheet and the
  * Help page, which gives what shows while no page is chosen.
@@ -28,7 +34,7 @@ export function GuideContent({ page, onChoose, heading: Heading = 'h3', children
         {hits.length === 0 && <p role="status">No matching help pages. Try another word.</p>}
       </section> : page ? <>
         <Heading className="guide-page-title" tabIndex={-1}>{page.title}</Heading>
-        <Markdown source={page.body} label={page.title} />
+        <Markdown source={bodyOf(page)} label={page.title} />
         {related.length > 0 && <section aria-label="Related"><h3>Related</h3><ul className="guide-pages">{related.map(entry => <li key={entry.id}><button type="button" className="link" onClick={() => { choose(entry.id); }}>{entry.title}</button></li>)}</ul></section>}
       </> : children ?? <p role="status">No help page is available for this screen.</p>}
     </div>
