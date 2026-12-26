@@ -100,7 +100,7 @@ describe('replay', () => {
 
   it('W4: Copy as cURL has the whole address, every header that the log shows and the body', () => {
     expect(curlOfEntry(entry({ req: { headers: { 'x-trace': "it's", host: 'localhost', authorization: '[REDACTED]' }, body: { a: 1 } } }), 'http://localhost:8556')).toBe(
-      `curl -X POST 'http://localhost:8556/v1/checkout?cart=19' -H 'x-trace: it'\\''s' --data '{"a":1}'`,
+      `curl -X POST 'http://localhost:8556/v1/checkout?cart=19' -H 'x-trace: it'\\''s' --data-raw '{"a":1}'`,
     );
     expect(curlOfEntry(entry({ method: 'OPTIONS' }), 'http://localhost:8556')).toBeNull();
   });

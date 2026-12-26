@@ -35,13 +35,16 @@ export function queryString(rows: readonly KeyValueRow[]): string {
   return params.toString();
 }
 
-/** A cURL command for the request as built, with every header (cURL can send the ones Send leaves out). */
+/**
+ * A cURL command for the request as built, with every header (cURL can send the ones Send leaves out). `--data-raw`,
+ * because `--data` reads a file when the body starts with `@`, and the body can come from anyone who calls the backend.
+ */
 export function curlOf(built: BuiltRequest, origin: string): string {
   const parts = ['curl'];
   if (built.request.method !== 'GET') parts.push('-X', built.request.method);
   parts.push(quote(`${origin.replace(/\/+$/, '')}${built.request.path}`));
   for (const [name, value] of built.allHeaders) parts.push('-H', quote(`${name}: ${value}`));
-  if (built.request.body !== null && built.request.body !== undefined) parts.push('--data', quote(built.request.body));
+  if (built.request.body !== null && built.request.body !== undefined) parts.push('--data-raw', quote(built.request.body));
   return parts.join(' ');
 }
 
