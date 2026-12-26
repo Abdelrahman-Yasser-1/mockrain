@@ -318,7 +318,7 @@ it('AC-10: J5 the Guide panel starts the tour of its page, and Esc leaves it', a
   await userEvent.click(barButton('Help'));
   await userEvent.click(screen.getByRole('button', { name: 'Show me: the Routes tour' }));
   const card = await screen.findByRole('dialog', { name: 'Routes' });
-  expect(card).toHaveTextContent('Routes · 1 of 4');
+  expect(card).toHaveTextContent('Routes · 1 of 5');
   expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
   await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('dialog', { name: 'Routes' })).toBeNull();
