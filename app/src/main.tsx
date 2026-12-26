@@ -7,6 +7,9 @@ import { ApiProvider } from './api/context';
 import { browserDeps, createWebTransport } from './api/web';
 import { withUsage } from './guide/usage';
 import { moveRenamedSettings } from './lib/renamedStorage';
+import { CrashGuard } from './report/CrashGuard';
+import { ProblemNotice } from './report/ProblemNotice';
+import { browserSource, type ReportSource } from './report/source';
 import { App } from './shell/App';
 import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
@@ -33,20 +36,29 @@ async function pickTransport(): Promise<Backend> {
   return (await import('./api/tauri')).tauriApi;
 }
 
+/** Where a problem report gets its facts, split the same way as the transport. */
+async function pickReportSource(): Promise<ReportSource> {
+  if (import.meta.env.MODE === 'web') return browserSource;
+  return (await import('./report/desktopSource')).desktopSource;
+}
+
 const root = document.getElementById('root');
 if (root === null) throw new Error('The page has no #root element.');
 const mount = root;
 
-void pickTransport().then((api) => {
+void Promise.all([pickTransport(), pickReportSource()]).then(([api, reports]) => {
   createRoot(mount).render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <ApiProvider api={withUsage(api)}>
-          <WebGate session={api.session}>
-            <App />
-          </WebGate>
-        </ApiProvider>
-      </QueryClientProvider>
+      <CrashGuard source={reports}>
+        <QueryClientProvider client={queryClient}>
+          <ApiProvider api={withUsage(api)}>
+            <WebGate session={api.session}>
+              <App />
+              <ProblemNotice source={reports} />
+            </WebGate>
+          </ApiProvider>
+        </QueryClientProvider>
+      </CrashGuard>
     </StrictMode>,
   );
 });
