@@ -121,6 +121,8 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
       addToast({ message: 'Cleared the history.' });
     },
   });
+  // A person who opens another row does not want the new one to take the focus.
+  const openRow = useCallback((id: string | null) => { setAwaited(null); setOpen(id); }, []);
   const isEmpty = rows?.length === 0;
   const wasEmpty = useRef(isEmpty);
   useEffect(() => {
@@ -239,7 +241,7 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
       ) : shown.length === 0 ? (
         <div className="calls-empty"><p>No matching requests.</p></div>
       ) : (
-        <CallTable label="Sent requests" className="calls-history" rows={shown} keyOf={keyOf} columns={columns} open={open} onOpen={setOpen} goTo={goTo} detailLabel="Sent request" detail={detail} />
+        <CallTable label="Sent requests" className="calls-history" rows={shown} keyOf={keyOf} columns={columns} open={open} onOpen={openRow} goTo={goTo} detailLabel="Sent request" detail={detail} />
       )}
       <ConfirmDialog
         open={clearing}

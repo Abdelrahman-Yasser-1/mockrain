@@ -16,7 +16,8 @@ export const problemsOf = (entry: RequestEntry): number => (entry.missingHeaders
 
 function Problems({ entry }: Readonly<{ entry: RequestEntry }>) {
   const { missingHeaders = [], requestIssues = [] } = entry;
-  if (problemsOf(entry) === 0) return null;
+  // Only a route has rules, so a call that reached none says nothing.
+  if (problemsOf(entry) === 0) return entry.matchedBy === undefined ? null : <p className="call-quiet">The request met the rules of the route.</p>;
   return (
     <div role="group" aria-label="Did not match the rules" className="call-problems">
       <strong>Did not match the rules</strong>
