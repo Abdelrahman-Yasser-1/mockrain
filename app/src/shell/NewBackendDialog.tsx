@@ -260,7 +260,7 @@ function NewDesktopBackendDialog({ startWith = 'mobile-app', onClose, onCreated 
     onSuccess: (picked) => {
       if (picked === null) return;
       setFolder(picked);
-      const last = picked.path.split('/').filter(Boolean).pop() ?? 'backend';
+      const last = picked.path.split(/[\\/]/).filter(Boolean).pop() ?? 'backend';
       setName((current) => (current === '' ? last : current));
     },
   });

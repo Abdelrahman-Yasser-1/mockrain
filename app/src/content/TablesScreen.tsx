@@ -6,6 +6,7 @@ import { useApi, useCapabilities } from '../api/context';
 import { atLeast } from '../api/team';
 import type { GenerateRowsResult } from '../api/admin-api.gen';
 import type { CollectionDef, DataPage, Definition, FieldDef } from '../api/types';
+import { currentPlatform } from '../commands/registry';
 import { ConfirmDialog, ContextMenu, menuPosition, useToast, type MenuItem, type MenuPosition } from '../components';
 import { emptySelection, type SelectionState } from '../components/useSelection';
 import { Tip } from '../guide/Tip';
@@ -272,7 +273,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
         </header>
         {tabs}
         <TableViewPanel view="records">
-          <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. ⌘-click or ⇧-click selects several records.</Tip>
+          <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. {currentPlatform() === 'macos' ? '⌘-click or ⇧-click' : 'Ctrl+click or Shift+click'} selects several records.</Tip>
           <div className="content-filters">
             <label className="grow">
               <span className="sr-only">Search {table.name}</span>
