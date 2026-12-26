@@ -25,19 +25,30 @@ export function useEverySend(backend: string, newest: string | undefined) {
   const history = useAdminQuery<RunnerHistoryRow[]>(backend, EVERY_SEND);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const last = useRef(0);
+  /** The newest call there is, and the newest one that the last reading was for. */
+  const seen = useRef<Readonly<{ newest: string | undefined; asked: string | undefined }>>({ newest: undefined, asked: undefined });
   const refresh = useCallback(() => refreshHistory(queries, backend), [queries, backend]);
   useEffect(() => {
-    if (newest === undefined || timer.current !== null) return;
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      last.current = Date.now();
-      void refresh();
-    }, Math.max(SOON, last.current + SELDOM - Date.now()));
+    seen.current = { ...seen.current, newest };
+    const plan = () => {
+      const { newest: wanted, asked } = seen.current;
+      if (wanted === asked || timer.current !== null) return;
+      seen.current = { newest: wanted, asked: wanted };
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        last.current = Date.now();
+        void refresh();
+        // A call that came while this one waited may not be in the history yet.
+        plan();
+      }, Math.max(SOON, last.current + SELDOM - Date.now()));
+    };
+    plan();
   }, [newest, refresh]);
   useEffect(
     () => () => {
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = null;
+      seen.current = { newest: undefined, asked: undefined };
     },
     [refresh],
   );
