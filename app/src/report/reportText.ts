@@ -41,9 +41,12 @@ const box = (text: string) => `\`\`\`text\n${text.replaceAll('```', "'''")}\n\`\
 
 /** The report as a person reads and sends it. Everything that comes from this computer is redacted here. */
 export function makeReport(problem: Problem, system: SystemInfo): Report {
-  const message = redact(problem.message, system).trim();
-  const firstLine = message.split('\n')[0] ?? '';
-  const stack = redact(problem.stack, system).trim();
+  // The last words of an engine are lines of its log, so they go through the same stricter check. One can stand behind
+  // the app's own sentence.
+  const clean = (text: string) => (problem.kind === 'engine' ? redactLog(text.replace(/ (?=\{")/g, '\n').split('\n'), system).join('\n') : redact(text, system));
+  const message = clean(problem.message).trim();
+  const firstLine = (message.split('\n')[0] ?? '').trim();
+  const stack = clean(problem.stack).trim();
   const what = stack.includes(message) ? stack : `${message}\n${stack}`.trim();
   const log = redactLog(problem.log, system).slice(-LOG_LINES).join('\n');
   const title = [NAMES[problem.kind], firstLine].filter(Boolean).join(': ');
