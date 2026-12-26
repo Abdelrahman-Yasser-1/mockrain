@@ -14,6 +14,7 @@ mod engine;
 mod files;
 mod fleet;
 mod http;
+mod instance;
 mod login_env;
 mod menu;
 #[cfg(debug_assertions)]
@@ -27,10 +28,29 @@ mod tray;
 
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
+/// What must happen before there is a window: a second app hands over to the first one.
+/// A plugin is the only place that runs before the window opens and knows the data folder.
+fn first_steps() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    tauri::plugin::Builder::new("first-steps")
+        .setup(|app, _api| {
+            // A development build runs beside the installed app.
+            if !cfg!(debug_assertions) {
+                let shown = app.clone();
+                let dir = app.path().app_data_dir()?;
+                if !instance::is_first(&dir, move || tray::show_window(&shown)) {
+                    std::process::exit(0);
+                }
+            }
+            Ok(())
+        })
+        .build()
+}
+
 pub fn run() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
         .manage(state::AppState::default())
+        .plugin(first_steps())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             menu::set_menu,
             backends::list_backends,
