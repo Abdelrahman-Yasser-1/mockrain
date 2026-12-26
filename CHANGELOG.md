@@ -30,6 +30,7 @@
   counts, different values, one row for each person, lists that load page by page, fixed values, new password with a
   code, closing an account and the profile photo too. Capture webhooks can be made in the app. Saving a route keeps
   every field, also one that the app does not show.
+- Send works on a route that accepts uploads: it sends a small text file that you can change.
 - Settings, Responses has the status for a wrong request and for a wrong password.
 - The calls that you send from the app are marked in From your app, and are not counted there.
 - Fixed: in a narrow window the page jumped to the last response when a view of a route opened.
