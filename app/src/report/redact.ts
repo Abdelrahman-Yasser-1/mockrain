@@ -117,12 +117,13 @@ export function redact(text: string, owner: Owner): string {
   // `file:///Users/x` keeps the two slashes of the address.
   if (home !== null) out = out.replace(home, '~');
   out = out.replace(ANY_HOME, (found) => `${/^\/\/+[^/]/.test(found) ? '//' : ''}~`);
+  // Before the queries: hiding one can take a closing quote with it, and then the end of a value is not found.
+  out = hideValues(out);
   out = out.replace(/(:\/\/)[^\s/@"']+@/g, `$1${HIDDEN}@`);
   // Everything behind the `?` of an address or a path, up to the end of the line when it can go on after a space.
   out = out.replace(/(\/[^\s?#"<>]*)\?[^\s#"<>]+(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `$1?${HIDDEN}`);
   // And a query without a path before it.
-  out = out.replace(/\?[\w.$%[\]-]+=[^\s#"<>]*/g, `?${HIDDEN}`);
-  out = hideValues(out);
+  out = out.replace(/\?[^\s=#"<>?]+=[^\s#"<>]*(?: [^\n#"<>]*&[^\n#"<>]*)?/g, `?${HIDDEN}`);
   for (const [pattern, shown] of TOKENS) out = out.replace(pattern, shown);
   if (owner.user !== null && owner.user.length > 1) out = out.replace(new RegExp(`(^|[^\\p{L}\\p{N}_])${escaped(owner.user)}(?![\\p{L}\\p{N}_])`, 'giu'), '$1<user>');
   return out;
