@@ -15,6 +15,7 @@ function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
   box.setAttribute('aria-label', options.label);
   box.className = 'code-area';
   box.value = options.value;
+  box.readOnly = options.readOnly === true;
   host.append(box);
   const listeners = new Set<(value: string) => void>();
   const tell = (): void => {

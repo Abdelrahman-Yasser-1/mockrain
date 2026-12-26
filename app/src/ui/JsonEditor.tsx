@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { useDark } from '../design/useDark';
 import type { JsonSchema } from '../api/types';
@@ -21,6 +21,10 @@ interface Props {
   readOnly?: boolean;
   /** Takes the focus when it opens, because the button that opened it is gone. */
   takesFocus?: boolean;
+  /** What the text is, at the start of its bar. The hint about keys and dynamic values makes place for it. */
+  title?: ReactNode;
+  /** More actions at the end of the bar. */
+  actions?: ReactNode;
 }
 
 /**
@@ -28,7 +32,7 @@ interface Props {
  * text and a light or dark theme. Monaco loads the first time one opens; until then (and if it cannot load) a plain text box
  * holds the same value.
  */
-export function JsonEditor({ label, value, onChange, schema, saved, height = 200, invalid = false, readOnly = false, takesFocus = false }: Props) {
+export function JsonEditor({ label, value, onChange, schema, saved, height = 200, invalid = false, readOnly = false, takesFocus = false, title, actions }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<EditorHandle | null>(null);
   const wantsFocus = useRef(takesFocus);
@@ -108,9 +112,12 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
   return (
     <div className="json-editor" data-invalid={invalid ? 'true' : undefined}>
       <div className="json-tools" role="toolbar" aria-label={`${label} tools`}>
-        <button type="button" className="ghost" onClick={format}>
-          Format
-        </button>
+        {title === undefined ? null : <span className="json-title">{title}</span>}
+        {readOnly && title !== undefined ? null : (
+          <button type="button" className="ghost" onClick={format}>
+            Format
+          </button>
+        )}
         <label className="check">
           <Checkbox
             checked={minimap}
@@ -133,7 +140,8 @@ export function JsonEditor({ label, value, onChange, schema, saved, height = 200
             {diff ? 'Back to editing' : 'Show changes'}
           </button>
         )}
-        <span className="muted json-hint">Shift+Alt+F formats. Esc, then Tab, leaves. {'{{'}...{'}}'} is a dynamic value.</span>
+        {actions}
+        {title === undefined ? <span className="muted json-hint">Shift+Alt+F formats. Esc, then Tab, leaves. {'{{'}...{'}}'} is a dynamic value.</span> : null}
       </div>
       {adapter === undefined ? (
         <textarea
