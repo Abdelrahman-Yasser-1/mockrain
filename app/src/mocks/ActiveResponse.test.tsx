@@ -12,8 +12,11 @@ import { MocksScreen } from './MocksScreen';
 
 const checkout: EndpointDef = { id: 'checkout', type: 'static', method: 'GET', path: '/checkout', status: 201, body: { ok: true }, scenarios: { declined: { status: 402 }, late: { delayMs: 9 } } };
 
-function setup(route: Partial<EndpointDef> = {}, role: Role = 'owner') {
+/** `slow` makes every reply take a while, as over a network. */
+function setup(route: Partial<EndpointDef> = {}, role: Role = 'owner', slow = false) {
   const engine = routeEngine({ name: 'shop', endpoints: [{ ...checkout, ...route } as EndpointDef] });
+  const { admin } = engine.api;
+  if (slow) engine.api.admin = async (...request) => { await new Promise((done) => { setTimeout(done, 25); }); return admin(...request); };
   renderWithApi(
     <RoleProvider role={role}>
       <ToastProvider label="Notices" dismissLabel="Dismiss">
@@ -58,6 +61,31 @@ describe('W3c: the active response', () => {
     await undo(/GET \/checkout: your app gets Server error\./);
     await waitFor(() => { expect(engine.active).toEqual({ checkout: 'declined' }); });
     expect(engine.puts).toEqual([]);
+  });
+
+  it('goes from one response to the next with the arrow keys, while the choice before is still saved', async () => {
+    const engine = setup({}, 'owner', true);
+    (await button('201 Normal')).focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(await button('500 Server error')).toHaveFocus();
+    expect(await button('500 Server error')).toBeChecked();
+    await waitFor(() => { expect(engine.active).toEqual({ checkout: 'serverError' }); });
+    expect(await screen.findByText('Your app gets Server error for every request.')).toBeInTheDocument();
+  });
+
+  it('keeps the keyboard where it is after Fail once and after another way to choose', async () => {
+    const engine = setup({}, 'owner', true);
+    const menu = await screen.findByRole('button', { name: 'New response' });
+    menu.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => { expect(engine.active).toEqual({ checkout: 'failOnce' }); });
+    expect(menu).toHaveFocus();
+    const way = screen.getByRole('combobox', { name: 'When Normal is active' });
+    way.focus();
+    await userEvent.selectOptions(way, 'sequential');
+    expect(way).toBeEnabled();
+    expect(way).toHaveFocus();
   });
 
   it('goes through the responses in turn, and Normal is one click back', async () => {
