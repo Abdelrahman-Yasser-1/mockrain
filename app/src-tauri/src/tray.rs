@@ -74,7 +74,7 @@ fn entries(app: &AppHandle) -> Vec<Entry> {
     registry::load(&dir)
         .into_iter()
         .filter_map(|path| {
-            let path = std::fs::canonicalize(path).ok()?;
+            let path = crate::sys::real_path(path).ok()?;
             let status = state.fleet.status(&path);
             Some(Entry {
                 state: status.state,
