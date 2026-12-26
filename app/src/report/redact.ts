@@ -93,7 +93,7 @@ function hideValues(text: string): string {
 /** The start of an object or a list with values in it, in JSON or as Node prints it. */
 const DATA = /[{[]\s*(?:["'`{[]|[\w$]+:|-?[\d.]+,)/g;
 /** What only looks like one: `{{closure}}` in a stack of Rust, and `props['path']` in a line of code. */
-const CODE = /^(?:\{+[\w.#:]+\}+|\[(["'`])[\w$.-]+\1\])/;
+const CODE = /^(?:\{\{[\w.]+\}\}|\{\w+#\d+\}|\[(["'`])[\w$.-]+\1\])/;
 
 /** Hides every object and list, also over several lines. Their names say nothing about what they hold. */
 function hideData(text: string): string {
@@ -104,7 +104,7 @@ function hideData(text: string): string {
     if (found === null) return out + text.slice(from);
     const at = found.index;
     const code = CODE.exec(text.slice(at, at + 80));
-    if (code !== null && /[\w:)\]]/.test(text[at - 1] ?? '')) {
+    if (code !== null && (code[0].startsWith('{') ? /[\w:]/ : /[\w)\]]/).test(text[at - 1] ?? '')) {
       DATA.lastIndex = at + code[0].length;
       continue;
     }
@@ -128,10 +128,7 @@ function homePattern(home: string): RegExp | null {
 
 // No lookbehind in these patterns: a Mac with an old Safari cannot read one, and then the whole app would not start.
 const TOKENS: readonly [RegExp, string][] = [
-  // An error of `JSON.parse` shows a part of what it read: Node and Chrome, then Safari.
-  [/(?:\.\.\.)?"[^]{0,300}?"(?:\.\.\.)?(?= is not valid JSON)/g, HIDDEN],
-  [/(JSON Parse error: [^"\n]*)"[^\n]*/g, `$1${HIDDEN}`],
-  [/[\w.%+[\]-]+=[^\s&"'<>]*(?:&[\w.%+[\]-]+=[^\s&"'<>]*)+/g, HIDDEN],
+  [/[\w.%+[\]-]+=[^\s&"<>]*(?:&[\w.%+[\]-]+=[^\s&"<>]*)+/g, HIDDEN],
   [/\b(Bearer|Basic|Digest)\s+[^\s"',;]+/gi, `$1 ${HIDDEN}`],
   [/\beyJ[\w-]{5,}(?:\.[\w-]*)*/g, HIDDEN],
   [/\b(?:(?:mkr|sk|pk|rk|gh[opsu]|npm)_[\w-]+|github_pat_\w+|(?:xox[a-z]|glpat)-[\w-]+|AKIA\w{8,}|AIza[\w-]{8,}|ya29\.[\w.-]+)/g, HIDDEN],
@@ -143,6 +140,9 @@ const TOKENS: readonly [RegExp, string][] = [
 
 export function redact(text: string, owner: Owner): string {
   let out = text.replace(/-----BEGIN [^-]*KEY-----[\s\S]*?(?:-----END [^-]*KEY-----|$)/g, HIDDEN);
+  // An error of `JSON.parse` shows a part of what it read: Node and Chrome, then Safari. It goes first, because that part
+  // can end anywhere.
+  out = out.replace(/(?:\.\.\.)?"[^]{0,300}?"(?:\.\.\.)?(?= is not valid JSON)/g, MARK).replace(/(JSON Parse error: [^"\n]*)"[^\n]*/g, `$1${MARK}`);
   const home = owner.home === null ? null : homePattern(owner.home);
   // `file:///Users/x` keeps the two slashes of the address.
   if (home !== null) out = out.replace(home, '~');
