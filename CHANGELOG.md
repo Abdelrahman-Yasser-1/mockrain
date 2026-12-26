@@ -30,6 +30,16 @@
   counts, different values, one row for each person, lists that load page by page, fixed values, new password with a
   code, closing an account and the profile photo too. Capture webhooks can be made in the app. Saving a route keeps
   every field, also one that the app does not show.
+- Traffic and History have the same table: time, method and path, status and source, and in Traffic also the response and
+  the duration. A row opens in place, with the request and the response side by side. From there: Open route, Send again,
+  Copy response, Copy as cURL, Save as response and Open in Requests. Filters have Reset filters and a count.
+- Source says where a call came from: your app, Requests, a route, a draft test or the share link. An open call also says
+  which device or program sent it.
+- History shows what you send from every place, not only from Requests. A send can be sent again from there.
+- Clear traffic keeps the calls away when you come back, with Undo, and never touches History.
+- Traffic keeps 10,000 calls in place of 500, and an open call stays open and in its place while new ones arrive.
+- Traffic has Requests, Server log and Send to app as tabs at its top. Save as mock and Save as scenario are now called
+  Save as response.
 - Send works on a route that accepts uploads: it sends a small text file that you can change.
 - Settings, Responses has the status for a wrong request and for a wrong password.
 - The calls that you send from the app are marked in From your app, and are not counted there.
