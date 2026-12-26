@@ -1,0 +1,16 @@
+.md-address { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--md-s4); min-width: 0; font: var(--md-fs-sm)/var(--md-lh-ui) var(--md-ui); color: var(--md-chalk); }
+.md-address-field { display: flex; align-items: center; flex: 1 1 0; min-width: 0; gap: var(--md-s3); min-height: calc(var(--md-s8) * 2); box-sizing: border-box; padding-inline: var(--md-s3); background: var(--md-input); border: 1px solid var(--md-line); border-radius: var(--md-r2); }
+.md-address-method { flex: none; font-family: var(--md-mono); font-size: var(--md-fs-sm); font-weight: var(--md-fw-semibold); color: var(--md-dim); }
+span.md-address-method { padding-inline: var(--md-s3); }
+.md-address-method[data-method='get'] { color: var(--md-healthy); }
+.md-address-method[data-method='post'] { color: var(--md-machine); }
+.md-address-method[data-method='put'] { color: var(--md-mock); }
+.md-address-method[data-method='patch'] { color: var(--md-warn); }
+.md-address-method[data-method='delete'] { color: var(--md-failed); }
+/* A long address wraps and then scrolls. It is never cut (AC-1). */
+.md-address-text { flex: 1 1 0; min-width: 0; max-height: calc(4em * var(--md-lh-ui)); overflow-y: auto; overflow-wrap: anywhere; padding: var(--md-s2) var(--md-s3); border-radius: var(--md-r1); font-family: var(--md-mono); user-select: text; }
+.md-address-text:focus-visible { outline: none; box-shadow: var(--md-focus); }
+.md-address-field > button { flex: none; }
+.md-address-send { flex: none; min-height: calc(var(--md-s8) * 2); }
+.md-address-note { flex-basis: 100%; margin: 0; color: var(--md-warn); }
+.md-address-note[data-empty='true'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
