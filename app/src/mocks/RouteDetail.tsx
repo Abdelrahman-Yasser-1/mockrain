@@ -180,7 +180,8 @@ export function RouteDetail(props: RouteDetailProps) {
           <RequestTab
             backend={backend}
             endpoint={endpoint}
-            collections={definition.collections ?? []}
+            definition={definition}
+            last={log.entries.at(-1)}
             canWrite={canWrite}
             onSaved={onSaved}
             {...(props.onOpenTable === undefined ? {} : { onOpenTable: props.onOpenTable })}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EndpointDef } from '../api/types';
-import { collectionRows, headerProblem, headerRows, paramRows, parseExample, pathParams, schemaRows, withDraft } from './request';
+import { collectionRows, headerProblem, headerRows, paramRows, parseExample, pathParams, requestFields, schemaRows, withDraft } from './request';
 
 const query = { type: 'object', properties: { currency: { type: 'string', example: 'EGP' } }, required: ['currency'] };
 const fixed: EndpointDef = {
@@ -72,9 +72,10 @@ describe('the Request tab helpers', () => {
 
   it('AC-D1-24: writes the draft back, keeping the rest of the endpoint and dropping an empty request', () => {
     const saved = withDraft(fixed, {
+      ...requestFields(fixed),
       signIn: true,
       headers: [{ key: 'k', name: ' X-Trace ', example: '', required: true }],
-      example: { quantity: 3 },
+      example: '{"quantity":3}',
     });
     expect(saved).toMatchObject({ id: 'post.cart', status: 201, auth: 'bearer' });
     expect(saved.type === 'static' ? saved.request : null).toEqual({
@@ -85,8 +86,8 @@ describe('the Request tab helpers', () => {
       example: { quantity: 3 },
     });
     const bare: EndpointDef = { id: 'g', type: 'static', method: 'GET', path: '/g', request: { headers: [{ name: 'a' }] } };
-    expect(withDraft(bare, { signIn: false, headers: [], example: undefined })).toEqual({ id: 'g', type: 'static', method: 'GET', path: '/g' });
+    expect(withDraft(bare, { ...requestFields(bare), headers: [] })).toEqual({ id: 'g', type: 'static', method: 'GET', path: '/g' });
     const crud: EndpointDef = { id: 'c', type: 'crud', method: 'GET', path: '/c', collection: 'c', action: 'list', auth: 'bearer' };
-    expect(withDraft(crud, { signIn: false, headers: [], example: undefined })).toEqual({ ...crud, auth: 'none' });
+    expect(withDraft(crud, { ...requestFields(crud), signIn: false })).toEqual({ ...crud, auth: 'none' });
   });
 });

@@ -404,14 +404,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--md-s4);
+  flex-direction: row;
   max-width: 100%;
-  margin-left: auto;
   color: var(--md-dim);
   font-size: var(--md-fs-sm);
 }
 .mocks-active-choice select {
   min-width: 0;
-  max-width: 380px;
+  max-width: 420px;
 }
 .mocks-summary {
   margin: 0;
@@ -1166,6 +1166,18 @@
   color: var(--md-dim);
   font-size: var(--md-fs-sm);
 }
+.mocks-mock-source .mocks-link {
+  padding: 0;
+  color: var(--md-live);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mocks-mock-line input:read-only {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+}
 .mocks-body {
   border: 1px solid var(--md-line);
   border-radius: var(--md-r3);
@@ -1201,4 +1213,39 @@
 }
 .mocks-body-state.bad {
   color: var(--md-failed);
+}
+
+/* Rules (T17.W3c): the last request against them, and their fields as rows. */
+.mocks-last-request {
+  grid-column: 1 / -1;
+  padding: var(--md-s5) var(--md-s6);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r3);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  overflow-wrap: anywhere;
+}
+.mocks-last-request[data-wrong='true'] {
+  border-color: var(--md-failed);
+}
+.mocks-last-request p {
+  margin: 0;
+}
+.mocks-last-request ul {
+  margin: var(--md-s3) 0;
+  padding-left: var(--md-s8);
+}
+.mocks-last-request b {
+  color: var(--md-chalk);
+}
+.mocks-wrong {
+  display: block;
+  color: var(--md-failed);
+  font-family: inherit;
+  font-size: var(--md-fs-xs);
+}
+.mocks-fields-edit input,
+.mocks-fields-edit select {
+  width: 100%;
+  min-width: 72px;
 }

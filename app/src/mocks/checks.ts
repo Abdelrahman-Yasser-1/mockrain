@@ -5,6 +5,8 @@ export interface Violation {
   /** Unique in the list: the log entry's id and the issue's place in it. */
   key: string;
   entry: RequestEntry;
+  /** The path of the engine, such as `body.card.number`. */
+  path: string;
   /** Where in the request: `body $.cartId`, `header Idempotency-Key`, `query limit`, `path :id`. */
   where: string;
   problem: string;
@@ -101,5 +103,5 @@ export function violationsOf(entry: RequestEntry): Violation[] {
     ...(entry.requestIssues ?? []),
     ...refusedIssues(entry),
   ];
-  return issues.map((issue, index) => ({ key: `${String(entry.id)}:${String(index)}`, entry, where: whereOf(issue.path), problem: issue.message }));
+  return issues.map((issue, index) => ({ key: `${String(entry.id)}:${String(index)}`, entry, path: issue.path, where: whereOf(issue.path), problem: issue.message }));
 }

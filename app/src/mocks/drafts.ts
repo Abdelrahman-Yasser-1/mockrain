@@ -1,7 +1,7 @@
 import type { CollectionDef, EndpointDef } from '../api/types';
 import { mergeDraft, same } from '../hooks/draftMerge';
 import { endpointFrom, formFrom, problemsOf, type EndpointForm } from '../lib/endpointForm';
-import { headerProblem, mergeRequest, parseExample, requestFields, withDraft, type RequestKept } from './request';
+import { mergeRequest, requestFields, requestProblem, withDraft, type RequestKept } from './request';
 import { renamesOf } from './oneResponse';
 import { canonical, draftOf, mergeResponses, responseProblems, withResponses, type ResponsesDraft } from './responses';
 
@@ -40,11 +40,10 @@ export function applyDrafts(
     next = endpointFrom(edited, next.id, next);
   }
   if (request !== null) {
-    const { signIn, headers, example } = mergeRequest(request, next);
-    const parsed = parseExample(example);
-    const problem = headerProblem(headers, signIn) ?? (parsed !== undefined && 'error' in parsed ? 'The example body is not valid JSON.' : null);
+    const fields = mergeRequest(request, next);
+    const problem = requestProblem(fields);
     if (problem !== null) return { view: 'rules', problem };
-    next = withDraft(next, { signIn, headers, example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined });
+    next = withDraft(next, fields);
   }
   if (responses !== null) {
     const merged = mergeResponses(responses.base, responses.edited, draftOf(next));

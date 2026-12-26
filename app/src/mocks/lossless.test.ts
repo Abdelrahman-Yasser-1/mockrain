@@ -3,17 +3,15 @@ import { describe, expect, it } from 'vitest';
 import type { EndpointDef } from '../api/types';
 import { FULL_COLLECTIONS, FULL_ROUTES, presetDefinition } from '../test/presetRoutes';
 import { applyDrafts } from './drafts';
-import { requestFields, withDraft, parseExample } from './request';
+import { requestFields, withDraft } from './request';
 import { draftOf, renameItem, withResponses } from './responses';
 import { formFrom } from '../lib/endpointForm';
 
 const text = (value: unknown) => JSON.stringify(value, null, 2);
 const saved = (route: EndpointDef): EndpointDef[] => {
-  const { signIn, headers, example } = requestFields(route);
-  const parsed = parseExample(example);
   return [
     withResponses(route, draftOf(route)),
-    withDraft(route, { signIn, headers, example: parsed !== undefined && 'value' in parsed ? parsed.value : undefined }),
+    withDraft(route, requestFields(route)),
   ];
 };
 

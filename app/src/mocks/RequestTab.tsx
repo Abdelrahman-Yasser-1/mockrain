@@ -1,86 +1,51 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
-import { adminSend } from '../api/client';
-import { useApi } from '../api/context';
-import type { CollectionDef, EndpointDef } from '../api/types';
+import type { Definition, EndpointDef, RequestEntry } from '../api/types';
 import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
-import { Switch } from '../ui/controls';
+import { inferSchema } from '../lib/jsonForm';
 import { JsonEditor } from '../ui/JsonEditor';
+import { same } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
 import { draftKeys } from './drafts';
 import { useRequestRules } from './useRequestRules';
-import {
-  collectionRows,
-  crudTakesBody,
-  headerProblem,
-  mergeRequest,
-  paramRows,
-  parseExample,
-  requestFields,
-  schemaRows,
-  withDraft,
-  type FieldRow,
-  type HeaderRow,
-  type RequestFields,
-  type RequestKept,
-} from './request';
+import { LastRequest, problemsIn, wrongIn } from './LastRequest';
+import { collectionRows, crudTakesBody, mergeRequest, paramRows, parseExample, pathParams, requestFields, requestProblem, schemaRows, typedSchema, withDraft, type BrokenRule, type HeaderRow, type RequestFields, type RequestKept } from './request';
+import { hasFields, schemaFrom, shapeOf, type Shape } from './requestShape';
+import { FieldEditor, FieldTable, RouteSwitch } from './RuleFields';
+import { useSaveRoute } from './useSaveRoute';
 
-/** A Required or Needs sign-in switch. Without `onChange` it only shows the value. */
-function RouteSwitch({ on, label, onChange, locked = false }: { on: boolean; label: string; onChange?: (on: boolean) => void; locked?: boolean }) {
-  return <Switch checked={on} label={label} disabled={onChange === undefined || locked} onChange={(next) => { onChange?.(next); }} />;
-}
-
-/** A read-only table of path params, query params or body fields. */
-function FieldTable({ rows, label, nameTitle, showExample = false, locked = false }: { rows: FieldRow[]; label: string; nameTitle: string; showExample?: boolean; locked?: boolean }) {
-  return (
-    <table className="mocks-table" aria-label={label}>
-      <thead>
-        <tr>
-          <th scope="col">{nameTitle}</th>
-          <th scope="col">{showExample ? 'Example' : 'Type'}</th>
-          <th scope="col">Required</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.name}>
-            <td className="k">{row.name}</td>
-            <td className="v">{showExample ? (row.example ?? row.type) : row.type}</td>
-            <td>
-              <RouteSwitch on={row.required} label={`${row.name} required`} locked={locked} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-const sameHeaders = (a: readonly HeaderRow[], b: readonly HeaderRow[]): boolean =>
-  JSON.stringify(a.map((row) => [row.name.trim(), row.example, row.required])) === JSON.stringify(b.map((row) => [row.name.trim(), row.example, row.required]));
+const RULES: readonly (readonly [BrokenRule, (backend: string, status: string) => string])[] = [
+  ['inherit', (backend) => `As the backend: ${backend}`],
+  ['log', () => 'Respond as usual and note it'],
+  ['reject', (_backend, status) => `Refuse it with ${status}`],
+];
 
 /**
- * The Request tab of a route (E2): its path params, query, headers with Required, Needs sign-in and the body. A fixed
- * response's headers and example body are edited here and saved to backend.json through `PUT /endpoints/:id`.
+ * Rules (E2, T17.W3c): what a request must look like, with what the last one got wrong. A route with a fixed response
+ * has its rules edited here: path, query, headers, sign-in, body, and what happens to a request that breaks one. The
+ * other kinds have rules of their own, from their table or their built-in body.
  */
 export function RequestTab({
   backend,
   endpoint,
-  collections,
+  definition,
+  last,
   canWrite,
   onSaved,
   onOpenTable,
 }: {
   backend: string;
   endpoint: EndpointDef;
-  collections: readonly CollectionDef[];
+  definition: Definition;
+  /** The last request to this route in the log. */
+  last: RequestEntry | undefined;
   canWrite: boolean;
   onSaved: () => Promise<void>;
   onOpenTable?: (collection: string) => void;
 }) {
-  const api = useApi();
+  const saveRoute = useSaveRoute(backend, endpoint.id);
   const { addToast } = useToast();
   /** `base` is what the edits started from, so a sign-in or header change saved elsewhere since is not overwritten. */
   const [kept, setKept] = useKeptDraft<RequestKept>(draftKeys(backend, endpoint.id).request);
@@ -88,22 +53,16 @@ export function RequestTab({
   const describes = endpoint.type === 'static';
   const editable = canWrite && describes;
   const current = requestFields(endpoint);
-  const { headers: savedHeaders, example: savedExample } = current;
-  const { signIn, headers, example } = mergeRequest(kept, endpoint);
+  const fields = mergeRequest(kept, endpoint);
+  const { signIn, headers, example } = fields;
   /** Records one field's edit, keeping the base the first edit froze, so the merge can tell a real change apart. */
   const edit = (patch: Partial<RequestFields>): void => {
     setKept((existing) => ({ base: existing?.base ?? current, edits: { ...(existing?.edits ?? {}), ...patch } }));
   };
   const parsed = parseExample(example);
   const exampleError = parsed !== undefined && 'error' in parsed;
-  const problem = headerProblem(headers, signIn);
-  const exampleValue = parsed !== undefined && 'value' in parsed ? parsed.value : undefined;
-  const savedValue = endpoint.type === 'static' ? endpoint.request?.example : undefined;
-  const dirty =
-    signIn !== (endpoint.auth === 'bearer') ||
-    !sameHeaders(headers, savedHeaders) ||
-    exampleError ||
-    JSON.stringify(exampleValue) !== JSON.stringify(savedValue);
+  const problem = requestProblem(fields);
+  const dirty = problem !== null || !same(withDraft(endpoint, fields), endpoint);
   const route = `${endpoint.method} ${endpoint.path}`;
   useEffect(() => {
     // Drop the draft once the edits no longer differ from the route as it is saved, so nothing lingers.
@@ -112,13 +71,12 @@ export function RequestTab({
 
   const save = useMutation({
     mutationFn: () =>
-      adminSend(
-        api,
-        backend,
-        'PUT',
-        `/endpoints/${encodeURIComponent(endpoint.id)}`,
-        withDraft(endpoint, { signIn, headers, example: exampleValue }),
-      ),
+      saveRoute((now) => {
+        const edited = mergeRequest(kept, now);
+        const wrong = requestProblem(edited);
+        if (wrong !== null) throw new Error(wrong);
+        return withDraft(now, edited);
+      }),
     onSuccess: async () => {
       await onSaved();
       setKept(null);
@@ -141,15 +99,39 @@ export function RequestTab({
 
   const params = paramRows(endpoint);
   const query = schemaRows(endpoint.type === 'static' ? endpoint.request?.query : undefined);
+  const problems = last === undefined ? [] : problemsIn(last, endpoint);
+  const wrong = { params: wrongIn(problems, 'params'), query: wrongIn(problems, 'query'), body: wrongIn(problems, 'body'), headers: wrongIn(problems, 'headers') };
+  const collections = definition.collections ?? [];
+  const refused = String(definition.invalidStatus ?? 400);
+  const bodySchema = schemaFrom(fields.body);
+  // The names of the path params come from the path, so a param without a rule gets one when it is edited.
+  const typed = new Map(fields.params.rows.map((row) => [row.name, row]));
+  const names = pathParams(endpoint.path);
+  const pathShape: Shape = { ...fields.params, rows: names.map((name, index) => typed.get(name) ?? { key: `p${String(index)}`, name, type: 'string', required: true, example: '', schema: { type: 'string' } }) };
+  const rule = (label: string, key: 'missingHeaders' | 'invalidRequests') => (
+    <label className="mocks-field">
+      <span>{label}</span>
+      <select value={fields[key]} disabled={!editable} onChange={(event) => { edit({ [key]: event.target.value as BrokenRule }); }}>
+        {RULES.map(([value, words]) => <option key={value} value={value}>{words(definition[key] === 'reject' ? `refuse it with ${refused}` : 'respond as usual and note it', refused)}</option>)}
+      </select>
+    </label>
+  );
   const collection = endpoint.type === 'crud' ? collections.find((item) => item.name === endpoint.collection) : undefined;
   const builtin = useRequestRules(backend, endpoint);
   const bodyRows = endpoint.type === 'crud' ? collectionRows(endpoint, collection) : schemaRows(endpoint.type === 'static' ? endpoint.request?.body : builtin?.schema);
 
   return (
     <div className="mocks-request">
+      <LastRequest entry={last} problems={problems} />
       <div className="mocks-request-col">
         <h3 className="mocks-label">Query</h3>
-        {query.length === 0 ? <p className="mocks-muted">No query params.</p> : <FieldTable rows={query} label="Query" nameTitle="Name" showExample />}
+        {editable ? (
+          <FieldEditor shape={fields.query} label="Query" what="query param" wrong={wrong.query} onChange={(next) => { edit({ query: next }); }} />
+        ) : query.length === 0 ? (
+          <p className="mocks-muted">No query params.</p>
+        ) : (
+          <FieldTable rows={query} label="Query" nameTitle="Name" wrong={wrong.query} showExample />
+        )}
 
         <h3 className="mocks-label">Headers</h3>
         <table className="mocks-table" aria-label="Headers">
@@ -180,6 +162,7 @@ export function RequestTab({
                   <>
                     <td>
                       <input aria-label={`Header ${String(index + 1)} name`} value={row.name} placeholder="Name" onChange={(event) => { change(row, { name: event.target.value }); }} />
+                      {wrong.headers.has(row.name.trim()) ? <span className="mocks-wrong">{wrong.headers.get(row.name.trim())}</span> : null}
                     </td>
                     <td>
                       <input aria-label={`Header ${String(index + 1)} example`} value={row.example} placeholder="Example" onChange={(event) => { change(row, { example: event.target.value }); }} />
@@ -226,6 +209,13 @@ export function RequestTab({
           <span aria-hidden="true">Needs sign-in</span>
           <span className="mocks-muted">adds a required Authorization header</span>
         </div>
+        {describes ? (
+          <>
+            <h3 className="mocks-label">When a request breaks these rules</h3>
+            {rule('When a header is missing', 'missingHeaders')}
+            {rule('When a field is wrong or missing', 'invalidRequests')}
+          </>
+        ) : null}
       </div>
 
       <div className="mocks-request-col">
@@ -236,7 +226,7 @@ export function RequestTab({
           </p>
         ) : (
           <>
-            <FieldTable rows={params} label="Path params" nameTitle="Name" locked />
+            {editable ? <FieldEditor shape={pathShape} label="Path params" what="path param" wrong={wrong.params} fixed onChange={(next) => { edit({ params: next }); }} /> : <FieldTable rows={params} label="Path params" nameTitle="Name" wrong={wrong.params} locked />}
             <p className="mocks-muted">From :name in the path. Rename the path to change them.</p>
           </>
         )}
@@ -262,7 +252,7 @@ export function RequestTab({
               value={example}
               onChange={(value) => { edit({ example: value }); }}
               schema={endpoint.request?.body}
-              saved={savedExample}
+              saved={current.example}
               height={150}
               invalid={exampleError}
               readOnly={!editable}
@@ -289,10 +279,27 @@ export function RequestTab({
           </>
         )}
         {endpoint.type !== 'crud' && !describes && builtin === null ? <p className="mocks-muted">No body rules: anything is accepted.</p> : null}
-        {bodyRows.length === 0 ? null : (
+        {editable ? (
           <>
             <h3 className="mocks-label">Body fields</h3>
-            <FieldTable rows={bodyRows} label="Body fields" nameTitle="Field" />
+            {hasFields(fields.body) ? <FieldEditor shape={fields.body} label="Body fields" what="body field" wrong={wrong.body} onChange={(next) => { edit({ body: next, bodyText: null }); }} /> : <p className="mocks-muted">The body is not a list of fields. Its JSON Schema below has the rules.</p>}
+            {parsed !== undefined && 'value' in parsed && bodySchema === undefined ? (
+              <button type="button" className="mocks-add-row" onClick={() => { edit({ body: shapeOf(inferSchema(parsed.value)), bodyText: null }); }}>Make the fields from the example</button>
+            ) : null}
+            <div className="mocks-signin">
+              <RouteSwitch on={fields.bodyRequired} label="A body is required" onChange={(on) => { edit({ bodyRequired: on }); }} />
+              <span aria-hidden="true">A body is required</span>
+              {bodySchema === undefined ? <span className="mocks-muted">is checked once the body has a field</span> : null}
+            </div>
+            <details>
+              <summary>Edit the body rules as JSON Schema</summary>
+              <JsonEditor label="JSON Schema of the body" value={fields.bodyText ?? (bodySchema === undefined ? '' : JSON.stringify(bodySchema, null, 2))} onChange={(text) => { edit(typedSchema(text)); }} height={180} invalid={fields.bodyText !== null && !('body' in typedSchema(fields.bodyText))} />
+            </details>
+          </>
+        ) : bodyRows.length === 0 ? null : (
+          <>
+            <h3 className="mocks-label">Body fields</h3>
+            <FieldTable rows={bodyRows} label="Body fields" nameTitle="Field" wrong={wrong.body} />
           </>
         )}
       </div>
@@ -300,7 +307,6 @@ export function RequestTab({
       {canWrite && (dirty || save.isPending) ? (
         <div className="mocks-save" role="group" aria-label="Unsaved request changes">
           {problem === null ? null : <p className="mocks-error" role="alert">{problem}</p>}
-          {exampleError ? <p className="mocks-error" role="alert">The example body is not valid JSON.</p> : null}
           {save.error === null ? null : <p className="mocks-error" role="alert">{errorMessage(save.error)}</p>}
           {signIn === (endpoint.auth === 'bearer') ? null : (
             <p className="mocks-muted">Sign-in becomes {signIn ? 'required' : 'not required'}.</p>
@@ -309,7 +315,7 @@ export function RequestTab({
           <button type="button" disabled={save.isPending} onClick={() => { setKept(null); save.reset(); }}>
             Discard
           </button>
-          <button type="button" className="primary" disabled={save.isPending || problem !== null || exampleError} onClick={() => { save.mutate(); }}>
+          <button type="button" className="primary" disabled={save.isPending || problem !== null} onClick={() => { save.mutate(); }}>
             {save.isPending ? 'Saving…' : 'Save'}
           </button>
         </div>
