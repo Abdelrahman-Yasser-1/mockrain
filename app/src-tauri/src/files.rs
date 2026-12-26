@@ -5,6 +5,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::sys::{self, Os};
+
 pub type Res<T> = Result<T, String>;
 
 /// Writes `bytes` to `target` through a temp file made with `create_new` in the same folder (which fails on
@@ -81,8 +83,8 @@ pub fn safe_item_in(root: &Path, item: &Path) -> Res<PathBuf> {
     if meta.file_type().is_symlink() || !(meta.is_dir() || meta.is_file()) {
         return Err("That is a link or a special file, so it was not opened.".to_string());
     }
-    let canonical = std::fs::canonicalize(item).map_err(|_| "That does not exist yet.")?;
-    let base = std::fs::canonicalize(root).map_err(|_| "The backend folder does not exist.")?;
+    let canonical = sys::real_path(item).map_err(|_| "That does not exist yet.")?;
+    let base = sys::real_path(root).map_err(|_| "The backend folder does not exist.")?;
     if canonical.starts_with(&base) {
         Ok(canonical)
     } else {
@@ -90,40 +92,13 @@ pub fn safe_item_in(root: &Path, item: &Path) -> Res<PathBuf> {
     }
 }
 
-/// The program and arguments that show a verified item. On macOS it is a Finder reveal (`open -R`), which
-/// selects the item and never launches it, even when the name ends in `.app`.
-pub fn reveal_command(item: &str) -> (&'static str, Vec<String>) {
-    if cfg!(target_os = "macos") {
-        ("open", vec!["-R".to_string(), item.to_string()])
-    } else if cfg!(windows) {
-        ("explorer", vec![item.to_string()])
-    } else {
-        ("xdg-open", vec![item.to_string()])
-    }
-}
-
+/// Shows a verified item in the file manager.
 pub fn reveal(item: &Path) -> Res<()> {
-    let (program, args) = reveal_command(&item.to_string_lossy());
-    std::process::Command::new(program)
-        .args(args)
-        .spawn()
-        .map(|_| ())
-        .map_err(|_| "Could not open that.".to_string())
+    sys::open(sys::reveal_command(Os::current(), item, item.is_dir()))
 }
 
 pub fn open_url(url: &str) -> Res<()> {
-    let program = if cfg!(target_os = "macos") {
-        "open"
-    } else if cfg!(windows) {
-        "explorer"
-    } else {
-        "xdg-open"
-    };
-    std::process::Command::new(program)
-        .arg(url)
-        .spawn()
-        .map(|_| ())
-        .map_err(|_| "Could not open that.".to_string())
+    sys::open(sys::url_command(Os::current(), url))
 }
 
 /// True for a folder that is empty (a lone `.DS_Store` does not count).
@@ -292,22 +267,6 @@ mod tests {
         fs::write(outside.path().join("db"), "x").unwrap();
         symlink(outside.path().join("db"), backend.path().join("db.sqlite")).unwrap();
         assert!(safe_item_in(backend.path(), &backend.path().join("db.sqlite")).is_err());
-    }
-
-    #[test]
-    fn a_bundle_named_item_is_only_revealed_on_macos() {
-        let (program, args) = reveal_command("/p/Evil.app");
-        if cfg!(target_os = "macos") {
-            assert_eq!(
-                (program, args.as_slice()),
-                (
-                    "open",
-                    ["-R".to_string(), "/p/Evil.app".to_string()].as_slice()
-                )
-            );
-        } else {
-            assert!(!args.is_empty());
-        }
     }
 
     #[test]
