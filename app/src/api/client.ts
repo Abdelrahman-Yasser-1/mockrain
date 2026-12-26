@@ -95,7 +95,7 @@ export interface Backend {
   stopBackend: (path: string) => Promise<BackendStatus>;
   /** A call to the engine's admin API (`/__admin` is added by Rust, with the token). */
   admin: (path: string, request: HttpRequest) => Promise<HttpReply>;
-  /** "Try it": a call to the public API, trusting only this backend's CA. */
+  /** Send in Routes: a call to the public API, trusting only this backend's CA. */
   tryIt: (path: string, request: HttpRequest) => Promise<HttpReply>;
   certInfo: (path: string) => Promise<CertInfo>;
   engineCli: (path: string, action: CliAction) => Promise<CliOutput>;
