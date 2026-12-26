@@ -56,9 +56,9 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
     ? [['Name', labels.key], ['Value', labels.value], ['', labels.rowMenu]]
     : [['On', labels.enabled], ['Name', labels.key], ['Value', labels.value], ['Note', labels.description], ['', labels.rowMenu]];
   const says = empty !== undefined && rows.length === 0 && !bulk ? empty : null;
+  const bulkButton = <button key="bulk" type="button" aria-pressed={bulk} aria-controls={`${id}-fields`} onClick={toggleBulk}>{labels.bulk}</button>;
   return <div ref={root} className="md-key-value" data-empty={says !== null}>
-    {says === null ? null : <p>{says}</p>}
-    <button type="button" aria-pressed={bulk} aria-controls={`${id}-fields`} onClick={toggleBulk}>{labels.bulk}</button>
+    {says === null ? bulkButton : <p>{says}</p>}
     <div id={`${id}-fields`}>{bulk ? <textarea ref={bulkInput} aria-label={labels.bulkInput} value={draft} onChange={(event) => { setDraft(event.target.value); }} /> : says !== null ? null :
       <table aria-label={labels.table}><thead><tr>{headers.map(([short, long], index) => <th scope="col" key={index} aria-label={long}>{short}</th>)}</tr></thead><tbody>
         {rows.map((row, index) => <tr key={row.id}>
@@ -70,6 +70,7 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
         </tr>)}
       </tbody></table>}</div>
     {!bulk && <button ref={add} type="button" onClick={() => { const row = createRow(); pendingFocus.current = row.id; onChange([...rows, row]); }}>{labels.add}</button>}
+    {says === null ? null : bulkButton}
     <ContextMenu label={labels.rowMenu} position={menu && rows.some((row) => row.id === menu.id) ? menu.position : null} returnFocus={menu?.trigger} onClose={() => { setMenu(null); }} items={[
       { id: 'delete', label: labels.delete, danger: true, onSelect: () => { onChange(rows.filter((row) => row.id !== menu?.id)); add.current?.focus(); } },
     ]} />

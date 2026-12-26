@@ -233,10 +233,36 @@
   min-height: 0;
   overflow: auto;
 }
+/* What stands in the last response starts at the same line as its title. */
+.mocks-route :is(.md-response-note, .md-body-text, .mocks-sent) {
+  padding-inline: var(--md-s8);
+}
+.mocks-route .mocks-last .mocks-table :is(th, td):first-child {
+  padding-inline-start: var(--md-s8);
+}
 /* One column: the page scrolls as a whole, so its parts have the height that they need. */
 .mocks-route[data-one-column='true'] {
   flex: none;
   min-height: 100%;
+}
+/* The address and Send stay at the top while the rest scrolls below them. */
+.mocks-route[data-one-column='true'] .mocks-route-top {
+  display: contents;
+}
+.mocks-route[data-one-column='true'] .mocks-route-top > * {
+  margin-inline: var(--md-s8);
+  margin-block-end: var(--md-s5);
+}
+.mocks-route[data-one-column='true'] .mocks-route-top > .md-address {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: 0;
+  padding: var(--md-s6) var(--md-s8);
+  background: var(--md-ink);
+}
+.mocks-route[data-one-column='true'] .mocks-last {
+  scroll-margin-top: 72px;
 }
 .mocks-route[data-one-column='true'] .mocks-route-page {
   overflow: visible;
@@ -270,6 +296,7 @@
 }
 .mocks-call > .mocks-link {
   align-self: start;
+  padding-inline: 0;
 }
 .mocks-call > p,
 .mocks-one-line {
