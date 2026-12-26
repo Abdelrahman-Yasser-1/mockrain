@@ -52,10 +52,30 @@ async function brokenJson(page) {
   if (!(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled())) throw new Error('Save can be pressed.');
 }
 
+/** In one column the last response is below the view. Its tabs must not pull the page down when a taller view opens. */
+async function narrow(page) {
+  await openRoute(page, /^GET \/products\b(?!\/)/);
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.getByRole('tab', { name: /^Params/ }).click({ timeout: TIMEOUT });
+  const settings = page.getByRole('tab', { name: /^Settings/ });
+  const place = async () => (await settings.boundingBox())?.y ?? -1;
+  const before = await place();
+  await page.mouse.move(400, 300);
+  await page.mouse.wheel(0, 24);
+  await page.waitForTimeout(300);
+  if ((await place()) >= before) throw new Error('the page did not scroll, so this walk shows nothing.');
+  await settings.click({ timeout: TIMEOUT });
+  await page.getByRole('group', { name: 'Address' }).waitFor({ timeout: TIMEOUT });
+  await page.waitForTimeout(300);
+  const top = await place();
+  if (top < 0) throw new Error(`the view opened ${String(Math.round(-top))} px too low.`);
+}
+
 const WALKS = [
   ['W3c-AC-1', 'send, Server error, send again shows 500 on the same screen', serverError],
   ['W3c', 'a route fails once after two clicks', failOnce],
   ['W3c-AC-2', 'broken JSON says where it breaks and cannot be saved', brokenJson],
+  ['W3c', 'in a narrow window a view opens at its start', narrow],
 ];
 
 /** Runs each walk in Routes of the open backend. Returns what failed, as text. */

@@ -87,12 +87,18 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     window.addEventListener('resize', measure);
     return () => { observer?.disconnect(); window.removeEventListener('resize', measure); };
   }, [tabs]);
+  // Which tabs there are, as text: a caller can make a new list for every render.
+  const order = tabs.map((tab) => tab.id).join('\n');
   useEffect(() => {
-    if (!activeId) return;
     // The tab with its close button, not only its name.
-    const element = document.getElementById(tabWiring(id, activeId).tabId)?.parentElement;
-    if (typeof element?.scrollIntoView === 'function') element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [id, activeId, tabs]);
+    const tab = activeId ? document.getElementById(tabWiring(id, activeId).tabId)?.parentElement : null;
+    const strip = scroller.current;
+    if (!tab || !strip) return;
+    // Only the strip moves. `scrollIntoView` would also scroll the page to a strip that is further down.
+    const [box, edge] = [tab.getBoundingClientRect(), strip.getBoundingClientRect()];
+    if (box.left < edge.left) strip.scrollLeft += box.left - edge.left;
+    else if (box.right > edge.right) strip.scrollLeft += box.right - edge.right;
+  }, [id, activeId, order]);
   function activate(target: string) {
     onActivate(target);
     document.getElementById(tabWiring(id, target).tabId)?.focus();
