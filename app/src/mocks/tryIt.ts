@@ -113,11 +113,11 @@ export function forRoute(endpoint: EndpointDef, basePath: string | undefined): (
   return (entry) => entry.method.toUpperCase() === endpoint.method && regex.test(pathOf(entry.url));
 }
 
-/** The log entry of a request Try it sent: the newest one after `after` with its method and path. */
-export function sentEntry(entries: readonly RequestEntry[], after: number, method: string, path: string): RequestEntry | undefined {
+/** The log entry of a call: the first one after `after` with its method and path, because the engine logs a call when it ends. `own` are the entries of other calls. */
+export function sentEntry(entries: readonly RequestEntry[], after: number, method: string, path: string, own: readonly number[] = []): RequestEntry | undefined {
   return entries
-    .filter((entry) => entry.id > after && entry.method.toUpperCase() === method && pathOf(entry.url) === path)
-    .reduce<RequestEntry | undefined>((newest, entry) => (newest === undefined || entry.id > newest.id ? entry : newest), undefined);
+    .filter((entry) => entry.id > after && !own.includes(entry.id) && entry.method.toUpperCase() === method && pathOf(entry.url) === path)
+    .reduce<RequestEntry | undefined>((first, entry) => (first === undefined || entry.id < first.id ? entry : first), undefined);
 }
 
 /** A response body to read: JSON pretty-printed, anything else as it came. */
