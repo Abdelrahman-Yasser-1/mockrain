@@ -92,7 +92,7 @@ flags in `mockrain.usage` on this computer only (nothing is sent anywhere).
 `withUsage(api)`, applied once in `main.tsx`, records a flag when an admin call
 that uses the feature succeeds (for example `PUT /scenarios/:id` for Switch a
 scenario, `GET /openapi` for Export OpenAPI). Connect your app counts the first
-request that the app did not send itself: Try it and runner sends are ignored
+request that the app did not send itself: Send in Routes and runner sends are ignored
 for a few seconds, and so are requests through a share link. A screen whose
 feature has no admin call can call `markUsed(flag)` itself.
 

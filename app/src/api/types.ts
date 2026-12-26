@@ -196,7 +196,7 @@ export interface RequestSchemas {
   missingHeaders?: 'inherit' | 'log' | 'reject';
   /** When a request breaks `params`, `query` or `body`: `inherit` (the backend's setting), `log` or `reject` (400). */
   invalidRequests?: 'inherit' | 'log' | 'reject';
-  /** An example request body, used by Try it. */
+  /** An example request body, that a call from Routes starts with. */
   example?: unknown;
 }
 
