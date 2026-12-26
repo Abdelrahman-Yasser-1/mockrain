@@ -44,10 +44,15 @@ describe('K2: the text of a report', () => {
   it('reads the last words of an engine like its log, so a field with data never passes', () => {
     const line = JSON.stringify({ level: 50, time: 0, msg: 'write failed', note: 'Mona paid' });
     const cut = `${'word '.repeat(119)}4f9aZ`;
-    const { title, body } = makeReport({ kind: 'engine', message: `The engine stopped (exit code 1). ${line}`, stack: `${line}\n${cut}\n{"note":"Mona p`, log: [] }, system);
+    const { title, body } = makeReport({ kind: 'engine', message: `The engine stopped (exit code 1).\n${line}`, stack: `${line}\n${cut}\n{"note":"Mona p`, log: [] }, system);
     expect(`${title}${body}`).not.toMatch(/Mona|4f9aZ/);
     expect(body).toContain('error write failed');
     expect(title).toBe('The engine of a backend stopped by itself: The engine stopped (exit code 1).');
+  });
+
+  it('does not take a body inside a line of the log for a line of its own', () => {
+    const { title, body } = makeReport({ kind: 'engine', message: 'The engine stopped.\nreqBody: {"msg":"Mona","error":"Mona"}', stack: 'reqBody: {"msg":"Mona"}', log: [] }, system);
+    expect(`${title}${body}`).not.toContain('Mona');
   });
 
   it('says so when there is no stack or no log', () => {

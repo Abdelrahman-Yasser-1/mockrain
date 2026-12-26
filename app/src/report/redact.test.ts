@@ -40,6 +40,9 @@ describe('K2: what a report never holds', () => {
     ['a query alone with a space in a value', "search: '?name=Ali Mona&card=4242'", 'Mona'],
     ['a query alone with a first part without a value', 'GET pay?debug&card=4242', '4242'],
     ['a query alone with signs in a name', 'GET pay?filter:name+x=4242', '4242'],
+    ['a query with a hidden value in its middle', "GET /find?name=Ali&from='x'&card=4242", '4242'],
+    ['a query with a list as a hidden value', 'GET /pay?token=[1]&card=4242', '4242'],
+    ['a query alone with a hidden value in its middle', 'GET pay?token=[1]&card=4242', '4242'],
     ['a body with a query in its first line', "  body: 'see ?a=1' +\n    'Mona',\n  next: 1", 'Mona'],
     ['a body as Node prints it over several lines', "  body: 'a\\n' +\n    'name=Mona\\n' +\n    'z',\n  next: 1", 'Mona'],
     ['a body over several lines that was cut', "  body: 'a\\n' +\n    'name=Mona", 'Mona'],
@@ -100,6 +103,10 @@ it('K2: a question in a sentence is not a query', () => {
 
 it('K2: goes on after a hidden object with a name', () => {
   expect(redact("headers: Headers {\n  a: '1'\n}\nnext line", sam)).toBe('headers: <hidden>\nnext line');
+});
+
+it('K2: writes a hidden value as a word', () => {
+  expect(redact('password: a', sam)).toBe('password: <hidden>');
 });
 
 describe('K2: the lines of the engine log', () => {
