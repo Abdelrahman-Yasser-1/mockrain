@@ -49,6 +49,8 @@ describe('AC-LP-6 Monaco loads only when an editor opens', () => {
     expect(sizeOf(monaco) + later.reduce((sum, key) => sum + sizeOf(manifest[key]), 0)).toBeGreaterThan(sizeOf(entry) * 3);
     for (const chunk of [entry, ...[...staticImports].map((key) => manifest[key])])
       expect(readFileSync(join(out, chunk?.file ?? ''), 'utf8')).not.toContain('ICodeEditorService');
+    // The npm package takes only plain file names (engine/scripts/package-rules.ts), and Monaco has modules with a dot.
+    expect(chunks.map((chunk) => chunk.file).filter((file) => !/^assets\/[\w-]+(\.worker-[\w-]+)?\.\w+$/.test(file))).toEqual([]);
     // Both workers are separate files.
     expect(readdirSync(join(out, 'assets')).filter((name) => /worker.*\.js$/.test(name)).length).toBeGreaterThanOrEqual(2);
   }, 60_000);
