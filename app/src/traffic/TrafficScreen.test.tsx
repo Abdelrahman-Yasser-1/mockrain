@@ -232,6 +232,7 @@ describe('TrafficScreen', () => {
     expect(within(table()).getByRole('button', { name: 'GET /a' })).toHaveFocus();
     expect(screen.getByRole('region', { name: 'Request detail' })).toHaveTextContent('Normal was chosen');
     fireEvent.click(screen.getByRole('button', { name: 'Clear traffic' }));
+    expect(screen.getByText('No calls yet.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
     fireEvent.click(screen.getByRole('button', { name: 'Another place' }));
     return waitFor(() => {
