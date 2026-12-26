@@ -5,12 +5,14 @@ import { cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { packageBin } from './sidecar.ts';
+
 const engineDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const appDir = resolve(engineDir, '../app');
 const out = join(appDir, 'dist-web');
 const target = join(engineDir, 'dashboard');
 
-execFileSync('npx', ['vite', 'build', '--mode', 'web', '--outDir', 'dist-web'], { cwd: appDir, stdio: ['ignore', 'inherit', 'inherit'] });
+execFileSync(process.execPath, [packageBin('vite', appDir), 'build', '--mode', 'web', '--outDir', 'dist-web'], { cwd: appDir, stdio: ['ignore', 'inherit', 'inherit'] });
 if (!existsSync(join(out, 'index.html'))) throw new Error('The web build did not produce index.html.');
 rmSync(target, { recursive: true, force: true });
 cpSync(out, target, { recursive: true });
