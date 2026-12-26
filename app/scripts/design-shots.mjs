@@ -31,7 +31,8 @@
 //                             header and the status bar go through the same two checks.
 //
 // Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
-// without scrolling. The run exits 1 when one is not.
+// without scrolling. The run exits 1 when one is not. After the pictures it walks through a route (`route-walk.mjs`,
+// T17.W3c) and exits 1 when a walk fails; `--only walk` runs the walks alone.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -49,6 +50,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
+import { walkRoutes } from './route-walk.mjs';
 import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
@@ -224,6 +226,21 @@ const VISITS = [
     place: 'Routes',
     steps: [route(/\/inbox\/stripe/)],
     probe: { role: 'button', name: 'Clear' },
+  },
+  // Everything about a route itself, and the response of a route that is written by hand (T17.W3c).
+  {
+    id: 'mocks-settings',
+    screens: 'E2',
+    place: 'Routes',
+    steps: [products, { role: 'tab', name: 'Settings' }],
+    probe: { role: 'form', name: 'Edit GET /products' },
+  },
+  {
+    id: 'mocks-response-fixed',
+    screens: 'E3',
+    place: 'Routes',
+    steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Mock response' }],
+    probe: { role: 'button', name: 'Test draft' },
   },
   // The tree with its filters open. In the narrow window it lies over the page.
   { id: 'mocks-tree', screens: 'E1', place: 'Routes', steps: [{ role: 'button', name: 'More filters', inRoutes: true }], probe: { role: 'dialog', name: 'More filters' } },
@@ -533,6 +550,7 @@ function barProblems() {
 }
 const layout = [];
 const hiddenButtons = [];
+let failedWalks = [];
 
 const visits = new Map(
   VISITS.map((visit) => [visit.id, { id: visit.id, screens: visit.screens, shots: {} }]),
@@ -701,6 +719,11 @@ try {
       for (const visit of VISITS) if (only === undefined || only.has(visit.id)) await take(page, visit, size, tone);
     }
   }
+  if (!layoutMode && (only === undefined || only.has('walk'))) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, { place: 'Routes' });
+    failedWalks = await walkRoutes(page);
+  }
 } finally {
   await browser.close();
   web.child.kill('SIGTERM');
@@ -724,7 +747,7 @@ const result = {
   skipped,
 };
 writeFileSync(join(out, 'design-shots.json'), `${JSON.stringify(result, null, 2)}\n`);
-if (taken === 0) {
+if (taken === 0 && only?.has('walk') !== true) {
   console.error('No screenshot was taken.');
   process.exit(1);
 }
@@ -734,6 +757,10 @@ if (hiddenButtons.length > 0) {
   console.error(`W2-AC-3 fails, a button of the bar is not visible:\n${hiddenButtons.join('\n')}`);
   process.exitCode = 1;
 } else console.log('W2-AC-3 holds: every button of the bar is visible in every picture.');
+if (failedWalks.length > 0) {
+  console.error(failedWalks.join('\n'));
+  process.exitCode = 1;
+}
 
 /**
  * Compares each PNG taken with the baseline of the same name. Returns the exit code: 1 when a shot moved by more than
