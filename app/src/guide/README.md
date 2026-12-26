@@ -3,8 +3,8 @@
 The guide follows the app tone. Use the [shared styles](../design/README.md) for buttons, panels and focus rings.
 
 The Guide panel is the app's contextual guide (A6, T17.J1). It opens beside the
-place with Help in the bar or the status bar (⌘? on macOS, Ctrl+Shift+/ on Windows and Linux)
-or any Learn more link, never over it. It shows the page for the current screen
+place with Help for this screen (⇧⌘/ on macOS, Ctrl+Shift+/ on Windows and Linux) or any Learn more link,
+never over it. Help in the bar, the status bar and F1 open the Help page (`HelpScreen`, T17.W5) instead. It shows the page for the current screen
 and follows the user as they move; a page they pick stays until they leave that
 screen. Esc closes it and gives focus back to whatever opened it. Inside the
 Connect sheet, help stays a dialog (`HelpSheet`) so Escape returns to Connect.
@@ -52,7 +52,7 @@ ranked results. Name a screen's introductory page after the screen.
 Page ids by kind (J7): `quickstart-<framework>`, `recipe-<task>`,
 `troubleshoot-<problem>` and `reference-<screen or setting>`. Search shares command matching: title
 prefix, title substring, then ordered characters across title and page text.
-Guide results follow ranked actions in the palette. In the palette, `?` limits the
+Guide results follow the routes, places and actions in Quick open. In the palette, `?` limits the
 list to guide pages and `>` to actions (A5).
 
 Use `<HelpLink page="endpoints">Learn more</HelpLink>` to open a page, or

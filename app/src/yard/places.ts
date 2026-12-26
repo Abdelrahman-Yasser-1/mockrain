@@ -34,7 +34,7 @@ export const PLACE_GUIDE: Readonly<Record<Place, GuideScreen>> = {
   mocks: 'endpoints',
   history: 'traffic',
   traffic: 'traffic',
-  simulate: 'settings',
+  simulate: 'simulate',
   data: 'data',
   content: 'data',
   runner: 'requests',

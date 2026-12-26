@@ -1,22 +1,20 @@
 ---
-title: Network settings
-summary: Slow every answer down with a delay or a network preset and turn test mode on or off.
-screen: [settings]
-keywords: [network, delay, latency, slow, 3g, 4g, timeout, throttle, test mode]
+title: Delay, network and test mode
+summary: Slow every answer down with a delay or a network preset, and turn test mode on or off.
+screen: [simulate]
+keywords: [simulate, network, delay, latency, slow, 3g, 4g, timeout, throttle, test mode]
 level: advanced
 questions: [How do I make the backend slow?]
 ---
-# Network
+# Delay, network and test mode
 
-The Network section in Settings makes the whole backend as slow as a real connection.
+These are in Simulate. A choice works at once. A number that you type works when you press Enter or leave the field, and Escape puts the old one back.
 
-- **Delay**: No delay, A fixed time (Wait in ms) or A random time in a range (Shortest and Longest in ms). A delay is at most 60000 ms.
-- **Network**: Instant, Fast Wi-Fi, 4G, Slow 3G, Timeout or Custom. The text under the list says what each one does. Download and Upload (kbps) are optional and override the preset's speeds. Custom uses only the speeds you type.
-- **Timeout** holds the request, then closes the connection without an answer. Timeout after (ms) sets when, up to 120000, and is 30000 when left empty. Custom with a timeout holds requests the same way.
-- **Test mode** turns every delay, speed limit and timeout off, and fixes the clock and random values, so automated tests are fast and repeatable.
+- **Delay**: No delay, 250 ms, 1500 ms, 3000 ms or Your own. Your own is the same time for each answer, or a random time between two, up to 60000 ms.
+- **Network**: None, Fast Wi-Fi, 4G, Slow 3G, Timeout, Offline or Custom. The line under the choices says what each one does. Custom has the download and upload speeds that you type, in kbps.
+- **Timeout** holds a call, then closes the connection without an answer. It waits 30000 ms, or the time that you type, up to 120000. Custom can have a timeout too.
+- **Test mode** is for automated tests: no delay, no speed limit and no faults, a fixed clock, and random values that repeat.
 
-Choose Save network settings. It applies to the next request.
+A preset waits by itself. A delay that you choose counts in its place. A route can have its own delay and network, in its Settings under Speed, and the delay of a response wins over all.
 
-An endpoint can set its own delay and network under Speed in its Settings. The delay of a response wins over both.
-
-One request can turn test mode on with the header `x-mockrain-test-mode: 1`. Add `x-mockrain-test-delays: 1` to keep the delays anyway. The `serve` command's `--test-mode` flag starts the backend in test mode.
+One call can turn test mode on with the header `x-mockrain-test-mode: 1`. Add `x-mockrain-test-delays: 1` to keep the delays. The `serve` command has `--test-mode`.
