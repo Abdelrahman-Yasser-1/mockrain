@@ -40,6 +40,10 @@
     "allow-subscribe-requests",
     "allow-unsubscribe-requests",
     "allow-list-devices",
-    "allow-open-android-security-settings"
+    "allow-open-android-security-settings",
+    "allow-system-info",
+    "allow-last-problem",
+    "allow-forget-problem",
+    "allow-open-issue"
   ]
 }

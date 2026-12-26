@@ -76,6 +76,10 @@ fn main() {
         "unsubscribe_requests",
         "list_devices",
         "open_android_security_settings",
+        "system_info",
+        "last_problem",
+        "forget_problem",
+        "open_issue",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

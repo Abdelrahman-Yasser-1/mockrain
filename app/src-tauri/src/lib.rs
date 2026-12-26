@@ -21,6 +21,7 @@ mod menu;
 mod node;
 mod proxy;
 mod registry;
+mod report;
 mod simulators;
 mod state;
 mod sys;
@@ -28,8 +29,8 @@ mod tray;
 
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
-/// What must happen before there is a window: a second app hands over to the first one.
-/// A plugin is the only place that runs before the window opens and knows the data folder.
+/// What must happen before there is a window: a second app hands over to the first one, and a crash is kept from here
+/// on. A plugin is the only place that runs before the window opens and knows the data folder.
 fn first_steps() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("first-steps")
         .setup(|app, _api| {
@@ -41,6 +42,7 @@ fn first_steps() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                     std::process::exit(0);
                 }
             }
+            report::start(app);
             Ok(())
         })
         .build()
@@ -84,6 +86,10 @@ pub fn run() {
             backends::unsubscribe_requests,
             devices::list_devices,
             devices::open_android_security_settings,
+            report::system_info,
+            report::last_problem,
+            report::forget_problem,
+            report::open_issue,
         ])
         .on_menu_event(menu::on_command)
         .setup(|app| {
@@ -121,6 +127,8 @@ pub fn run() {
 
     app.run(|handle, event| match event {
         RunEvent::Exit => {
+            // First, because stopping the engines can take longer than a computer that shuts down waits.
+            report::finish(handle);
             let state = handle.state::<state::AppState>();
             state
                 .quitting
