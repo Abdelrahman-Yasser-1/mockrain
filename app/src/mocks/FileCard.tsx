@@ -14,7 +14,7 @@ export function FileCard({ file, alt }: Readonly<{ file: FileFacts; alt: string 
   const { name, contentType, size, width, height, base64 } = file;
   const type = typeName(contentType);
   const image = /^image\//i.test(contentType ?? '');
-  const facts = [type, ...(width === undefined || height === undefined ? [] : [`${String(width)} × ${String(height)}`]), ...counted(file.pages, 'page', 'pages'), ...counted(file.rows, 'row', 'rows')];
+  const facts = [type, ...(width === undefined || height === undefined ? [] : [`${String(width)}\u00a0×\u00a0${String(height)}`]), ...counted(file.pages, 'page', 'pages'), ...counted(file.rows, 'row', 'rows')];
   return (
     <div className="mocks-file-card">
       {base64 === undefined ? <span className="mocks-file-icon" aria-hidden="true">{iconLabel(contentType ?? 'file', name ?? '')}</span> : <img src={`data:${contentType?.split(';')[0] ?? ''};base64,${base64}`} alt={alt} />}

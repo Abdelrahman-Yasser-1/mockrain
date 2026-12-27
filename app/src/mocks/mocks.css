@@ -1352,7 +1352,7 @@
 }
 .mocks-file-fields {
   display: flex;
-  flex: 1 1 340px;
+  flex: 3 1 340px;
   flex-direction: column;
   gap: var(--md-s4);
   min-width: 0;
@@ -1363,8 +1363,20 @@
 .mocks-file-fields .mocks-set-row {
   align-items: start;
 }
-.mocks-file-fields .mocks-set:has(> .short) {
-  flex: 0 1 130px;
+/* Save lies over the end of the view, and in one column the address over its top. A field with the focus stops between them. */
+.mocks-file :is(input, select, textarea, summary, button, [tabindex]) {
+  scroll-margin-block: 12px 56px;
+}
+.mocks-route[data-one-column='true'] .mocks-file :is(input, select, textarea, summary, button, [tabindex]) {
+  scroll-margin-top: 80px;
+}
+/* Format, width and height stay in one line, also in a narrow window. */
+.mocks-file-fields .mocks-set-row > .mocks-set {
+  flex: 2 1 120px;
+}
+.mocks-file-fields .mocks-set-row > .mocks-set:has(> .short) {
+  flex: 1 1 100px;
+  max-width: 160px;
 }
 .mocks-file-fields .short {
   width: 100%;
@@ -1372,23 +1384,36 @@
 .mocks-file-fields textarea {
   resize: vertical;
 }
+/* Stays beside the fields while they scroll. */
 .mocks-file-preview {
-  flex: 0 1 260px;
+  position: sticky;
+  top: var(--md-s5);
+  flex: 1 1 260px;
+  align-self: start;
   min-width: 0;
+  max-width: 340px;
+}
+.mocks-route[data-one-column='true'] .mocks-file-preview {
+  top: 80px;
 }
 .mocks-file-card {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: start;
-  gap: var(--md-s4);
+  gap: var(--md-s4) var(--md-s5);
 }
 /* A picture keeps its shape, and a very wide or high one stays in the view. */
 .mocks-file-card img {
   display: block;
   max-width: 100%;
-  max-height: 220px;
+  max-height: 150px;
   border: 1px solid var(--md-line);
   border-radius: var(--md-r2);
+}
+/* Small enough that its name, type and size stand beside it, where a person sees them without scrolling. */
+.mocks-file-preview .mocks-file-card img {
+  max-width: 50%;
+  max-height: 110px;
 }
 .mocks-file-icon {
   display: grid;
@@ -1404,6 +1429,7 @@
 }
 .mocks-file-facts {
   display: flex;
+  flex: 1 1 100px;
   flex-direction: column;
   gap: var(--md-s2);
   min-width: 0;
