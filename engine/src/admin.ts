@@ -18,7 +18,7 @@ import { importAuditBody } from './import/admin-import.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { Manager, NotFoundError } from './manager.ts';
 import { atLeast, decide, settingsChanged, type AdminAccess } from './roles.ts';
-import { DefinitionError, ScenarioSchema, type Collection } from './schema.ts';
+import { DefinitionError, issuesFromZod, ScenarioSchema, type Collection } from './schema.ts';
 import { DRAFT_HEADER, DRAFT_TTL_MS } from './shared/scenarios.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
 import { MigrationConfirmError, MigrationError, UniqueViolationError, type Plan } from './store.ts';
@@ -363,7 +363,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
         const { endpointId, scenario, name } = asObject(parsed.value);
         const checked = ScenarioSchema.safeParse(scenario);
         if (typeof endpointId !== 'string' || !checked.success) {
-          return problemReply(400, { detail: 'Send { "endpointId", "scenario" } with a scenario as backend.json writes it.' });
+          return problemReply(400, { detail: 'Send { "endpointId", "scenario" } with a scenario as backend.json writes it.', ...(checked.success ? {} : { errors: issuesFromZod(checked.error).map((issue) => ({ path: `scenario.${issue.path}`, message: issue.message })) }) });
         }
         const token = engine.addDraft(endpointId, checked.data, typeof name === 'string' && name.trim() !== '' ? name.trim().slice(0, 200) : undefined);
         if (token === undefined) return problemReply(404, { detail: `No endpoint ${endpointId}.` });
