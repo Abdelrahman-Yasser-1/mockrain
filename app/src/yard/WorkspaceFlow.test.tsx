@@ -80,3 +80,15 @@ it('W7: an answer from before a stop does not come back with the next start', as
   await row.findByRole('button', { name: 'Stop' });
   expect(row.queryByText('200 OK')).toBeNull();
 });
+
+it('W7: an import that could not start waits in the Workspace, and its button says so', async () => {
+  const api = server([STOPPED]);
+  api.startBackend = () => Promise.reject(new Error('Port 8556 is already in use.'));
+  renderWithApi(<Window />, api);
+  await userEvent.click(await screen.findByRole('button', { name: 'Import…' }));
+  await userEvent.type(screen.getByLabelText('Name'), 'My Shop');
+  await userEvent.click(screen.getByRole('button', { name: 'Create backend' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Go to the Workspace' }));
+  const row = within(await screen.findByRole('listitem', { name: 'My Shop' }));
+  await waitFor(() => { expect(row.getByRole('button', { name: 'Start' })).toHaveFocus(); });
+});

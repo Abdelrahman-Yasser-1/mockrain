@@ -366,6 +366,7 @@ label.settings-inline,
 label.settings-field {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: var(--md-s1);
   color: var(--md-dim);
   font-size: var(--md-fs-sm);
