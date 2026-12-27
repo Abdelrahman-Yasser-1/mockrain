@@ -18,6 +18,12 @@ describe('N7-AC-1: the preview of what a table route sends', () => {
     expect(from({ action: 'get' })).toEqual(rows[0]);
     expect(from({ action: 'get', single: true })).toEqual({ title: 'Tea', kind: 'hot', cost: 3 });
   });
+  it('W9: leaves out whose record it is when a person has only one, as the engine does', () => {
+    const owned = [{ id: 1, title: 'Tea', userId: 7 }];
+    const example = (extra: object) => normalExample(crud({ action: 'get', ownerField: 'userId', ...extra }), { rows: owned, total: 1 });
+    expect(example({ single: true })).toEqual({ title: 'Tea' });
+    expect(example({})).toEqual(owned[0]);
+  });
   it('shows the values of a field, once each and in order', () => {
     expect(from({ action: 'values', field: 'kind' })).toEqual(['cold', 'hot']);
   });

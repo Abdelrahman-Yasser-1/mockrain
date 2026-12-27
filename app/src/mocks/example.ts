@@ -18,7 +18,8 @@ function crudExample(endpoint: Extract<EndpointDef, { type: 'crud' }>, { rows, t
   const mine = rows.filter((row) => where.every(([field, value]) => row[field] === value));
   // Only the rows that were read can be counted here once some are left out.
   const count = mine.length === rows.length ? total : mine.length;
-  const hidden = new Set([...(endpoint.hiddenFields ?? []), ...(endpoint.single === true ? ['id'] : [])]);
+  // A person's only row needs no id, and it is always theirs.
+  const hidden = new Set([...(endpoint.hiddenFields ?? []), ...(endpoint.single === true ? ['id', endpoint.ownerField ?? 'id'] : [])]);
   const show = (row: Row): Row => Object.fromEntries(Object.entries(row).filter(([field]) => !hidden.has(field)));
   const [first] = mine;
   switch (endpoint.action) {
