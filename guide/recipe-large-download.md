@@ -22,6 +22,6 @@ Is your progress bar right, and what happens when the connection stops? Mockrain
 4. Make it stop. Add `"faults": { "dropRate": 1 }`. The connection closes after half of the file. Your app should say so and keep no broken file.
 5. Remove the fault and go on from the middle. Send `Range: bytes=25000000-` and you get 206 with the second half.
 
-The file is the same each time, so both halves fit together. The largest is 500 MB, and it takes no space on your disk.
+The file is the same each time, so both halves fit together. The largest is 500 MB, and it takes no space on your disk. For a document, use the format `pdf` or `docx`.
 
 For slow networks in all routes, see [Test offline and slow networks](./recipe-offline-slow.md). For every field, see [Fields of a file](./reference-response-files.md).

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { startBackend } from '../src/app.ts';
+import { CSV_ROWS_BYTES_MAX, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, FILES_WAITING_MAX, IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_TEXT_MAX } from '../src/files/limits.ts';
 import { presetDefinition } from '../src/folder.ts';
 import { notificationRows } from '../src/mobile-app-data.ts';
 import type { BackendInput } from '../src/schema.ts';
@@ -68,12 +69,12 @@ describe('N7: the examples of the guide do what the page says', () => {
     expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 0 });
   });
 
-  it('X1-AC-11: images in a response', async () => {
-    const [photo] = examples('response-files');
+  it('X1-AC-11: images and documents in a response', async () => {
+    const [photo, invoice] = examples('response-files');
     const text = readFileSync(new URL('../../guide/response-files.md', import.meta.url), 'utf8');
-    const links = [...text.matchAll(/`(\{\{fake\.image [^`]+)`/g)].map((match) => match[1] ?? '');
+    const links = [...text.matchAll(/`(\{\{fake\.(?:image|document) [^`]+)`/g)].map((match) => match[1] ?? '');
     expect(links).toHaveLength(2);
-    const { url, call } = await backendWith([...routes(photo), { id: 'links', type: 'static', method: 'GET', path: '/links/:id', body: Object.fromEntries(links.map((link, index) => [`link${String(index)}`, link])) }]);
+    const { url, call } = await backendWith([...routes(photo), ...routes(invoice), { id: 'links', type: 'static', method: 'GET', path: '/links/:id', body: Object.fromEntries(links.map((link, index) => [`link${String(index)}`, link])) }]);
     const image = async (path: string): Promise<Buffer> => {
       const response = await fetch(new URL(path, url));
       expect([response.status, response.headers.get('content-type')]).toEqual([200, 'image/png']);
@@ -82,7 +83,25 @@ describe('N7: the examples of the guide do what the page says', () => {
     const mona = await image('/people/7/photo?name=Mona%20Haddad');
     expect([mona.readUInt32BE(16), mona.readUInt32BE(20)]).toEqual([256, 256]);
     expect(await image('/people/7/photo?name=Mona%20Haddad')).toEqual(mona);
-    for (const link of Object.values((await call('GET /links/7')).body)) expect((await image(String(link))).readUInt32BE(16)).toBe(400);
+    const { link0, link1 } = (await call('GET /links/7')).body as { link0: string; link1: string };
+    expect((await image(link0)).readUInt32BE(16)).toBe(400);
+    const pdf = async (path: string): Promise<string> => {
+      const response = await fetch(new URL(path, url));
+      expect([response.status, response.headers.get('content-type')]).toEqual([200, 'application/pdf']);
+      return Buffer.from(await response.arrayBuffer()).toString('latin1');
+    };
+    expect(await pdf(link1)).toContain('/Count 3 ');
+    expect((await fetch(`${url}/invoices/7`)).headers.get('content-disposition')).toContain('filename="invoice-7.pdf"');
+    for (const words of ['Invoice 7', 'Total: 28.00']) expect(await pdf('/invoices/7')).toContain(Buffer.from(words).toString('hex').toUpperCase());
+  });
+
+  it('X1-AC-11: the limits on the page are those of the engine', () => {
+    const page = readFileSync(new URL('../../guide/reference-response-files.md', import.meta.url), 'utf8');
+    for (const limit of [IMAGE_SIDE_MAX, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, FILE_BYTES_MAX]) expect(page).toContain(String(limit));
+    expect(page).toContain(`${String(IMAGE_PIXELS_MAX / 1e6)} million in all`);
+    expect(page).toContain(`${String(CSV_ROWS_BYTES_MAX / 1e6)} MB`);
+    for (const limit of [IMAGE_TEXT_MAX, DOCUMENT_TITLE_MAX]) expect(page).toContain(`up to ${String(limit)} characters`);
+    expect(page).toContain(`more than ${String(FILES_WAITING_MAX)} files wait`);
   });
 
   it('X1-AC-11: the fields of a file', async () => {
