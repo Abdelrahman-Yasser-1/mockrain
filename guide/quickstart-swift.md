@@ -8,12 +8,24 @@ questions: [How do I call my backend from Swift?, How do I allow plain HTTP on i
 ---
 # Connect a Swift app
 
-Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Swift. Runs on starts at iOS Simulator, which uses `localhost`. For an iPhone, pick Phone on Wi-Fi to get this computer's network address; the phone must be on the same Wi-Fi.
+1. Start the backend and choose **Connect** in the header.
+2. On **Your app**, set **Framework** to **Swift**.
+3. Keep **Runs on** at **iOS Simulator**, which uses `localhost`. For an iPhone, pick **Phone on Wi-Fi** and keep the phone on the same Wi-Fi.
+4. Copy the code into your app. It reads one route with `URLSession.shared.data(from:)`. Its `appending(path:)` needs iOS 16 or later.
+5. Run your app and open **Traffic**. The request is at the top, with its status.
 
-Copy the Swift block. It loads an example route of your backend with `URLSession.shared.data(from:)`. Its `appending(path:)` call needs iOS 16 or later.
+If Xcode shows an error in its console, the request did not reach the backend.
 
-**Plain HTTP.** App Transport Security blocks `http://` by default. When the backend does not use HTTPS, the snippet notes that you need an exception in `Info.plist`: add `NSAllowsLocalNetworking` under `NSAppTransportSecurity`. On a phone, iOS may also ask for Local Network permission the first time; allow it.
+## Plain HTTP
 
-**HTTPS.** The simulator must trust the local CA. Use Install CA on the Devices tab, then restart your app. For an iPhone, see the Trust HTTPS on a device page. To switch the backend to HTTPS, select Use HTTPS in Settings and restart the backend.
+App Transport Security blocks `http://` by default. Add an exception to `Info.plist`: `NSAllowsLocalNetworking` under `NSAppTransportSecurity`. On a phone, iOS can also ask for the Local Network permission the first time. Allow it.
 
-To check it worked, run the app and open Traffic. The request shows at the top with its status. If you see an ATS or certificate error in Xcode's console instead, nothing reached the backend.
+## HTTPS
+
+The simulator must trust the local certificate:
+
+1. Choose **Connect**, then **Devices**.
+2. Choose **Install CA** beside the simulator.
+3. Restart your app.
+
+For an iPhone, see [Trust HTTPS on a device](./troubleshoot-https-trust.md). If the backend still uses plain HTTP, choose **Create certificate** in **Settings > Server and HTTPS**. See [Use real HTTPS on a physical device](./recipe-https-device.md).

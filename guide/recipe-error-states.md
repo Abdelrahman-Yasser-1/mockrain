@@ -8,17 +8,24 @@ questions: [How do I show an empty state in my app?, How do I make an endpoint f
 ---
 # Show an error or empty state
 
-Each route can send another response, such as an error or an empty list. Your app keeps calling the same address.
+A route can send another response, such as an error or an empty list. Your app keeps calling the same address.
 
-1. Start the backend and open the route in Routes.
-2. For a quick error, choose it in **Active response**: Not found, Rate limited or Server error.
-3. For an empty state, choose **New response** and pick a kind to start from.
-4. In Mock response, write the body your app expects, such as `[]` or `{ "items": [] }`, and set the Status to 200. An error body works the same way, such as a 422 with a message. To give it a name such as `empty`, choose More, then Rename.
-5. Test draft shows it without a change for your app. Save keeps it.
-6. Choose it in Active response. Send shows what your app gets now.
-7. Reload the screen in your app and check what it shows.
-8. Choose Normal to go back, or Undo on the notice.
+For an error:
 
-To pick a response for one request only, send the header `x-mockrain-scenario` with its name, for example from a test. The header wins over Active response. It also takes the built-in names `unauthorized`, `forbidden`, `unavailable` and `slow`, which waits 3 seconds.
+1. Start the backend and open the route in **Routes**.
+2. In **Active response**, choose **Not found**, **Rate limited** or **Server error**.
+3. Reload the screen in your app and look at what it shows.
+4. Choose **Normal** to go back, or **Undo** on the notice.
 
-To send a response only for some requests, see Choose a response by the request. To fail once or a few times, see Fail, then succeed.
+For an empty state, or your own error:
+
+1. Choose **New response** and pick a kind to start from.
+2. In **Mock response**, write the body that your app expects, such as `[]` or `{ "items": [] }`, and set **Status** to 200. For an error, use another status, such as 422.
+3. Choose **Test draft**. You see the result, and your app still gets the old response.
+4. Choose **Save and use**. Now your app gets it.
+
+To give the response a name such as `empty`, choose **More**, then **Rename**.
+
+To pick a response for one request only, for example from a test, send the header `x-mockrain-scenario` with its name. The header wins over Active response. It also takes `unauthorized`, `forbidden`, `unavailable` and `slow`, which waits 3 seconds.
+
+To send a response only for some requests, see [Choose a response by the request](./scenario-conditions.md). To fail once or a few times, see [Fail, then succeed](./stateful-scenarios.md).

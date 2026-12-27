@@ -6,14 +6,22 @@ keywords: [devices, simulator, emulator, android, ios, wifi, network, certificat
 level: basics
 questions: [How do I see which devices trust HTTPS?]
 ---
-# Devices
+# Devices and HTTPS trust
 
-Open Connect and choose the Devices tab. It lists the booted iOS simulators, the Android emulators and USB devices that adb sees, and the browsers on this computer. Each row shows the address that device uses for this backend: `localhost` for simulators and browsers, `10.0.2.2` for the Android emulator, and this computer's network address for a USB device.
+1. Start the backend, choose **Connect** in the header and open **Devices**.
+2. Find your device. The list has the iOS simulators and Android emulators that are on, the Android devices on USB, and the browsers of this computer.
+3. Copy the address beside it. This is the base URL for that device.
+4. Over HTTPS, look at its state: **Trusted**, **Installed, not trusted**, **Not installed** or **Unknown**. Unknown means that the device does not let the app read it, so check on the device.
+5. If it is not trusted, choose the button in its row.
 
-Phones and computers that called the running backend over Wi-Fi in the last hour show under On your network, named as their app or browser describes itself (iPhone, Pixel 8), with their address, request count and last call. They use this computer's network address.
+The button depends on the device:
 
-Each row also shows whether the device trusts the local CA: Trusted, Installed but not trusted, Not installed, or Unknown. Unknown means the device does not let the app read it, so check it yourself. A device on your network is always Unknown.
+- **Install CA** adds the certificate to an iOS simulator. Restart your app on it afterwards.
+- **Copy CA to device** puts the file in the Download folder of an Android device. **Open security settings** takes you to where you install it.
+- **Trust on this computer…** is for browsers. It asks first and needs your password.
 
-Nothing changes until you press a button. Install CA adds the CA to a simulator; restart your app afterwards. Copy CA to device puts it in an Android device's Download folder, and Open security settings takes you to where you install it. Only builds whose network security config trusts user CAs, usually debug builds, accept it. Trust on this computer asks first and needs your password.
+Nothing changes on a device until you choose a button.
 
-For a phone on Wi-Fi, scan the QR code to download the CA, then follow the steps under it. The Workspace shows the same list, apart from devices on your network.
+Phones and computers that called the backend over Wi-Fi in the last hour show in a second list, with their address, how many requests they sent and the last call. Their state is always Unknown. Scan the QR code under **Phone or tablet on Wi-Fi** to download the certificate.
+
+The **Workspace** shows the same devices, without the ones on Wi-Fi. For each step on a phone, see [Trust HTTPS on a device](./troubleshoot-https-trust.md).

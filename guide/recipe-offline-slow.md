@@ -8,19 +8,22 @@ questions: [How do I test my app offline?, How do I simulate a slow network?]
 ---
 # Test offline and slow networks
 
-Open Simulate in the bar. The backend must be running. Every change works at once, and its notice has Undo.
+Start the backend and open **Simulate** in the bar. A change works at once, and its notice has **Undo**.
 
-1. To make each answer slow, choose 250 ms, 1500 ms or 3000 ms under Delay, or Your own.
-2. Under Check the effect, choose Open Routes and send a route, or use your app and choose View Traffic. The time of each call is there.
-3. For a slow connection, open Network and choose a preset such as Slow 3G.
-4. For no connection, choose Offline there. Each connection closes at once. Choose None to come back online.
-5. For a flaky backend, open Faults. Type how many percent of calls fail and with which status, or how many connections drop, and press Enter.
-6. Watch the loading, retry and error states of your app.
+1. To make each answer slow, choose **250 ms**, **1500 ms** or **3000 ms** under **Delay**, or **Your own**.
+2. Under **Check the effect**, choose **Open Routes** and send a call, or use your app and choose **View Traffic**. Both show the time of each call.
+3. For a slow connection, open **Network** and choose **Slow 3G**.
+4. For no connection, choose **Offline** there. Each connection closes at once. Choose **None** to go back.
+5. For a backend that fails sometimes, open **Faults**. Under **Errors**, type how many percent of calls fail and with which status, or how many connections drop. Press Enter.
+6. Look at the loading, retry and error states of your app.
+7. Choose **Turn everything off**, at the top, when you are done.
 
-Turn everything off, at the top, ends all of it. While anything is simulated, the header says what, in every place, and the status bar shows the delay.
+While anything is simulated, the header says what, in every place.
 
-For one route only, open it in Routes, choose Settings, then use Speed and Faults.
+For one route only, open it in **Routes**, choose **Settings**, and use **Speed** and **Faults**.
 
-Offline here only closes connections to this backend. The network of your device keeps working.
+Offline closes the connections to this backend only. The network of your device keeps working.
 
-In test mode, a call gets faults only when it sends `x-mockrain-test-faults: 1`. To slow one call, send the header `x-mockrain-scenario: slow`, which waits 3 seconds.
+In test mode, a call gets faults only when it sends `x-mockrain-test-faults: 1`. To slow one call, send `x-mockrain-scenario: slow`, which waits 3 seconds.
+
+For what each choice does, see [Delay, network and test mode](./reference-settings-network.md) and [Faults, CORS and sessions](./reference-settings-faults.md).

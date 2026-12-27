@@ -8,15 +8,15 @@ questions: [How do I test OAuth sign-in?]
 ---
 # OAuth sign-in mock
 
-Sign-in and OAuth in Settings makes the backend act as an OAuth 2.0 and OpenID Connect provider. Your app signs in with the authorization code flow with PKCE, as one of this backend's app users, and gets this backend's own tokens.
+The backend can act as an OAuth 2.0 and OpenID provider. Your app signs in with the authorization code flow with PKCE, as one of the app users of this backend, and gets the tokens of this backend.
 
-1. Turn on OAuth mock.
-2. In Look like, pick Google, Apple, GitHub or Generic. It picks the claim names of the ID token and userinfo.
-3. Choose Add client. Fill in Client id and a redirect URI; Add redirect URI adds another. A redirect must match exactly.
-4. Choose Save in the save bar. The mock, its clients and the token lifetimes save together.
+1. Open **Settings > Sign-in and OAuth** and turn on **OAuth mock**.
+2. Under **Look like**, pick **Google**, **Apple**, **GitHub** or **Generic**. It picks the claim names of the ID token and userinfo.
+3. Choose **Add client**. Fill in **Client id** and a redirect URI. **Add redirect URI** adds another. A redirect must match exactly.
+4. Choose **Save**. The mock, its clients and the token lifetimes save together.
+5. Copy the addresses under **Addresses to paste** into the sign-in library of your app. With a client, there is also a config for react-native-app-auth.
+6. Sign in from your app. The page lists the app users: pick one, or "Deny".
 
-After a client is saved, choose Make a client secret for it if your app needs one. The secret shows once. Making a new secret or removing it asks first, because the old one stops working. PKCE with S256 is always required.
+If your app needs a client secret, choose **Make a client secret for …** after you save the client. The secret shows once. Making a new one or removing it asks first, because the old one stops working. PKCE with S256 is always required.
 
-Addresses to paste lists the Issuer, Authorization endpoint, Token endpoint, Userinfo endpoint, JWKS and Discovery addresses, each with a copy button. When a client exists, a react-native-app-auth config shows its setup.
-
-The sign-in page lists this backend's app users: pick one, or Deny. The mock never calls Google, Apple or GitHub.
+The mock never calls Google, Apple or GitHub. To add a user to sign in with, see [Tables and users](./data.md).

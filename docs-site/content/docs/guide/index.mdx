@@ -1,38 +1,23 @@
 ---
 title: App guide
-description: The app's own guide, one page per screen and task. The app shows the same pages offline in its Guide panel.
+description: How to do each task in the Mockrain app, in the order you need them. The app has the same pages without a network.
 ---
 
-The Mockrain app runs local backends and mocks for any app or framework, sends requests like an API client, and
-lets AI agents edit mocks over MCP. These pages explain each screen and task.
+Each page is one task, in numbered steps. A name in bold is on the screen of the app, written as it is there.
 
-## One source for every reader
+## Find your task
 
-Each page here is a Markdown file in `guide/` in the repository. The same files are:
+1. Start: [install the app](/docs/guide/install), then [make a backend and start it](/docs/guide/home).
+2. Connect an app: [find the address to paste](/docs/guide/connect), or follow the quick start of your framework.
+3. Show an error: [test an error state](/docs/guide/recipe-error-states), or
+   [a slow or missing network](/docs/guide/recipe-offline-slow).
+4. Save a response: [change what a route sends](/docs/guide/endpoints), or [add rows and users](/docs/guide/data).
+5. Inspect calls: [see what reached the backend](/docs/guide/traffic).
+6. Send requests: [call any API](/docs/guide/requests), and check its responses.
 
-- bundled into the app, where Help for a screen, any Learn more link and ⌘K search open them in the Guide panel,
-  without a network connection
-- published here, in the sidebar groups below and in the site search
-- in [`llms.txt`](/llms.txt) and [`llms-full.txt`](/llms-full.txt) for AI tools
+The reference comes last. It has every setting, header and command.
 
-So a page reads the same in the app and on the site, and a fix to a page reaches both.
+## The same pages in the app
 
-## How the pages are grouped
-
-The sidebar follows each page's level, the same levels as the Get started checklist on the app's Home:
-
-| Group | What it covers |
-| --- | --- |
-| Basics | Getting a backend running and your app connected to it |
-| Testing | Sending, saving and checking requests |
-| Observe and simulate | Watching the traffic your app sends |
-| Advanced | Settings, scenarios with conditions, AI agents and share links |
-
-Quick starts for each framework appear first when they exist.
-
-## Where to start
-
-1. [Home](/docs/guide/home): create or open a backend and start it.
-2. [Connect](/docs/guide/connect): point your app at the backend from a computer, simulator, emulator or phone.
-3. [Endpoints](/docs/guide/endpoints): change what an address sends back, and switch scenarios to show an error
-   or an empty state.
+**Help** in the app has these pages and a search, and they open beside the place you are in. AI tools can read them in
+[`llms.txt`](/llms.txt) and [`llms-full.txt`](/llms-full.txt).

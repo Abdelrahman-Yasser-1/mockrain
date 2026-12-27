@@ -7,12 +7,19 @@ level: advanced
 ---
 # Public content languages
 
-The public content API matches `?locale` without case sensitivity: exact tag first, then base language (`ar-EG` → `ar`, `es-419` → `es`). An unknown explicit locale returns 400.
+Your app asks for a language with `?locale` or with the `Accept-Language` header.
 
-Without that parameter, `Accept-Language` preferences are tried in descending quality order, then the default locale. For example, `ar-SA,en;q=0.5` prefers Arabic when configured.
+- `?locale` ignores capitals. The exact code is tried first, then the base language (`ar-EG` → `ar`, `es-419` → `es`). An unknown code gets 400.
+- Without it, the languages in `Accept-Language` are tried, the one with the highest quality first, then the default language. For example, `ar-SA,en;q=0.5` prefers Arabic when the backend has it.
 
-Each entry includes its served `locale` and `dir` (`rtl` or `ltr`). Explicit scripts override language direction: `pa-Arab` is RTL and `ku-Latn` is LTR. Without a script, the language determines direction.
+Each entry says which language it has in `locale`, and its direction in `dir` (`rtl` or `ltr`). A script in the code decides the direction: `pa-Arab` is right to left and `ku-Latn` is left to right. Without a script, the language decides.
 
-Empty localized fields fall back to the base language and then the default locale; `fallbackFields` names those fields. Nonlocalized entries always use the default locale and its direction.
+A field that is empty in one language takes its text from the base language, then from the default one. `fallbackFields` names those fields. An entry of a type that is not translated always uses the default language and its direction.
 
-The entry editor shows one tab for each language, on more rows when they need it. After eight, More languages lists the rest, and the open one always has a tab. The editor uses the same direction rule. Add and remove languages in Content, Languages.
+To add a language:
+
+1. Open **Content > Languages** and choose **Add language**.
+2. Type its code and choose **Add**.
+3. Open an entry in **Entries**. It has one tab for each language. After eight, **More languages** has the rest.
+
+The fields of a language use its direction. For the entries themselves, see [Entries, types and languages](./content.md).

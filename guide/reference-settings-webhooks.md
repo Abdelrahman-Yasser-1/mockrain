@@ -8,20 +8,17 @@ questions: [How do I send webhooks from the backend?]
 ---
 # Webhooks
 
-Webhook targets in Settings, under Push and webhooks, are URLs the backend calls when something happens. A change to a collection sends events such as `products.created`, `products.updated` and `products.deleted`. A handler can emit an event of its own.
+The backend can call a URL when something happens. A change to a table sends an event such as `products.created`, `products.updated` or `products.deleted`. A handler can send an event of its own.
 
-Choose Add target and fill in:
+1. Open **Settings > Push and webhooks** and choose **Add target**.
+2. Type an **Id**, which can't change later, and the **URL**. On your own computer `http://localhost` works. A team server calls `https` only.
+3. Type the events under **Events, comma separated**: a name like `products.created`, or `products.*` for all events of a table.
+4. Change **Retries**, **First retry after (ms)**, which doubles each time, and **Wait before sending (ms)** if you need to.
+5. Choose **Save target**. Copy the signing secret, because it shows only now, then choose **Done**.
+6. Choose **Send test to …** in its row. **Deliveries** shows the event with its status.
 
-- **Id**, which can't change later.
-- **URL**. On your own machine `http://localhost` works. A team server calls `https` only.
-- **Events, comma separated**: a name like `products.created`, or `products.*` for all of a collection's events.
-- **Retries** (0 to 10), **First retry after (ms)**, which doubles for each retry, and **Wait before sending (ms)**.
-- **Extra headers**, one `Name: value` per line, and **Send events** to switch it off.
+Each call has `X-Mockrain-Event`, `X-Mockrain-Delivery` and `X-Mockrain-Signature: t=<unix>,v1=<signature>`. The signature is an HMAC-SHA256 of the timestamp, a dot and the body.
 
-Choose Save target. A target saves at once, not through the save bar, because its signing secret shows only then. Copy it, then choose Done.
+A row also has **Edit …**, **Rotate the secret of …** and **Delete …**. Rotating and deleting ask first. Another URL makes a new secret. **Redeliver …** sends an event again. In test mode, deliveries are kept and not sent.
 
-Each call carries `X-Mockrain-Event`, `X-Mockrain-Delivery` and `X-Mockrain-Signature: t=<unix>,v1=<signature>`, an HMAC-SHA256 of the timestamp, a dot and the body.
-
-Each row has Send test to, Edit, Rotate the secret of and Delete. Rotating and deleting ask first. Changing the URL makes a new secret, which shows once.
-
-Deliveries lists each event with its status, attempts and next try. Redeliver sends one again. In test mode, deliveries are captured instead of sent. Capture inbox gives the address of each inbox endpoint, with Copy.
+**Capture inbox** works the other way: it gives you an address that keeps every request that another service sends. Its route is of the kind **Capture webhooks**, in **Routes**.

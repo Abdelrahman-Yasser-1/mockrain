@@ -6,18 +6,26 @@ keywords: [route, endpoint, api, path, folder, tree, filter, tab, unsaved edits,
 level: basics
 questions: [How do I add a route?, How do I send a request to a route?, How do I copy a route as cURL?, How do I close a tab?]
 ---
-# Work with mocks
+# Work with routes
 
-Start the backend and choose Routes. The tree at the left keeps routes in folders. Type in the filter to find a method, a path or a note. A status shows on a route whose response is not Normal. The ⋯ menu has Import a file and the exports.
+1. Start the backend and open **Routes**. The tree has the routes in folders.
+2. Type in **Filter routes** to find a method, a path or a note, then choose a route. It opens in a tab.
+3. Choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The answer shows under **Last response**.
 
-Arrow keys move in the tree and Enter opens a route. Right-click a route, or press Shift+F10, for Send, Duplicate, Copy URL, Copy as cURL and Delete. In a narrow window, the button beside the logo opens the tree.
+**Params**, **Headers** and **Body** are for this call only. **Act as**, in Headers, signs the call in as one of your users.
 
-Every route opens in a tab. A dot marks unsaved edits: they stay while you use other tabs, and closing it asks first.
+The other views change the route for your app:
 
-A tab starts with the full address. Send, or Command Enter (Control Enter off a Mac), calls the route from every view, and the last response shows below. Params, Headers and Body are only for this call: they stay until you close the tab. Act as, in Headers, signs the call in as one of your users.
+- **Active response**, above them, chooses what your app gets.
+- **Mock response** edits that response.
+- **Rules** says what a request needs.
+- **Checks** lists the requests that broke the linked OpenAPI file.
+- **Settings** has everything else.
 
-The other views change the route. Active response chooses what your app gets, and Mock response edits it. Rules says what a request needs, Checks lists requests that broke the linked OpenAPI file, and Settings has everything else.
+To add a route, choose **New route** (+). Make it yourself, import a file or paste cURL commands.
 
-+ adds a route of any kind, or imports OpenAPI, Swagger, Postman, Mockoon, Insomnia, Bruno, HAR or cURL. A table route takes its fields from the table. Your role says what you can change.
+Right-click a route, or press Shift+F10, for **Duplicate**, **Copy URL**, **Copy as cURL** and **Delete**. **More route actions** (⋯) has **Import a file…** and the exports. A status beside a route means that its response is not Normal.
 
-See Local backend security.
+A dot on a tab marks edits that are not saved. They stay while you use other tabs, and closing the tab asks first. In a narrow window, the button beside the logo opens the tree.
+
+Next: [Show an error or empty state](./recipe-error-states.md). For routes that run your own code, see [Local backend security](./reference-local-security.md).

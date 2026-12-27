@@ -10,7 +10,7 @@ questions: [How do I mock a notifications screen?, How do I load the next page o
 
 The Mobile app preset has all of this. For another backend, add a sign-in route and a table `notifications` with `person` (number), `title` (string) and `read` (boolean, default false). `person` is the id of the user who gets the row.
 
-Then make the routes in Routes with Serve a table: List records, Count records, Update a record and Update every matching record. Or copy them to `endpoints`:
+Then open **Routes**, choose **New route** (+) and **Serve a table**, and make four routes: **List records**, **Count records**, **Update a record** and **Update every matching record**. Or copy them to `endpoints` in `backend.json`:
 
 ```json
 [
@@ -25,4 +25,4 @@ Then make the routes in Routes with Serve a table: List records, Count records, 
 2. Send `next` from the response as `before` to get the next page. On the last page `next` is `null`.
 3. Take the `id` of a row with `"read": false` and call `POST /notifications/<id>/read`. Then call `GET /notifications/unread-count`. The number is one lower.
 
-For every setting, see the Actions of a table route page.
+For every setting, see [Actions of a table route](./reference-table-actions.md).

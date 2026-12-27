@@ -8,13 +8,18 @@ questions: [Why can't my phone reach the backend on Wi-Fi?]
 ---
 # When a phone on Wi-Fi gets no answer
 
-A phone reaches the backend at your computer's network address, shown as Phone on Wi-Fi in Connect. The backend listens on all of the computer's networks, so the problem is usually on the way there.
+First test the address:
 
-Work through these in order:
+1. Start the backend, choose **Connect** in the header and find **Phone on Wi-Fi**.
+2. Open that address in the browser of the phone, or scan the QR code.
+3. If the page loads, or shows a certificate warning, the network is fine and the cause is in the app. If not, go on below.
 
-1. **Same network.** The phone and the computer must be on the same Wi-Fi. A phone on mobile data or a guest network cannot see the computer.
-2. **The right address.** Connect shows the first network address it finds. With a VPN, Ethernet and Wi-Fi together, that can belong to the wrong network. Compare it with the Wi-Fi address in your computer's network settings. If Connect says the computer is not on a network, join one and open Connect again.
-3. **The firewall.** Your computer's firewall may block incoming connections to the backend's port. Allow the app or the port, then try again.
-4. **Client isolation.** Some routers, especially guest, office and hotel networks, stop devices from talking to each other. Use another network or a phone hotspot.
+Check these in order:
 
-To test, open the Phone on Wi-Fi address in the phone's browser. If that loads, or shows a certificate warning, the network is fine and the cause is in the app. For HTTPS, the certificate covers the network address it had when you created it. After the address changes, choose Create a new certificate in Settings.
+1. The phone and the computer are on the same Wi-Fi. A phone on mobile data or a guest network cannot see the computer.
+2. The backend listens on your network. If **Connect** says that it listens on this computer only, turn on **Listen on your network** in **Settings > Server and HTTPS** and choose **Save and restart**.
+3. The address is the right one. With a VPN, a cable and Wi-Fi together, **Connect** can show the address of another network. Compare it with the Wi-Fi address in the network settings of your computer.
+4. The firewall of your computer lets the port of the backend through. Allow the app or the port, then try again.
+5. The router lets devices talk to each other. Many guest, office and hotel networks do not. Use another network or the hotspot of a phone.
+
+Over HTTPS, the certificate covers the address that the computer had when you made it. After the address changes, choose **Remake certificate** in **Settings > Server and HTTPS**. See [Trust HTTPS on a device](./troubleshoot-https-trust.md).

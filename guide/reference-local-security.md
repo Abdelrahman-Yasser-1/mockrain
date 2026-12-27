@@ -7,12 +7,22 @@ level: advanced
 ---
 # Local backend security
 
-`serve --require-trust` makes handler endpoints return 503 **Folder not trusted** until you trust the folder in Mockrain. Other endpoints work. Trust is remembered by real path in `~/.mockrain/trusted-folders.json`, outside the backend. In the desktop app a banner offers Trust folder, and Settings, Folder trust offers Stop trusting; handler routes read Blocked until trusted. Revoking trust takes effect immediately. MCP refuses handler writes while untrusted. CLI `create` trusts new folders; plain CLI `serve` keeps running handlers without the gate.
+## Handler code
 
-`listenOnNetwork: false` in `backend.json` binds `127.0.0.1`; true binds `0.0.0.0`. Missing means true for compatibility. Settings, Server and HTTPS has this as Listen on your network; saving restarts the backend. Mobile app and Shop demo presets use the network; other presets use loopback.
+A route that runs code can do what you can do on this computer, so the desktop app asks first.
 
-Local backends support `publicAccess: "key"`. Admins read `GET /__admin/access-key` or rotate with `POST /__admin/access-key/rotate`; both return `{ "key": "…" }`. In Settings, choosing Key shows the key with Copy and Rotate, and Connect's snippet sends `x-mockrain-access-key`. The random key lives in `.data/access-key` with owner-only permissions. Rotation invalidates the old key immediately. App-user bearer auth applies separately.
+1. Read the files in the `handlers` folder of the backend.
+2. Choose **Trust folder** in the bar above its places. **Settings > Folder trust** has it too, with **Stop trusting**.
 
-`GET` and `PUT /__admin/settings/network` expose `listenOnNetwork` and `publicAccess`. Omitted access fields stay unchanged when older clients save network settings.
+Until then those routes say "Blocked" and get 503, and the other routes work. An AI agent cannot write handler code either. Trust belongs to the real path of the folder, and is kept in `~/.mockrain/trusted-folders.json`, outside the backend. `create` trusts the folder that it makes. `serve` runs handlers without asking, unless you add `--require-trust`.
 
-A 404 for a path that matches after adding `basePath` includes a `hint`, for example `Did you mean /api/v1/products?`, repeated in `detail`.
+## Your network
+
+**Listen on your network**, in **Settings > Server and HTTPS**, lets other devices reach the backend. In `backend.json` it is `listenOnNetwork`. Without it, the backend listens on your network. Saving a change restarts it. New backends from the Mobile app and Shop API demo presets listen on the network, and the others on this computer only.
+
+## An access key
+
+1. In the same section, set **Public API access** to **Key** and choose **Save**.
+2. Copy the key into your app, in the `x-mockrain-access-key` header. The code in **Connect** has it.
+
+**Rotate** makes a new key and stops the old one at once. The key is in `.data/access-key`, which only you can read. A sign-in of an app user is still needed where a route asks for it.

@@ -8,15 +8,16 @@ questions: [How do I call my backend from a Vite app?, How do I fix a CORS error
 ---
 # Connect a Vite app
 
-Start the backend and choose Connect in the header. On the Your app tab, find Snippet. Set Framework to Web (Vite). Runs on is set to This computer, which is right for a browser here.
+1. Start the backend and choose **Connect** in the header.
+2. On **Your app**, set **Framework** to **Web (Vite)**. **Runs on** stays at **This computer**.
+3. Copy the line under `.env.local` into that file of your project. It sets `VITE_API_URL`.
+4. Copy the code under **Usage**. It is a `fetch` to one route of your backend.
+5. Look at the line under the code. It says whether CORS allows `http://localhost:5173`, the address of your dev server. If not, choose **Allow http://localhost:5173**.
+6. Restart the dev server, because Vite reads `.env.local` when it starts.
+7. Load the page and open **Traffic**. Your request is at the top, with its status.
 
-The snippet has two blocks. Copy the `.env.local` line into your project; it sets `VITE_API_URL` to the `localhost` address. The Usage block shows a `fetch` that adds an example route of your backend to that address.
+If it does not work:
 
-Two things trip people up:
-
-- Vite only exposes variables that start with `VITE_`, and it reads `.env.local` when the dev server starts. Restart the dev server after you change it.
-- Your page runs on `http://localhost:5173`, another origin, so the backend must send CORS headers. Under the snippet, a line says whether CORS allows that origin. If not, choose Allow http://localhost:5173. If your dev server uses another port, add it under Allowed origins in Settings, under Server and HTTPS.
-
-With HTTPS, the panel also shows whether browsers on this computer trust the local CA. See the Trust HTTPS on a device page if they do not.
-
-To check it worked, load the page and open Traffic. Your request appears at the top with its status.
+- Vite gives your code only the variables that start with `VITE_`.
+- A dev server on another port is another origin. Open **Settings > Server and HTTPS**, turn on **CORS**, and choose **Add origin** under **Allowed origins**. Then choose **Save**. See [CORS errors from a web app](./troubleshoot-cors.md).
+- With HTTPS, the line under the code also says whether the browsers on this computer trust the local certificate. If they do not, see [Trust HTTPS on a device](./troubleshoot-https-trust.md).

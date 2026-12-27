@@ -11,7 +11,7 @@ questions: [How do I save the settings of each user?, How do I mock a settings s
 A settings screen reads one object and saves it. Each person has their own, so the path needs no id.
 
 1. Make sure the backend has a sign-in route.
-2. Add a table for the settings in Data, or in `collections` of `backend.json`. `person` is the id of the user, and `unique` keeps one row for each. Every other field needs a default.
+2. Add a table for the settings in **Data**, or in `collections` of `backend.json`. `person` is the id of the user, and `unique` keeps one row for each. Every other field needs a default.
 
 ```json
 { "name": "settings", "fields": [
@@ -20,7 +20,7 @@ A settings screen reads one object and saves it. Each person has their own, so t
 ] }
 ```
 
-3. In Routes, add two routes with Serve a table: Get one record and Update a record, each with **One row for each person**. Or copy them to `endpoints`:
+3. In **Routes**, add two routes with **Serve a table**: **Get one record** and **Update a record**, each with **One row for each person**. Or copy them to `endpoints`:
 
 ```json
 [
@@ -33,4 +33,4 @@ A settings screen reads one object and saves it. Each person has their own, so t
 5. Call `PUT /settings` with `{"news":false}`. Now `GET /settings` shows `false`, also after a restart.
 6. Sign in as another person. They still see `true`.
 
-Without a sign-in both routes return 401. For more, see the Actions of a table route page.
+Without a sign-in both routes return 401. For more, see [Actions of a table route](./reference-table-actions.md).

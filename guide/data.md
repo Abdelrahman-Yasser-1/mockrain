@@ -8,16 +8,27 @@ questions: [How do I edit a record?, How do I add a record?, How do I import rec
 ---
 # Tables and users
 
-Data lists the tables of the backend, then Users and tokens. Choose a table to see its records, how many it holds and the address that serves it. The + button makes a new table. The Fields tab adds, changes and removes fields.
+**Data** lists the tables of the backend, then **Users and tokens**.
 
-Double-click a cell, or press ↵ on it, to edit it. Tab saves and moves on, Esc cancels.
+To change a record:
 
-↵ on an id, or a double-click on it, opens the whole record beside the grid. Each field has a control for its type. Save (⌘S) sends only the changed fields and can be undone; Revert drops your edits. New record opens the same editor empty.
+1. Choose a table. You see its records and the address that serves them.
+2. Double-click a cell, or press ↵ on it, and type the new value.
+3. Press ↵ or Tab to save it. Esc cancels. The notice has **Undo**.
 
-Select records with their checkboxes, ⌘-click, ⇧-click or Space. The bar below the grid can set one field on all of them, duplicate, export or delete them; deleting always asks first.
+To see a whole record, press ↵ on its id or double-click it. **Save** (⌘S) sends only the fields you changed, and **Revert** drops your edits. **New record** opens the same editor, empty.
 
-Export saves the table as JSON or CSV. Import shows a file's records first. ••• then Generate rows adds 1 to 1000 made-up records; the same seed repeats them.
+To change many records, tick them, or use ⌘-click, ⇧-click or Space. The bar below the grid has **Set field…**, **Duplicate**, **Export …** and **Delete**. Deleting always asks first.
 
-Users and tokens lists the people who can sign in to your app. Choose one to open the row: Issue token, Reset password, Disable, Sign out everywhere and Delete. Signed in now shows who has a session.
+**New table** (+) makes a table. Its **Fields …** tab adds, changes and removes fields.
 
-Editing needs write access; viewers can read.
+**Export** saves the table as JSON or CSV. **Import** shows the records of a file before it adds them. **Generate rows…**, in the ••• menu, adds 1 to 1000 made-up records.
+
+To get a token for a user:
+
+1. Open **Users and tokens** and choose **Issue token**.
+2. Pick the user under **Sign in as**, choose **Issue token** and copy it.
+
+Choose a user to open the row, with **Reset password…**, **Disable…**, **Sign out everywhere…** and **Delete…**. **Signed in now** shows who has a session.
+
+Viewers can read everything here and change nothing.

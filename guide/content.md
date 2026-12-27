@@ -8,14 +8,26 @@ questions: [How do I publish an entry?, How do I add a language?, How do I make 
 ---
 # Entries, types and languages
 
-Content has four sections: Entries, Content types, Languages and Media.
+**Content** has four sections: **Entries**, **Content types**, **Languages** and **Media**.
 
-A **content type** says which fields its entries have, such as a title and a body. Choose New content type to make one. Choose a type to open its row: it shows the fields, how its entries are published, Edit type and Delete type.
+To publish your first entry:
 
-**Entries** lists one type at a time, under the address that serves it. Choose an entry to open it beside the list. A new entry is a draft, and your app does not get it yet. Publish puts it in the public API, Unpublish takes it out, and Schedule publishes it at a time you pick. Earlier versions can be put back. Your edits stay until you save them or say that they can go.
+1. Open **Content types** and choose **New content type**. It says which fields its entries have, such as a title and a body.
+2. Open **Entries** and choose **New entry**. Fill in the fields.
+3. Choose **Save draft**. Your app does not get a draft.
+4. Choose **Publish**. Now your app gets the entry from the address above the list.
 
-**Languages** are shared by every type. Choose Add language and type a code, such as `fr` or `pt-BR`. Choose a language to open its row, then Make default or Remove. Text that is missing in one language is shown in the default one. Removing a language deletes what was written in it, and the app asks first.
+**Unpublish** takes an entry out again. **Schedule** publishes it at the time in **Publish at**. Under **Versions**, **Revert** puts an earlier version back. Your edits stay until you save them or say that they can go.
 
-**Media** holds the files that entries and tables use. Upload one, or choose a file to see its address and where it is used.
+Choose a content type to open its row, with its fields, **Edit type** and **Delete type**.
 
-Changing content needs write access. Viewers can open every section and row. See Public content languages for how your app asks for a language.
+To add a language:
+
+1. Open **Languages** and choose **Add language**.
+2. Type a code, such as `fr` or `pt-BR`, and choose **Add**.
+
+Every type shares the languages. Choose one to open its row, with **Make default** and **Remove…**. Text that is missing in one language shows in the default one. Removing a language deletes what was written in it, and the app asks first.
+
+**Media** holds the files that entries and tables use. Choose **Upload…** to add one, or choose a file to see its address and where it is used.
+
+Viewers can read everything here and change nothing. For how your app asks for a language, see [Public content languages](./reference-content-locales.md).

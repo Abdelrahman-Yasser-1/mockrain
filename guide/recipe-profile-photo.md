@@ -8,7 +8,7 @@ questions: [How do I test a profile photo?, How do I send a photo from my app?]
 ---
 # Add a profile photo
 
-The Mobile app preset has both routes. For another backend, make the two routes as the Profile photo page says.
+The Mobile app preset has both routes. For another backend, make the two routes from [Profile photo](./reference-account-photo.md).
 
 1. Sign in and keep the `accessToken`.
 2. In your app, read the chosen picture as base64 and send it. Make it smaller first: phones take large pictures.
@@ -28,4 +28,4 @@ const person = await response.json();
 
 Test the errors too. Text that is not a picture returns an error for `body.data`. A picture that is too large returns 413.
 
-On a phone, use the address of your computer as `baseUrl`, not `localhost`, or the phone cannot open the picture. For the types and the size limit, see the Profile photo page.
+On a phone, use the address of your computer as `baseUrl`, not `localhost`, or the phone cannot open the picture. For the types and the size limit, see [Profile photo](./reference-account-photo.md).
