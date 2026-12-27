@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { planImage } from '../src/files/image-plan.ts';
 import { FILES_AT_ONCE, FILES_WAITING_MAX } from '../src/files/limits.ts';
-import { FileMaker, FileProblem, type FileOrder } from '../src/files/made-file.ts';
+import { FileProblem } from '../src/files/file-problem.ts';
+import { FileMaker, type FileOrder } from '../src/files/made-file.ts';
 import { Rng } from '../src/import/generate.ts';
 
 const order = (name: string): FileOrder => ({ image: planImage({ format: 'svg', text: name }, new Rng('maker')) });

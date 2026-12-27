@@ -4,6 +4,7 @@ import { writeCsv } from './csv.ts';
 import type { DocumentPlan } from './document-plan.ts';
 import { writeDocx } from './docx.ts';
 import { FileBody } from './file-body.ts';
+import { FileProblem } from './file-problem.ts';
 import { cannotDraw, missingFrom } from './file-schema.ts';
 import type { FileFormat } from './formats.ts';
 import type { ImagePlan } from './image-plan.ts';
@@ -15,16 +16,6 @@ import { writePng } from './png.ts';
 import { writeSvg } from './svg.ts';
 import { writeTxt } from './txt.ts';
 import type { Written } from './written.ts';
-
-/** A file that cannot be made as asked, with the reason in words. */
-export class FileProblem extends Error {
-  readonly status: 422 | 503;
-  constructor(status: 422 | 503, message: string) {
-    super(message);
-    this.name = 'FileProblem';
-    this.status = status;
-  }
-}
 
 /** One file to make: a plan, and its exact length when somebody asked for one. */
 export type FileOrder = ({ image: ImagePlan } | { document: DocumentPlan }) & { bytes?: number | undefined };

@@ -5,7 +5,8 @@ import type { Field } from '../schema.ts';
 
 import type { DocumentPlan } from './document-plan.ts';
 import type { Part } from './file-body.ts';
-import { CSV_COLUMNS_MAX } from './limits.ts';
+import { FileProblem } from './file-problem.ts';
+import { CSV_COLUMNS_MAX, CSV_ROWS_BYTES_MAX } from './limits.ts';
 import { turnTaker } from './turns.ts';
 import { withGap, type Written } from './written.ts';
 
@@ -41,8 +42,12 @@ export async function writeCsv(plan: DocumentPlan): Promise<Written> {
   const turn = turnTaker();
   const rows: Buffer[] = [];
   const count = plan.rows ?? BLOCK_ROWS;
+  let size = 0;
   for (let id = 1; id <= count; id += 1) {
-    rows.push(row(id));
+    const next = row(id);
+    size += next.length;
+    if (size > CSV_ROWS_BYTES_MAX) throw new FileProblem(422, `This table is longer than ${CSV_ROWS_BYTES_MAX.toLocaleString('en-US')} bytes. Ask for fewer rows or columns.`);
+    rows.push(next);
     await turn();
   }
   const head = Buffer.from(`${names.map(cell).join(',')}\r\n`);
