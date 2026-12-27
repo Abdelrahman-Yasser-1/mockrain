@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { keys } from '../hooks/lb';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
 import { RELEASES } from '../guide/discovery';
 import { applyChrome } from '../shell/chrome';
@@ -652,4 +653,17 @@ it('S8-AC-13: leaving a record with unsaved changes asks first, from the bar and
   expect(screen.queryByRole('textbox', { name: /^title/i })).toBeNull();
   await openPlace('About');
   expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+});
+
+it('W9: says above the page that the connection is lost, and keeps the page', async () => {
+  saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path }));
+  let lost = false;
+  const { queryClient } = renderWithApi(<Window />, makeApi({ listBackends: () => (lost ? Promise.reject(new Error('No connection to Mockrain.')) : Promise.resolve([RUNNING])) }));
+  await screen.findByRole('button', { name: 'Connect' });
+  lost = true;
+  await queryClient.refetchQueries({ queryKey: keys.backends });
+  const notice = await screen.findByRole('alert', { name: 'Connection' });
+  expect(notice).toHaveTextContent('No connection to Mockrain.');
+  expect(notice).toHaveClass('signal-notice', 'error');
+  expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
 });

@@ -21,6 +21,7 @@ import { BackendRow } from './BackendRow';
 import { useSampled } from './nextStep';
 import type { Place } from './signalStore';
 import { useBackendMenu } from './useBackendMenu';
+import { ReadFailed } from '../ui/ReadFailed';
 import { Skeleton } from '../ui/Skeleton';
 import './workspace.css';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
@@ -216,8 +217,8 @@ export function Home({
         )}
         {backends.isPending ? (
           <Skeleton label="Reading backends" variant="list" />
-        ) : backends.isError ? (
-          <p role="alert">{backends.error.message}</p>
+        ) : backends.data === undefined ? (
+          <ReadFailed what="The backends" error={backends.error} retry={backends.refetch} />
         ) : list.length === 0 ? (
           <div className="signal-empty">
             <h2>No backends yet</h2>

@@ -407,7 +407,7 @@ function SignalWindow() {
               }}
             />
           )}
-          {backends.isError && <p role="alert">{backends.error.message}</p>}
+          {backends.isError && backends.data !== undefined && <div className="signal-notice error" role="alert" aria-label="Connection"><p>{backends.error.message}</p></div>}
           {engine.error && <p role="alert">{engine.error.message}</p>}
           <main className="signal-page">
             {route.kind === 'area' && route.area === 'agents' ? (

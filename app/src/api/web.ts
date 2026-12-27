@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import { WEB_CAPABILITIES, problemMessage, type Backend, type WebSession } from './client';
 import type { ApiKeyInfo, AuditEntry, AuditFilter, KeyScope, Me, Member, MemberRole, SetupLink, TeamAccount, TeamApi } from './team';
 import type { BackendStatus, CertInfo, CreatedBackend, CliOutput, EventsState, HttpReply, HttpRequest, ImportFile, RequestEntry, RequestEvent, UploadProgress, UploadSummary } from './types';
@@ -113,10 +114,16 @@ export function createWebTransport(deps: WebDeps): Backend {
     for (const handler of expiredHandlers) handler();
   };
 
+  /** Each browser has its own words for a server that does not answer ("Failed to fetch", "Load failed"). */
+  const ask: WebDeps['fetch'] = (input, init) =>
+    deps.fetch(input, init).catch(() => {
+      throw new Error(`No connection to ${BRAND.product.name}. Check that it still runs, then try again.`);
+    });
+
   async function call(method: string, url: string, options: { body?: BodyInit; headers?: Record<string, string> } = {}): Promise<Response> {
     const headers: Record<string, string> = { ...(options.headers ?? {}) };
     if (!['GET', 'HEAD'].includes(method) && csrf !== null) headers[CSRF_HEADER] = csrf;
-    const response = await deps.fetch(url, { method, headers, credentials: 'same-origin', ...(options.body === undefined ? {} : { body: options.body }) });
+    const response = await ask(url, { method, headers, credentials: 'same-origin', ...(options.body === undefined ? {} : { body: options.body }) });
     if (response.status === 401) expired();
     return response;
   }
@@ -153,7 +160,7 @@ export function createWebTransport(deps: WebDeps): Backend {
 
   const session: WebSession = {
     async check() {
-      const response = await deps.fetch('/__session', { credentials: 'same-origin' });
+      const response = await ask('/__session', { credentials: 'same-origin' });
       if (!response.ok) return false;
       const body = (await response.json()) as { authenticated?: boolean; csrf?: string; login?: string };
       loginMode = body.login === 'password' ? 'password' : 'code';
@@ -162,7 +169,7 @@ export function createWebTransport(deps: WebDeps): Backend {
     },
     mode: () => loginMode,
     async loginPassword(input) {
-      const response = await deps.fetch('/__session', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+      const response = await ask('/__session', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
       const text = await response.text();
       if (response.status === 401 && (parseJson(text) as { totpRequired?: boolean } | undefined)?.totpRequired === true) return 'totp';
       if (!response.ok) throw new Error(problemMessage(response.status, text));
@@ -172,12 +179,12 @@ export function createWebTransport(deps: WebDeps): Backend {
       return 'signedIn';
     },
     async setup(token, password) {
-      const response = await deps.fetch('/__setup', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, password }) });
+      const response = await ask('/__setup', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, password }) });
       const text = await response.text();
       if (!response.ok) throw new Error(problemMessage(response.status, text));
     },
     async login(code) {
-      const response = await deps.fetch('/__session', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+      const response = await ask('/__session', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
       const text = await response.text();
       if (!response.ok) throw new Error(problemMessage(response.status, text));
       const body = JSON.parse(text) as { csrf?: string };
@@ -186,7 +193,7 @@ export function createWebTransport(deps: WebDeps): Backend {
     },
     async logout() {
       for (const path of [...streams.keys()]) closeStream(path);
-      await deps.fetch('/__session', { method: 'DELETE', credentials: 'same-origin', headers: csrf === null ? {} : { [CSRF_HEADER]: csrf } });
+      await ask('/__session', { method: 'DELETE', credentials: 'same-origin', headers: csrf === null ? {} : { [CSRF_HEADER]: csrf } });
       csrf = null;
     },
     onExpired(handler) {

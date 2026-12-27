@@ -315,3 +315,11 @@ describe('admin routes cannot leave their backend (AC-LP-1)', () => {
     expect(harness.calls.slice(before).every((call) => call.url.startsWith('/__admin/b/shop%2F..%2Fother/'))).toBe(true);
   });
 });
+
+it('W9: says in plain words that the server does not answer, whatever the browser calls it', async () => {
+  const { deps } = webHarness();
+  for (const words of ['Failed to fetch', 'Load failed', 'NetworkError when attempting to fetch resource.']) {
+    const lost = createWebTransport({ ...deps, fetch: () => Promise.reject(new TypeError(words)) });
+    await expect(lost.listBackends()).rejects.toThrow('No connection to Mockrain. Check that it still runs, then try again.');
+  }
+});
