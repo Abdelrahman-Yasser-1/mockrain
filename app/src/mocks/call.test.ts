@@ -117,9 +117,10 @@ describe('T17.W3b: the call of one route', () => {
     const actAs = runnerCall(call);
     expect(actAs.request.headers).toContainEqual({ name: 'Authorization', value: `Bearer {{$appUser:${issued.username}}}` });
     expect(JSON.stringify(actAs)).not.toContain(issued.token);
-    const typed = ['Authorization', 'Cookie', 'X-Api-Key'].map((key) => ({ id: key, enabled: true, key, value: 'do-not-keep', description: '' }));
+    const names = ['Authorization', 'Cookie', 'X-Api-Key', 'X-Session-Token', 'X-CSRF-Token', 'Client-Secret', 'X-Password'];
+    const typed = names.map((key) => ({ id: key, enabled: true, key, value: 'do-not-keep', description: '' }));
     const own = runnerCall({ ...call, actAs: null, headers: typed });
-    expect(own.left).toEqual(['Authorization', 'Cookie', 'X-Api-Key']);
+    expect(own.left).toEqual(names);
     expect(JSON.stringify(own)).not.toContain('do-not-keep');
   });
 });

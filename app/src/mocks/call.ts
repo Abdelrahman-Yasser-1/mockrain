@@ -96,12 +96,15 @@ export function buildCall(call: Call): BuiltRequest {
 /** The whole address that Send calls. */
 export const addressOf = (call: Call, origin: string): string => `${origin.replace(/\/+$/, '')}${buildCall(call).request.path}`;
 
-/** The headers that hold a secret when a person types them. */
-const SECRET = /^(authorization|proxy-authorization|cookie|x-(api|auth|access|mockrain-access|mockrain-share)-?(key|token))$/i;
+/**
+ * The headers that hold a secret when a person types them: the ones that the engine leaves out of a saved request
+ * (`SENSITIVE_HEADER` in `runner/files.ts`), but for Idempotency-Key, which is none.
+ */
+const SECRET = /^(authorization|proxy-authorization|cookie|set-cookie)$|token|secret|(?<!^idempotency-)key|password/i;
 
 /**
  * The call as a request of Requests (T17.W9). Requests keeps its open tabs on this computer, and Routes writes nothing
- * of a call down. So a typed secret stays here and is named in `left`, and Act as goes along as the name of the user.
+ * of a call down. So a secret in a header stays here and is named in `left`, and Act as goes along as the name of the user.
  */
 export function runnerCall(call: Call): { request: RunnerRequest; left: string[] } {
   const { request, allHeaders } = buildCall({ ...call, actAs: null });
