@@ -12,6 +12,7 @@ on:
       - 'app/index.html'
       - 'app/scripts/screenshots.mjs'
       - 'app/scripts/guide-shots.mjs'
+      - 'app/scripts/web-session.mjs'
       - 'guide/recipe-*.md'
       - '.github/workflows/screenshots.yml'
   workflow_dispatch:

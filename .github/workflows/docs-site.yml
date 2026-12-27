@@ -6,6 +6,8 @@ on:
       - 'docs-site/**'
       # The guide pages are the App guide section's content, so a guide change rebuilds the site.
       - 'guide/**'
+      # A test follows the first page with this engine and compares the answer.
+      - 'engine/src/**'
       - '.github/workflows/docs-site.yml'
       - '.github/actions/setup-yarn/**'
   push:
