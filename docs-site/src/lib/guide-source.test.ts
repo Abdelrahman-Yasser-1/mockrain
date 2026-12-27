@@ -1,15 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  guideDir,
-  guideLevels,
   guidePageId,
   guideSectionPages,
+  guideTasks,
   parseGuideFrontmatter,
   remarkGuideHeadings,
-  type GuideEntry,
 } from './guide-source';
+import { guidePages } from './pages';
+
+const ids = guidePages().map(({ file }) => guidePageId(file));
 
 const valid = {
   title: 'Connect',
@@ -45,50 +44,37 @@ describe('parseGuideFrontmatter', () => {
 });
 
 describe('guideSectionPages', () => {
-  it('AC-2: lists the overview, then quick starts, then each level in order with its title', () => {
-    const entries: GuideEntry[] = [
-      { id: 'traffic', level: 'observe' },
-      { id: 'quickstart-flutter', level: 'basics' },
-      { id: 'connect', level: 'basics' },
-      { id: 'ai-agents', level: 'advanced' },
-      { id: 'home', level: 'basics' },
-    ];
-    expect(guideSectionPages(entries)).toEqual([
-      'index',
-      '---Quick starts---',
-      'quickstart-flutter',
-      '---Basics---',
-      'connect',
-      'home',
-      '---Observe and simulate---',
-      'traffic',
-      '---Advanced---',
-      'ai-agents',
+  it('W8: lists the overview, then the tasks in the order a person has them, then the reference', () => {
+    const titles = guideSectionPages(ids).filter((page) => page.startsWith('---'));
+    expect(titles).toEqual([
+      '---Start---',
+      '---Connect an app---',
+      '---Show an error---',
+      '---Save a response---',
+      '---Inspect calls---',
+      '---Send requests---',
+      '---Reference---',
     ]);
+    expect(guideSectionPages(ids)[0]).toBe('index');
   });
 
-  it('AC-2: leaves out groups with no pages', () => {
-    expect(guideSectionPages([{ id: 'requests', level: 'testing' }])).toEqual(['index', '---Testing---', 'requests']);
+  it('W8: a task without a page of the guide is left out, and a page without a task is still in the list', () => {
+    expect(guideSectionPages(['traffic', 'brand-new'])).toEqual(['index', '---Inspect calls---', 'traffic', '---Reference---', 'brand-new']);
   });
 });
 
 describe('the guide folder', () => {
-  // Runs from docs/, like the site build.
-  const dir = join(process.cwd(), guideDir);
-  const files = readdirSync(dir).filter((name) => name.endsWith('.md'));
+  it('W8: every guide page has one task, and every page of a task exists', () => {
+    expect(guideTasks.flatMap(({ pages }) => pages).sort()).toEqual([...ids].sort());
+  });
 
   it('AC-3: every guide page lands in the section exactly once', () => {
-    const entries = files.map((name) => {
-      const level = /^level:\s*(\S+)/m.exec(readFileSync(join(dir, name), 'utf8'))?.[1];
-      expect(guideLevels).toContain(level);
-      return { id: guidePageId(name), level } as GuideEntry;
-    });
-    const pages = guideSectionPages(entries).filter((page) => page !== 'index' && !page.startsWith('---'));
-    expect(pages.sort()).toEqual(files.map(guidePageId).sort());
+    const pages = guideSectionPages(ids).filter((page) => page !== 'index' && !page.startsWith('---'));
+    expect(pages.sort()).toEqual([...ids].sort());
   });
 
   it('AC-3: no guide page is named index, which the section overview uses', () => {
-    expect(files).not.toContain('index.md');
+    expect(ids).not.toContain('index');
   });
 });
 
