@@ -428,6 +428,12 @@ export function prettyBody(response: RunnerResponse): string | null {
 export const statusTone = (status: number): 'ok' | 'redirect' | 'bad' =>
   status >= 400 ? 'bad' : status >= 300 ? 'redirect' : 'ok';
 
+/** The same groups in the colours of the response panel, where a redirect is something to look at. */
+export const panelTone = (status: number): 'ok' | 'warn' | 'bad' => {
+  const tone = statusTone(status);
+  return tone === 'redirect' ? 'warn' : tone;
+};
+
 /** Warnings shown above Send (R2): a body on GET or HEAD, and variables the environment has no value for. */
 export function warningsFor(
   request: RunnerRequest,

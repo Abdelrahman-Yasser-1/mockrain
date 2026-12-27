@@ -1,14 +1,18 @@
-import { useRef, useState, type ClipboardEvent } from 'react';
+import { useRef, useState, type ClipboardEvent, type Ref } from 'react';
 
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
+import { AddressLine } from '../components/AddressLine';
 import { ContextMenu, menuPosition, type MenuItem, type MenuPosition } from '../components/ContextMenu';
+import { SEND_KEYS } from '../hooks/sendCommand';
 import { LIVE_HINT, LIVE_METHODS } from './live';
 import { METHOD_HINT, METHODS, pieces, resolve } from './model';
 
 export type UrlBarProps = Readonly<{
   method: string;
   url: string;
+  /** The field, for the focus when a request opens with Enter. */
+  urlRef?: Ref<HTMLInputElement>;
   environment: RunnerEnvironment | undefined;
   environmentName: string;
   sending: boolean;
@@ -29,6 +33,11 @@ export type UrlBarProps = Readonly<{
   /** For a live request (WS or SSE), where its connection stands: Send then reads Connect or Disconnect. */
   live?: 'idle' | 'opening' | 'open' | undefined;
 }>;
+
+const METHOD_GROUPS = [
+  { label: 'HTTP', methods: METHODS.map((name) => ({ name, hint: METHOD_HINT[name] })) },
+  { label: 'Live', methods: LIVE_METHODS.map((name) => ({ name, hint: LIVE_HINT[name] })) },
+];
 
 /** The words on the Send button: Send for a request, Connect or Disconnect for a live one. */
 function sendLabel(sending: boolean, live: UrlBarProps['live']): string {
@@ -57,10 +66,11 @@ function chipText(
 }
 
 /**
- * The request line (R1, R2): the method, the URL with its `{{variables}}` coloured by whether the environment has a
- * value, Send, Save, Copy as cURL and Code. A pasted cURL command becomes the request.
+ * The request line (R1, R2) in the address line of Routes (T17.W6): the method, the URL to type with its
+ * `{{variables}}` coloured by whether the environment has a value, Send, Save and Code. A pasted cURL command becomes
+ * the request.
  */
-export function UrlBar(props: UrlBarProps) {
+export function UrlBar({ urlRef, ...props }: UrlBarProps) {
   const { method, url, environment, environmentName } = props;
   const [codeMenu, setCodeMenu] = useState<{ position: MenuPosition; trigger: HTMLElement } | null>(null);
   const codeItems: MenuItem[] = [
@@ -72,12 +82,16 @@ export function UrlBar(props: UrlBarProps) {
   const names = [
     ...new Set(parts.flatMap((part) => (part.variable === undefined ? [] : [part.variable]))),
   ];
-  const known = [...METHODS, ...LIVE_METHODS].some((item) => item === method);
   const { live } = props;
+  // Send stays on while a request is on its way, so it keeps the focus. The screen sends only one at a time.
   const blocked =
-    live === undefined
-      ? !props.canSend || props.sending || url.trim() === ''
-      : live === 'opening' || (live === 'idle' && (!props.canSend || url.trim() === ''));
+    live === 'open' || live === 'opening'
+      ? undefined
+      : !props.canSend
+        ? 'Sending a request needs the editor role.'
+        : url.trim() === ''
+          ? 'Type an address to send to.'
+          : undefined;
   const paste = (event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData('text');
     if (/^\s*curl\s/i.test(text)) {
@@ -86,105 +100,90 @@ export function UrlBar(props: UrlBarProps) {
     }
   };
   return (
-    <div className="runner-urlbar-wrap">
-      <div className="runner-urlbar">
-        {props.dirty && <span className="runner-dot" aria-label="Unsaved edits" />}
-        <select
-          className={`runner-method-pick m-${method.toLowerCase()}`}
-          aria-label="Method"
-          value={method}
-          onChange={(event) => {
-            props.onMethod(event.target.value);
-          }}
-        >
-          {!known && <option value={method}>{method}</option>}
-          <optgroup label="HTTP">
-            {METHODS.map((item) => (
-              <option key={item} value={item} title={METHOD_HINT[item]}>
-                {item}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Live">
-            {LIVE_METHODS.map((item) => (
-              <option key={item} value={item} title={LIVE_HINT[item]}>
-                {item}
-              </option>
-            ))}
-          </optgroup>
-        </select>
-        <div className="runner-url">
-          <div ref={mirror} className="runner-url-mirror" aria-hidden="true">
-            {parts.map((part, index) =>
-              part.variable === undefined ? (
-                <span key={index}>{part.text}</span>
-              ) : (
-                <span
-                  key={index}
-                  className={
-                    resolve(environment, part.variable).kind === 'missing'
-                      ? 'runner-var missing'
-                      : 'runner-var'
-                  }
-                >
-                  {part.text}
-                </span>
-              ),
-            )}
+    <div className="runner-line">
+      <AddressLine
+        label="Request"
+        method={method}
+        methodLabel="Method"
+        methodGroups={METHOD_GROUPS}
+        onMethod={props.onMethod}
+        address={url}
+        addressLabel="URL"
+        sendLabel={sendLabel(props.sending, live)}
+        sendKeys={SEND_KEYS}
+        onSend={props.onSend}
+        blocked={blocked}
+        field={
+          <div className="runner-url">
+            <div ref={mirror} className="runner-url-mirror" aria-hidden="true">
+              {parts.map((part, index) =>
+                part.variable === undefined ? (
+                  <span key={index}>{part.text}</span>
+                ) : (
+                  <span
+                    key={index}
+                    className={
+                      resolve(environment, part.variable).kind === 'missing'
+                        ? 'runner-var missing'
+                        : 'runner-var'
+                    }
+                  >
+                    {part.text}
+                  </span>
+                ),
+              )}
+            </div>
+            <input
+              ref={urlRef}
+              aria-label="URL"
+              spellCheck={false}
+              autoComplete="off"
+              placeholder="{{baseUrl}}/path, or paste a cURL command"
+              value={url}
+              onChange={(event) => {
+                props.onUrl(event.target.value);
+              }}
+              onScroll={(event) => {
+                if (mirror.current) mirror.current.scrollLeft = event.currentTarget.scrollLeft;
+              }}
+              onPaste={paste}
+            />
           </div>
-          <input
-            aria-label="URL"
-            spellCheck={false}
-            autoComplete="off"
-            placeholder="{{baseUrl}}/path, or paste a cURL command"
-            value={url}
-            onChange={(event) => {
-              props.onUrl(event.target.value);
-            }}
-            onScroll={(event) => {
-              if (mirror.current) mirror.current.scrollLeft = event.currentTarget.scrollLeft;
-            }}
-            onPaste={paste}
-          />
-        </div>
-        <button
-          type="button"
-          className="primary runner-send"
-          disabled={blocked}
-          onClick={props.onSend}
-        >
-          {sendLabel(props.sending, live)}
-          <kbd aria-hidden="true">{shortcutLabel({ key: 'Enter' })}</kbd>
-        </button>
-        {props.canSave && (
-          <button type="button" onClick={props.onSave}>
-            Save
-          </button>
-        )}
-        {/* Code holds Copy as cURL and the other languages; the layout switch is in the response (UX-15). */}
-        <button
-          type="button"
-          disabled={url.trim() === '' || props.copied === 'copying'}
-          aria-haspopup={live === undefined ? 'menu' : undefined}
-          aria-expanded={live === undefined ? codeMenu !== null : undefined}
-          onClick={(event) => {
-            if (live !== undefined) props.onCode();
-            else setCodeMenu({ position: menuPosition(event.currentTarget), trigger: event.currentTarget });
-          }}
-          title={`Copy as code (${shortcutLabel({ key: 'K', shift: true })})`}
-        >
-          {props.copied === 'done' ? 'Copied' : props.copied === 'failed' ? 'Copy failed' : 'Code'}
-        </button>
-        <ContextMenu
-          label="Code"
-          items={codeMenu === null ? [] : codeItems}
-          position={codeMenu?.position ?? null}
-          returnFocus={codeMenu?.trigger}
-          onClose={() => {
-            setCodeMenu(null);
-          }}
-        />
-      </div>
+        }
+        actions={
+          <>
+            {props.dirty && <span className="runner-dot" role="img" aria-label="Unsaved edits" title="Unsaved edits" />}
+            {props.canSave && (
+              <button type="button" onClick={props.onSave}>
+                Save
+              </button>
+            )}
+            {/* Code holds Copy as cURL and the other languages; the layout switch is in the response (UX-15). */}
+            <button
+              type="button"
+              disabled={url.trim() === '' || props.copied === 'copying'}
+              aria-haspopup={live === undefined ? 'menu' : undefined}
+              aria-expanded={live === undefined ? codeMenu !== null : undefined}
+              onClick={(event) => {
+                if (live !== undefined) props.onCode();
+                else setCodeMenu({ position: menuPosition(event.currentTarget), trigger: event.currentTarget });
+              }}
+              title={`Copy as code (${shortcutLabel({ key: 'K', shift: true })})`}
+            >
+              {props.copied === 'done' ? 'Copied' : props.copied === 'failed' ? 'Copy failed' : 'Code'}
+            </button>
+            <ContextMenu
+              label="Code"
+              items={codeMenu === null ? [] : codeItems}
+              position={codeMenu?.position ?? null}
+              returnFocus={codeMenu?.trigger}
+              onClose={() => {
+                setCodeMenu(null);
+              }}
+            />
+          </>
+        }
+      />
       {names.length > 0 && (
         <ul className="runner-chips" aria-label="Variables in the URL">
           {names.map((name) => {

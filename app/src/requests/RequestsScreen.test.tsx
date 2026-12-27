@@ -106,6 +106,9 @@ function setup(
   return { admin, api, calls };
 }
 
+/** The tabs of a strip. The strip owns them by id, so they are beside the tab list in the page. */
+const tabsOf = (list: HTMLElement) => within(list.parentElement ?? list);
+
 const newRequest = () =>
   userEvent.click(
     within(screen.getByRole('navigation', { name: 'Collections' })).getByRole('button', {
@@ -197,7 +200,7 @@ describe('Requests', () => {
     });
     await newRequest();
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('ECONNREFUSED');
+    expect(await within(screen.getByRole('region', { name: 'Response' })).findByText(/^No response\. .*ECONNREFUSED/)).toHaveAttribute('role', 'status');
   });
 
   it('says what each variable stands for, and warns about one with no value', async () => {
@@ -271,7 +274,7 @@ describe('Requests', () => {
       target: { value: '{{baseUrl}}/v1/products' },
     });
     // UX-15: Copy as cURL is in the Code menu; the URL bar holds Send, Save and Code only.
-    const bar = screen.getByRole('textbox', { name: 'URL' }).closest('.runner-urlbar') as HTMLElement;
+    const bar = screen.getByRole('group', { name: 'Request' });
     expect(within(bar).getAllByRole('button').map((button) => button.firstChild?.textContent)).toEqual(['Send', 'Save', 'Code']);
     await userEvent.click(within(bar).getByRole('button', { name: 'Code' }));
     await userEvent.click(screen.getByRole('menuitem', { name: /^Copy as cURL/ }));
@@ -881,7 +884,7 @@ describe('Requests', () => {
     const chips = await screen.findByRole('list', { name: 'Variables in the URL' });
     expect(await within(chips).findByText('cartId → crt_77')).toBeInTheDocument();
     await userEvent.click(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Authorization/,
       }),
     );
@@ -946,7 +949,7 @@ describe('Requests', () => {
 
     await userEvent.click(within(pane).getByRole('button', { name: /List products/ }));
     await userEvent.click(
-      within(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Headers/,
       }),
     );
@@ -1054,7 +1057,7 @@ describe('Request bodies', () => {
     await newRequest();
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'POST');
     await userEvent.click(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Body/,
       }),
     );
@@ -1084,7 +1087,7 @@ describe('Request bodies', () => {
       body: { kind: 'text', text: 'q=red+shoes' },
     });
     expect(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Body/,
       }),
     ).toHaveTextContent('URL-encoded');
@@ -1160,7 +1163,7 @@ describe('Request bodies', () => {
       'application/xml',
     );
     await userEvent.click(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Headers/,
       }),
     );
@@ -1260,7 +1263,7 @@ describe('Request bodies', () => {
 describe('Authorization and headers', () => {
   const openPart = async (name: RegExp) => {
     await userEvent.click(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name }),
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name }),
     );
   };
 
@@ -1277,7 +1280,7 @@ describe('Authorization and headers', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Show secrets' }));
     expect(within(wire).getByText('Authorization: Bearer eyJhbGciOi')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Authorization/,
       }),
     ).toHaveTextContent('Bearer');
@@ -1485,7 +1488,7 @@ describe('Response views', () => {
     await userEvent.click(toggle());
     expect(toggle()).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('ECONNREFUSED');
+    expect(await within(screen.getByRole('region', { name: 'Response' })).findByText(/^No response\. .*ECONNREFUSED/)).toHaveAttribute('role', 'status');
     expect(toggle()).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -1530,13 +1533,13 @@ describe('Response views', () => {
     await sendIt();
     const filter = screen.getByRole('searchbox', { name: 'Filter with a JSONPath' });
     fireEvent.change(filter, { target: { value: '$..amount' } });
-    expect(screen.getByRole('status')).toHaveTextContent('1 match, shown as a list.');
+    expect(screen.getByText('1 match, shown as a list.')).toHaveAttribute('role', 'status');
     expect(screen.getByLabelText('Response body').textContent).toBe('[\n  510\n]');
     fireEvent.change(filter, { target: { value: '$.order[' } });
-    expect(screen.getByRole('status')).toHaveTextContent('a [ is not closed');
+    expect(screen.getByText(/a \[ is not closed/)).toHaveAttribute('role', 'status');
     expect(screen.getByLabelText('Response body')).toHaveTextContent('ord_4471');
     fireEvent.change(filter, { target: { value: '' } });
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText(/shown as a list|is not closed/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: 'Raw' }));
     expect(
       screen.queryByRole('searchbox', { name: 'Filter with a JSONPath' }),
@@ -1658,7 +1661,7 @@ describe('Tests', () => {
     body: '{"order":{"id":"ord_4471","orderId":"4471"}}',
   };
   const part = (name: RegExp) =>
-    within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name });
+    tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', { name });
 
   it('runs the checks after a send and shows each result and the variables', async () => {
     const { calls } = setup({
@@ -1707,9 +1710,9 @@ describe('Tests', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     const views = screen.getByRole('tablist', { name: 'Response views' });
     await waitFor(() => {
-      expect(within(views).getByRole('tab', { name: /^Tests/ })).toHaveTextContent('1/2');
+      expect(tabsOf(views).getByRole('tab', { name: /^Tests/ })).toHaveTextContent('1/2');
     });
-    await userEvent.click(within(views).getByRole('tab', { name: /^Tests/ }));
+    await userEvent.click(tabsOf(views).getByRole('tab', { name: /^Tests/ }));
     expect(screen.getByText('1 of 2 checks failed.')).toBeInTheDocument();
     expect(json(calls('POST', '/runner/checks')[0] as HttpRequest)).toEqual({
       response: {
@@ -1774,7 +1777,7 @@ describe('Tests', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     const views = screen.getByRole('tablist', { name: 'Response views' });
-    await userEvent.click(await within(views).findByRole('tab', { name: /^Tests/ }));
+    await userEvent.click(await tabsOf(views).findByRole('tab', { name: /^Tests/ }));
     await screen.findByRole('table', { name: 'Variables copied' });
     expect(
       screen.getByText('Local can’t be changed. Pick another environment to keep these values.'),
@@ -2097,7 +2100,7 @@ describe('Environments', () => {
     const pane = screen.getByRole('navigation', { name: 'Collections' });
     await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
     await userEvent.click(
-      within(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Headers/,
       }),
     );
@@ -2108,7 +2111,7 @@ describe('Environments', () => {
       'Accept: text/plain from the Staging environment, replaced by this request’s own',
     );
     await userEvent.click(
-      within(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
+      tabsOf(screen.getByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Auth/,
       }),
     );
@@ -2126,7 +2129,7 @@ describe('Settings', () => {
       target: { value: 'https://example.com' },
     });
     const parts = screen.getByRole('tablist', { name: 'Request parts' });
-    await userEvent.click(within(parts).getByRole('tab', { name: /^Settings/ }));
+    await userEvent.click(tabsOf(parts).getByRole('tab', { name: /^Settings/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'Follow redirects (up to 10)' }));
     const timeout = screen.getByRole('textbox', { name: 'Timeout in seconds' });
     fireEvent.change(timeout, { target: { value: '400' } });
@@ -2137,7 +2140,7 @@ describe('Settings', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Only an http:// proxy works');
     fireEvent.change(proxy, { target: { value: 'http://proxy.local:8080' } });
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(within(parts).getByRole('tab', { name: /^Settings/ })).toHaveTextContent('3');
+    expect(tabsOf(parts).getByRole('tab', { name: /^Settings/ })).toHaveTextContent('3');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     await screen.findByText('200 OK');
     expect(json(calls('POST', '/runner/send')[0] as HttpRequest)).toMatchObject({
@@ -2189,10 +2192,10 @@ describe('AC-M23: UX-3 Requests at narrow widths', () => {
     await newRequest();
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), { target: { value: '{{baseUrl}}/v1/products' } });
     const views = screen.getByRole('tablist', { name: 'Request and response' });
-    expect(within(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
+    expect(tabsOf(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), { key: 'Enter', metaKey: true });
-    expect(within(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
+    expect(tabsOf(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
     const response = await screen.findByRole('region', { name: 'Response' });
     expect(await within(response).findByText('200 OK')).toBeInTheDocument();
   });

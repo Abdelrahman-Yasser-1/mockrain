@@ -119,7 +119,7 @@ describe('Live requests', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Connect/ }));
     const pane = screen.getByRole('region', { name: 'Messages' });
     expect(
-      await within(pane).findByText('Connected', { selector: 'strong' }, POLLED),
+      await within(pane).findByText('Connected', { selector: '.md-response-status' }, POLLED),
     ).toBeInTheDocument();
     expect(json(calls('POST', '/runner/live')[0] as HttpRequest)).toEqual({
       kind: 'websocket',
@@ -222,8 +222,6 @@ describe('Live requests', () => {
     });
     await openLive('WS', 'wss://example.com/live');
     await userEvent.click(screen.getByRole('button', { name: /^Connect/ }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Live connections need the local engine.',
-    );
+    expect(await screen.findByText('No connection. Live connections need the local engine.')).toHaveAttribute('role', 'status');
   });
 });

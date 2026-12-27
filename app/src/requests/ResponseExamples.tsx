@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
 import type { RunnerExample, RunnerExampleSaved, RunnerResponse } from '../api/admin-api.gen';
+import { ResponsePanel } from '../components/ResponsePanel';
 import { errorMessage } from '../lib/errors';
 import { Modal } from '../ui/Modal';
 
-import { formatSize, statusTone } from './model';
+import { HeaderTable } from './HeaderTable';
+import { formatSize, panelTone } from './model';
 import { ResponseBody } from './ResponseBody';
 
 /** An example as a response, so the body views (Pretty, Raw, Tree, Preview) show it the same way. */
@@ -73,56 +75,27 @@ export function ExampleView({
   const [error, setError] = useState<string | null>(null);
   const response = exampleResponse(example);
   return (
-    <section className="runner-response" aria-label="Example">
-      <div className="runner-response-head">
-        <strong className={`runner-status ${statusTone(example.status)}`}>
-          {example.status} {example.statusText}
-        </strong>
-        <span>Example “{example.name}”</span>
-        <span aria-hidden="true">·</span>
-        <span>{formatSize(response.size)}</span>
-        {savedOn(example.savedAt) !== '' && (
-          <span className="runner-muted">saved {savedOn(example.savedAt)}</span>
-        )}
-        <button type="button" className="runner-head-action" onClick={onBack}>
-          Back to response
-        </button>
-        {remove !== undefined && (
-          <button
-            type="button"
-            className="runner-head-action"
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            Delete example
-          </button>
-        )}
-      </div>
-      {error !== null && (
-        <p role="alert" className="runner-error">
-          {error}
-        </p>
-      )}
-      <div className="runner-view">
-        <ResponseBody response={response} />
-        <table className="runner-headers" aria-label="Example headers">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            {example.headers.map((header, index) => (
-              <tr key={index}>
-                <td>{header.name}</td>
-                <td>{header.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <>
+      <ResponsePanel
+        words={{ title: 'Example', empty: '', busy: '', cancel: '' }}
+        status={{ text: `${String(example.status)} ${example.statusText}`.trim(), tone: panelTone(example.status) }}
+        facts={[`Example “${example.name}”`, formatSize(response.size), ...(savedOn(example.savedAt) === '' ? [] : [`saved ${savedOn(example.savedAt)}`])]}
+        actions={
+          <>
+            <button type="button" onClick={onBack}>Back to response</button>
+            {remove !== undefined && <button type="button" onClick={() => { setConfirming(true); }}>Delete example</button>}
+          </>
+        }
+        note={
+          <>
+            {error !== null && <p role="alert" className="runner-error">{error}</p>}
+            <div className="runner-view">
+              <ResponseBody response={response} />
+              <HeaderTable label="Example headers" headers={example.headers} />
+            </div>
+          </>
+        }
+      />
       {confirming && remove !== undefined && (
         <Modal
           title={`Delete the example “${example.name}”?`}
@@ -157,7 +130,7 @@ export function ExampleView({
           </div>
         </Modal>
       )}
-    </section>
+    </>
   );
 }
 

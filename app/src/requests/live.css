@@ -1,5 +1,5 @@
 /* Live requests (T17.E7): the messages of a WebSocket or an event stream, in place of the response.
-   Values come from the Night Yard tokens (src/design/tokens.css). WS takes the PUT colour and SSE the PATCH colour,
+   Values come from the tokens (src/design/tokens.css). WS takes the PUT colour and SSE the PATCH colour,
    as the design's method badges do. */
 .m-ws {
   color: var(--md-mock);
@@ -18,7 +18,8 @@
 .live-view {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  box-sizing: border-box;
+  height: 100%;
   min-height: 0;
   gap: var(--md-s4);
 }

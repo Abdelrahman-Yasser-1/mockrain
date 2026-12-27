@@ -39,7 +39,7 @@ const labels = (what: string): KeyValueLabels => ({
   bulkInput: `${what}, one per line as name: value`,
 });
 
-/** The count beside a section name in the list (R1). */
+/** What a part holds, said beside its name: how many rows, or the kind of the sign-in or the body. Nothing for none. */
 export function sectionCount(
   section: Section,
   request: RunnerRequest,
@@ -47,11 +47,12 @@ export function sectionCount(
   tests = 0,
   settings = 0,
 ): string {
-  if (section === 'tests') return String(tests);
-  if (section === 'settings') return String(settings);
-  if (section === 'params') return String(paramsOf(request.url).length);
+  const some = (count: number) => (count === 0 ? '' : String(count));
+  if (section === 'tests') return some(tests);
+  if (section === 'settings') return some(settings);
+  if (section === 'params') return some(paramsOf(request.url).length);
   if (section === 'auth') return authLabel(auth);
-  if (section === 'headers') return String(request.headers.length);
+  if (section === 'headers') return some(request.headers.length);
   return modeLabel(request);
 }
 

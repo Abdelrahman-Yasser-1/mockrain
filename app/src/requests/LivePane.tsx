@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react';
 
 import type { RunnerLiveKind, RunnerLiveMessage } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
+import { ResponsePanel } from '../components/ResponsePanel';
 
+import { HeaderTable } from './HeaderTable';
 import {
   directionLabel,
   filterMessages,
@@ -16,8 +18,9 @@ import {
 import type { LiveState } from './useLive';
 import './live.css';
 
-const VIEWS = ['messages', 'headers'] as const;
-type View = (typeof VIEWS)[number];
+type View = 'messages' | 'headers';
+/** What is typed in the message box. The pane holds it, so it stays when Headers is on show. */
+type Draft = Readonly<{ text: string; format: MessageFormat; problem: string | null }>;
 const DIRECTIONS: readonly { id: DirectionFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'in', label: 'Received' },
@@ -91,26 +94,26 @@ function MessageRow({ message }: { message: RunnerLiveMessage }) {
 
 /** The box that sends a message on an open WebSocket, as text or as checked JSON. */
 function Composer({
+  draft: { text, format, problem },
+  onDraft,
   onSend,
   disabled,
 }: {
+  draft: Draft;
+  onDraft: (change: Partial<Draft>) => void;
   onSend: (text: string) => Promise<string | null>;
   disabled: boolean;
 }) {
-  const [text, setText] = useState('');
-  const [format, setFormat] = useState<MessageFormat>('text');
-  const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const send = () => {
     if (disabled || sending) return;
     const reason = messageProblem(text, format);
-    setProblem(reason);
+    onDraft({ problem: reason });
     if (reason !== null) return;
     setSending(true);
     void onSend(text).then((failed) => {
       setSending(false);
-      setProblem(failed);
-      if (failed === null) setText('');
+      onDraft(failed === null ? { problem: null, text: '' } : { problem: failed });
     });
   };
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -135,8 +138,7 @@ function Composer({
             aria-label="Message format"
             value={format}
             onChange={(event) => {
-              setFormat(event.target.value === 'json' ? 'json' : 'text');
-              setProblem(null);
+              onDraft({ format: event.target.value === 'json' ? 'json' : 'text', problem: null });
             }}
           >
             <option value="text">Text</option>
@@ -160,8 +162,7 @@ function Composer({
         value={text}
         placeholder={disabled ? 'Connect to send messages.' : 'A message to send'}
         onChange={(event) => {
-          setText(event.target.value);
-          setProblem(null);
+          onDraft({ text: event.target.value, problem: null });
         }}
         onKeyDown={keyDown}
       />
@@ -174,30 +175,20 @@ function Composer({
   );
 }
 
-/** The state line: connecting, connected (with the status and subprotocol) or closed (with why). */
-function StateLine({ kind, live }: { kind: RunnerLiveKind; live: LiveState }) {
+type Panel = ComponentProps<typeof ResponsePanel>;
+
+/** The state of the connection: connected (with the status and subprotocol) or closed (with why). */
+function stateOf(kind: RunnerLiveKind, live: LiveState): Pick<Panel, 'status' | 'facts' | 'source'> {
   const session = live.session;
-  if (live.opening) return <strong className="runner-status">Connecting…</strong>;
-  if (session === undefined) return null;
-  if (session.state === 'open')
-    return (
-      <>
-        <strong className="runner-status ok">Connected</strong>
-        <span>{session.status}</span>
-        {session.protocol !== undefined && <span>{session.protocol}</span>}
-        <span aria-hidden="true">·</span>
-        <span>
-          {kind === 'websocket' ? `${String(session.sent)} sent, ` : ''}
-          {session.received} received
-        </span>
-      </>
-    );
-  return (
-    <>
-      <strong className="runner-status bad">Closed</strong>
-      {session.closeReason !== undefined && <span>{session.closeReason}</span>}
-    </>
-  );
+  if (live.opening || session === undefined) return {};
+  if (session.state !== 'open')
+    return { status: { text: 'Closed', tone: 'bad' }, facts: session.closeReason === undefined ? [] : [session.closeReason] };
+  return {
+    status: { text: 'Connected', tone: 'ok' },
+    facts: [String(session.status), ...(session.protocol === undefined ? [] : [session.protocol])],
+    // Not a fact: those are said again on each change, and this one changes with every message.
+    source: `${kind === 'websocket' ? `${String(session.sent)} sent, ` : ''}${String(session.received)} received`,
+  };
 }
 
 /**
@@ -208,6 +199,7 @@ export function LivePane({ kind, live, onSend, onClear, layoutToggle }: LivePane
   const [view, setView] = useState<View>('messages');
   const [direction, setDirection] = useState<DirectionFilter>('all');
   const [text, setText] = useState('');
+  const [draft, setDraft] = useState<Draft>({ text: '', format: 'text', problem: null });
   const list = useRef<HTMLOListElement>(null);
   const follow = useRef(true);
   const shown = filterMessages(live.messages, direction, text);
@@ -221,144 +213,114 @@ export function LivePane({ kind, live, onSend, onClear, layoutToggle }: LivePane
 
   const session = live.session;
   const what = kind === 'websocket' ? 'WebSocket' : 'event stream';
-  return (
-    <section className="runner-response live-pane" aria-label="Messages">
-      <div className="runner-response-head">
-        <StateLine kind={kind} live={live} />
-        {live.messages.length > 0 && (
-          <button type="button" className="runner-head-action" onClick={onClear}>
-            Clear
-          </button>
-        )}
-        {layoutToggle}
-      </div>
-      {live.error !== null && (
-        <p role="alert" className="runner-error">
-          {live.error}
-        </p>
-      )}
-      {session === undefined && !live.opening ? (
-        live.error === null && (
-          <p className="runner-muted">
-            {kind === 'websocket'
-              ? 'Connect to open the WebSocket. Messages both ways show here, and you can send your own.'
-              : 'Connect to open the event stream. Events show here as the server sends them.'}
-          </p>
-        )
-      ) : (
-        <>
-          <div className="runner-views" role="tablist" aria-label="Connection views">
-            {VIEWS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                id={`live-view-${item}`}
-                aria-selected={view === item}
-                aria-controls="live-view-panel"
-                onClick={() => {
-                  setView(item);
+  const composer = kind === 'websocket' && onSend !== undefined && (
+    <Composer draft={draft} onDraft={(change) => { setDraft((current) => ({ ...current, ...change })); }} onSend={onSend} disabled={session?.state !== 'open'} />
+  );
+  const waiting = session === undefined && !live.opening;
+  const messages = (
+    <>
+            <div className="live-tools">
+              {kind === 'websocket' && (
+                <div className="live-seg" role="group" aria-label="Show">
+                  {DIRECTIONS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={direction === item.id}
+                      onClick={() => {
+                        setDirection(item.id);
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <input
+                type="search"
+                aria-label="Filter messages"
+                placeholder="Filter messages"
+                value={text}
+                onChange={(event) => {
+                  setText(event.target.value);
+                }}
+              />
+            </div>
+            {live.dropped > 0 && (
+              <p className="runner-muted">
+                {live.dropped} older {live.dropped === 1 ? 'message was' : 'messages were'} no
+                longer kept. The engine keeps the newest 1,000.
+              </p>
+            )}
+            {shown.length === 0 ? (
+              <p className="runner-muted">
+                {live.messages.length === 0
+                  ? `Nothing on the ${what} yet.`
+                  : 'No message matches the filter.'}
+              </p>
+            ) : (
+              <ol
+                ref={list}
+                className="live-list"
+                aria-label="Messages, newest last"
+                onScroll={(event) => {
+                  const element = event.currentTarget;
+                  follow.current =
+                    element.scrollHeight - element.scrollTop - element.clientHeight < 24;
                 }}
               >
-                {item === 'messages' ? 'Messages' : 'Headers'}
-                <span className="runner-count">
-                  {item === 'messages' ? live.messages.length : (session?.headers.length ?? 0)}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div
-            id="live-view-panel"
-            role="tabpanel"
-            aria-labelledby={`live-view-${view}`}
-            className="live-view"
-          >
-            {view === 'headers' ? (
-              session === undefined || session.headers.length === 0 ? (
-                <p className="runner-muted">No headers yet.</p>
-              ) : (
-                <table className="runner-headers" aria-label="Handshake headers">
-                  <thead>
-                    <tr>
-                      <th scope="col">Name</th>
-                      <th scope="col">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {session.headers.map((header, index) => (
-                      <tr key={index}>
-                        <td>{header.name}</td>
-                        <td>{header.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )
-            ) : (
+                {shown.map((message) => (
+                  <MessageRow key={message.seq} message={message} />
+                ))}
+              </ol>
+            )}
+    </>
+  );
+  return (
+    <ResponsePanel
+      words={{
+        title: 'Messages',
+        empty:
+          kind === 'websocket'
+            ? 'Connect to open the WebSocket. Messages both ways show here, and you can send your own.'
+            : 'Connect to open the event stream. Events show here as the server sends them.',
+        busy: 'Connecting…',
+        cancel: '',
+      }}
+      busy={live.opening}
+      {...stateOf(kind, live)}
+      failure={live.error === null ? undefined : { title: 'No connection', text: live.error }}
+      actions={
+        <>
+          {live.messages.length > 0 && <button type="button" onClick={onClear}>Clear</button>}
+          {layoutToggle}
+        </>
+      }
+      views={{
+        id: 'runner-live',
+        label: 'Connection views',
+        tabs: [
+          { id: 'messages', title: 'Messages', count: live.messages.length },
+          { id: 'headers', title: 'Headers', count: session?.headers.length ?? 0 },
+        ],
+        active: view,
+        onActivate: (id) => { setView(id as View); },
+        words: { more: 'More connection views', unsaved: '' },
+        children: (id) => (
+          <div className="runner-view live-view">
+            {id === 'messages' ? (
               <>
-                <div className="live-tools">
-                  {kind === 'websocket' && (
-                    <div className="live-seg" role="group" aria-label="Show">
-                      {DIRECTIONS.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={direction === item.id}
-                          onClick={() => {
-                            setDirection(item.id);
-                          }}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <input
-                    type="search"
-                    aria-label="Filter messages"
-                    placeholder="Filter messages"
-                    value={text}
-                    onChange={(event) => {
-                      setText(event.target.value);
-                    }}
-                  />
-                </div>
-                {live.dropped > 0 && (
-                  <p className="runner-muted">
-                    {live.dropped} older {live.dropped === 1 ? 'message was' : 'messages were'} no
-                    longer kept. The engine keeps the newest 1,000.
-                  </p>
-                )}
-                {shown.length === 0 ? (
-                  <p className="runner-muted">
-                    {live.messages.length === 0
-                      ? `Nothing on the ${what} yet.`
-                      : 'No message matches the filter.'}
-                  </p>
-                ) : (
-                  <ol
-                    ref={list}
-                    className="live-list"
-                    aria-label="Messages, newest last"
-                    onScroll={(event) => {
-                      const element = event.currentTarget;
-                      follow.current =
-                        element.scrollHeight - element.scrollTop - element.clientHeight < 24;
-                    }}
-                  >
-                    {shown.map((message) => (
-                      <MessageRow key={message.seq} message={message} />
-                    ))}
-                  </ol>
-                )}
+                {waiting ? null : messages}
+                {composer}
               </>
+            ) : session === undefined || session.headers.length === 0 ? (
+              <p className="runner-muted">No headers yet.</p>
+            ) : (
+              <HeaderTable label="Handshake headers" headers={session.headers} />
             )}
           </div>
-        </>
-      )}
-      {kind === 'websocket' && onSend !== undefined && (
-        <Composer onSend={onSend} disabled={session?.state !== 'open'} />
-      )}
-    </section>
+        ),
+      }}
+    />
   );
 }
