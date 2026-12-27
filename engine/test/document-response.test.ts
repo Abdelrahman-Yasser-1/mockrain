@@ -32,6 +32,8 @@ describe('X1-AC-1: the fields of a document', () => {
       { format: 'docx', pages: '{{query.pages}}' },
       { format: 'txt', pages: 2, title: 'T' },
       { format: 'csv', rows: '{{query.rows}}', text: 'id,name' },
+      { format: 'csv', text: "id,photo\n1,{{fake.image 400 300 png 'Red, blue'}}" },
+      { format: 'pdf', title: 'a\tb', text: 'Windows\r\nlines' },
     ]) expect(problems(file), file.format).toBe('');
   });
 
@@ -48,6 +50,7 @@ describe('X1-AC-1: the fields of a document', () => {
     [{ format: 'pdf', text: 'x'.repeat(DOCUMENT_TEXT_MAX + 1) }, /file\.text/],
     [{ format: 'png', text: 'x'.repeat(IMAGE_TEXT_MAX + 1) }, /file\.text/],
     [{ format: 'pdf', text: 'مرحبا {{query.t}}' }, /file\.text: A pdf file cannot show "م".*docx/],
+    [{ format: 'csv', text: 'id,name\n1,Haddad, {{query.name}}' }, /file\.text: Row 1 has 3 values, and the table has 2 columns/],
     [{ format: 'pdf', title: '日本' }, /file\.title: A pdf file cannot show "日"/],
   ])('X1-AC-1: %j is refused with the reason', (file, message) => {
     expect(problems(file)).toMatch(message);

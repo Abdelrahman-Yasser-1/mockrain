@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { startBackend } from '../src/app.ts';
-import { CSV_ROWS_BYTES_MAX, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, FILES_WAITING_MAX, IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_TEXT_MAX } from '../src/files/limits.ts';
+import { CSV_COLUMNS_MAX, CSV_ROWS_BYTES_MAX, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, FILES_WAITING_MAX, IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_TEXT_MAX } from '../src/files/limits.ts';
 import { presetDefinition } from '../src/folder.ts';
 import { notificationRows } from '../src/mobile-app-data.ts';
 import type { BackendInput } from '../src/schema.ts';
@@ -100,6 +100,7 @@ describe('N7: the examples of the guide do what the page says', () => {
     for (const limit of [IMAGE_SIDE_MAX, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, FILE_BYTES_MAX]) expect(page).toContain(String(limit));
     expect(page).toContain(`${String(IMAGE_PIXELS_MAX / 1e6)} million in all`);
     expect(page).toContain(`${String(CSV_ROWS_BYTES_MAX / 1e6)} MB`);
+    expect(page).toContain(`up to ${String(CSV_COLUMNS_MAX)} columns`);
     for (const limit of [IMAGE_TEXT_MAX, DOCUMENT_TITLE_MAX]) expect(page).toContain(`up to ${String(limit)} characters`);
     expect(page).toContain(`more than ${String(FILES_WAITING_MAX)} files wait`);
   });

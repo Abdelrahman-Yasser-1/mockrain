@@ -6,42 +6,44 @@ import type { Field } from '../schema.ts';
 import type { DocumentPlan } from './document-plan.ts';
 import type { Part } from './file-body.ts';
 import { FileProblem } from './file-problem.ts';
-import { CSV_COLUMNS_MAX, CSV_ROWS_BYTES_MAX } from './limits.ts';
+import { CSV_ROWS, CSV_ROWS_BYTES_MAX } from './limits.ts';
+import { tableOf, tableProblem } from './table-text.ts';
 import { turnTaker } from './turns.ts';
 import { withGap, type Written } from './written.ts';
 
-const COLUMNS = 'id,name,email,city,amount,date';
+const COLUMNS = ['id', 'name', 'email', 'city', 'amount', 'date'];
 /** Made-up dates count from here, so the same address gives the same table tomorrow. */
 const TODAY = new Date('2026-01-01T00:00:00.000Z');
-const NUMBERS = /price|amount|cost|total|salary|balance|qty|quantity|count|stock|views|likes|rating|stars|score|(^|_|\s)age$/i;
+const NUMBERS = /^lat|^lng$|^lon|price|amount|cost|total|salary|balance|qty|quantity|count|stock|views|likes|rating|stars|score|(^|_|\s)age$/i;
 const DATES = /date|(^|_|\s)(on|at)$|birth|deadline|due/i;
 /** How many made-up rows a table of an exact length has before they come again. */
 const BLOCK_ROWS = 500;
 
-/** A cell. One that a table program would run as a formula starts with an apostrophe. */
-function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) && !/^[+-]?\d+(\.\d+)?$/.test(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
-/** The names of the columns from one line, where quotes keep a comma inside a name. */
-function columnsOf(line: string): string[] {
-  const names = [...line.matchAll(/\s*(?:"((?:[^"]|"")*)"|([^,]*))\s*(?:,|$)/g)].map((found) => (found[1]?.replaceAll('""', '"') ?? found[2] ?? '').trim());
-  // The last match is the empty one at the end of the line.
-  return (line.trimEnd().endsWith(',') ? names : names.slice(0, -1)).slice(0, CSV_COLUMNS_MAX);
-}
+/** A cell as CSV has it. */
+const cell = (value: string): string => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+/** A value of a person or a request. One that a table program would run as a formula starts with an apostrophe; a number or a phone does not. */
+const safeCell = (value: string): string => cell(/^[=+\-@\t\r]/.test(value) && !/^[+-][\d\s().-]*$/.test(value) ? `'${value}` : value);
+const lineOf = (cells: readonly string[]): Buffer => Buffer.from(`${cells.join(',')}\r\n`);
 
 const typeOf = (name: string): Field['type'] => (NUMBERS.test(name) ? 'number' : DATES.test(name) ? 'date' : 'string');
 
 export async function writeCsv(plan: DocumentPlan): Promise<Written> {
-  const line = (plan.text ?? '').split('\n').find((text) => text.trim() !== '') ?? COLUMNS;
-  const names = columnsOf(line);
+  const table = tableOf(plan.text ?? '');
+  const problem = tableProblem(table);
+  if (problem !== undefined) throw new FileProblem(422, problem);
+  const [names = COLUMNS, ...own] = table;
   const fields = names.map((name) => ({ name: name.replace(/\s+/g, '_'), type: typeOf(name) }) as Field);
   const fake = new Fake(new Rng(`${plan.seed}:rows`), { now: () => TODAY });
-  const row = (id: number): Buffer => Buffer.from(`${fields.map((field) => (/^id$/i.test(field.name) ? String(id) : cell(String(fakeValueFor(field, fake, []) ?? '')))).join(',')}\r\n`);
+  // Rows of the person come first, with empty cells for what they left out.
+  const row = (id: number): Buffer => {
+    const written = own[id - 1];
+    if (written !== undefined) return lineOf(names.map((_, index) => safeCell(written[index] ?? '')));
+    return lineOf(fields.map((field) => (/^id$/i.test(field.name) ? String(id) : cell(String(fakeValueFor(field, fake, []) ?? '')))));
+  };
   const turn = turnTaker();
   const rows: Buffer[] = [];
-  const count = plan.rows ?? BLOCK_ROWS;
+  // Without a number, a table is as long as its rows. One of an exact length repeats the made-up rows after them.
+  const count = plan.rows ?? (plan.exact ? own.length + BLOCK_ROWS : own.length === 0 ? CSV_ROWS : own.length);
   let size = 0;
   for (let id = 1; id <= count; id += 1) {
     const next = row(id);
@@ -50,11 +52,12 @@ export async function writeCsv(plan: DocumentPlan): Promise<Written> {
     rows.push(next);
     await turn();
   }
-  const head = Buffer.from(`${names.map(cell).join(',')}\r\n`);
+  const head = lineOf(names.map(safeCell));
+  if (!plan.exact) return withGap(Buffer.concat([head, ...rows]), Buffer.alloc(0), Number.POSITIVE_INFINITY, () => []);
   // A row of empty cells is the shortest one.
   const shortest = names.length + 1;
-  if (plan.rows !== undefined) return withGap(Buffer.concat([head, ...rows]), Buffer.alloc(0), Number.POSITIVE_INFINITY, () => []);
-  return withGap(head, Buffer.alloc(0), shortest, (extra) => fill(rows, extra, shortest));
+  const filling = rows.splice(own.length);
+  return withGap(Buffer.concat([head, ...rows]), Buffer.alloc(0), shortest, (extra) => fill(filling, extra, shortest));
 }
 
 /** Rows of `extra` bytes in all. The last one has a cell that is as long as it takes. */
