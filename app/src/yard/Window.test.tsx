@@ -354,7 +354,7 @@ it('AC-6 supports Command Shift / with the actual shifted key and finds guide pa
   await userEvent.type(input, '?Port already');
   expect(screen.queryByRole('option', { name: /Open folder/ })).toBeNull();
   const result = screen.getByRole('option', { name: 'Port already in use' });
-  expect(result).toHaveTextContent('Recover when a backend');
+  expect(result).toHaveTextContent('Start a backend again');
   await userEvent.click(result);
   expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeInTheDocument();
   const panel = screen.getByRole('main');

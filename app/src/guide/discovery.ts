@@ -38,6 +38,7 @@ export const RELEASES: readonly Release[] = [
       { title: 'Help is a page', text: 'It shows how to make an error, test a draft and connect your app, with the shortcuts of your computer and the whole guide. F1 opens it.' },
       { title: 'Quick open finds routes', text: 'Type a part of a path and press Enter to open the route. New route is always the last line.', page: 'endpoints' },
       { title: 'Connect starts with the base URL', text: 'One button copies it. Under it are your app, your devices, a link to share, and the setup for AI agents.', page: 'connect' },
+      { title: 'The Workspace shows the next step', text: 'Each backend has one button: Start, then Send a sample request, with the answer right there, then Connect your app. The rest is in its menu.', page: 'home' },
       { title: 'More room for your work', text: 'A narrow bar names every place, and More has the rest. The header shows your backend with its state and switches to another. The line at the bottom counts the calls and shows the delay.', page: 'home' },
       { title: 'Unsaved edits wait for you', text: 'Settings and a route keep what you typed while you look at another place. Closing the app still drops it.', page: 'settings' },
       { title: 'Settings save again on new backends', text: 'Allowed origins such as http://localhost:* were marked as wrong, which blocked Save in every section. They now work, and Check an origin understands them.', page: 'settings' },

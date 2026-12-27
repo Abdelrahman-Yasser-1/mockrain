@@ -1,19 +1,22 @@
 ---
 title: Port already in use
-summary: Recover when a backend could not start because its port is occupied.
+summary: Start a backend again when its port is taken, or after it stopped by itself.
 screen: [home, settings]
-keywords: [port, start, error, backend]
+keywords: [port, start, error, backend, crash, stopped, log]
 level: basics
 questions: [How do I fix a port that is in use?]
 ---
 # When a backend could not start
 
-Could not start means the backend process failed to become ready. Read the error shown with the backend: a port conflict is one possible cause, rather than the meaning of every startup error. If another process already uses the configured port, only one of them can listen there.
+**Could not start** means that the backend was never ready. Read the error in its row in the Workspace. A port that another program uses is one possible cause.
 
-Stop the other backend or process if you know what it is and no longer need it. Then choose Start again. The Workspace shows the configured port for a backend that is not running, which helps you compare backend rows.
+1. In the Workspace, choose Use port to start the backend on a free port. Or stop the other program, and choose Start.
+2. To keep another port, choose Change port in the bar above a place of the backend. Settings says which port is taken and suggests the next one.
+3. Choose Start on this port to start the backend there once. Then choose Keep port and save it, so the next start uses it too.
+4. Change the address in your app.
 
-For a running backend, open Settings, change Port in Server and HTTPS and choose Save and restart in the save bar. Update your app's API address afterward.
+For a backend that runs, open Settings, change Port in Server and HTTPS, and choose Save and restart.
 
-If a conflict prevents startup, choose Change port. Settings then says another program is using the port and suggests the next one. Choose Start on this port to start the backend there once, then choose Keep port and save it so the next start uses it too.
+**Stopped by itself** means that the backend ran and then ended, for example because of an error in your handler code. Choose Show the log in its row. The newest line is at the top. Fix the cause, then choose Start again. The desktop app shows this.
 
-A new backend never starts on a taken port. When the preset port is used by a listening program or by another backend, create picks the next free one and says so. A start that fails on a busy port reports a free port to try instead, as `suggestedPort` and in `--port` form.
+A new backend never starts on a taken port. When the port is used by another program or backend, `create` takes the next free one and says so. In the terminal, a start that fails on a busy port names a free port to try, in `--port` form.
