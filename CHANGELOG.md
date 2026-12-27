@@ -28,6 +28,12 @@
 - Quick open lists routes first. Type any part of a path and press Enter to open the route. Then come places and actions,
   then the guide, and New route is always the last line.
 - Connect starts with the base URL and Copy base URL, and has a new tab, AI agents, with the setup to copy.
+- The Workspace has one row for each backend, with its state, its address and one next step: Start, then Send a sample
+  request, with the answer in the row, then Connect your app. A new backend waits there. Its menu has the rest, now
+  also Export and the path of its folder.
+- A backend that stopped by itself says so, with its log and Start again, in place of Could not start.
+- Get started has the five first tasks. The others are in Help, under More to try.
+- Settings, Agents, Share, What's new and About have one look, with a column that is easy to read.
 - Active response: one button for each response of a route, with its status: Normal, your own, Not found, Rate limited
   and Server error. A click changes what your app gets at once, with Undo. New response makes your own, and Fail once
   makes one request fail in two clicks. Beside it you choose Matching, In turn or Random.

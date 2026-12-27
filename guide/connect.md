@@ -7,7 +7,7 @@ level: basics
 ---
 # Point your app at the backend
 
-Choose Connect in the header or on a Workspace card. The base URL of a running backend is at the top. Copy base URL copies it, for an app on this computer. Put it in your app's configuration.
+Choose Connect in the header, or Connect your app in the Workspace. The base URL of a running backend is at the top. Copy base URL copies it, for an app on this computer. Put it in your app's configuration.
 
 Your app lists the address for each kind of device, then the snippet, then the QR codes.
 
