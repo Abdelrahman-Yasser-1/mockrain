@@ -55,7 +55,7 @@
   box-shadow: var(--md-focus);
 }
 .md-check:disabled,
-.md-radio:disabled {
+.md-radio:disabled:not(.md-seg-input) {
   opacity: 0.5;
   cursor: default;
 }

@@ -19,7 +19,7 @@ import { BackendState, backendPort } from './BackendState';
 import { NetworkLine } from './NetworkLine';
 import { HEALTH, keepSample, nextStep, sampleCall } from './nextStep';
 import { UsePort } from './UsePort';
-import { useBackendAddress } from './useBackendMenu';
+import { useBackendAddress } from '../hooks/useBackendAddress';
 
 export type BackendRowProps = Readonly<{
   backend: BackendStatus;

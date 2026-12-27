@@ -27,7 +27,9 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
   const api = useApi();
   const running = backend.state === 'running';
   const portChanged = form.port.trim() !== base.port;
-  const runningElsewhere = running && backend.port !== null && String(backend.port) !== base.port;
+  // Port 0 is a backend of a team server, which has no port of its own.
+  const listens = running && backend.port !== 0;
+  const runningElsewhere = listens && backend.port !== null && String(backend.port) !== base.port;
   const corsOn = form.cors.on;
   const noCert = certs !== undefined && !certs.hasCert;
   const team = api.team !== null;
@@ -36,7 +38,7 @@ export function ServerSection({ backend, form, base, problems, update, certs }: 
       <SettingRow label="Port" htmlFor="settings-port" help={`Changing it restarts ${backend.name}.`}>
         <div className="settings-inline">
           <input id="settings-port" className="settings-number" inputMode="numeric" value={form.port} aria-invalid={problems.port !== undefined} aria-describedby="settings-port-help" onChange={(event) => { update((f) => ({ ...f, port: event.target.value })); }} />
-          {running && !portChanged && !runningElsewhere ? <StatusChip tone="ok" icon="●" text="Listening" /> : null}
+          {listens && !portChanged && !runningElsewhere ? <StatusChip tone="ok" icon="●" text="Listening" /> : null}
         </div>
         {problems.port === undefined ? null : <p className="settings-problem">{problems.port}</p>}
         {runningElsewhere ? (

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
+import { useBackendAddress } from '../hooks/useBackendAddress';
 import { clockTime } from '../lib/clock';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
@@ -81,7 +82,7 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
   const [note, setNote] = useState<string | null>(null);
   const [awaited, setAwaited] = useState<Awaited | null>(null);
   const search = useRef<HTMLInputElement>(null);
-  const origin = `${backend.scheme ?? 'http'}://localhost:${String(backend.port ?? backend.configuredPort ?? 80)}`;
+  const origin = useBackendAddress()(backend) ?? `${backend.scheme ?? 'http'}://localhost:${String(backend.configuredPort ?? 80)}`;
 
   const sends = useMemo(() => matchSends(log.entries, history ?? []), [log.entries, history]);
   const visible = useMemo(() => log.entries.filter((entry) => !wasCleared(entry, cleared) || trafficKey(entry) === asked), [log.entries, cleared, asked]);
@@ -222,7 +223,12 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
       {note === null ? null : <p className="ok" role="status">{note}</p>}
       <ErrorNote error={log.error ?? (save.error === null ? null : errorMessage(save.error))} />
       <ErrorNote error={replay.error === null ? null : `Could not send it again: ${errorMessage(replay.error)}`} />
-      {listed.length === 0 ? (
+      {log.entries.length === 0 && !log.connected ? (
+        <div className="calls-empty">
+          <p>Waiting for the calls of this backend.</p>
+          <p className="call-quiet">They show here as soon as it answers.</p>
+        </div>
+      ) : listed.length === 0 ? (
         <div className="calls-empty">
           <p>No calls yet.</p>
           <p className="call-quiet">Use your app with this backend, or send a call from a route.</p>

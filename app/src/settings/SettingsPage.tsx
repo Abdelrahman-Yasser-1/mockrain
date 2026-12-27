@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { useBackendAddress } from '../hooks/useBackendAddress';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
@@ -27,6 +28,7 @@ import './settings.css';
 import { Skeleton } from '../ui/Skeleton';
 import { mergeDraft } from '../hooks/draftMerge';
 import { useKeptDraft } from '../hooks/useKeptDraft';
+import { ReadFailed } from '../ui/ReadFailed';
 
 export type SectionId = 'server' | 'responses' | 'signin' | 'push' | 'tests' | 'team' | 'trust' | 'backup';
 
@@ -42,8 +44,8 @@ const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
 ];
 
 /** The addresses shown under Server and HTTPS, or the saved port of a backend that is not running. */
-function serverAbout(backend: BackendStatus): string {
-  if (backend.state === 'running' && backend.scheme !== null && backend.port !== null) return `${backend.scheme}://localhost:${String(backend.port)}`;
+function serverAbout(backend: BackendStatus, address: string | null): string {
+  if (address !== null) return address;
   return backend.configuredPort === null ? 'not running' : `not running · saved port ${String(backend.configuredPort)}`;
 }
 
@@ -70,6 +72,7 @@ export function SettingsPage({
   onSimulate: () => void;
 }) {
   const api = useApi();
+  const addressOf = useBackendAddress();
   const queryClient = useQueryClient();
   const role = useRole();
   const tips = useTips();
@@ -149,7 +152,7 @@ export function SettingsPage({
   const dirty = canEdit && changes.length > 0;
   const needsRunning = (body: ReactNode) => (running ? body : <p className="settings-note">Start {backend.name} to see and change these settings.</p>);
   const loaded = (body: (value: Definition) => ReactNode) =>
-    needsRunning(definition.isError ? <ErrorNote error={definition.error} /> : data === undefined ? <Skeleton label="Reading the settings" variant="settings" /> : body(data));
+    needsRunning(definition.isError ? <ReadFailed what="The settings" error={definition.error} retry={definition.refetch} /> : data === undefined ? <Skeleton label="Reading the settings" variant="settings" /> : body(data));
   const body: Record<SectionId, () => ReactNode> = {
     server: () => (
       <>
@@ -202,7 +205,7 @@ export function SettingsPage({
           <h2>{currentSection?.label}</h2>
           <p>
             {currentSection?.id === 'server'
-              ? serverAbout(backend)
+              ? serverAbout(backend, addressOf(backend))
               : currentSection?.about}
           </p>
         </div>

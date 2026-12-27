@@ -86,6 +86,8 @@ export function withUsage(api: Api, now: () => number = Date.now): Api {
   const own = () => { ownSentAt = now(); };
   return {
     ...api,
+    // The browser learns at the sign-in if it is on a team server. A copied value would stay as it was before (T17.W9).
+    get team() { return api.team; },
     listBackends: async () => {
       const list = await api.listBackends();
       if (list.length > 0) markUsed('project');

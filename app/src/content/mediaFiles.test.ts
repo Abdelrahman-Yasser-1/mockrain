@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { MediaItem } from '../api/types';
-import { RUNNING, STOPPED } from '../test/fakeApi';
 import { deleteWarning, fileAddress, mediaSummary, servedBase, usageOpenLabel, usageParts } from './mediaFiles';
 
 const id = 'a'.repeat(32);
@@ -14,9 +13,9 @@ describe('media helpers (T17.D2, design D6)', () => {
     expect(mediaSummary({ files: 1, bytes: 2048, maxBytes: 1 }, file)).toBe('2.0 KB · served at /api/files');
     expect(mediaSummary({ files: 0, bytes: 0, maxBytes: 1 }, undefined)).toBe('');
     expect(mediaSummary(undefined, undefined)).toBe('');
-    expect(fileAddress(RUNNING, file)).toBe(`https://localhost:8556/api/files/${id}`);
-    expect(fileAddress(STOPPED, file)).toBe(`/api/files/${id}`);
-    expect(fileAddress(RUNNING, { ...file, url: 'https://cdn.test/x' })).toBe('https://cdn.test/x');
+    expect(fileAddress('https://localhost:8556', file)).toBe(`https://localhost:8556/api/files/${id}`);
+    expect(fileAddress(null, file)).toBe(`/api/files/${id}`);
+    expect(fileAddress('https://localhost:8556', { ...file, url: 'https://cdn.test/x' })).toBe('https://cdn.test/x');
   });
 
   it('AC-D2-74: names each use and words the delete warning by how many there are', () => {

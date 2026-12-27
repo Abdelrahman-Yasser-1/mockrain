@@ -14,7 +14,7 @@ import { NetworkOffNotice } from './NetworkOffNotice';
 import { SharePanel } from '../share/SharePanel';
 import { ShareSummary } from '../share/ShareSummary';
 import { SnippetsPanel } from './SnippetsPanel';
-import { useBackendAddress } from './useBackendMenu';
+import { useBackendAddress } from '../hooks/useBackendAddress';
 
 type Tab = 'app' | 'devices' | 'share' | 'agents';
 const TABS: readonly { id: Tab; title: string }[] = [

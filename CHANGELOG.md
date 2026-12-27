@@ -108,6 +108,12 @@
 - Agents: an undone batch has Bring it back on the same line. In a browser the page says where an agent can be connected.
 - The example of a route with one row for each person leaves out whose row it is, as the response does.
 - Connect shows its addresses and the snippet without the empty space between them.
+- Fixed: the dashboard of a team server did not know that it was on one. A viewer saw every button that changes
+  something, Team was missing in Settings, and addresses said localhost. Roles, Team and the right address are back.
+- A place that cannot be read says what failed and has Try again. Traffic no longer says "No calls yet" before it knows.
+- What is behind a dialog gets darker in both tones. In dark it got lighter, and a confirm dialog hid the whole page.
+- An open tab keeps its close button in view at 800 px, Settings shows all its sections there, and every clock time has
+  the same form.
 
 ### Engine and package
 

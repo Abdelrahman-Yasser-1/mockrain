@@ -1,4 +1,4 @@
-import type { BackendStatus, MediaItem, MediaUsage, MediaUse } from '../api/types';
+import type { MediaItem, MediaUsage, MediaUse } from '../api/types';
 import { formatBytes } from '../lib/format';
 
 const plural = (count: number, one: string, many = `${one}s`) => `${String(count)} ${count === 1 ? one : many}`;
@@ -20,9 +20,9 @@ export function mediaSummary(usage: MediaUsage | undefined, first: MediaItem | u
     .join(' · ');
 }
 
-/** The address an app on this computer loads the file from: the backend's own origin before a path URL. */
-export function fileAddress(backend: BackendStatus, item: MediaItem): string {
-  return item.url.startsWith('/') && backend.scheme !== null && backend.port !== null ? `${backend.scheme}://localhost:${String(backend.port)}${item.url}` : item.url;
+/** The address an app loads the file from: the address of the backend before a path URL. */
+export function fileAddress(backend: string | null, item: MediaItem): string {
+  return item.url.startsWith('/') && backend !== null ? `${backend}${item.url}` : item.url;
 }
 
 /** Where a "Used by" row points: the table or content type, then the record and the field that holds the file. */

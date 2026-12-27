@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { RunnerHistoryRow } from '../api/admin-api.gen';
+import type { TeamApi } from '../api/team';
 import type { EventsState, RequestEntry, RequestEvent } from '../api/types';
 import { ToastProvider } from '../components';
 import { loadDrafts } from '../requests/model';
@@ -30,12 +31,13 @@ const definition = {
     { id: 'b', type: 'static', method: 'POST', path: '/b' },
   ],
 };
-type Options = Readonly<{ onOpenRequests?: () => void; onOpenRoute?: (id: string) => void; onOpenRoutes?: () => void; saved?: unknown[]; history?: () => readonly RunnerHistoryRow[]; shows?: string }>;
+type Options = Readonly<{ onOpenRequests?: () => void; onOpenRoute?: (id: string) => void; onOpenRoutes?: () => void; saved?: unknown[]; team?: TeamApi; history?: () => readonly RunnerHistoryRow[]; shows?: string }>;
 
 function setup(onSettings?: () => void, options: Options = {}) {
   let push: (event: RequestEvent) => void = () => undefined;
   let state: (event: EventsState) => void = () => undefined;
   const api = makeApi({
+    ...(options.team === undefined ? {} : { team: options.team }),
     onRequest: (handler) => {
       push = handler;
       return Promise.resolve(() => undefined);
@@ -105,6 +107,10 @@ describe('TrafficScreen', () => {
     await waitFor(() => {
       expect(api.subscribeRequests).toHaveBeenCalledWith(RUNNING.path);
     });
+    // Without a connection nobody knows if there are calls (T17.W9).
+    expect(screen.queryByText('No calls yet.')).toBeNull();
+    expect(screen.getByText('Waiting for the calls of this backend.')).toBeInTheDocument();
+    connect();
     expect(screen.getByText('No calls yet.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open Routes' }));
     expect(onOpenRoutes).toHaveBeenCalledTimes(1);
@@ -290,6 +296,15 @@ describe('TrafficScreen', () => {
     const missed = open('GET /nowhere');
     expect(within(missed).queryByRole('button', { name: 'Open route' })).toBeNull();
     expect(within(missed).queryByRole('button', { name: 'Copy response' })).toBeNull();
+  });
+
+  it('W9: Copy as cURL has the address on the team server', async () => {
+    const writeText = clipboard();
+    const { send } = setup(undefined, { team: { me: () => Promise.resolve({ publicOrigin: null }) } as unknown as TeamApi });
+    send(entry(2, 'POST', '/b', 201));
+    fireEvent.click(within(open('POST /b')).getByRole('button', { name: 'Copy as cURL' }));
+    expect(await screen.findByText('Copied the cURL command.')).toBeInTheDocument();
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining(`'${window.location.origin}/b/${RUNNING.path}/b'`));
   });
 
   it('AC-D3-17, W4: a row says which headers were missing and what did not match the rules', () => {

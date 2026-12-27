@@ -25,4 +25,5 @@ export function stateLine(backend: BackendStatus): string {
   const port = backendPort(backend);
   return port === null ? stateWord(backend) : `${stateWord(backend)} · :${String(port)}`;
 }
-export const backendPort = (backend: BackendStatus) => backend.port ?? backend.configuredPort;
+/** Port 0 is a backend of a team server: it has a path there and no port of its own (T17.W9). */
+export const backendPort = (backend: BackendStatus) => (backend.port === 0 ? null : (backend.port ?? backend.configuredPort));

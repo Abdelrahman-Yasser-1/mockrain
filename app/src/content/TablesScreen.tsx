@@ -268,7 +268,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
         </PageHead>
         {tabs}
         <TableViewPanel view="records">
-          <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. {currentPlatform() === 'macos' ? '⌘-click or ⇧-click' : 'Ctrl+click or Shift+click'} selects several records.</Tip>
+          <Write><Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. {currentPlatform() === 'macos' ? '⌘-click or ⇧-click' : 'Ctrl+click or Shift+click'} selects several records.</Tip></Write>
           <div className="content-filters">
             <label className="grow">
               <span className="sr-only">Search {table.name}</span>
