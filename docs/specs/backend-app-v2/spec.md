@@ -1405,7 +1405,7 @@ place of `body`:
     - A table with `rows` has at most 32 MB, because its rows are all different and are in memory. More is a 422.
     - A cell of a CSV that a table program would run as a formula starts with an apostrophe.
     - The Mobile app preset did not change here either. The invoice is in the demo shop: `GET /orders/:id/invoice`.
-- [ ] **T17.X2** The screens (after W9).
+- [x] **T17.X2** The screens (after W9).
   - Mock response gets a choice for what is sent: JSON, an image or a document, with the fields of the reference page, a
     preview, and the size of the file. Test draft and Send show the picture, and a document with its name, type and size.
   - The list of made-up values in the app gets `{{fake.document}}`, which the engine has since X1.
@@ -1414,3 +1414,13 @@ place of `body`:
     are still to come in `docs-site/src/lib/guide-shots.test.ts`.
   - **Done when** X2-AC-1: an image and a document can be made, changed and sent from the app. X2-AC-2: a wrong value says
     what is wrong beside its field. X2-AC-3: everything works with the keyboard, in both tones, at 800 × 600.
+  - **Done as (2026-12-28).** "What it sends" stands beside the response in Mock response, for Normal of a fixed route and
+    for every other response. What differs from the plan:
+    - The engine changed too. Send in the app got a file as damaged text, and an error for more than 16 MB. Now `POST /try`
+      answers with the name and the size of the file, and with its bytes for an image of up to 8 MB. A larger image says that
+      it is too large to show.
+    - The preview has its own admin route, `POST /files/preview`. It makes the file that the same call would get, and leaves
+      no trace in Traffic, History or the audit of a team. Its problems show beside their fields.
+    - What only the backend can tell, such as a letter that PNG does not have, shows beside the field and does not stop Save.
+    - A file has no "Save as response…" in the last response, because a saved response keeps JSON.
+    - The keyboard walk of the design check chooses, corrects and tests an image at 800 × 600.
