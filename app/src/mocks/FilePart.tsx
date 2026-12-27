@@ -76,7 +76,7 @@ export function FilePart({ file, onChange, canWrite, call, title, actions }: Fil
               {select('format', 'Format', file.format, image ? IMAGE_FORMATS : DOCUMENT_FORMATS)}
               {image ? text('width', 'Width', { placeholder: initials ? '256' : '800', short: true }) : null}
               {image ? text('height', 'Height', { placeholder: initials ? '256' : '600', short: true }) : null}
-              {hasField(file.format, 'pages') ? text('pages', 'Pages', { placeholder: file.text === '' ? '1' : 'As many as the words need', short: true }) : null}
+              {hasField(file.format, 'pages') ? text('pages', 'Pages', { placeholder: file.text === '' ? '1' : 'As needed', short: true }) : null}
               {table ? text('rows', 'Rows', { placeholder: file.text.trim().includes('\n') ? 'Only yours' : '100', short: true }) : null}
             </div>
             <Field
@@ -87,7 +87,7 @@ export function FilePart({ file, onChange, canWrite, call, title, actions }: Fil
               {(props) => (
                 <textarea
                   {...props}
-                  rows={image ? 2 : 5}
+                  rows={image ? 2 : 4}
                   value={file.text}
                   readOnly={readOnly}
                   spellCheck={false}
@@ -107,9 +107,13 @@ export function FilePart({ file, onChange, canWrite, call, title, actions }: Fil
                     {text('textColor', 'Colour of the words', { placeholder: '#ffffff', short: true })}
                   </div>
                 ) : null}
-                {hasField(file.format, 'title') ? text('title', 'Title') : null}
+                {hasField(file.format, 'title') ? (
+                  <div className="mocks-set-row">
+                    {text('title', 'Title')}
+                    {hasField(file.format, 'paper') ? select('paper', 'Paper', file.paper === '' ? 'a4' : file.paper, PAPERS) : null}
+                  </div>
+                ) : null}
                 <div className="mocks-set-row">
-                  {hasField(file.format, 'paper') ? select('paper', 'Paper', file.paper === '' ? 'a4' : file.paper, PAPERS) : null}
                   {text('name', 'File name', { placeholder: image ? 'image' : 'document' })}
                   {text('bytes', 'Exact size in bytes', { hint: 'The file is filled up to this length and still opens. Use it to test a download or a size limit.', placeholder: 'As small as it is' })}
                 </div>

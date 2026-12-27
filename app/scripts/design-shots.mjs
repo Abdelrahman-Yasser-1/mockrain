@@ -315,6 +315,21 @@ const VISITS = [
     steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Mock response' }],
     probe: { role: 'button', name: 'Test draft' },
   },
+  // An image and a document in place of the JSON (T17.X2), each with its preview.
+  {
+    id: 'mocks-response-image',
+    screens: 'E3',
+    place: 'Routes',
+    steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Mock response' }, { role: 'combobox', name: 'What it sends', choose: 'An image' }],
+    probe: { role: 'img', name: /^Preview of / },
+  },
+  {
+    id: 'mocks-response-document',
+    screens: 'E3',
+    place: 'Routes',
+    steps: [route(/^GET \/app-config\b/), { role: 'tab', name: 'Mock response' }, { role: 'combobox', name: 'What it sends', choose: 'A document' }],
+    probe: { text: 'document.pdf' },
+  },
   // The tree with its filters open. In the narrow window it lies over the page.
   { id: 'mocks-tree', screens: 'E1', place: 'Routes', steps: [{ role: 'button', name: 'More filters', inRoutes: true }], probe: { role: 'dialog', name: 'More filters' } },
   // Several open routes, one with unsaved edits, and the question before such a tab closes (T17.W3a).
@@ -531,6 +546,7 @@ const EXTRA_ROUTES = [
 
 function locate(page, probe) {
   const scope = probe.within === undefined ? page : locate(page, probe.within);
+  if (probe.text !== undefined) return scope.getByText(probe.text, { exact: true }).first();
   return scope
     .getByRole(probe.role, {
       name: probe.name,
@@ -711,6 +727,10 @@ async function take(page, visit, size, tone) {
         if (!shows) continue;
       }
       if (action.inRoutes === true) await showRoutes(page);
+      if (action.choose !== undefined) {
+        await locate(page, action).selectOption({ label: action.choose }, { timeout: STEP_TIMEOUT });
+        continue;
+      }
       // `force`: the input of a radio lies unseen over its label, which Playwright takes for something in the way.
       await locate(page, action).click({ timeout: STEP_TIMEOUT, force: action.force === true });
     }

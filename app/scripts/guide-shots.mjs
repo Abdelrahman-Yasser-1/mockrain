@@ -68,6 +68,12 @@ export const RECIPE_SHOTS = [
     open: { sample: 'shop', place: 'Settings', section: 'Server and HTTPS' },
     shows: 'Server and HTTPS in Settings, with the port, the certificate and the network',
   },
+  {
+    id: 'recipe-large-download',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [route(/^GET \/orders\/:id\/invoice/), tab('Mock response'), { fold: 'More options' }, { role: 'textbox', name: 'Exact size in bytes', settle: 900 }],
+    shows: 'A document in Mock response, with its preview, and Exact size in bytes under More options',
+  },
   // These two change what Shop answers, so they come last.
   {
     id: 'recipe-error-states',

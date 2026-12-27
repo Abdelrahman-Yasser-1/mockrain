@@ -23,6 +23,18 @@ const focused = (page) => page.evaluate(() => {
   };
 });
 
+/** The element with the focus and what lies over its middle or its edges, as text. Null when nothing does. */
+const covered = (page) => page.evaluate(() => {
+  const element = document.activeElement;
+  const box = element.getBoundingClientRect();
+  const over = [box.top + 3, box.top + box.height / 2, box.bottom - 3].map((y) => document.elementFromPoint(box.left + box.width / 2, y))
+    // The box of a checkbox lies over its input, beside it in the same parent.
+    .find((top) => top === null || !(element.contains(top) || top.contains(element) || top.parentElement?.contains(element) === true));
+  if (over === undefined) return null;
+  const name = element.labels?.[0]?.textContent ?? element.getAttribute('aria-label') ?? element.textContent ?? '';
+  return `${element.tagName.toLowerCase()} "${name.trim().slice(0, 40)}" at ${String(Math.round(box.top))} to ${String(Math.round(box.bottom))} px is behind ${over === null ? 'the edge of the window' : `${over.tagName.toLowerCase()}.${over.className}`}`;
+});
+
 /** Presses Tab until the wanted part has the focus. Throws when a stop is lost, outside the window or has no ring. */
 async function tabTo(page, role, name) {
   for (let presses = 0; presses < MOST_TABS; presses += 1) {
@@ -104,6 +116,52 @@ async function readsACall(page) {
   await stands(page, 'button', /^Connect$/, 'Connect closed');
 }
 
+/** In the smallest window: an image in place of the JSON, a wrong width with its reason, the right one, and the picture. */
+async function sendsAnImage(page) {
+  await page.setViewportSize({ width: 800, height: 600 });
+  try {
+    await page.keyboard.press('ControlOrMeta+K');
+    await page.getByRole('dialog', { name: 'Quick open' }).waitFor({ timeout: TIMEOUT });
+    await page.keyboard.type('/app-config');
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'Quick open' }).waitFor({ state: 'detached', timeout: TIMEOUT });
+    await tabTo(page, 'tab', /./);
+    for (let presses = 0; presses < 8 && !/^Mock response/.test((await focused(page))?.name ?? ''); presses += 1) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await tabTo(page, 'select', /^What it sends/);
+    await page.keyboard.type('An image');
+    await page.getByRole('img', { name: /^Preview of / }).waitFor({ timeout: TIMEOUT });
+    await stands(page, 'select', /^What it sends/, 'An image was chosen');
+    await tabTo(page, 'input', /^Width/);
+    await page.keyboard.type('9000');
+    await page.getByText(/whole number from 1 to 8,000/).waitFor({ timeout: TIMEOUT });
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('320');
+    // A notice of the walk before this one goes by itself after some seconds.
+    await page.waitForFunction(() => document.querySelector('.md-toast') === null, null, { timeout: TIMEOUT });
+    // Every field under More options is free when it has the focus: not below the address, and not behind Save.
+    await tabTo(page, 'summary', /^More options$/);
+    await page.keyboard.press('Enter');
+    for (const [key, end] of [['Tab', /^Test draft$/], ['Shift+Tab', /^Format/]]) {
+      let presses = 0;
+      for (; presses < MOST_TABS && !end.test((await focused(page))?.name ?? ''); presses += 1) {
+        await page.keyboard.press(key);
+        const behind = await covered(page);
+        if (behind !== null) throw new Error(`${behind}, with ${key}.`);
+      }
+      if (presses === MOST_TABS) throw new Error(`${key} did not reach ${String(end)}.`);
+    }
+    await tabTo(page, 'button', /^Test draft$/);
+    await page.keyboard.press('Enter');
+    await page.getByRole('region', { name: 'Last response' }).getByRole('img').waitFor({ timeout: TIMEOUT });
+    // Nothing was saved, and nothing stays unsaved for the walks after this one.
+    await tabTo(page, 'button', /^Reset$/);
+    await page.keyboard.press('Enter');
+  } finally {
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+}
+
 /** The roles and names a screen reader gets: each place has one h1, landmarks, and no control without a name. */
 async function spoken(page) {
   for (const place of ['Routes', 'History', 'Traffic', 'Simulate', 'Data', 'Content', 'Requests', 'Help']) {
@@ -145,6 +203,7 @@ async function stops(page) {
 const WALKS = [
   ['W9-keys', 'from the Workspace to a 500 and back to Normal, without the mouse', sendsAnError],
   ['W9-calls', 'a call opens and closes, and Connect gives the focus back, without the mouse', readsACall],
+  ['X2-AC-3', 'an image is chosen, corrected and tested at 800 × 600, without the mouse', sendsAnImage],
   ['W9-stops', 'every stop of Tab at 800 × 600 is in view and shows the focus', stops],
   ['W9-spoken', 'every place has one main heading, and every control has a name', spoken],
 ];
