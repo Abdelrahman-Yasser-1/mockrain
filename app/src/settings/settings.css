@@ -23,38 +23,6 @@
   max-width: 100%;
   overflow-x: auto;
 }
-/* Below 900 px, the one breakpoint for section lists (UX-10), the sections become a row of tabs over the section. */
-@media (max-width: 899px) {
-  .settings {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .settings-nav {
-    display: flex;
-    align-items: center;
-    padding: var(--md-s2) var(--md-s5);
-    overflow-x: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--md-line);
-  }
-  .settings-nav-group {
-    display: none;
-  }
-  .settings-nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--md-s2);
-  }
-  .settings-nav button {
-    width: auto;
-    white-space: nowrap;
-  }
-  .settings-nav button[aria-current='page'] {
-    background: transparent;
-    box-shadow: var(--md-shadow-tab);
-  }
-}
-
 /* The section list. */
 .settings-nav {
   background: var(--md-panel);
@@ -95,6 +63,38 @@
   background: var(--md-live-dim);
   color: var(--md-live);
   font-weight: var(--md-fw-semibold);
+}
+
+/* Below 900 px, the one breakpoint for section lists (UX-10), the sections become a row of tabs over the section. */
+@media (max-width: 899px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settings-nav {
+    display: flex;
+    align-items: center;
+    padding: var(--md-s2) var(--md-s5);
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--md-line);
+  }
+  .settings-nav-group {
+    display: none;
+  }
+  .settings-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--md-s2);
+  }
+  .settings-nav button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .settings-nav button[aria-current='page'] {
+    background: transparent;
+    box-shadow: var(--md-shadow-tab);
+  }
 }
 
 /* One section. */

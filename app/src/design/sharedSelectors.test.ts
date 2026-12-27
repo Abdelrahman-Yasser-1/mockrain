@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8');
 
+const names = (body = '') => body.split(';').map((line) => line.split(':')[0]?.trim() ?? '').filter((name) => name !== '');
+
 /* Component tests have no layout, so these keep broad rules off markup they were not written for. */
 describe('rules shared by accident', () => {
   it('keeps the response tree rows off the list of saved requests', () => {
@@ -46,4 +48,20 @@ it('W9: a link has the colour of the app, also where no rule names it', () => {
 
 it('W1-AC-1: the route column keeps its soft background below a short list', () => {
   expect(read('components/side-pane.css')).toMatch(/\.md-side-pane \{[^}]*background: var\(--md-ink\)/);
+});
+
+it('W9: a rule for a narrow window comes after the rule it changes, or the wide one wins', () => {
+  for (const name of readdirSync(join(import.meta.dirname, '..'), { recursive: true, encoding: 'utf8' })) {
+    if (!name.endsWith('.css')) continue;
+    const sheet = read(name).replaceAll(/\/\*[\s\S]*?\*\//g, '');
+    const narrow = [...sheet.matchAll(/@media \(max-width[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+    for (const block of narrow) {
+      const later = sheet.slice(block.index + block[0].length).replaceAll(/@(?:media|container|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
+      const plain = new Map([...later.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((rule) => [rule[1]?.trim(), names(rule[2])]));
+      for (const rule of (block[1] ?? '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const lost = names(rule[2]).filter((property) => plain.get(rule[1]?.trim())?.includes(property));
+        expect(lost, `${name}: ${rule[1]?.trim() ?? ''}`).toEqual([]);
+      }
+    }
+  }
 });
