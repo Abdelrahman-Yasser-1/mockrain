@@ -65,3 +65,31 @@ describe('T17.W3b: the address line', () => {
     expect(screen.getByRole('button', { name: 'Copy address' })).toBeVisible();
   });
 });
+
+describe('T17.W6: the address line of a request that is typed', () => {
+  it('W6-AC-1: takes a field to type in, in place of the text, and more buttons after Send', () => {
+    render(<AddressLine {...props} copyLabel={undefined} field={<input aria-label="URL" defaultValue="{{baseUrl}}/orders" />} actions={<button type="button">Save</button>} />);
+    expect(screen.queryByRole('textbox', { name: 'Address' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /copy/i })).toBeNull();
+    const line = screen.getByRole('group', { name: 'Request line' });
+    expect(line).toContainElement(screen.getByRole('textbox', { name: 'URL' }));
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Send', 'Save']);
+  });
+
+  it('W6-AC-1: has methods in groups, and keeps one that is in none of them', () => {
+    render(
+      <AddressLine
+        {...props}
+        method="PURGE"
+        methods={undefined}
+        methodGroups={[
+          { label: 'HTTP', methods: [{ name: 'GET', hint: 'read, no body' }] },
+          { label: 'Live', methods: [{ name: 'WS' }] },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('combobox', { name: 'Method' })).toHaveValue('PURGE');
+    expect(screen.getByRole('group', { name: 'Live' })).toContainElement(screen.getByRole('option', { name: 'WS' }));
+    expect(screen.getByRole('option', { name: 'GET' })).toHaveAttribute('title', 'read, no body');
+  });
+});

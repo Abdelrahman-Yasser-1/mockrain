@@ -7,6 +7,8 @@ span.md-address-method { padding-inline: var(--md-s3); }
 .md-address-method[data-method='put'] { color: var(--md-mock); }
 .md-address-method[data-method='patch'] { color: var(--md-warn); }
 .md-address-method[data-method='delete'] { color: var(--md-failed); }
+.md-address-method[data-method='ws'] { color: var(--md-mock); }
+.md-address-method[data-method='sse'] { color: var(--md-live); }
 /* A long address wraps and then scrolls. It is never cut (AC-1). */
 .md-address-text { flex: 1 1 0; min-width: 0; max-height: calc(4em * var(--md-lh-ui)); overflow-y: auto; overflow-wrap: anywhere; padding: var(--md-s2) var(--md-s3); border-radius: var(--md-r1); font-family: var(--md-mono); user-select: text; }
 .md-address-text:focus-visible { outline: none; box-shadow: var(--md-focus); }
