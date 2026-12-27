@@ -3,6 +3,7 @@ import { STATUS_CODES } from 'node:http';
 import { BRAND } from '../brand.ts';
 import { generateFromSchema } from '../import/generate.ts';
 import { buildOpenApi } from '../openapi.ts';
+import { FORMATS, isMadeFile } from '../files/formats.ts';
 import { wrapperOf } from '../responses.ts';
 import type { Backend, Endpoint } from '../schema.ts';
 
@@ -135,6 +136,8 @@ function buildResponses(op: Obj, request: Obj, endpoint: Endpoint | undefined, d
         body = exampleOf(json, schemas, `${seed}|${status}`);
       }
     }
+    const made = success ? Object.keys(response.content).find(isMadeFile) : undefined;
+    if (body === undefined && made !== undefined) responses.push({ name: 'Normal answer', originalRequest: original(request), status: statusText(code), code, header: [{ key: 'Content-Type', value: made }], body: '' });
     if (found === undefined || body === undefined) continue;
     responses.push({
       name: success ? 'Normal answer' : `${String(code)} ${statusText(code)}`,
@@ -152,19 +155,21 @@ function buildResponses(op: Obj, request: Obj, endpoint: Endpoint | undefined, d
   const success = 'status' in endpoint && typeof endpoint.status === 'number' ? endpoint.status : 200;
   for (const [name, scenario] of Object.entries(endpoint.scenarios).sort(([a], [b]) => a.localeCompare(b))) {
     const code = scenario.status ?? success;
-    if (scenario.body === undefined || (wrapped && code >= 200 && code < 300)) continue;
+    const { file } = scenario;
+    if (file === undefined && (scenario.body === undefined || (wrapped && code >= 200 && code < 300))) continue;
     const header = Array.isArray(request.header) ? request.header : [];
     responses.push({
       name,
       originalRequest: { ...original(request), header: [...header, { key: SCENARIO_HEADER, value: name }] },
       status: statusText(code),
       code,
-      _postman_previewlanguage: 'json',
+      ...(file === undefined ? { _postman_previewlanguage: 'json' } : {}),
       header: [
-        { key: 'Content-Type', value: 'application/json' },
+        { key: 'Content-Type', value: file === undefined ? 'application/json' : FORMATS[file.format].mime },
         ...Object.entries(scenario.headers ?? {}).map(([key, value]) => ({ key, value: String(value) })),
       ],
-      body: pretty(scenario.body),
+      // The bytes of a file are made for each request, so only its type is saved.
+      body: file === undefined ? pretty(scenario.body) : '',
       ...(scenario.description === undefined ? {} : { description: scenario.description }),
     });
   }

@@ -5,6 +5,7 @@ import { builtinRequestOf } from './builtin-request.ts';
 import { LIST_PARAMETERS, MAX_CURSOR_LIMIT } from './constants.ts';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './content-public.ts';
 import { invalidRequestsMode, missingHeadersMode } from './import/request-validation.ts';
+import { FORMATS } from './files/formats.ts';
 import { wrapperOf } from './responses.ts';
 import type { Backend, Collection, ContentField, CrudEndpoint, Endpoint, Field, RequestSchemasValue } from './schema.ts';
 
@@ -127,8 +128,21 @@ function scenarioResponses(endpoint: Endpoint, responses: JsonObject, success: n
   for (const [status, names] of [...byStatus].sort((a, b) => a[0] - b[0])) {
     const note = `Scenario ${names.map((name) => `\`${name}\``).join(', ')} (header \`x-mockrain-scenario\`).`;
     const existing = responses[String(status)] as JsonObject | undefined;
-    if (existing === undefined) responses[String(status)] = problem(`${STATUS_TEXT[status] ?? 'Response'}. ${note}`);
+    const text = `${STATUS_TEXT[status] ?? 'Response'}. ${note}`;
+    if (existing === undefined) responses[String(status)] = names.every((name) => endpoint.scenarios[name]?.file !== undefined) ? { description: text } : problem(text);
     else existing.description = `${String(existing.description)} ${note}`;
+  }
+}
+
+const BINARY: JsonObject = { schema: { type: 'string', format: 'binary' } };
+
+/** Adds the type of every file that an endpoint can answer with. A file is never put inside the success wrapper. */
+function fileResponses(endpoint: Endpoint, responses: JsonObject): void {
+  const files = Object.values(endpoint.scenarios).flatMap(({ status, file }) => (file === undefined ? [] : [{ status: status ?? 200, file }]));
+  if (endpoint.type === 'static' && endpoint.file !== undefined) files.unshift({ status: endpoint.status, file: endpoint.file });
+  for (const { status, file } of files) {
+    const response = (responses[String(status)] ??= { description: STATUS_TEXT[status] ?? 'Response' }) as JsonObject;
+    response.content = { ...(response.content as JsonObject | undefined), [FORMATS[file.format].mime]: BINARY };
   }
 }
 
@@ -518,6 +532,7 @@ function operation(endpoint: Endpoint, collections: Map<string, Collection>, def
   if (limit !== undefined && limit !== null) responses['429'] ??= problem('Too many requests. `Retry-After` says how many seconds to wait.');
   // A GraphQL answer is `{ data, errors }` and is never put inside the success wrapper.
   if (endpoint.type !== 'graphql') wrapResponses(responses, wrapperOf(definition, endpoint));
+  fileResponses(endpoint, responses);
   return {
     operationId: endpoint.id.replaceAll(':', '_'),
     ...(endpoint.summary === undefined ? {} : { summary: endpoint.summary }),
