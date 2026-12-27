@@ -1105,6 +1105,17 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     point by point.
   - New baselines from CI, and the comparison is on again. This closes the design checks still open in M5, M7, M13 and
     M19, and the second look at the built app in D5.
+  - First part done as (2026-12-27): every fix, and the pictures and walks that the baselines need. The second pull
+    request takes the baselines and closes the boxes.
+    - [`reviews/2026-12-27-final-look.md`](reviews/2026-12-27-final-look.md) lists what was fixed, what still differs
+      from the design file with its reason, the states, the keyboard, M5 to M21 point by point, and WebKit.
+    - The list that T17.W8 left is done. So are the empty space in Connect, the quick Send in Routes, the title that
+      a guide page showed twice, and the 404 text of the engine. A route has Open in Requests, in Params.
+    - Found on the way: since 2026-12-13 the dashboard of a team server did not know that it was on one. A viewer saw
+      the buttons that change something. `team-walk.mjs` signs in as a viewer in a real browser with each check.
+    - The design check has three new places (New backend, Agents with MCP on, and a place that could not be read), the
+      main flows by keyboard only, and every stop of Tab at 800 × 600.
+    - The names of the wire stay: `scenario` in the header, in `backend.json` and in the tools for agents.
 
 ### Phase N: everything a mobile app asks for (`ws17/n-<slug>`, 2026-12-25)
 
