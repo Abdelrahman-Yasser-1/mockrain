@@ -281,8 +281,8 @@ describe('T17.W3b: the call of a route', () => {
     );
     await userEvent.click(within(panel()).getByRole('button', { name: 'Copy the response body' }));
     expect(writeText).toHaveBeenLastCalledWith(JSON.stringify({ error: 'card_declined' }, null, 2));
-    await more('Save as a response…');
-    const naming = within(panel()).getByRole('form', { name: 'Save as a response' });
+    await more('Save as response…');
+    const naming = within(panel()).getByRole('form', { name: 'Save as response' });
     const name = within(naming).getByRole('textbox', { name: 'Name of the response' });
     expect(name).toHaveValue('declinedCopy');
     await userEvent.clear(name);

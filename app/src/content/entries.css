@@ -58,25 +58,17 @@
   border-bottom: 0;
 }
 .entries-table tbody tr {
-  position: relative;
+  cursor: pointer;
 }
-.entries-table tbody tr:hover {
+/* Each cell, because the first one is held in place and has a background of its own. */
+.entries-table tbody tr:hover td {
   background: var(--md-elev);
+}
+.entries-table tbody tr.on td {
+  background: var(--md-live-dim);
 }
 .entries-table tr.on td:first-child {
   box-shadow: var(--md-shadow-selected);
-}
-/* The whole row opens the entry. */
-.entries-open::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-.entries-open:focus-visible {
-  box-shadow: none;
-}
-.entries-open:focus-visible::after {
-  box-shadow: var(--md-shadow-focus);
 }
 .entries-open {
   max-width: 100%;

@@ -78,9 +78,10 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                 const missing = missingLocales(type, config, entry);
                 const name = entryName(entry);
                 return (
-                  <tr key={entry.id} className={current === entry.id ? 'on' : undefined} aria-current={current === entry.id ? 'true' : undefined}>
+                  // The button is for the keyboard and for screen readers. Its click arrives here too.
+                  <tr key={entry.id} onClick={() => { onOpen(entry.id); }} className={current === entry.id ? 'on' : undefined} aria-current={current === entry.id ? 'true' : undefined}>
                     <td>
-                      <button type="button" className="entries-open" id={`entry-${String(entry.id)}`} dir="auto" aria-label={`Open ${name}`} onClick={() => { onOpen(entry.id); }}>{name}</button>
+                      <button type="button" className="entries-open" id={`entry-${String(entry.id)}`} dir="auto" aria-label={`Open ${name}`}>{name}</button>
                       {entry.slug !== null && entry.title !== null ? <span className="entries-slug">{entry.slug}</span> : null}
                     </td>
                     <td>
