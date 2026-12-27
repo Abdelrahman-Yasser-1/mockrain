@@ -1,24 +1,29 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { AppUser, Session, UsersPage } from '../api/types';
-import { ConfirmDialog, ContextMenu, menuPosition, StatusChip, useToast, type MenuItem, type MenuPosition } from '../components';
+import { CallTable, type CallColumn } from '../calls/CallTable';
+import { ConfirmDialog, ContextMenu, StatusChip, useToast, type MenuItem, type MenuPosition } from '../components';
 import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useRole, Write } from '../hooks/team';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
-import { AddUserDialog, IssueTokenDialog, ResetPasswordDialog } from './UserDialogs';
-import { clock, day, expiresIn, fullName, lifeLeft, lifetime, maskToken, usersSummary, type IssuedToken } from './users';
 import { Skeleton } from '../ui/Skeleton';
+import { PageHead } from './PageHead';
+import { neighbourOf } from './rows';
+import { AddUserDialog, IssueTokenDialog, ResetPasswordDialog } from './UserDialogs';
+import { clock, day, expiresIn, fullName, lifeLeft, lifetime, maskToken, usersCount, type IssuedToken } from './users';
 
 const LIMIT = 100;
 /** A change that asks first: each one signs the user out, and a delete cannot be taken back. */
 type Pending = Readonly<{ kind: 'signout' | 'delete' | 'disable'; user: AppUser }> | Readonly<{ kind: 'session'; session: Session }>;
-type Menu = Readonly<{ user: AppUser; position: MenuPosition }>;
+type Menu = Readonly<{ user: AppUser; position: MenuPosition; row: HTMLElement | null }>;
+const NO_TOKEN = 'A disabled user cannot sign in. Enable them first.';
+const keyOf = (user: AppUser): string => String(user.id);
 
 /** Ticks every fifteen seconds so "expires in" and the token's bar move on. */
 function useNow(): number {
@@ -96,6 +101,8 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [issued, setIssued] = useState<IssuedToken | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [goTo, setGoTo] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const users = useAdminQuery<UsersPage>(backend, `/users?limit=${String(LIMIT)}${q === '' ? '' : `&q=${encodeURIComponent(q)}`}`);
   const sessions = useAdminQuery<{ sessions: Session[] }>(backend, '/sessions', { refetchInterval: 15_000 });
@@ -137,7 +144,10 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
       // A token stops working when its user is signed out, disabled or deleted, so its card goes too.
       const stops = item.kind === 'signout' || item.kind === 'delete' || (item.kind === 'disable' && !item.user.disabled);
       if (stops && issued?.userId === item.user.id) setIssued(null);
+      const next = item.kind === 'delete' ? neighbourOf(list.map(keyOf), keyOf(item.user)) : null;
+      if (item.kind === 'delete') setOpen(null);
       await refresh();
+      if (next !== null) setGoTo(next);
     },
     onError: (failure) => { setPending(null); setProblem(errorMessage(failure)); },
   });
@@ -149,7 +159,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
       .catch((failure: unknown) => { setProblem(`${user.username} was not removed: ${errorMessage(failure)}`); });
   };
   const userItems = (user: AppUser): MenuItem[] => [
-    { id: 'token', label: 'Issue token', onSelect: () => { issue.mutate(user); }, ...(user.disabled ? { disabledReason: 'A disabled user cannot sign in. Enable them first.' } : {}) },
+    { id: 'token', label: 'Issue token', onSelect: () => { issue.mutate(user); }, ...(user.disabled ? { disabledReason: NO_TOKEN } : {}) },
     { id: 'password', label: 'Reset password…', onSelect: () => { setResetting(user); } },
     user.disabled
       ? { id: 'enable', label: 'Enable', onSelect: () => { act.mutate({ kind: 'disable', user }); } }
@@ -157,24 +167,63 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
     { id: 'signout', label: 'Sign out everywhere…', onSelect: () => { setPending({ kind: 'signout', user }); } },
     { id: 'delete', label: 'Delete…', danger: true, onSelect: () => { setPending({ kind: 'delete', user }); } },
   ];
-  const openMenu = (user: AppUser, position: MenuPosition) => { if (canWrite) setMenu({ user, position }); };
+  const shown = list.find((user) => keyOf(user) === open);
+  const issuedTo = issued?.userId;
+  const columns = useMemo<readonly CallColumn<AppUser>[]>(
+    () => [
+      { id: 'username', label: 'Username', main: true, cell: (user) => user.username },
+      { id: 'email', label: 'Email', cell: (user) => user.email },
+      { id: 'name', label: 'Name', cell: fullName },
+      {
+        id: 'status',
+        label: 'Status',
+        cell: (user) => (
+          <>
+            {user.disabled ? <StatusChip tone="neutral" icon="○" text="Disabled" /> : <StatusChip tone="ok" icon="●" text="Active" />}
+            {user.id === issuedTo ? <> <span className="users-issued">token issued</span></> : null}
+          </>
+        ),
+      },
+      { id: 'added', label: 'Added', cell: (user) => day(user.createdAt) },
+    ],
+    [issuedTo],
+  );
+  /** An opened user: the details, then the actions, which are the same as in the menu of the row. */
+  const detail = (user: AppUser) => (
+    <div className="content-opened">
+      <dl className="content-facts">
+        <dt>Email</dt>
+        <dd>{user.email === '' ? 'None' : user.email}</dd>
+        <dt>Name</dt>
+        <dd>{fullName(user) === '' ? 'None' : fullName(user)}</dd>
+        <dt>Added</dt>
+        <dd>{day(user.createdAt)}</dd>
+      </dl>
+      <Write>
+        <div className="call-actions" role="group" aria-label={`Actions for ${user.username}`}>
+          {userItems(user).map((item, index) =>
+            !('onSelect' in item) ? null : (
+              // The place is the key: Disable becomes Enable in the same button, so the focus stays on it.
+              <button key={index} type="button" className={item.danger === true ? 'ghost bad' : ''} aria-disabled={item.disabledReason !== undefined} aria-describedby={item.disabledReason === undefined ? undefined : 'users-no-token'} onClick={() => { if (item.disabledReason === undefined) item.onSelect(); }}>{item.label}</button>
+            ),
+          )}
+        </div>
+        {user.disabled ? <p className="call-quiet" id="users-no-token">{NO_TOKEN}</p> : null}
+      </Write>
+    </div>
+  );
   const more = users.data !== undefined && users.data.total > list.length;
 
   return (
-    <section className="content-table users-screen" aria-labelledby="users-title">
-      <header className="content-head">
-        <div>
-          <h2 id="users-title">Users and tokens</h2>
-          <p className="content-sub">{usersSummary(users.data === undefined || q !== '' ? undefined : users.data.total, sessions.data?.sessions.length)}</p>
-        </div>
-        <div className="content-actions">
-          <Write><button type="button" className="ghost" onClick={() => { setAdding(true); }}>Add user</button></Write>
-          <Write><button type="button" className="primary" onClick={() => { issue.reset(); setIssuing(true); }}>Issue token</button></Write>
-        </div>
-      </header>
+    <section className="content-table content-page" aria-labelledby="users-title">
+      <PageHead id="users-title" title="Users and tokens" count={users.data === undefined || q !== '' ? undefined : usersCount(users.data.total)} line={sessions.data === undefined ? undefined : `${String(active.length)} signed in now`}>
+        <Write><button type="button" className="ghost" onClick={() => { setAdding(true); }}>Add user</button></Write>
+        <Write><button type="button" className="primary" onClick={() => { issue.reset(); setIssuing(true); }}>Issue token</button></Write>
+      </PageHead>
       <Tip id="content-users" screen="data">App users are the people your app signs in as, not team members (those are in Settings, Team). A token issued here signs requests in as one of them.</Tip>
       {problem === null ? null : <p className="error content-line" role="alert">{problem}</p>}
       <ErrorNote error={users.error ?? sessions.error} />
+      {issued === null ? null : <TokenCard key={`${String(issued.userId)}:${String(issued.issuedAt)}`} issued={issued} now={now} onHide={() => { setIssued(null); }} />}
       <div className="users-body">
         <div className="users-col">
           <div className="users-col-head">
@@ -189,35 +238,29 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
           ) : list.length === 0 ? (
             <p className="content-empty">{q === '' ? 'No app users yet. Choose Add user, or let your app register one.' : 'No user matches that search.'}</p>
           ) : (
-            <div className="users-table-scroll" data-scroll-x>
-            <table className="users-table" aria-labelledby="users-app-users">
-              <thead>
-                <tr>
-                  <th scope="col">Username</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Name</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Added</th>
-                  {canWrite ? <th scope="col"><span className="sr-only">Actions</span></th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((user) => (
-                  <tr key={user.id} className={issued?.userId === user.id ? 'on' : undefined} onContextMenu={(event) => { if (!canWrite) return; event.preventDefault(); openMenu(user, { x: event.clientX, y: event.clientY }); }}>
-                    <td className="k">{user.username}</td>
-                    <td className="v">{user.email}</td>
-                    <td>{fullName(user)}</td>
-                    <td>{user.disabled ? <StatusChip tone="neutral" icon="○" text="Disabled" /> : <StatusChip tone="ok" icon="●" text="Active" />}</td>
-                    <td className="v">{day(user.createdAt)}</td>
-                    {canWrite ? (
-                      <td className="users-act">
-                        <button type="button" className="ghost" aria-haspopup="menu" aria-label={`Actions for ${user.username}`} onClick={(event) => { openMenu(user, menuPosition(event.currentTarget)); }}>•••</button>
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div
+              onContextMenu={(event) => {
+                const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-key]') : null;
+                const user = list.find((item) => keyOf(item) === row?.dataset.key);
+                if (!canWrite || row === null || user === undefined) return;
+                event.preventDefault();
+                const box = row.getBoundingClientRect();
+                // Shift+F10 has no place of its own, so the menu opens under the row.
+                setMenu({ user, row: row.querySelector<HTMLElement>('.call-open'), position: event.clientX === 0 && event.clientY === 0 ? { x: box.left + 24, y: box.bottom } : { x: event.clientX, y: event.clientY } });
+              }}
+            >
+              <CallTable
+                label="App users"
+                className="calls-users"
+                rows={list}
+                keyOf={keyOf}
+                columns={columns}
+                open={open}
+                onOpen={(key) => { setGoTo(null); setOpen(key); }}
+                detailLabel={`User ${shown?.username ?? ''}`}
+                detail={detail}
+                goTo={goTo}
+              />
             </div>
           )}
           {more ? <p className="muted users-more">{`Showing ${String(list.length)} of ${String(users.data.total)}. Search to find the others.`}</p> : null}
@@ -244,11 +287,10 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
               ))}
             </ul>
           )}
-          {issued === null ? null : <TokenCard key={`${String(issued.userId)}:${String(issued.issuedAt)}`} issued={issued} now={now} onHide={() => { setIssued(null); }} />}
         </div>
       </div>
 
-      <ContextMenu label={menu === null ? 'User actions' : `Actions for ${menu.user.username}`} position={menu?.position ?? null} items={menu === null ? [] : userItems(menu.user)} onClose={() => { setMenu(null); }} />
+      <ContextMenu label={menu === null ? 'User actions' : `Actions for ${menu.user.username}`} position={menu?.position ?? null} items={menu === null ? [] : userItems(menu.user)} returnFocus={menu?.row ?? null} onClose={() => { setMenu(null); }} />
       <ConfirmDialog
         open={pending !== null}
         title={pending === null ? '' : ASK[pending.kind].title}

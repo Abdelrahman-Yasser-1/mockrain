@@ -12,6 +12,8 @@ import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, renderWithApi, reply, RUNNING, type RouteHandler } from '../test/fakeApi';
 import { ContentEntries } from './ContentEntries';
 import { ContentPlace } from './ContentPlace';
+import { ContentTypes } from './ContentTypes';
+import { Languages } from './Languages';
 
 const config: ContentConfig = { mount: '/content', locales: ['en', 'ar'], defaultLocale: 'en', versionsKept: 10 };
 const MEDIA_ID = 'a'.repeat(32);
@@ -73,9 +75,14 @@ interface Options {
   entries?: EntrySummary[];
   role?: 'viewer' | 'owner';
   showGuide?: (screen: string) => void;
+  /** Which section of Content to open. */
+  section?: 'entries' | 'types' | 'languages';
 }
 
+const SECTIONS = { entries: ContentEntries, types: ContentTypes, languages: Languages };
+
 function setup(options: Options = {}) {
+  const Section = SECTIONS[options.section ?? 'entries'];
   const seen: HttpRequest[] = [];
   const log = (answer: unknown): RouteHandler => (request) => (seen.push(request), answer);
   const types = options.types ?? [article, home];
@@ -109,7 +116,7 @@ function setup(options: Options = {}) {
     <GuideContext value={options.showGuide ?? (() => undefined)}>
       <ToastProvider label="Notices" dismissLabel="Dismiss">
         <RoleProvider role={options.role ?? 'owner'}>
-          <ContentEntries backend="/work/shop" />
+          <Section backend="/work/shop" />
         </RoleProvider>
       </ToastProvider>
     </GuideContext>,
@@ -142,7 +149,8 @@ describe('Content entries (T17.D2, design D1)', () => {
     });
     renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><ContentPlace backend={RUNNING} onOpenTable={vi.fn()} /></ToastProvider>, api);
     expect(await screen.findByRole('heading', { level: 2, name: 'Article' })).toBeInTheDocument();
-    expect(screen.getByText('2 entries · served at /content/article')).toBeInTheDocument();
+    expect(screen.getByText('2 entries')).toBeInTheDocument();
+    expect(screen.getByText('Served at /content/article')).toBeInTheDocument();
     expect(document.querySelector('.content-legacy')).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Content types' })).toBeNull();
   });
@@ -152,7 +160,6 @@ describe('Content entries (T17.D2, design D1)', () => {
     const types = await screen.findByRole('navigation', { name: 'Content types' });
     expect(within(types).getByRole('button', { name: 'Article, 2 entries' })).toHaveAttribute('aria-current', 'page');
     expect(within(types).getByRole('button', { name: 'Home, 1 entry' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Entries 2' })).toHaveAttribute('aria-selected', 'true');
     const table = await screen.findByRole('table', { name: 'Entries of Article' });
     const rows = within(table).getAllByRole('row');
     expect(within(rows[1] as HTMLElement).getByRole('button', { name: 'Open Hello' })).toHaveAttribute('dir', 'auto');
@@ -184,7 +191,7 @@ describe('Content entries (T17.D2, design D1)', () => {
     expect(within(types).getByRole('button', { name: 'Home, 1 entry' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(await screen.findByRole('heading', { level: 2, name: 'Home' })).toBeInTheDocument();
-    expect(screen.getByText('1 entry · served at /content/home · holds one entry · only in en')).toBeInTheDocument();
+    expect(screen.getByText('Served at /content/home · holds one entry · only in en')).toBeInTheDocument();
     expect(screen.getByText(/holds one entry. Edit it/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New entry' })).toBeDisabled();
     expect(await screen.findByText('en only')).toBeInTheDocument();
@@ -195,7 +202,7 @@ describe('Content entries (T17.D2, design D1)', () => {
     const { seen } = setup({ types: [], entries: [], showGuide });
     expect(await screen.findByRole('heading', { name: 'No content types yet' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Learn more' }));
-    expect(showGuide).toHaveBeenCalledWith('data');
+    expect(showGuide).toHaveBeenCalledWith('content');
     await userEvent.click(screen.getByRole('button', { name: 'New content type' }));
     const dialog = screen.getByRole('dialog', { name: 'Add a content type' });
     await userEvent.type(within(dialog).getByLabelText('Name'), 'faq');
@@ -475,75 +482,37 @@ describe('Content entries: draft and publish', () => {
   });
 });
 
-describe('Content types (T17.D2, design D7)', () => {
-  const openType = async () => {
-    await userEvent.click(await screen.findByRole('tab', { name: 'Fields and locales' }));
-    return screen.findByRole('table', { name: 'Fields' });
+describe('Content types (T17.D2, design D7, T17.W6)', () => {
+  const openType = async (name = 'Article') => {
+    await userEvent.click(await screen.findByRole('button', { name }));
+    return screen.findByRole('region', { name: `Type ${name}` });
   };
 
-  it('AC-D2-98: shows each field with its type, whether it is translated and required; the locales with their direction; and publishing', async () => {
-    setup({ routes: { 'GET /content/entries': (request) => (request.path.includes('status=scheduled') ? { items: [summary(4, { status: 'scheduled', title: 'Launch', publishAt: '2026-12-01T09:00:00.000Z' })], total: 1, skip: 0, limit: 200 } : { items: ENTRIES, total: 2, skip: 0, limit: 200 }) } });
-    const fields = await openType();
+  it('AC-D2-98: a type opens in place with each field, its type, whether it is translated and required, and how it is published', async () => {
+    setup({ section: 'types', routes: { 'GET /content/entries': () => ({ items: [summary(4, { status: 'scheduled', title: 'Launch', publishAt: '2026-12-01T09:00:00.000Z' })], total: 1, skip: 0, limit: 200 }) } });
+    expect(await screen.findByRole('heading', { level: 2, name: 'Content types' })).toBeInTheDocument();
+    expect(await screen.findByText('2 types')).toBeInTheDocument();
+    const list = screen.getByRole('table', { name: 'Content types' });
+    expect(within(list).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell').map((cell) => cell.textContent))).toEqual([
+      ['Article', '2', 'Yes', '/content/article'],
+      ['Home', '1', 'en only', '/content/home'],
+    ]);
+    const detail = await openType();
+    const fields = within(detail).getByRole('table', { name: 'Fields of Article' });
     const title = within(fields).getByRole('row', { name: /^title/ });
     expect(within(title).getByText('Short text')).toBeInTheDocument();
     expect(within(title).getByText('Yes')).toBeInTheDocument();
     expect(within(title).getByText('Yes, to publish')).toBeInTheDocument();
     expect(within(within(fields).getByRole('row', { name: /^kind/ })).getByText('One of a list · 2 values')).toBeInTheDocument();
-    const locales = screen.getByRole('list', { name: 'Locales' });
-    const ar = within(locales).getAllByRole('listitem')[1] as HTMLElement;
-    expect(within(ar).getByText('العربية')).toHaveAttribute('dir', 'rtl');
-    expect(within(ar).getByText('right to left')).toBeInTheDocument();
-    expect(within(within(locales).getAllByRole('listitem')[0] as HTMLElement).getByText('default')).toBeInTheDocument();
-    expect(await screen.findByText(/^Next: .*, Launch$/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit type' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'New entry' })).toBeNull();
+    expect(await within(detail).findByText(/^Next: .*, Launch$/)).toBeInTheDocument();
+    expect(within(detail).getByText('Drafts and publish')).toBeInTheDocument();
+    expect(within(detail).getByText('Versions')).toBeInTheDocument();
   });
 
-  it('AC-D2-99: Add locale checks the code, then saves the locales through the definition, keeping the mount', async () => {
-    const { seen } = setup();
-    await openType();
-    await userEvent.click(screen.getByRole('button', { name: '+ Add locale' }));
-    const code = screen.getByRole('textbox', { name: 'Locale code' });
-    await userEvent.type(code, 'ar{Enter}');
-    expect(await screen.findByRole('alert')).toHaveTextContent('ar is already a locale.');
-    expect(seen).toHaveLength(0);
-    await userEvent.clear(code);
-    await userEvent.type(code, 'fr');
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => { expect(calls(seen)).toEqual(['PUT /definition']); });
-    expect(bodyOf(seen[0])).toEqual({ name: 'shop', content: { mount: '/content', locales: ['en', 'ar', 'fr'], defaultLocale: 'en' } });
-    expect(await screen.findByText('Added fr. Localized types can be written in it now.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Make ar the default' }));
-    await waitFor(() => { expect(seen).toHaveLength(2); });
-    expect(bodyOf(seen[1]).content).toEqual({ mount: '/content', locales: ['en', 'ar'], defaultLocale: 'ar' });
-  });
-
-  it('AC-D2-100: removing a locale asks first, then names what the engine would delete before it repeats with confirm', async () => {
-    const paths: string[] = [];
-    setup({
-      routes: {
-        'PUT /definition': (request) => {
-          paths.push(request.path);
-          return request.path.includes('confirm=true') ? { ok: true } : reply({ detail: 'This change deletes data.', confirmRequired: true, lost: [{ kind: 'contentLocale', collection: '', locale: 'ar', rows: 3 }] }, 409);
-        },
-      },
-    });
-    await openType();
-    await userEvent.click(screen.getByRole('button', { name: 'Remove ar' }));
-    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Remove the locale ar?' })).getByRole('button', { name: 'Cancel' }));
-    expect(paths).toHaveLength(0);
-    await userEvent.click(screen.getByRole('button', { name: 'Remove ar' }));
-    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Remove the locale ar?' })).getByRole('button', { name: 'Remove locale' }));
-    const loss = await screen.findByRole('dialog', { name: 'This deletes data' });
-    expect(within(loss).getByText('Everything written in the language "ar" (3 translations)')).toBeInTheDocument();
-    await userEvent.click(within(loss).getByRole('button', { name: 'Delete it' }));
-    await waitFor(() => { expect(paths).toEqual(['/definition', '/definition?confirm=true']); });
-    expect(await screen.findByText('Removed ar.')).toBeInTheDocument();
-  });
-
-  it('AC-D2-101: Edit fields changes the type; deleting the type is confirmed twice: what goes, then what the engine would lose', async () => {
+  it('AC-D2-101: Edit type changes the type; deleting it is confirmed twice: what goes, then what the engine would lose', async () => {
     const deletes: string[] = [];
     const { seen } = setup({
+      section: 'types',
       routes: {
         'DELETE /content/types/:name': (request) => {
           deletes.push(request.path);
@@ -551,12 +520,12 @@ describe('Content types (T17.D2, design D7)', () => {
         },
       },
     });
-    await openType();
-    await userEvent.click(screen.getByRole('button', { name: 'Edit fields' }));
+    const detail = await openType();
+    await userEvent.click(within(detail).getByRole('button', { name: 'Edit type' }));
     const dialog = screen.getByRole('dialog', { name: 'Edit Article' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save type' }));
     await waitFor(() => { expect(calls(seen)).toEqual(['PUT /content/types/article']); });
-    await userEvent.click(screen.getByRole('button', { name: 'Delete type' }));
+    await userEvent.click(within(detail).getByRole('button', { name: 'Delete type' }));
     const first = screen.getByRole('dialog', { name: 'Delete the content type Article?' });
     await userEvent.click(within(first).getByRole('button', { name: 'Delete type' }));
     const loss = await screen.findByRole('dialog', { name: 'This deletes data' });
@@ -565,7 +534,29 @@ describe('Content types (T17.D2, design D7)', () => {
     await waitFor(() => { expect(deletes).toEqual(['/content/types/article', '/content/types/article?confirm=true']); });
   });
 
-  it('AC-D2-102: a viewer reads entries, types and locales without the controls that change them', async () => {
+  it('W6: New content type opens the row of the new type, and a deleted type gives the focus to the next row', async () => {
+    let list = [article, home];
+    const faq: ContentTypeDef = { name: 'faq', localized: true, entries: 0, fields: [] };
+    setup({
+      section: 'types',
+      routes: {
+        'GET /content/types': () => list,
+        'POST /content/types': () => { list = [article, home, faq]; return { ok: true }; },
+        'DELETE /content/types/:name': () => { list = list.filter((item) => item.name !== 'article'); return { ok: true }; },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'New content type' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add a content type' });
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'faq');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add type' }));
+    expect(await screen.findByRole('region', { name: 'Type faq' })).toHaveTextContent('faq has no fields yet. Choose Edit type to add the first one.');
+    await userEvent.click(within(await openType()).getByRole('button', { name: 'Delete type' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Delete the content type Article?' })).getByRole('button', { name: 'Delete type' }));
+    await waitFor(() => { expect(screen.queryByRole('button', { name: 'Article' })).toBeNull(); });
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Home' })).toHaveFocus(); });
+  });
+
+  it('AC-D2-102: a viewer reads entries without the controls that change them', async () => {
     const { seen } = setup({ role: 'viewer' });
     const panel = await openHello();
     expect(screen.queryByRole('button', { name: 'New entry' })).toBeNull();
@@ -574,11 +565,85 @@ describe('Content types (T17.D2, design D7)', () => {
     expect(within(panel).getByLabelText('title · text *')).toBeDisabled();
     expect(within(panel).queryByRole('button', { name: 'Save draft' })).toBeNull();
     expect(within(panel).queryByRole('button', { name: 'Revert to version 1' })).toBeNull();
-    await userEvent.click(screen.getByRole('tab', { name: 'Fields and locales' }));
-    expect(await screen.findByRole('table', { name: 'Fields' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '+ Add locale' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Remove ar' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete type' })).toBeNull();
+    expect(seen).toHaveLength(0);
+  });
+
+  it('W6: a viewer reads the types and their fields, and cannot add, edit or delete one', async () => {
+    setup({ section: 'types', role: 'viewer' });
+    const detail = await openType();
+    expect(within(detail).getByRole('table', { name: 'Fields of Article' })).toBeInTheDocument();
+    for (const name of ['New content type', 'Edit type', 'Delete type']) expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+});
+
+describe('Languages (T17.D2, design D7, T17.W6)', () => {
+  const openLanguage = async (code: string) => {
+    await userEvent.click(await screen.findByRole('button', { name: code }));
+    return screen.findByRole('region', { name: `Language ${code}` });
+  };
+
+  it('AC-D2-98: lists the languages with their own names and directions, and says which is the default', async () => {
+    setup({ section: 'languages' });
+    expect(await screen.findByRole('heading', { level: 2, name: 'Languages' })).toBeInTheDocument();
+    expect(await screen.findByText('2 languages')).toBeInTheDocument();
+    const [, en, ar] = within(screen.getByRole('table', { name: 'Languages' })).getAllByRole('row') as [HTMLElement, HTMLElement, HTMLElement];
+    expect(within(en).getByText('Default')).toBeInTheDocument();
+    expect(within(ar).getByText('العربية')).toHaveAttribute('dir', 'rtl');
+    expect(within(ar).getByText('Right to left')).toBeInTheDocument();
+    const detail = await openLanguage('en');
+    expect(within(detail).getByText('Text that is missing in another language is shown in this one. Make another language the default to remove it.')).toBeInTheDocument();
+    expect(within(detail).queryByRole('button')).toBeNull();
+  });
+
+  it('AC-D2-99: Add language checks the code, then saves the languages through the definition, keeping the mount', async () => {
+    const { seen } = setup({ section: 'languages' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add language' }));
+    const code = screen.getByRole('textbox', { name: 'Language code' });
+    expect(code).toHaveFocus();
+    await userEvent.type(code, 'ar{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('ar is in the list already.');
+    expect(seen).toHaveLength(0);
+    await userEvent.clear(code);
+    await userEvent.type(code, 'fr');
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => { expect(calls(seen)).toEqual(['PUT /definition']); });
+    expect(bodyOf(seen[0])).toEqual({ name: 'shop', content: { mount: '/content', locales: ['en', 'ar', 'fr'], defaultLocale: 'en' } });
+    expect(await screen.findByText('Added fr. Entries can be written in it now.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add language' })).toHaveFocus();
+    await userEvent.click(within(await openLanguage('ar')).getByRole('button', { name: 'Make default' }));
+    await waitFor(() => { expect(seen).toHaveLength(2); });
+    expect(bodyOf(seen[1]).content).toEqual({ mount: '/content', locales: ['en', 'ar'], defaultLocale: 'ar' });
+  });
+
+  it('AC-D2-100: removing a language asks first, then names what the engine would delete before it repeats with confirm', async () => {
+    const paths: string[] = [];
+    setup({
+      section: 'languages',
+      routes: {
+        'PUT /definition': (request) => {
+          paths.push(request.path);
+          return request.path.includes('confirm=true') ? { ok: true } : reply({ detail: 'This change deletes data.', confirmRequired: true, lost: [{ kind: 'contentLocale', collection: '', locale: 'ar', rows: 3 }] }, 409);
+        },
+      },
+    });
+    const detail = await openLanguage('ar');
+    await userEvent.click(within(detail).getByRole('button', { name: 'Remove…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Remove the language ar?' })).getByRole('button', { name: 'Cancel' }));
+    expect(paths).toHaveLength(0);
+    await userEvent.click(within(detail).getByRole('button', { name: 'Remove…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Remove the language ar?' })).getByRole('button', { name: 'Remove language' }));
+    const loss = await screen.findByRole('dialog', { name: 'This deletes data' });
+    expect(within(loss).getByText('Everything written in the language "ar" (3 translations)')).toBeInTheDocument();
+    await userEvent.click(within(loss).getByRole('button', { name: 'Delete it' }));
+    await waitFor(() => { expect(paths).toEqual(['/definition', '/definition?confirm=true']); });
+    expect(await screen.findByText('Removed ar.')).toBeInTheDocument();
+  });
+
+  it('W6: a viewer reads the languages, and cannot add, change or remove one', async () => {
+    const { seen } = setup({ section: 'languages', role: 'viewer' });
+    const detail = await openLanguage('ar');
+    expect(within(detail).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add language' })).toBeNull();
     expect(seen).toHaveLength(0);
   });
 });

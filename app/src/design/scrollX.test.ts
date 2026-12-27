@@ -6,8 +6,9 @@ const read = (file: string) => readFileSync(join(__dirname, '..', file), 'utf8')
 
 it.each([
   ['content/TablesScreen.tsx', 'content-scroll'],
-  ['content/ContentEntries.tsx', 'content-scroll'],
-  ['content/UsersScreen.tsx', 'users-table-scroll'],
+  ['content/ContentEntries.tsx', 'content-rows'],
+  // The users are a table of rows that open: it leaves columns out instead of scrolling (T17.W6).
+  ['content/ContentTypes.tsx', 'content-fields'],
 ])('AC-M23: UX-13 %s marks its wide table box (%s) as a horizontal scroller', (file, box) => {
   expect(read(file)).toMatch(new RegExp(`className="${box}" data-scroll-x`));
 });

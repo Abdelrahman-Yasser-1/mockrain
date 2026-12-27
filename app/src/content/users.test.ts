@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { clock, day, expiresIn, lifeLeft, lifetime, maskToken, usersSummary } from './users';
+import { clock, day, expiresIn, lifeLeft, lifetime, maskToken, usersCount } from './users';
 
 describe('Users and tokens helpers (T17.D2, design D5)', () => {
-  it('AC-D2-40: the header counts users and sessions, and lifetimes read in words', () => {
-    expect(usersSummary(26, 3)).toBe('26 app users · 3 signed in now');
-    expect(usersSummary(1, 0)).toBe('1 app user · 0 signed in now');
-    expect(usersSummary(undefined, 2)).toBe('2 signed in now');
+  it('AC-D2-40: the header counts users, and lifetimes read in words', () => {
+    expect(usersCount(26)).toBe('26 app users');
+    expect(usersCount(1)).toBe('1 app user');
     expect(lifetime(45)).toBe('45 min');
     expect(lifetime(60)).toBe('1 hour');
     expect(lifetime(150)).toBe('2 h 30 min');

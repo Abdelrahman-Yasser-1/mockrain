@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,10 +44,12 @@ function setup(options: { role?: 'viewer' | 'owner'; routes?: Record<string, Rou
   return { seen, writes };
 }
 const body = (request: HttpRequest | undefined): unknown => JSON.parse(request?.body ?? '{}');
-const row = async (name: string) => (await screen.findByRole('cell', { name })).closest('tr') as HTMLElement;
-async function menuOf(name: string) {
-  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
-  return screen.getByRole('menu', { name: `Actions for ${name}` });
+const row = async (name: string) => (await screen.findByRole('cell', { name })).closest('[role="row"]') as HTMLElement;
+/** Opens the row of a user and gives its actions. A row that is open already stays open. */
+async function actionsOf(name: string) {
+  const open = await screen.findByRole('button', { name });
+  if (open.getAttribute('aria-expanded') !== 'true') await userEvent.click(open);
+  return within(await screen.findByRole('region', { name: `User ${name}` })).getByRole('group', { name: `Actions for ${name}` });
 }
 
 beforeEach(() => {
@@ -58,7 +60,8 @@ describe('Users and tokens (T17.D2, design D5)', () => {
   it('AC-D2-42: lists the app users beside the sessions signed in now, under a header that counts both', async () => {
     setup();
     expect(screen.getByRole('heading', { level: 2, name: 'Users and tokens' })).toBeInTheDocument();
-    expect(await screen.findByText('3 app users · 1 signed in now')).toBeInTheDocument();
+    expect(await screen.findByText('3 app users')).toBeInTheDocument();
+    expect(await screen.findByText('1 signed in now')).toBeInTheDocument();
     const users = screen.getByRole('table', { name: 'App users' });
     expect(within(users).getByRole('cell', { name: 'emily@acme.test' })).toBeInTheDocument();
     expect(within(users).getByRole('cell', { name: 'Emily Johnson' })).toBeInTheDocument();
@@ -87,7 +90,7 @@ describe('Users and tokens (T17.D2, design D5)', () => {
     expect(within(card).getByLabelText('Token, hidden')).toHaveTextContent(`test${'•'.repeat(12)}mily`);
     expect(within(card).getByText(/^expires \d\d:\d\d · 1 hour$/)).toBeInTheDocument();
     expect(within(card).getByText(/^Shown once\./)).toBeInTheDocument();
-    expect(await row('omar')).toHaveClass('on');
+    expect(within(await row('omar')).getByText('token issued')).toBeInTheDocument();
     await userEvent.click(within(card).getByRole('button', { name: 'Show' }));
     expect(within(card).getByLabelText('Token')).toHaveTextContent(TOKEN);
     await userEvent.click(within(card).getByRole('button', { name: 'Copy token' }));
@@ -97,12 +100,12 @@ describe('Users and tokens (T17.D2, design D5)', () => {
     expect(screen.queryByRole('region', { name: /Token issued/ })).toBeNull();
   });
 
-  it('AC-D2-44: a row menu issues a token for that user at once; a disabled user cannot get one', async () => {
+  it('AC-D2-44: an open row issues a token for that user at once; a disabled user cannot get one', async () => {
     const { writes } = setup();
-    await userEvent.click(within(await menuOf('dana')).getByRole('menuitem', { name: 'Issue token' }));
+    await userEvent.click(within(await actionsOf('dana')).getByRole('button', { name: 'Issue token' }));
     expect(writes()).toHaveLength(0);
-    await userEvent.keyboard('{Escape}');
-    await userEvent.click(within(await menuOf('emilys')).getByRole('menuitem', { name: 'Issue token' }));
+    expect(screen.getByText('A disabled user cannot sign in. Enable them first.')).toBeInTheDocument();
+    await userEvent.click(within(await actionsOf('emilys')).getByRole('button', { name: 'Issue token' }));
     expect(await screen.findByRole('region', { name: 'Token issued for emilys' })).toBeInTheDocument();
     expect(writes().map((request) => request.path)).toEqual(['/users/1/token']);
   });
@@ -122,19 +125,19 @@ describe('Users and tokens (T17.D2, design D5)', () => {
 
   it('AC-D2-46: Delete, Disable and Sign out everywhere ask first; Enable does not; a stopped token card goes', async () => {
     const { writes } = setup();
-    await userEvent.click(within(await menuOf('emilys')).getByRole('menuitem', { name: 'Issue token' }));
+    await userEvent.click(within(await actionsOf('emilys')).getByRole('button', { name: 'Issue token' }));
     expect(await screen.findByRole('region', { name: 'Token issued for emilys' })).toBeInTheDocument();
 
-    await userEvent.click(within(await menuOf('emilys')).getByRole('menuitem', { name: 'Sign out everywhere…' }));
+    await userEvent.click(within(await actionsOf('emilys')).getByRole('button', { name: 'Sign out everywhere…' }));
     await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Sign out everywhere?' })).getByRole('button', { name: 'Sign out everywhere' }));
     expect(await screen.findByText('Signed emilys out of 2 sessions. Their tokens stopped working.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Token issued/ })).toBeNull();
 
-    await userEvent.click(within(await menuOf('omar')).getByRole('menuitem', { name: 'Disable…' }));
+    await userEvent.click(within(await actionsOf('omar')).getByRole('button', { name: 'Disable…' }));
     await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Disable this user?' })).getByRole('button', { name: 'Disable user' }));
-    await userEvent.click(within(await menuOf('dana')).getByRole('menuitem', { name: 'Enable' }));
+    await userEvent.click(within(await actionsOf('dana')).getByRole('button', { name: 'Enable' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    await userEvent.click(within(await menuOf('omar')).getByRole('menuitem', { name: 'Delete…' }));
+    await userEvent.click(within(await actionsOf('omar')).getByRole('button', { name: 'Delete…' }));
     const ask = screen.getByRole('alertdialog', { name: 'Delete this user?' });
     expect(ask).toHaveTextContent('omar and their sign-ins are deleted for good. Records that belong to them stay.');
     await userEvent.click(within(ask).getByRole('button', { name: 'Delete user' }));
@@ -160,7 +163,7 @@ describe('Users and tokens (T17.D2, design D5)', () => {
 
   it('AC-D2-48: Reset password sends the new password and says the user was signed out', async () => {
     const { writes } = setup();
-    await userEvent.click(within(await menuOf('omar')).getByRole('menuitem', { name: 'Reset password…' }));
+    await userEvent.click(within(await actionsOf('omar')).getByRole('button', { name: 'Reset password…' }));
     const dialog = screen.getByRole('dialog', { name: 'Reset the password of omar' });
     await userEvent.type(within(dialog).getByLabelText('New password'), 'new-pass');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Reset password' }));
@@ -171,16 +174,61 @@ describe('Users and tokens (T17.D2, design D5)', () => {
 
   it('AC-D2-49: a viewer sees both lists but no Add user, Issue token, row actions or Sign out', async () => {
     setup({ role: 'viewer' });
-    expect(await screen.findByRole('cell', { name: 'emilys' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'emilys' }));
+    expect(screen.getByRole('region', { name: 'User emilys' })).toBeInTheDocument();
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'emilys' }));
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Actions for emilys' })).toBeNull();
     expect(await screen.findByText(/expires in/)).toBeInTheDocument();
-    for (const name of ['Add user', 'Issue token', 'Actions for emilys', 'Sign out emilys, session 7']) expect(screen.queryByRole('button', { name })).toBeNull();
+    for (const name of ['Add user', 'Issue token', 'Delete…', 'Sign out emilys, session 7']) expect(screen.queryByRole('button', { name })).toBeNull();
+  });
+
+  it('W6: a row opens in place with the details of the user, and Escape closes it on the row', async () => {
+    setup();
+    const open = await screen.findByRole('button', { name: 'emilys' });
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(open);
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    const detail = screen.getByRole('region', { name: 'User emilys' });
+    expect(within(detail).getByText('emily@acme.test')).toBeInTheDocument();
+    expect(within(detail).getByText('Emily Johnson')).toBeInTheDocument();
+    within(detail).getByRole('button', { name: 'Issue token' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'User emilys' })).toBeNull();
+    expect(open).toHaveFocus();
+  });
+
+  it('W6: the menu of a row has the same actions, for a right click and for Shift+F10', async () => {
+    const { writes } = setup();
+    fireEvent.contextMenu(await screen.findByRole('button', { name: 'emilys' }));
+    const menu = screen.getByRole('menu', { name: 'Actions for emilys' });
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Issue token', 'Reset password…', 'Disable…', 'Sign out everywhere…', 'Delete…']);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Issue token' }));
+    await waitFor(() => { expect(writes().map((request) => request.path)).toEqual(['/users/1/token']); });
+  });
+
+  it('W6: Enable keeps the focus on its button, and a deleted user gives it to the next row', async () => {
+    let left = [emily, dana, omar];
+    setup({
+      routes: {
+        'GET /users': () => ({ users: left, total: left.length, skip: 0, limit: 100 }),
+        'POST /users/:id/enable': () => { left = [emily, { ...dana, disabled: false }, omar]; return { ok: true, disabled: false, revoked: 0 }; },
+        'DELETE /users/:id': () => { left = [emily, omar]; return { ok: true }; },
+      },
+    });
+    await userEvent.click(within(await actionsOf('dana')).getByRole('button', { name: 'Enable' }));
+    expect(await within(await actionsOf('dana')).findByRole('button', { name: 'Disable…' })).toHaveFocus();
+    await userEvent.click(within(await actionsOf('dana')).getByRole('button', { name: 'Delete…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Delete this user?' })).getByRole('button', { name: 'Delete user' }));
+    await waitFor(() => { expect(screen.queryByRole('button', { name: 'dana' })).toBeNull(); });
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'omar' })).toHaveFocus(); });
   });
 
   it('AC-D2-50: the search asks the engine, and a token the engine refuses says why', async () => {
     const { seen } = setup({ routes: { 'POST /users/:id/token': () => reply({ detail: 'This user is disabled.' }, 403) } });
     await userEvent.type(await screen.findByRole('searchbox', { name: 'Search app users' }), 'om');
     await waitFor(() => { expect(seen.some((request) => request.path === '/users?limit=100&q=om')).toBe(true); });
-    await userEvent.click(within(await menuOf('emilys')).getByRole('menuitem', { name: 'Issue token' }));
+    await userEvent.click(within(await actionsOf('emilys')).getByRole('button', { name: 'Issue token' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No token was issued for emilys: This user is disabled.');
   });
 });

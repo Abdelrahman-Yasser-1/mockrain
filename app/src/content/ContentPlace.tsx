@@ -3,6 +3,8 @@ import { useState } from 'react';
 import type { BackendStatus } from '../api/types';
 import { useLeave } from '../hooks/unsaved';
 import { ContentEntries } from './ContentEntries';
+import { ContentTypes } from './ContentTypes';
+import { Languages } from './Languages';
 import { MediaScreen } from './MediaScreen';
 import { SectionList } from './SectionList';
 
@@ -10,11 +12,13 @@ import './content.css';
 
 const PARTS = [
   { id: 'entries', label: 'Entries' },
+  { id: 'types', label: 'Content types' },
+  { id: 'languages', label: 'Languages' },
   { id: 'media', label: 'Media' },
 ] as const;
 
 /**
- * The Content place (D1, D6, T17.W2): the entries a backend serves, their types and languages, and its files. A file
+ * The Content place (D1, D6, D7, T17.W6): the entries a backend serves, their types, the languages, and its files. A file
  * that a record uses leads to that record's table, which is in Data: `onOpenTable` opens it.
  */
 export function ContentPlace({ backend, onOpenTable }: Readonly<{ backend: BackendStatus; onOpenTable: (table: string) => void }>) {
@@ -48,6 +52,10 @@ export function ContentPlace({ backend, onOpenTable }: Readonly<{ backend: Backe
       <div className="content-main">
         {part === 'entries' ? (
           <ContentEntries backend={backend.path} />
+        ) : part === 'types' ? (
+          <ContentTypes backend={backend.path} />
+        ) : part === 'languages' ? (
+          <Languages backend={backend.path} />
         ) : (
           <MediaScreen
             backend={backend}

@@ -36,11 +36,12 @@ export const followsDirection = (field: ContentFieldDef): boolean => field.type 
 /** Where a type's published entries are served: the content mount and the type name. */
 export const servedAt = (config: ContentConfig, type: ContentTypeDef): string => `/${config.mount.replace(/^\/+|\/+$/g, '')}/${type.name}`;
 
-const entriesWord = (count: number): string => `${String(count)} ${count === 1 ? 'entry' : 'entries'}`;
+/** How many entries a type has. */
+export const entriesCount = (type: ContentTypeDef): string => `${String(type.entries ?? 0)} ${type.entries === 1 ? 'entry' : 'entries'}`;
 
-/** The line under a type's name: how many entries it has and where they are served (D7). */
+/** The line under a type's name: where its entries are served, and what is special about it (D7). */
 export function typeSummary(type: ContentTypeDef, config: ContentConfig): string {
-  const parts = [entriesWord(type.entries ?? 0), `served at ${servedAt(config, type)}`];
+  const parts = [`Served at ${servedAt(config, type)}`];
   if (type.singleton === true) parts.push('holds one entry');
   if (type.localized !== true) parts.push(`only in ${config.defaultLocale}`);
   return parts.join(' · ');
@@ -71,7 +72,7 @@ export function localeProblem(code: string, locales: readonly string[]): string 
   const value = code.trim();
   if (value === '') return 'Type a language code, such as fr or pt-BR.';
   if (!/^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$/.test(value)) return 'Use a language code such as fr, de or pt-BR.';
-  if (locales.includes(value)) return `${value} is already a locale.`;
+  if (locales.includes(value)) return `${value} is in the list already.`;
   return null;
 }
 

@@ -19,8 +19,8 @@ describe('content entry helpers (T17.D2)', () => {
   });
 
   it('AC-D2-104: words a type like the design, and lists the languages an entry still misses', () => {
-    expect(typeSummary(type, config)).toBe('14 entries · served at /content/products');
-    expect(typeSummary({ ...type, entries: 1, singleton: true, localized: false }, config)).toBe('1 entry · served at /content/products · holds one entry · only in en');
+    expect(typeSummary(type, config)).toBe('Served at /content/products');
+    expect(typeSummary({ ...type, entries: 1, singleton: true, localized: false }, config)).toBe('Served at /content/products · holds one entry · only in en');
     expect(fieldTypeText({ name: 'size', type: 'enum', enumValues: ['s'] })).toBe('One of a list · 1 value');
     expect(missingLocales(type, config, entry({ locales: ['en', 'ar'] }))).toEqual(['he-IL']);
     expect(missingLocales({ ...type, localized: false }, config, entry({}))).toEqual([]);
@@ -32,7 +32,7 @@ describe('content entry helpers (T17.D2)', () => {
     expect(nextScheduled([])).toBeNull();
     expect(localeProblem(' ', ['en'])).toMatch(/Type a language code/);
     expect(localeProblem('english!', ['en'])).toMatch(/Use a language code/);
-    expect(localeProblem('en', ['en'])).toBe('en is already a locale.');
+    expect(localeProblem('en', ['en'])).toBe('en is in the list already.');
     expect(localeProblem('pt-BR', ['en'])).toBeNull();
     const definition = { name: 'shop', content: { mount: '/cms', locales: ['en'], defaultLocale: 'en' } } as unknown as Definition;
     expect(withLocales(definition, ['en', 'fr'], 'fr')).toEqual({ name: 'shop', content: { mount: '/cms', locales: ['en', 'fr'], defaultLocale: 'fr' } });

@@ -113,7 +113,8 @@ describe('Tables (T17.D2, design D2)', () => {
     setup();
     expect(await screen.findByRole('gridcell', { name: 'Lamp' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'products' })).toBeInTheDocument();
-    expect(await screen.findByText('148 records · served at /v1/products · 3 fields')).toBeInTheDocument();
+    expect(await screen.findByText('148 records')).toBeInTheDocument();
+    expect(await screen.findByText('Served at /v1/products · 3 fields')).toBeInTheDocument();
     const grid = screen.getByRole('grid', { name: 'Records of products' });
     expect(within(grid).getByRole('columnheader', { name: 'price' })).toBeInTheDocument();
     expect(within(grid).getAllByRole('gridcell', { name: 'false' })).toHaveLength(1);

@@ -10,9 +10,12 @@ export function servedBase(item: MediaItem): string {
   return base.replace(/\/+$/, '') || '/';
 }
 
-/** The header line: `37 files · 48 MB · served at /media`. Parts not known yet are left out. */
+/** The count beside the title: `37 files`. */
+export const filesCount = (usage: MediaUsage): string => plural(usage.files, 'file');
+
+/** The line under the title: `48 MB · served at /media`. Parts not known yet are left out. */
 export function mediaSummary(usage: MediaUsage | undefined, first: MediaItem | undefined): string {
-  return [usage === undefined ? null : plural(usage.files, 'file'), usage === undefined ? null : formatBytes(usage.bytes), first === undefined ? null : `served at ${servedBase(first)}`]
+  return [usage === undefined || usage.files === 0 ? null : formatBytes(usage.bytes), first === undefined ? null : `served at ${servedBase(first)}`]
     .filter((part) => part !== null)
     .join(' · ');
 }
