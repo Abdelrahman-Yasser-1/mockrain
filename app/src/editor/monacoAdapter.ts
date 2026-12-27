@@ -41,6 +41,7 @@ import type { JsonSchema } from '../api/types';
 import { allowPlaceholders, placeholderRanges } from '../lib/placeholders';
 
 import type { EditorAdapter, EditorHandle, EditorOptions } from './adapter';
+import { editorTheme } from './theme';
 
 self.MonacoEnvironment = {
   getWorker: (_id: string, label: string): Worker => (label === 'json' ? new JsonWorker() : new EditorWorker()),
@@ -60,7 +61,8 @@ function publishSchemas(): void {
   });
 }
 
-const themeName = (dark: boolean): string => (dark ? 'vs-dark' : 'vs');
+const themeName = (dark: boolean): string => (dark ? 'mockrain-dark' : 'mockrain-light');
+for (const dark of [false, true]) monaco.editor.defineTheme(themeName(dark), editorTheme(dark));
 
 /**
  * Tab writes an indent in the editor, so a person with only a keyboard needs a way out (WCAG 2.1.2): after Escape, Tab
@@ -87,7 +89,7 @@ function mount(host: HTMLElement, options: EditorOptions): EditorHandle {
   diffEl.style.display = 'none';
   host.append(editorEl, diffEl);
 
-  const common = { automaticLayout: true, scrollBeyondLastLine: false, tabSize: 2, fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', folding: true, wordWrap: 'on' as const, renderWhitespace: 'none' as const, padding: { top: 6, bottom: 6 } };
+  const common = { automaticLayout: true, scrollBeyondLastLine: false, tabSize: 2, fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', folding: true, wordWrap: 'on' as const, renderWhitespace: 'none' as const, bracketPairColorization: { enabled: false }, padding: { top: 6, bottom: 6 } };
   monaco.editor.setTheme(themeName(options.dark));
   const editor = monaco.editor.create(editorEl, { ...common, model, ariaLabel: options.label, readOnly: options.readOnly === true, minimap: { enabled: options.minimap }, theme: themeName(options.dark) });
   leaveWithTab(editor);

@@ -111,6 +111,7 @@
 - Fixed: the dashboard of a team server did not know that it was on one. A viewer saw every button that changes
   something, Team was missing in Settings, and addresses said localhost. Roles, Team and the right address are back.
 - A place that cannot be read says what failed and has Try again. Traffic no longer says "No calls yet" before it knows.
+- JSON has the colours of the app in both tones: its background, and one colour each for names, text and numbers.
 - What is behind a dialog gets darker in both tones. In dark it got lighter, and a confirm dialog hid the whole page.
 - An open tab keeps its close button in view at 800 px, Settings shows all its sections there, and every clock time has
   the same form.
