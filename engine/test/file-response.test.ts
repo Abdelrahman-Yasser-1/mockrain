@@ -164,6 +164,26 @@ describe('X1-AC-8: the file over HTTP', () => {
   });
 });
 
+describe('X1-AC-8: a header that cannot be sent', () => {
+  it.each([['a file', { file: svg }], ['a body', { body: { some: 'text' } }]])('X1-AC-8: gives a 500 for %s, also when the connection should drop', async (_name, what) => {
+    const { url } = await start({ id: 'pic', type: 'static', method: 'GET', path: '/pic/:id', headers: { 'x-name': '{{params.id}}' }, ...what } as Endpoint, { faults: { dropRate: 1 } });
+    expect((await fetch(`${url}/pic/${encodeURIComponent('مرحبا')}`)).status).toBe(500);
+    expect((await fetch(`${url}/__health`)).status).toBe(200);
+  });
+
+  it('X1-AC-8: an address that is no address closes the connection and nothing else', async () => {
+    const { url } = await start(pic({}));
+    const { hostname, port } = new URL(url);
+    const closed = await new Promise<boolean>((done) => {
+      const req = request({ hostname, port, path: '//' }, (res) => res.resume().on('end', () => done(false)));
+      req.on('error', () => done(true));
+      req.end();
+    });
+    expect(closed).toBe(true);
+    expect((await fetch(`${url}/__health`)).status).toBe(200);
+  });
+});
+
 describe('X1-AC-10: the places that read a response', () => {
   it('X1-AC-10: the log keeps the type and the size, never the bytes', async () => {
     const { url, backend } = await start(pic({ bytes: 9000 }));

@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { closeSync, constants, createReadStream, openSync } from 'node:fs';
-import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { createServer as createHttpServer, type IncomingMessage, type OutgoingHttpHeaders, type Server, type ServerResponse } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { join, isAbsolute, resolve } from 'node:path';
 import { pipeline, Readable, type Duplex } from 'node:stream';
@@ -73,6 +73,18 @@ export function toCtx(req: IncomingMessage, bodyText: string, scheme?: 'http' | 
 /** Responses an engine page (the OAuth sign-in page) is sent on: the team server keeps the page's own strict policy for these. */
 export const trustedPages = new WeakSet<ServerResponse>();
 
+/** Writes the head. A header that cannot be sent (a line break, or a letter outside Latin-1) gives a 500 and `false`. */
+function sendHead(res: ServerResponse, status: number, headers: OutgoingHttpHeaders): boolean {
+  try {
+    res.writeHead(status, headers);
+    return true;
+  } catch {
+    res.writeHead(500, { 'content-type': 'text/plain' });
+    res.end('Invalid response headers in the endpoint definition.');
+    return false;
+  }
+}
+
 export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): void {
   if (reply.page === true) trustedPages.add(res);
   if (reply.abandoned === true || res.destroyed) {
@@ -88,13 +100,13 @@ export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): 
     // The `dropRate` fault: the head and half of the body go out, then the connection is destroyed.
     if (reply.made !== undefined && !headOnly) {
       const { body, start, end } = reply.made;
-      res.writeHead(reply.status, reply.headers);
+      if (!sendHead(res, reply.status, reply.headers)) return;
       void cutOff(body.open(start, start + Math.ceil((end - start + 1) / 2) - 1), res, reply.downloadKbps);
       return;
     }
     const whole = reply.raw !== undefined ? reply.raw : reply.body === undefined ? undefined : JSON.stringify(reply.body);
     if (whole === undefined || whole.length < 2) return void res.destroy();
-    res.writeHead(reply.status, { ...reply.headers, 'content-length': String(Buffer.byteLength(whole)) });
+    if (!sendHead(res, reply.status, { ...reply.headers, 'content-length': String(Buffer.byteLength(whole)) })) return;
     res.write(Buffer.from(whole).subarray(0, Math.ceil(Buffer.byteLength(whole) / 2)), () => res.destroy());
     return;
   }
@@ -108,18 +120,15 @@ export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): 
     }
   }
   const payload = reply.raw !== undefined ? reply.raw : reply.body === undefined ? undefined : JSON.stringify(reply.body);
-  try {
-    res.writeHead(reply.status, {
-      'x-content-type-options': 'nosniff',
-      ...reply.headers,
-      ...(reply.cookies === undefined ? {} : { 'set-cookie': reply.cookies }),
-      ...(payload === undefined ? {} : { 'content-length': String(Buffer.byteLength(payload)) }),
-    });
-  } catch {
-    // A header name or value the engine cannot send (for example a line break in a static header).
+  const headers = {
+    'x-content-type-options': 'nosniff',
+    ...reply.headers,
+    ...(reply.cookies === undefined ? {} : { 'set-cookie': reply.cookies }),
+    ...(payload === undefined ? {} : { 'content-length': String(Buffer.byteLength(payload)) }),
+  };
+  if (!sendHead(res, reply.status, headers)) {
     if (fd !== undefined) closeSync(fd);
-    res.writeHead(500, { 'content-type': 'text/plain' });
-    res.end('Invalid response headers in the endpoint definition.');
+    reply.stream?.destroy();
     return;
   }
   // Throttling sends the body through a stream that releases it at the set rate; it stops when the client does.
@@ -241,7 +250,10 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
         return;
       }
       sendReply(res, await engine.handle(ctx), head);
-    })();
+    })().catch(() => {
+      // One request that goes wrong ends its own connection, never the process.
+      res.destroy();
+    });
   };
 }
 
