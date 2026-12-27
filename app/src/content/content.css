@@ -1022,6 +1022,6 @@ button.media-use:hover {
 }
 
 /* A tip sits inside the screen's padded column, in line with the header and the filters. */
-.guide-tip[data-screen='data'] {
+.guide-tip:is([data-screen='data'], [data-screen='content']) {
   margin: 0 var(--content-x, 28px) var(--md-s6);
 }
