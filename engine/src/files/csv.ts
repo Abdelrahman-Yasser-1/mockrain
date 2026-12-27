@@ -22,7 +22,7 @@ const BLOCK_ROWS = 500;
 /** A cell as CSV has it. */
 const cell = (value: string): string => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
 /** A value of a person or a request. One that a table program would run as a formula starts with an apostrophe; a number or a phone does not. */
-const safeCell = (value: string): string => cell(/^[=+\-@\t\r]/.test(value) && !/^[+-][\d\s().-]*$/.test(value) ? `'${value}` : value);
+const safeCell = (value: string): string => cell(/^\s*[=+\-@]/.test(value) && !/^\s*[+-][\d\s().-]*$/.test(value) ? `'${value}` : value);
 const lineOf = (cells: readonly string[]): Buffer => Buffer.from(`${cells.join(',')}\r\n`);
 
 const typeOf = (name: string): Field['type'] => (NUMBERS.test(name) ? 'number' : DATES.test(name) ? 'date' : 'string');

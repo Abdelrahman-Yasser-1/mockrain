@@ -30,21 +30,28 @@ function numberFrom(value: number | string | undefined, values: PlaceholderConte
   return typeof found === 'string' && /^\s*-?\d{1,15}(?:\.\d{1,15})?\s*$/.test(found) ? Number(found) : undefined;
 }
 
-/** Filled text as one string. Line breaks stay, other control characters go. */
-function textFrom(text: string, values: PlaceholderContext, max: number): string {
+/** A text with its placeholders filled, as one string. */
+function filledText(text: string, values: PlaceholderContext): string {
   const filled = fill(text, values);
-  const plain = typeof filled === 'string' ? filled : filled === null || filled === undefined ? '' : typeof filled === 'object' ? JSON.stringify(filled) : String(filled);
-  return plainText(plain, max);
+  return typeof filled === 'string' ? filled : filled === null || filled === undefined ? '' : typeof filled === 'object' ? JSON.stringify(filled) : String(filled);
 }
 
-/** The table of a definition with each value filled on its own. All values together are as long as a text may be. */
+/** The same, cut at `max` letters. Line breaks stay, other control characters go. */
+const textFrom = (text: string, values: PlaceholderContext, max: number): string => plainText(filledText(text, values), max);
+
+/**
+ * The table of a definition with each value filled on its own. All values together are as long as a text may be. What was
+ * read counts, not what was left of it, so a long value is not read again for each cell.
+ */
 function tableFrom(text: string, values: PlaceholderContext): string[][] {
   let left = DOCUMENT_TEXT_MAX;
   return tableOf(plainText(text, DOCUMENT_TEXT_MAX)).map((row) =>
     row.map((value) => {
-      const filled = textFrom(value, values, left);
+      if (left === 0) return '';
+      const filled = filledText(value, values);
+      const cell = plainText(filled, left);
       left = Math.max(left - filled.length, 0);
-      return filled;
+      return cell;
     }),
   );
 }
