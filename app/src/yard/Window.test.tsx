@@ -305,11 +305,15 @@ it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
 });
 it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside it', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
+  // The Workspace has the first tasks, and Help the others (T17.W7).
+  await screen.findByRole('list', { name: 'Get started' });
+  expect(screen.queryByRole('button', { name: 'Show me: Export OpenAPI' })).toBeNull();
+  await userEvent.click(barButton('Help'));
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Export OpenAPI' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
   expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Export the backend' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Close the guide' }));
-  await openPlace('Workspace');
+  await userEvent.click(barButton('Help'));
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Connect an AI agent' }));
   expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toHaveTextContent('AI agents · 1 of 3');
 });

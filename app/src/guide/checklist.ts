@@ -7,8 +7,8 @@ export type ChecklistItem = Readonly<{ flag: UsageFlag; label: string; target: S
 export type ChecklistLevel = Readonly<{ name: string; items: readonly ChecklistItem[] }>;
 
 /**
- * The Get started checklist (T17.J4), by level. `built: false` keeps an item off Home until its screen exists (no
- * "soon" placeholders); the phase that builds the screen sets it to true and records the flag with `markUsed`.
+ * The Get started checklist (T17.J4), by level. The Workspace has the first level and Help has the others, for people who
+ * want more (T17.W7). `built: false` keeps an item off both until its screen exists (no "soon" placeholders); the phase that builds the screen sets it to true and records the flag with `markUsed`.
  */
 export const CHECKLIST: readonly ChecklistLevel[] = [
   { name: 'Basics', items: [
@@ -42,3 +42,8 @@ export const CHECKLIST: readonly ChecklistLevel[] = [
 export function builtChecklist(levels: readonly ChecklistLevel[] = CHECKLIST): readonly ChecklistLevel[] {
   return levels.map((level) => ({ ...level, items: level.items.filter((item) => item.built) })).filter((level) => level.items.length > 0);
 }
+
+/** The tasks of the Workspace, for everyone. */
+export const basicTasks = (): readonly ChecklistItem[] => builtChecklist()[0]?.items ?? [];
+/** The tasks that Help has, by level. */
+export const moreTasks = (): readonly ChecklistLevel[] => builtChecklist().slice(1);

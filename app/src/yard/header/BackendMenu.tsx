@@ -20,7 +20,7 @@ export function BackendMenu({ backend, backends, menus }: Readonly<{ backend?: B
           id: `open:${item.path}`,
           label: item.name,
           detail: stateLine(item),
-          icon: <BackendState state={item.state} />,
+          icon: <BackendState backend={item} />,
           current: item.path === backend?.path,
         })),
         ...(backends.length > 0 ? [{ id: 'line-backends', separator: true as const }] : []),

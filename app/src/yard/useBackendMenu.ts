@@ -11,7 +11,11 @@ export type BackendMenuOptions = Readonly<{
   onOpen: (path: string, place?: Place) => void;
   /** Opens Share a link for a backend on this computer (T17.I3). */
   onShare?: (backend: BackendStatus) => void;
+  /** Opens Connect for a backend. The row has a button for it too, once the backend answered a request. */
+  onConnect?: (backend: BackendStatus) => void;
   onForget: (backend: BackendStatus) => void;
+  /** Says what came of an action, such as where the export was saved. */
+  onDone: (message: string) => void;
   onError: (error: unknown) => void;
 }>;
 
@@ -27,13 +31,18 @@ export function useBackendAddress(): (backend: BackendStatus) => string | null {
 }
 
 /**
- * What a person can do with one backend besides opening, connecting and starting it, which its card on the Workspace
- * has buttons for. An entry that has to wait stays in the menu and says why.
+ * What a person can do with one backend besides opening and starting it and its next step, which its row in the
+ * Workspace has buttons for. An entry that has to wait stays in the menu and says why.
  */
-export function useBackendMenu({ canManage, onOpen, onShare, onForget, onError }: BackendMenuOptions): (backend: BackendStatus) => readonly MenuItem[] {
+export function useBackendMenu({ canManage, onOpen, onShare, onConnect, onForget, onDone, onError }: BackendMenuOptions): (backend: BackendStatus) => readonly MenuItem[] {
   const api = useApi();
   const engine = useEngineActions();
   const addressOf = useBackendAddress();
+  const desktop = api.capabilities.mode === 'desktop';
+  const save = async (path: string) => {
+    const saved = await api.exportSnapshot(path);
+    if (saved !== null) onDone(`Saved to ${saved}.`);
+  };
   const restart = async (path: string) => {
     await engine.mutateAsync({ kind: 'stop', paths: [path] });
     await engine.mutateAsync({ kind: 'start', paths: [path] });
@@ -47,6 +56,7 @@ export function useBackendMenu({ canManage, onOpen, onShare, onForget, onError }
     const waits = backend.state === 'running' ? undefined : backend.state === 'starting' ? 'Wait until it has started' : 'Start the backend first';
     const address = addressOf(backend);
     return [
+      ...(onConnect ? [{ id: 'connect', label: 'Connect your app', onSelect: () => { onConnect(backend); } }] : []),
       { id: 'traffic', label: 'Traffic', onSelect: () => { onOpen(backend.path, 'traffic'); } },
       ...(canManage(backend.path)
         ? [{ id: 'settings', label: 'Settings', onSelect: () => { onOpen(backend.path, 'settings'); } }]
@@ -68,9 +78,17 @@ export function useBackendMenu({ canManage, onOpen, onShare, onForget, onError }
         onSelect: () => { if (address !== null) navigator.clipboard.writeText(address).catch(onError); },
       },
       { id: 'about-list', separator: true },
-      ...(api.capabilities.mode === 'desktop'
+      ...(desktop
         ? [{ id: 'reveal', label: revealTitle(), onSelect: () => { api.reveal(backend.path, 'folder').catch(onError); } }]
         : []),
+      { id: 'copy-folder', label: desktop ? 'Copy folder path' : 'Copy folder name', onSelect: () => { navigator.clipboard.writeText(backend.path).catch(onError); } },
+      {
+        id: 'export',
+        label: 'Export backend archive (.zip)',
+        // The desktop app reads the folder itself. A server asks the engine of the backend, which has to run.
+        disabledReason: canManage(backend.path) ? (desktop ? undefined : waits) : 'An admin role is required',
+        onSelect: () => { save(backend.path).catch(onError); },
+      },
       { id: 'remove', label: 'Remove from list', disabledReason: blocked, onSelect: () => { onForget(backend); } },
     ];
   };

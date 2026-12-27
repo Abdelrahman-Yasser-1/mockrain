@@ -24,7 +24,7 @@ describe('W5: Help is a page', () => {
     openWindow('help');
     await title('Help');
     expect(main().getAllByRole('heading', { level: 2 }).map((item) => item.textContent)).toEqual([
-      'Show an error in your app', 'Test a draft', 'Connect your app', 'Keyboard shortcuts', 'Guide', 'Take a tour', "What's new",
+      'Show an error in your app', 'Test a draft', 'Connect your app', 'Keyboard shortcuts', 'Guide', 'More to try', 'Take a tour', "What's new",
     ]);
   });
 
