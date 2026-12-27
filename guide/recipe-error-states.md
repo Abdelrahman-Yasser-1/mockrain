@@ -4,7 +4,7 @@ summary: Make one route send an error or an empty list, so you can see how your 
 screen: [endpoints]
 keywords: [scenario, response, error, empty, empty state, "404", "500", notFound, serverError, recipe]
 level: testing
-questions: [How do I show an empty state in my app?, How do I make an endpoint fail?]
+questions: [How do I show an empty state in my app?, How do I make a route fail?]
 ---
 # Show an error or empty state
 

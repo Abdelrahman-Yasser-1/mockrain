@@ -23,6 +23,8 @@ function problemsOf(page: string, names: Pick<ReturnType<typeof appNames>, 'has'
     .flatMap(([, bold = '']) => bold.split(' > '))
     .filter((name) => !names.has(name))
     .map((name) => `"${name}" is not in the app`);
+  // One word that links to the guide is the name of a place: `[Routes](/docs/guide/endpoints)`.
+  for (const [, name = ''] of text.matchAll(/\[([A-Z][\w-]*)\]\([^)]*(?:\/guide\/|\.\/)[^)]*\)/g)) if (!names.has(name)) problems.push(`"${name}" is not in the app`);
   const unmarked = text.replace(/\*\*[^*]+\*\*/g, '*').replace(/\[[^\]]*\]\([^)]*\)/g, '[').replace(/^(#+|\|).*$/gm, '');
   for (const [, name = ''] of unmarked.matchAll(/\b(?:choose|press|open|pick|select|click|tick|under|turn (?:on|off)|go to)\s+(?:the\s+)?([A-Z][\w+-]*)/gi)) {
     if (/^[A-Z]/.test(name) && !KEYS.has(name)) problems.push(`"${name}" is not bold`);
@@ -59,6 +61,7 @@ describe('W8-AC-1: every place and button that a page names is in the app', () =
 
   it('fails for a name that is not marked, so none goes unchecked', () => {
     expect(problemsOf('Open Endpoints and choose Launch.', appNames())).toEqual(['"Endpoints" is not bold', '"Launch" is not bold']);
+    expect(problemsOf('The app has the [Endpoints](/docs/guide/endpoints) and [Data](/docs/guide/data) screens.', appNames())).toEqual(['"Endpoints" is not in the app']);
     expect(problemsOf('Look at the call in Traffic.', appNames())).toEqual(['"Traffic" is not bold']);
   });
 
