@@ -11,7 +11,8 @@ describe('media helpers (T17.D2, design D6)', () => {
   it('AC-D2-73: the header line, the served path and the address an app loads', () => {
     expect(servedBase(file)).toBe('/api/files');
     expect(servedBase({ ...file, url: `/${id}` })).toBe('/');
-    expect(mediaSummary({ files: 1, bytes: 2048, maxBytes: 1 }, file)).toBe('1 file · 2.0 KB · served at /api/files');
+    expect(mediaSummary({ files: 1, bytes: 2048, maxBytes: 1 }, file)).toBe('2.0 KB · served at /api/files');
+    expect(mediaSummary({ files: 0, bytes: 0, maxBytes: 1 }, undefined)).toBe('');
     expect(mediaSummary(undefined, undefined)).toBe('');
     expect(fileAddress(RUNNING, file)).toBe(`https://localhost:8556/api/files/${id}`);
     expect(fileAddress(STOPPED, file)).toBe(`/api/files/${id}`);

@@ -15,9 +15,10 @@ import { iconLabel, MEDIA_FILTERS, previewKind } from '../lib/media';
 import { Thumb } from '../tabs/Media';
 import { CopyButton } from '../ui/CopyButton';
 import { ErrorNote } from '../ui/bits';
-import { deleteWarning, fileAddress, mediaSummary, usageOpenLabel, usageParts } from './mediaFiles';
-import { day } from './users';
+import { deleteWarning, fileAddress, filesCount, mediaSummary, usageOpenLabel, usageParts } from './mediaFiles';
 import { Skeleton } from '../ui/Skeleton';
+import { PageHead } from './PageHead';
+import { day } from './users';
 
 const LIMIT = 60;
 
@@ -205,15 +206,9 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
   return (
     <div className="content-split media-screen">
       <section className="content-table" aria-labelledby="media-title">
-        <header className="content-head">
-          <div>
-            <h2 id="media-title">Media</h2>
-            <p className="content-sub">{mediaSummary(usage.data, items[0])}</p>
-          </div>
-          <div className="content-actions">
-            <Write><button type="button" className="primary" disabled={upload.isPending} onClick={() => { upload.mutate(); }}>Upload…</button></Write>
-          </div>
-        </header>
+        <PageHead id="media-title" title="Media" count={usage.data === undefined ? undefined : filesCount(usage.data)} line={mediaSummary(usage.data, items[0])}>
+          <Write><button type="button" className="primary" disabled={upload.isPending} onClick={() => { upload.mutate(); }}>Upload…</button></Write>
+        </PageHead>
         <Tip id="content-media" screen="data">Your app loads each file from its URL. Used by lists the records and content entries whose media field holds the file.</Tip>
         <div className="content-filters">
           <label>
@@ -239,7 +234,7 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
           {page.data === undefined ? (
             page.isError ? null : <Skeleton label="Reading the files" variant="list" />
           ) : items.length === 0 ? (
-            <p className="content-empty">{filtered ? 'No file matches.' : `No files yet. Choose Upload…${dropFiles ? ', or drop files anywhere in this window' : ''}.`}</p>
+            <p className="content-empty">{filtered ? 'No file matches.' : `No files yet. Choose Upload to add one${dropFiles ? ', or drop files anywhere in this window' : ''}.`}</p>
           ) : (
             <ul ref={grid} className="media-files" aria-label="Files" onKeyDown={onGridKey}>
               {items.map((item) => (
@@ -250,7 +245,7 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
             </ul>
           )}
           {more ? <p className="muted media-more">{`Showing ${String(items.length)} of ${String(page.data.total)}. Search or pick a type to find the others.`}</p> : null}
-          {items.length > 0 ? <p className="muted media-hint">{dropFiles ? 'Drop files anywhere in this window to upload them.' : 'Choose Upload… to pick files from this computer.'}</p> : null}
+          {items.length > 0 ? <p className="muted media-hint">{dropFiles ? 'Drop files anywhere in this window to upload them.' : 'Choose Upload to pick files from this computer.'}</p> : null}
         </div>
       </section>
       {selected === undefined ? null : (

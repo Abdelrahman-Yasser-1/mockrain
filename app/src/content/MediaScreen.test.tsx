@@ -60,7 +60,8 @@ describe('Media (T17.D2, design D6)', () => {
     setup();
     expect(screen.getByRole('heading', { level: 2, name: 'Media' })).toBeInTheDocument();
     const grid = await screen.findByRole('list', { name: 'Files' });
-    expect(await screen.findByText('4 files · 3.9 KB · served at /media')).toBeInTheDocument();
+    expect(await screen.findByText('4 files')).toBeInTheDocument();
+    expect(await screen.findByText('3.9 KB · served at /media')).toBeInTheDocument();
     expect(within(grid).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['tee-front.jpg, JPG, 212 KB', 'logo.svg, SVG, 4.0 KB', 'report.pdf, PDF, 1000 B', 'hero.mp4, MP4, 2.0 KB']);
     expect(within(grid).getByRole('button', { name: /^tee-front\.jpg/ })).toHaveAttribute('aria-pressed', 'true');
     const side = inspector();

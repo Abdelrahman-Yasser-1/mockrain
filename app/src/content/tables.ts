@@ -77,12 +77,9 @@ export function servedAt(definition: Definition | undefined, table: string): str
 }
 
 /** The header line under a table's name, in the design's words. */
-export function tableSummary(table: CollectionDef, total: number | undefined, paths: readonly string[]): string {
-  const count = total ?? table.rows ?? 0;
-  const parts = [`${String(count)} ${count === 1 ? 'record' : 'records'}`];
-  if (paths.length > 0) parts.push(`served at ${paths.join(', ')}`);
-  parts.push(`${String(table.fields.length)} ${table.fields.length === 1 ? 'field' : 'fields'}`);
-  return parts.join(' · ');
+export function tableSummary(table: CollectionDef, paths: readonly string[]): string {
+  const fields = `${String(table.fields.length)} ${table.fields.length === 1 ? 'field' : 'fields'}`;
+  return paths.length > 0 ? `Served at ${paths.join(', ')} · ${fields}` : fields;
 }
 
 /** `sort` query value: the field name, with `-` in front for descending. */

@@ -62,7 +62,7 @@ function RunningData({ backend, initialTable }: Readonly<{ backend: BackendStatu
         title="Data"
         action={
           <Write>
-            <button type="button" className="ghost content-add" aria-label="New table" onClick={() => { setAdding(true); }}>+</button>
+            <button type="button" className="ghost content-add" aria-label="New table" onClick={() => { setAdding(true); }}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
           </Write>
         }
         groups={[

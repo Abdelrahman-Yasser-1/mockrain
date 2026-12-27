@@ -33,15 +33,17 @@ beforeEach(() => {
 });
 
 describe('Content place (T17.W2)', () => {
-  it('W2: opens on the entries, with Media beside them and no tables', async () => {
+  it('W6-AC-2: opens on the entries, and each of the four sections opens by its name', async () => {
     setup();
     const nav = screen.getByRole('navigation', { name: 'Content sections' });
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Entries', 'Media']);
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Entries', 'Content types', 'Languages', 'Media']);
     expect(within(nav).getByRole('button', { name: 'Entries' })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('heading', { level: 2, name: 'Article' })).toBeInTheDocument();
-    await userEvent.click(within(nav).getByRole('button', { name: 'Media' }));
-    expect(within(nav).getByRole('button', { name: 'Media' })).toHaveAttribute('aria-current', 'page');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Media' })).toBeInTheDocument();
+    for (const name of ['Content types', 'Languages', 'Media']) {
+      await userEvent.click(within(nav).getByRole('button', { name }));
+      expect(within(nav).getByRole('button', { name })).toHaveAttribute('aria-current', 'page');
+      expect(await screen.findByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
   });
 
   it('W2: a file leads to the record that uses it, in Data, and to the entries', async () => {

@@ -36,7 +36,7 @@ export const PLACE_GUIDE: Readonly<Record<Place, GuideScreen>> = {
   traffic: 'traffic',
   simulate: 'simulate',
   data: 'data',
-  content: 'data',
+  content: 'content',
   runner: 'requests',
   settings: 'settings',
 };

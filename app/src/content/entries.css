@@ -1,11 +1,10 @@
-/* Content entries and content types (Night Yard D1, D7). Values come from the Night Yard tokens
-   (src/design/tokens.css); the header, filters and record panel reuse content.css. */
+/* Content entries (D1, T17.W6). The head, the filters and the record panel are in content.css. */
 .entries-types {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--md-s3);
-  padding: var(--md-s5) var(--md-s9) 0;
+  padding: 0 var(--content-x) var(--md-s6);
 }
 .entries-types button {
   display: inline-flex;
@@ -30,9 +29,6 @@
 .entries-types .content-count {
   margin-left: 0;
 }
-.entries-tabs {
-  padding: var(--md-s5) var(--md-s9) 0;
-}
 .content-table > .md-tab-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
@@ -41,8 +37,49 @@
 }
 
 /* The list of entries. */
+.entries-table {
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: var(--md-fs-base);
+}
+.entries-table th {
+  background: var(--md-elev);
+}
+.entries-table th:first-child {
+  border-top-left-radius: var(--md-r4);
+}
+.entries-table th:last-child {
+  border-top-right-radius: var(--md-r4);
+}
 .entries-table td {
+  height: 46px;
   max-width: 280px;
+}
+.entries-table tr:last-child td {
+  border-bottom: 0;
+}
+.entries-table tbody tr {
+  position: relative;
+}
+.entries-table tbody tr:hover {
+  background: var(--md-elev);
+}
+.entries-table tr.on td:first-child {
+  box-shadow: var(--md-shadow-selected);
+}
+/* The whole row opens the entry. */
+.entries-open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.entries-open:focus-visible {
+  box-shadow: none;
+}
+.entries-open:focus-visible::after {
+  box-shadow: var(--md-shadow-focus);
 }
 .entries-open {
   max-width: 100%;
@@ -55,9 +92,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.entries-open:hover {
-  text-decoration: underline;
 }
 .entries-slug {
   margin-left: var(--md-s4);
@@ -200,88 +234,4 @@
 }
 .entries-foot {
   flex-wrap: wrap;
-}
-
-/* D7: the fields beside the locales and publishing. */
-.entries-type {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  align-content: start;
-  gap: var(--md-s8);
-  padding: var(--md-s7) var(--md-s9) var(--md-s9);
-}
-@media (max-width: 959px) {
-  .entries-type {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.entries-type-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-s8);
-  min-width: 0;
-}
-.entries-type-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--md-s4);
-}
-.entries-type-head .users-label {
-  margin: 0;
-}
-.entries-type-note {
-  margin: var(--md-s4) 0 0;
-  font-size: var(--md-fs-xs);
-}
-.entries-locale-list {
-  list-style: none;
-  margin: 0 0 var(--md-s4);
-  padding: 0;
-}
-.entries-locale-list li {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s5);
-  min-height: 36px;
-  border-bottom: 1px solid var(--md-line);
-  font-size: var(--md-fs-xs);
-}
-.entries-locale-name {
-  color: var(--md-chalk);
-  font-size: var(--md-fs-sm);
-}
-.entries-locale-acts {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--md-s2);
-}
-.entries-locale-list .content-chip {
-  flex: none;
-  overflow: visible;
-  text-overflow: clip;
-}
-.entries-locale-name {
-  min-width: 0;
-}
-.content-chip.entries-default {
-  border-color: var(--md-live);
-  color: var(--md-live);
-}
-.entries-publishing {
-  margin: 0;
-  font-size: var(--md-fs-sm);
-}
-.entries-publishing dt {
-  color: var(--md-chalk);
-  margin-top: var(--md-s5);
-}
-.entries-publishing dd {
-  margin: var(--md-s2) 0 0;
-  color: var(--md-dim);
-  font-size: var(--md-fs-xs);
 }

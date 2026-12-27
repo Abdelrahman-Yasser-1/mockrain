@@ -1,23 +1,99 @@
-/* Content (Night Yard D1, D2): the section list beside the place, and the Tables grid.
-   Values come from the Night Yard tokens (src/design/tokens.css). The place fills the page edge to edge, like
-   Requests, so the grid scrolls under its sticky header and the selection bar stays at the bottom. */
+/* Data and Content (D1 to D7, T17.W6): the sections beside the page, and the page: its title, how much it holds, one quiet
+   line, the filters and a table whose rows open. */
 .signal-place:has(> .content-place) {
   padding: 0;
   height: 100%;
 }
 .content-place {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 235px minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   font-size: var(--md-fs-base);
 }
-@media (min-width: 900px) and (max-width: 959px) {
-  .content-place {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
+/* The sections have the rows of the tree of Routes. */
+.content-sections {
+  background: var(--md-ink);
+  border-right: 1px solid var(--md-line);
+  overflow: auto;
+  padding: 0 var(--md-s5) var(--md-s7);
+  scrollbar-width: thin;
 }
-/* Below 900 px, the one breakpoint for section lists (UX-10): tables, users, media and entries become a row of tabs. */
+.content-sections-head {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s2);
+  min-height: 32px;
+  padding: var(--md-s6) 0 var(--md-s4) var(--md-s4);
+}
+.content-sections-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--md-fs-base);
+  font-weight: var(--md-fw-semibold);
+}
+.content-sections button.content-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--md-dim);
+}
+.content-add svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.content-sections button.content-add:hover {
+  background: var(--md-live-dim);
+  color: var(--md-live);
+}
+.content-group {
+  margin: 0;
+  padding: var(--md-s5) var(--md-s4) var(--md-s2);
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
+}
+.content-sections ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.content-sections button.content-section {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  min-height: 31px;
+  padding: 0 var(--md-s4);
+  border: 0;
+  border-radius: var(--md-r1);
+  background: transparent;
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-regular);
+  text-align: left;
+}
+.content-section > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.content-sections button.content-section:hover {
+  background: var(--md-live-dim);
+}
+.content-sections button.content-section[aria-current='page'] {
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  font-weight: var(--md-fw-semibold);
+}
+/* Below 900 px, the one breakpoint for section lists (UX-10), the sections are a row over the page. */
 @media (max-width: 899px) {
   .content-place {
     grid-template-columns: minmax(0, 1fr);
@@ -27,16 +103,15 @@
     display: flex;
     align-items: center;
     gap: var(--md-s2);
-    padding: var(--md-s2) var(--md-s5);
+    padding: var(--md-s3) var(--md-s5);
     overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--md-line);
   }
   .content-sections-head {
     order: 1;
-    height: auto;
+    min-height: 0;
     padding: 0;
-    border-bottom: 0;
   }
   .content-sections-head h2,
   .content-group {
@@ -45,77 +120,24 @@
   .content-sections > div,
   .content-sections ul {
     display: flex;
+    flex: none;
     gap: var(--md-s2);
   }
   .content-sections button.content-section {
     width: auto;
-    white-space: nowrap;
+    scroll-margin-inline: var(--md-s7);
+  }
+  /* A name is never cut here, because there is no list beside it to read it in. */
+  .content-section > span:first-child {
+    overflow: visible;
   }
 }
-.content-sections {
-  background: var(--md-panel);
-  border-right: 1px solid var(--md-line);
-  overflow: auto;
-  padding-bottom: var(--md-s6);
-}
-.content-sections-head {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s4);
-  height: 44px;
-  padding: 0 var(--md-s7);
-  border-bottom: 1px solid var(--md-line);
-}
-.content-sections-head h2 {
-  margin: 0;
-  font-size: var(--md-fs-md);
-  font-weight: var(--md-fw-semibold);
-}
-.content-add {
-  margin-left: auto;
-  min-width: var(--md-controlSm);
-  padding: 0 var(--md-s3);
-}
-.content-group {
-  margin: 0;
-  padding: var(--md-s7) var(--md-s7) var(--md-s3);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--md-faint);
-}
-.content-sections ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.content-sections button.content-section {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--md-s5);
-  width: 100%;
-  height: var(--md-control);
-  padding: 0 var(--md-s7);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-  text-align: left;
-}
-.content-sections button.content-section:hover,
-.content-sections button.content-section[aria-current='page'] {
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-selected);
-}
 .content-count {
+  flex: none;
   margin-left: auto;
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-dim);
 }
 .content-main {
   min-width: 0;
@@ -139,31 +161,45 @@
   font-size: var(--md-fs-xl);
 }
 
-/* One table: header, filters, the grid and the selection bar. */
+/* A page. Its parts line up at the same distance from the edge. */
 .content-table {
+  --content-x: 28px;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-.content-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--md-s5);
-  padding: var(--md-s8) var(--md-s9) var(--md-s7);
-  border-bottom: 1px solid var(--md-line);
+/* The whole page scrolls, so a row that opens has room. The grid of records scrolls by itself instead. */
+.content-page {
+  overflow: auto;
 }
-.content-head h2 {
+.content-page > * {
+  flex: none;
+}
+.content-head {
+  padding: 25px var(--content-x) var(--md-s6);
+}
+.content-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-s4) var(--md-s6);
+  min-height: var(--md-control);
+}
+.content-title h2 {
   margin: 0;
+  min-width: 0;
   font-size: var(--md-fs-page);
   font-weight: var(--md-fw-semibold);
   letter-spacing: -0.02em;
   line-height: var(--md-lh-tight);
+  overflow-wrap: anywhere;
 }
 .content-sub {
   margin: var(--md-s2) 0 0;
   font-size: var(--md-fs-sm);
-  color: var(--md-faint);
+  color: var(--md-dim);
+  overflow-wrap: anywhere;
 }
 .content-actions {
   margin-left: auto;
@@ -172,48 +208,137 @@
   gap: var(--md-s4);
   flex-shrink: 0;
 }
-/* Keep each action on one line; the title and its summary wrap instead. */
+/* Keep each action on one line; the title wraps instead. */
 .content-actions button {
   white-space: nowrap;
 }
 .content-filters {
   display: flex;
   align-items: center;
-  gap: var(--md-s5);
-  padding: var(--md-s5) var(--md-s9);
+  gap: var(--md-s4);
+  padding: 0 var(--content-x) var(--md-s6);
 }
 .content-filters input {
   width: 100%;
 }
+.content-filters .grow {
+  max-width: 380px;
+}
+.content-code {
+  width: 180px;
+}
 .content-sort-note {
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+  color: var(--md-dim);
   white-space: nowrap;
 }
 .content-line {
   margin: 0;
-  padding: 0 var(--md-s9) var(--md-s4);
+  padding: 0 var(--content-x) var(--md-s5);
 }
 .content-empty {
-  padding: var(--md-s9);
+  margin: 0;
+  padding: 48px var(--md-s8);
   color: var(--md-dim);
+  text-align: center;
+}
+/* The tables of a page: what holds them, and the grid of records, which scrolls inside its border. */
+.content-rows {
+  padding: 0 var(--content-x) 28px;
 }
 .content-scroll {
   flex: 1;
   min-height: 0;
+  margin: 0 var(--content-x) var(--md-s7);
   overflow: auto;
-  border-top: 1px solid var(--md-line);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+}
+.calls-types {
+  --call-columns: 18px minmax(120px, 1.4fr) 70px 100px minmax(120px, 1fr);
+}
+.calls-languages {
+  --call-columns: 18px 110px minmax(120px, 1fr) 130px 90px;
+}
+.calls-users {
+  --call-columns: 18px minmax(100px, 1fr) minmax(130px, 1.3fr) minmax(90px, 1fr) minmax(90px, auto) 100px;
+}
+.calls-types .call-cell.call-address,
+.calls-languages .call-cell.call-code,
+.calls-users .call-cell.call-username {
+  font-family: var(--md-mono);
+  font-size: var(--md-fs-sm);
+}
+.calls-languages .call-cell.call-language {
+  color: var(--md-chalk);
+}
+@media (max-width: 1100px) {
+  .calls-users {
+    --call-columns: 18px minmax(100px, 1fr) minmax(130px, 1.3fr) minmax(90px, auto);
+  }
+  .calls-users :is(.call-name, .call-added) {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .content-table {
+    --content-x: 14px;
+  }
+  .calls-types {
+    --call-columns: 18px minmax(90px, 1fr) 60px 80px;
+  }
+  .calls-languages {
+    --call-columns: 18px 70px minmax(90px, 1fr) 60px;
+  }
+  .calls-users {
+    --call-columns: 18px minmax(90px, 1fr) minmax(80px, auto);
+  }
+  .calls-types .call-address,
+  .calls-languages .call-direction,
+  .calls-users .call-email {
+    display: none;
+  }
+}
+.content-opened {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-s6);
+  padding: 16px 18px;
+}
+/* Its held first column and the fade at its edge take the background of the opened row. */
+.content-fields {
+  --md-panel: var(--md-elev);
+  overflow-x: auto;
+}
+.content-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--md-s3) var(--md-s8);
+  margin: 0;
+  font-size: var(--md-fs-sm);
+}
+.content-facts dt {
+  color: var(--md-dim);
+}
+.content-facts dd {
+  margin: 0;
+  max-width: 80ch;
+  color: var(--md-chalk);
+  overflow-wrap: anywhere;
+}
+.content-default {
+  color: var(--md-live);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
 }
 .content-pager {
   display: flex;
   align-items: center;
   gap: var(--md-s5);
-  padding: var(--md-s4) var(--md-s9);
-  border-top: 1px solid var(--md-line);
+  padding: 0 var(--content-x) var(--md-s6);
 }
 
-/* The grid: 30px rows, uppercase headers, mono ids and numbers. */
+/* The grid of records: many rows at once, so its rows are lower than those of the other tables. */
 .content-grid {
   width: 100%;
   border-collapse: collapse;
@@ -222,11 +347,11 @@
 .content-grid th {
   position: sticky;
   top: 0;
-  height: var(--md-row);
+  z-index: 1;
+  height: 36px;
   padding: 0 var(--md-s5);
   background: var(--md-elev);
   border-bottom: 1px solid var(--md-line);
-  border-right: 1px solid var(--md-line);
   text-align: left;
   white-space: nowrap;
 }
@@ -234,18 +359,15 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
 }
 .content-grid td {
   height: var(--md-row);
   max-width: 220px;
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
-  border-right: 1px solid var(--md-line);
   color: var(--md-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -295,8 +417,8 @@
   display: flex;
   align-items: center;
   gap: var(--md-s5);
-  height: 40px;
-  padding: 0 var(--md-s7);
+  min-height: 44px;
+  padding: 0 var(--content-x);
   border-top: 1px solid var(--md-line2);
   background: var(--md-elev);
   font-size: var(--md-fs-sm);
@@ -401,11 +523,9 @@
 }
 .content-record-label {
   display: block;
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
+  color: var(--md-dim);
 }
 .content-record-field input:not([type='checkbox']),
 .content-record-field select,
@@ -521,14 +641,11 @@
 
 /* Users and tokens (D5): the app users beside the sessions signed in now and the token just issued. */
 .users-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   align-content: start;
   gap: var(--md-s8);
-  padding: var(--md-s8) var(--md-s9);
+  padding: 0 var(--content-x) 28px;
 }
 /* "Signed in now" stacks under the users table below 1280 px, so the table keeps its columns (UX-13). */
 @media (max-width: 1279px) {
@@ -550,11 +667,13 @@
 }
 .users-label {
   margin: 0 0 var(--md-s4);
-  font-size: var(--md-fs-xs);
+  font-size: var(--md-fs-base);
   font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--md-faint);
+  color: var(--md-chalk);
+}
+.users-issued {
+  color: var(--md-live);
+  font-size: var(--md-fs-sm);
 }
 .users-col-head .users-label {
   margin: 0;
@@ -566,19 +685,17 @@
   font-size: var(--md-fs-sm);
 }
 .users-table th {
-  padding: var(--md-s3) var(--md-s5);
+  height: 36px;
+  padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
-  background: var(--md-elev);
   text-align: left;
   white-space: nowrap;
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--md-faint);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
+  color: var(--md-dim);
 }
 .users-table td {
-  height: var(--md-row);
+  height: 36px;
   max-width: 200px;
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
@@ -645,8 +762,8 @@
   white-space: nowrap;
 }
 .users-token {
-  margin-top: var(--md-s7);
-  padding: var(--md-s6) var(--md-s6);
+  margin: 0 var(--content-x) var(--md-s7);
+  padding: var(--md-s6);
   border: 1px solid var(--md-healthy);
   border-radius: var(--md-r4);
   background: var(--md-healthy-dim);
@@ -714,7 +831,9 @@
 
 /* Media (D6): the files in a grid, and the selected file beside it with what uses it. */
 .media-body {
-  padding: var(--md-s8) var(--md-s9);
+  margin: 0;
+  padding: 2px var(--content-x) 28px;
+  border: 0;
 }
 .media-files {
   list-style: none;
@@ -816,11 +935,9 @@ button.media-file[aria-pressed='true'] {
 }
 .media-label {
   margin: var(--md-s4) 0 0;
-  font-size: var(--md-fs-xs);
+  font-size: var(--md-fs-sm);
   font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--md-faint);
+  color: var(--md-chalk);
 }
 .media-none {
   margin: 0;
@@ -875,10 +992,12 @@ button.media-use:hover {
 
 /* Records and Fields of one table (D2, D4). */
 .content-tabs {
-  padding: var(--md-s5) var(--md-s9) 0;
+  padding: 0 var(--content-x) var(--md-s6);
 }
 .fields-sheet {
-  padding: var(--md-s5) var(--md-s9) var(--md-s9);
+  margin: 0;
+  padding: 0 var(--content-x) 28px;
+  border: 0;
 }
 .fields-sheet .users-table :is(th, td) {
   padding-inline: var(--md-s3);
@@ -904,5 +1023,5 @@ button.media-use:hover {
 
 /* A tip sits inside the screen's padded column, in line with the header and the filters. */
 .guide-tip[data-screen='data'] {
-  margin: var(--md-s5) var(--md-s9) 0;
+  margin: 0 var(--content-x, 28px) var(--md-s6);
 }

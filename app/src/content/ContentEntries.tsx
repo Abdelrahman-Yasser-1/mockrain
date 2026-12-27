@@ -1,50 +1,26 @@
 import { useContext, useRef, useState, type KeyboardEvent } from 'react';
 
-import { adminSend } from '../api/client';
-import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { ContentConfig, ContentTypeDef, EntryPage, EntryStatus } from '../api/types';
 import { shortcutLabel } from '../commands/registry';
 import { ConfirmDialog, EmptyState } from '../components';
-import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { GuideContext } from '../guide/context';
 import { Tip } from '../guide/Tip';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useRole, Write } from '../hooks/team';
 import { useUnsaved } from '../hooks/unsaved';
-import { useLossFlow } from '../hooks/useLossFlow';
 import { labelOf, whenText } from '../lib/content';
 import { ContentTypeDialog } from '../tabs/ContentTypeDialog';
-import { ConfirmDialog as LossConfirm } from '../ui/ConfirmDialog';
-import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
-import { ContentTypeView } from './ContentTypeView';
-import { directionOf, missingLocales, typeSummary } from './entries';
+import { Skeleton } from '../ui/Skeleton';
+import { directionOf, entriesCount, missingLocales, typeSummary } from './entries';
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
+import { PageHead } from './PageHead';
 
 import './entries.css';
-import { Skeleton } from '../ui/Skeleton';
 
 /** How often the entries are read again, so a scheduled entry turns Published on its own. */
 const REFRESH_MS = 5000;
-type View = 'entries' | 'type';
-const VIEW_TITLES: Record<View, string> = { entries: 'Entries', type: 'Fields and locales' };
-const LABELS: TabLabels = {
-  list: 'Content type views',
-  more: 'More views',
-  close: (title) => `Close ${title}`,
-  menu: (title) => `${title} actions`,
-  closeTab: 'Close',
-  closeOthers: 'Close others',
-  closeAll: 'Close all',
-  pin: 'Pin',
-  unpin: 'Unpin',
-  pinnedReason: 'Always shown',
-  running: 'Running',
-  unsaved: 'Unsaved changes',
-};
-const none = () => undefined;
-
 /** The entry beside the list: its id (`null` while new) and a count, so reopening starts afresh. */
 type Opened = Readonly<{ entryId: number | null; n: number }>;
 /** Where the editor goes next: an entry, a new entry, or away (`null`). */
@@ -81,7 +57,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
       </div>
       {full && canWrite ? <p className="muted content-line">This type holds one entry. Edit it, or delete it to start again.</p> : null}
       <ErrorNote error={page.error} />
-      <div className="content-scroll" data-scroll-x>
+      <div className="content-rows" data-scroll-x>
         {page.data === undefined ? (
           page.isError ? null : <Skeleton label="Reading the entries" variant="list" />
         ) : items.length === 0 ? (
@@ -135,39 +111,26 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
 }
 
 /**
- * Content entries and content types (Night Yard D1, D7): a type's entries with the entry editor beside them (locales,
- * right to left, draft, publish, schedule and versions), and the type's fields and the backend's locales.
+ * Content entries (D1): the entries of one type, with the entry editor beside them (languages, right to left, draft,
+ * publish, schedule and versions). The types and the languages have sections of their own.
  */
 export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
-  const api = useApi();
   const refresh = useRefresh(backend);
   const showGuide = useContext(GuideContext);
   const canWrite = atLeast(useRole(), 'editor');
   const config = useAdminQuery<ContentConfig>(backend, '/content/config');
   const types = useAdminQuery<ContentTypeDef[]>(backend, '/content/types');
   const [chosen, setChosen] = useState<string | null>(null);
-  const [view, setView] = useState<View>('entries');
   const [opened, setOpened] = useState<Opened | null>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
   useUnsaved(dirty);
   const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
-  const [typeDialog, setTypeDialog] = useState<'new' | 'edit' | null>(null);
-  const [dropping, setDropping] = useState(false);
+  const [typeDialog, setTypeDialog] = useState(false);
   const typeNav = useRef<HTMLElement>(null);
 
   const list = types.data ?? [];
   const type = list.find((item) => item.name === chosen) ?? list[0];
-  const drop = useLossFlow(
-    (confirm) => adminSend(api, backend, 'DELETE', `/content/types/${encodeURIComponent(type?.name ?? '')}${confirm ? '?confirm=true' : ''}`),
-    () => {
-      setDropping(false);
-      setChosen(null);
-      close();
-      void refresh();
-    },
-  );
-
   function close() {
     setOpened(null);
     setCurrent(null);
@@ -206,22 +169,18 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   if (types.data === undefined || config.data === undefined) return <Skeleton label="Reading the content" variant="list" />;
   const settings = config.data;
 
-  const typeDialogs = (
-    <>
-      {typeDialog === null ? null : (
-        <ContentTypeDialog
-          backend={backend}
-          {...(typeDialog === 'edit' && type !== undefined ? { type } : {})}
-          onClose={() => { setTypeDialog(null); }}
-          onSaved={(name) => {
-            setTypeDialog(null);
-            if (typeDialog === 'new') { close(); setChosen(name); setView('entries'); }
-            void refresh();
-          }}
-        />
-      )}
-    </>
-  );
+  const typeDialogs = typeDialog ? (
+    <ContentTypeDialog
+      backend={backend}
+      onClose={() => { setTypeDialog(false); }}
+      onSaved={(name) => {
+        setTypeDialog(false);
+        close();
+        setChosen(name);
+        void refresh();
+      }}
+    />
+  ) : null;
 
   if (type === undefined) {
     return (
@@ -229,8 +188,8 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
         <EmptyState
           title="No content types yet"
           text="A content type is a kind of page or message you write, such as an announcement or an FAQ. Each entry can be translated and published when you are ready."
-          {...(canWrite ? { primaryAction: { label: 'New content type', onClick: () => { setTypeDialog('new'); } } } : {})}
-          secondaryAction={{ label: 'Learn more', onClick: () => { showGuide('data'); } }}
+          {...(canWrite ? { primaryAction: { label: 'New content type', onClick: () => { setTypeDialog(true); } } } : {})}
+          secondaryAction={{ label: 'Learn more', onClick: () => { showGuide('content'); } }}
         />
         {typeDialogs}
       </section>
@@ -238,27 +197,13 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   }
 
   const full = type.singleton === true && (type.entries ?? 0) > 0;
-  const tabs = (['entries', 'type'] as const).map((id) => ({ id, title: id === 'entries' ? `${VIEW_TITLES[id]} ${String(type.entries ?? 0)}` : VIEW_TITLES[id] }));
 
   return (
     <div className="content-split">
-      <section className="content-table" aria-labelledby="entries-title">
-        <header className="content-head">
-          <div>
-            <h2 id="entries-title">{labelOf(type)}</h2>
-            <p className="content-sub">{typeSummary(type, settings)}</p>
-          </div>
-          <div className="content-actions">
-            {view === 'entries' ? (
-              <Write><button type="button" className="primary" disabled={full} title={full ? 'This type holds one entry.' : undefined} onClick={() => { requestOpen('new'); }}>New entry</button></Write>
-            ) : (
-              <>
-                <Write><button type="button" className="ghost bad" onClick={() => { setDropping(true); }}>Delete type</button></Write>
-                <Write><button type="button" className="primary" onClick={() => { setTypeDialog('edit'); }}>Edit type</button></Write>
-              </>
-            )}
-          </div>
-        </header>
+      <section className="content-table content-page" aria-labelledby="entries-title">
+        <PageHead id="entries-title" title={labelOf(type)} count={entriesCount(type)} line={typeSummary(type, settings)}>
+          <Write><button type="button" className="primary" disabled={full} title={full ? 'This type holds one entry.' : undefined} onClick={() => { requestOpen('new'); }}>New entry</button></Write>
+        </PageHead>
         <nav ref={typeNav} className="entries-types" aria-label="Content types" onKeyDown={onTypeKey}>
           {list.map((item) => (
             <button key={item.name} type="button" aria-current={item.name === type.name ? 'page' : undefined} aria-label={`${labelOf(item)}, ${String(item.entries ?? 0)} ${item.entries === 1 ? 'entry' : 'entries'}`} onClick={() => { choose(item.name); }}>
@@ -266,29 +211,10 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
               <span className="content-count">{item.entries ?? 0}</span>
             </button>
           ))}
-          <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog('new'); }}>+ New type</button></Write>
+          <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog(true); }}>+ New type</button></Write>
         </nav>
         <Tip id="content-entries" screen="data">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. {shortcutLabel({ key: 's' })} saves a draft.</Tip>
-        <div className="entries-tabs">
-          <Tabs
-            id="content-entries"
-            variant="segmented"
-            fixed
-            tabs={tabs}
-            activeId={view}
-            labels={LABELS}
-            onActivate={(id) => { setView(id as View); }}
-            onClose={none}
-            onPin={none}
-            onReorder={none}
-          />
-        </div>
-        <TabPanel groupId="content-entries" tabId="entries" active={view === 'entries'}>
-          {view === 'entries' ? <EntriesView key={type.name} backend={backend} type={type} config={settings} canWrite={canWrite} current={current} onOpen={requestOpen} /> : null}
-        </TabPanel>
-        <TabPanel groupId="content-entries" tabId="type" active={view === 'type'}>
-          {view === 'type' ? <ContentTypeView key={type.name} backend={backend} type={type} config={settings} canWrite={canWrite} onEditType={() => { setTypeDialog('edit'); }} /> : null}
-        </TabPanel>
+        <EntriesView key={type.name} backend={backend} type={type} config={settings} canWrite={canWrite} current={current} onOpen={requestOpen} />
         {typeDialogs}
         <ConfirmDialog
           open={leaving !== null}
@@ -300,15 +226,6 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
           onCancel={() => { setLeaving(null); }}
           onConfirm={() => { const then = leaving?.then; setLeaving(null); setDirty(false); then?.(); }}
         />
-        {dropping && drop.lost === null ? (
-          <LossConfirm title={`Delete the content type ${labelOf(type)}?`} confirmLabel="Delete type" busy={drop.busy} onCancel={() => { setDropping(false); }} onConfirm={() => { void drop.start(); }}>
-            <p>
-              The type <strong>{labelOf(type)}</strong>, its fields and its {type.entries ?? 0} {type.entries === 1 ? 'entry' : 'entries'} are deleted. Anything published disappears from the public API.
-            </p>
-            <ErrorNote error={drop.error} />
-          </LossConfirm>
-        ) : null}
-        {drop.lost === null ? null : <LossDialog message={drop.lost.message} items={drop.lost.items} busy={drop.busy} onConfirm={() => void drop.confirm()} onCancel={() => { drop.cancel(); setDropping(false); }} />}
       </section>
       {opened === null ? null : (
         <EntryLoader

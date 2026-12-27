@@ -41,6 +41,24 @@ describe('Data place (T17.D2, T17.W2, design D1)', () => {
     expect(screen.getByText('No records yet. Choose New record, or Import a JSON or CSV file.')).toBeInTheDocument();
   });
 
+  it('W6-AC-2: the open section is brought into view, also when a row of many tables is wider than the window', async () => {
+    const seen: string[] = [];
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) { seen.push(this.textContent); });
+    const api = makeApi({
+      admin: adminRoutes({
+        'GET /collections': () => collections,
+        'GET /data/products': () => ({ rows: [], total: 0, skip: 0, limit: 50 }),
+        'GET /users': () => ({ users: [], total: 0, skip: 0, limit: 100 }),
+        'GET /sessions': () => ({ sessions: [] }),
+        'GET /definition': () => ({ name: 'shop' }),
+      }),
+    });
+    renderWithApi(<ToastProvider label="Notices" dismissLabel="Dismiss"><DataPlace backend={RUNNING} /></ToastProvider>, api);
+    await userEvent.click(await screen.findByRole('button', { name: 'Users and tokens' }));
+    expect(seen.at(-1)).toBe('Users and tokens');
+    scroll.mockRestore();
+  });
+
   it('AC-D2-31: Users and tokens opens its screen', async () => {
     const api = makeApi({
       admin: adminRoutes({
@@ -53,7 +71,8 @@ describe('Data place (T17.D2, T17.W2, design D1)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Users and tokens' }));
     expect(screen.getByRole('button', { name: 'Users and tokens' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 2, name: 'Users and tokens' })).toBeInTheDocument();
-    expect(await screen.findByText('0 app users · 0 signed in now')).toBeInTheDocument();
+    expect(await screen.findByText('0 app users')).toBeInTheDocument();
+    expect(await screen.findByText('0 signed in now')).toBeInTheDocument();
     expect(screen.queryByRole('grid')).toBeNull();
   });
 

@@ -276,8 +276,15 @@ export const OLD_FEATURES: readonly OldFeature[] = [
     id: 'content.types',
     tab: 'Content',
     source: 'tabs/ContentTypeDialog.tsx',
-    feature: 'Content types and their fields and locales',
-    home: { status: 'mounted', screens: ['D7'], component: 'content/ContentTypeView.tsx', where: 'content', steps: [{ role: 'button', name: 'Entries', within: contentNav }, { role: 'tab', name: 'Fields and locales' }], probe: { role: 'heading', name: 'Locales' } },
+    feature: 'Content types and their fields',
+    home: { status: 'mounted', screens: ['D7'], component: 'content/ContentTypes.tsx', where: 'content', steps: [{ role: 'button', name: 'Content types', within: contentNav }], probe: { role: 'button', name: 'New content type' } },
+  },
+  {
+    id: 'content.languages',
+    tab: 'Content',
+    source: 'tabs/ContentTypeDialog.tsx',
+    feature: 'The languages content is written in, and the default',
+    home: { status: 'mounted', screens: ['D7'], component: 'content/Languages.tsx', where: 'content', steps: [{ role: 'button', name: 'Languages', within: contentNav }], probe: { role: 'button', name: 'Add language' } },
   },
   {
     id: 'logs.list',

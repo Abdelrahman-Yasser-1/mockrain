@@ -21,6 +21,7 @@ import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
 import { FieldsSheet, TableTabs, TableViewPanel, type TableView } from './FieldsSheet';
 import { Grid, type GridMenuRequest } from './Grid';
+import { PageHead } from './PageHead';
 import { previousValues } from './record';
 import { RecordEditor } from './RecordEditor';
 import { generatedNote, GenerateRowsDialog, ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
@@ -253,12 +254,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   return (
     <div className="content-split">
       <section className="content-table" aria-labelledby="content-table-title">
-        <header className="content-head">
-          <div>
-            <h2 id="content-table-title">{table.name}</h2>
-            <p className="content-sub">{tableSummary(table, total, servedAt(definition.data, table.name))}</p>
-          </div>
-          <div className="content-actions">
+        <PageHead id="content-table-title" title={table.name} count={counted(total ?? table.rows ?? 0)} line={tableSummary(table, servedAt(definition.data, table.name))}>
             <Write>
               <button type="button" className="ghost" disabled={table.fields.length === 0 || pickFile.isPending} onClick={() => { pickFile.mutate(); }}>Import</button>
             </Write>
@@ -269,8 +265,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
             {moreItems.length > 0 ? (
               <button type="button" className="ghost" aria-haspopup="menu" aria-label={`More actions for ${table.name}`} onClick={(event) => { setMenu({ kind: 'more', position: menuPosition(event.currentTarget) }); }}>•••</button>
             ) : null}
-          </div>
-        </header>
+        </PageHead>
         {tabs}
         <TableViewPanel view="records">
           <Tip id="content-tables" screen="data">Double-click a cell or press ↵ to edit it. Tab moves on, Esc cancels. {currentPlatform() === 'macos' ? '⌘-click or ⇧-click' : 'Ctrl+click or Shift+click'} selects several records.</Tip>

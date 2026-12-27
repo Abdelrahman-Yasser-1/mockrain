@@ -43,7 +43,7 @@ describe('Tables helpers (T17.D2)', () => {
     expect(planImport([title], [{ title: 'A' }], ['title', ' notes ']).skipped).toEqual(['notes']);
   });
 
-  it('AC-D2-5: the header says how many records, where the table is served and how many fields', () => {
+  it('AC-D2-5: the header says where the table is served and how many fields', () => {
     const definition = {
       name: 'shop',
       endpoints: [
@@ -54,8 +54,8 @@ describe('Tables helpers (T17.D2)', () => {
     } as unknown as Definition;
     const paths = servedAt(definition, 'products');
     expect(paths).toEqual(['/v1/products']);
-    expect(tableSummary({ name: 'products', fields: [title, price], rows: 3 }, 148, paths)).toBe('148 records · served at /v1/products · 2 fields');
-    expect(tableSummary({ name: 'tags', fields: [title], rows: 1 }, undefined, [])).toBe('1 record · 1 field');
+    expect(tableSummary({ name: 'products', fields: [title, price], rows: 3 }, paths)).toBe('Served at /v1/products · 2 fields');
+    expect(tableSummary({ name: 'tags', fields: [title], rows: 1 }, [])).toBe('1 field');
   });
 
   it('AC-D2-6: a header click sorts up, then down, then back to the engine order', () => {

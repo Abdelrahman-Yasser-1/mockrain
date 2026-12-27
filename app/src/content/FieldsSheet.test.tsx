@@ -77,7 +77,8 @@ describe('Fields sheet (T17.D2, design D4)', () => {
     setup();
     const sheet = await openFields();
     expect(screen.getByRole('tab', { name: 'Fields 3', selected: true })).toHaveFocus();
-    expect(await screen.findByText('312 records · 3 fields · owner field: userId')).toBeInTheDocument();
+    expect(await screen.findByText('312 records')).toBeInTheDocument();
+    expect(screen.getByText('3 fields · owner field: userId')).toBeInTheDocument();
     expect(within(row(sheet, 'id')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['id', 'id · generated', 'Always', 'Anyone', 'Nobody', '']);
     const owner = row(sheet, 'userId');
     expect(within(owner).getByText('owner')).toBeInTheDocument();

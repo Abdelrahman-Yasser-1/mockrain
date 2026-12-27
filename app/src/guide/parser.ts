@@ -1,6 +1,6 @@
 import { matchScore } from './matching';
 
-export const GUIDE_SCREENS = ['home', 'endpoints', 'data', 'requests', 'traffic', 'simulate', 'settings', 'connect'] as const;
+export const GUIDE_SCREENS = ['home', 'endpoints', 'data', 'content', 'requests', 'traffic', 'simulate', 'settings', 'connect'] as const;
 export type GuideScreen = typeof GUIDE_SCREENS[number];
 const LEVELS = ['basics', 'testing', 'observe', 'advanced'] as const;
 export type GuidePage = Readonly<{

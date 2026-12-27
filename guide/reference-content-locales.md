@@ -1,11 +1,11 @@
 ---
-title: Public content locales
+title: Public content languages
 summary: Choose the language and direction of public content responses.
-screen: [data]
+screen: [content]
 keywords: [locale, language, content, rtl, fallback, Accept-Language]
 level: advanced
 ---
-# Public content locales
+# Public content languages
 
 The public content API matches `?locale` without case sensitivity: exact tag first, then base language (`ar-EG` → `ar`, `es-419` → `es`). An unknown explicit locale returns 400.
 
@@ -15,4 +15,4 @@ Each entry includes its served `locale` and `dir` (`rtl` or `ltr`). Explicit scr
 
 Empty localized fields fall back to the base language and then the default locale; `fallbackFields` names those fields. Nonlocalized entries always use the default locale and its direction.
 
-The entry editor shows one tab per locale, wrapping onto more rows. After eight locales, More lists the rest, and the open locale always has a tab. The editor uses the same direction rule.
+The entry editor shows one tab for each language, on more rows when they need it. After eight, More languages lists the rest, and the open one always has a tab. The editor uses the same direction rule. Add and remove languages in Content, Languages.

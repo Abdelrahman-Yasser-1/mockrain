@@ -5,10 +5,8 @@ export type IssuedToken = Readonly<{ userId: number; username: string; token: st
 
 const plural = (count: number, one: string, many = `${one}s`) => `${String(count)} ${count === 1 ? one : many}`;
 
-/** The header line: `26 app users · 3 signed in now`. */
-export function usersSummary(total: number | undefined, signedIn: number | undefined): string {
-  return [total === undefined ? null : plural(total, 'app user'), signedIn === undefined ? null : `${String(signedIn)} signed in now`].filter((part) => part !== null).join(' · ');
-}
+/** The count beside the title: `26 app users`. */
+export const usersCount = (total: number): string => plural(total, 'app user');
 
 /** A user's full name, or an empty string. */
 export const fullName = (user: AppUser): string => `${user.firstName} ${user.lastName}`.trim();

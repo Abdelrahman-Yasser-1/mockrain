@@ -14,6 +14,7 @@ import { Switch } from '../ui/controls';
 import { LossDialog } from '../ui/LossDialog';
 import { ErrorNote } from '../ui/bits';
 import { FieldDialog, type FieldMode } from './FieldDialog';
+import { PageHead } from './PageHead';
 import { ACCESS_WORDS, draftOf, fieldFrom, fieldTypeText, hiddenForRead, hiddenOf, tableAccess, withFieldMoved, withHidden, type Access, type FieldDraft, type HiddenByEndpoint } from './fields';
 
 export type TableView = 'records' | 'fields';
@@ -166,22 +167,16 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
   };
   const busy = flow.busy || definitionChange.isPending || required.isPending;
   const count = total ?? table.rows ?? 0;
-  const sub = [plural(count, 'record'), plural(table.fields.length, 'field'), ...(owner === '' ? [] : [`owner field: ${owner}`])].join(' · ');
+  const sub = [plural(table.fields.length, 'field'), ...(owner === '' ? [] : [`owner field: ${owner}`])].join(' · ');
   const others = tables.filter((name) => name !== table.name);
   /** The engine's list of what a change would delete. It sits inside the field's dialog, so their focus traps agree. */
   const lossDialog = flow.lost === null ? null : <LossDialog message={flow.lost.message} items={flow.lost.items} busy={flow.busy} onConfirm={() => void flow.confirm()} onCancel={flow.cancel} />;
 
   return (
     <section className="content-table" aria-labelledby="content-table-title">
-      <header className="content-head">
-        <div>
-          <h2 id="content-table-title">{table.name}</h2>
-          <p className="content-sub">{sub}</p>
-        </div>
-        <div className="content-actions">
-          <Write><button type="button" className="primary" onClick={() => { setNote(null); setMode({ kind: 'add' }); }}>Add field</button></Write>
-        </div>
-      </header>
+      <PageHead id="content-table-title" title={table.name} count={plural(count, 'record')} line={sub}>
+        <Write><button type="button" className="primary" onClick={() => { setNote(null); setMode({ kind: 'add' }); }}>Add field</button></Write>
+      </PageHead>
       {tabs}
       <TableViewPanel view="fields">
         {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
@@ -244,7 +239,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
           {table.fields.length === 0 ? <p className="content-empty">{`${table.name} has no fields yet.${canWrite ? ' Add field makes the first one.' : ''}`}</p> : null}
           <p className="fields-banner" role="note">
             {access.served
-              ? `Read and write follow the endpoints that serve ${table.name}: an open one lets anyone in, one that needs sign-in takes an app user's token from Users and tokens${owner === '' ? '' : `, and "The owner" compares ${owner} with that token's user`}. Who can write is set on those endpoints in Mocks, not per field. Nobody also keeps a field out of GraphQL and realtime events.`
+              ? `Read and write follow the endpoints that serve ${table.name}: an open one lets anyone in, one that needs sign-in takes an app user's token from Users and tokens${owner === '' ? '' : `, and "The owner" compares ${owner} with that token's user`}. Who can write is set on those endpoints in Routes, not per field. Nobody also keeps a field out of GraphQL and realtime events.`
               : `No endpoint serves ${table.name}, so no app can read or write its fields yet. Add one in Routes.`}
           </p>
         </div>

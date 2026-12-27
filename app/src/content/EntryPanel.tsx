@@ -318,7 +318,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
           ) : null}
           <div id={`${base}-panel`} className="entries-panel" {...(type.localized === true ? { role: 'tabpanel', 'aria-labelledby': `${base}-tab-${locale}` } : {})}>
             <p className="muted entries-dir">{`${localeName(locale)} · ${DIRECTION_WORDS[direction]}${type.localized === true ? '' : ' · this type is not translated'}`}</p>
-            {type.fields.length === 0 ? <p className="muted">This type has no fields yet. Add them in Fields and locales.</p> : null}
+            {type.fields.length === 0 ? <p className="muted">This type has no fields yet. Add them in Content types.</p> : null}
             {type.fields.map((field) => {
               const name = labelOf(field);
               const id = `${base}-${locale}-${field.name}`;

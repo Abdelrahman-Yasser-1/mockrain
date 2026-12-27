@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 export type Section = Readonly<{ id: string; label: string; count?: number; current: boolean; onOpen: () => void }>;
 /** Sections that belong together. A place with one group needs no title over it. */
@@ -6,11 +6,16 @@ export type SectionGroup = Readonly<{ title?: string; sections: readonly Section
 
 const spoken = ({ label, count = 0 }: Section): string => `${label}, ${String(count)} ${count === 1 ? 'record' : 'records'}`;
 
-/** The parts of a place, beside what is open (D1). ↑ and ↓ move between them. */
+/** The parts of a place, beside what is open, or in a row over it (D1). ↑, ↓, ← and → move between them. */
 export function SectionList({ title, action, groups }: Readonly<{ title: string; action?: ReactNode; groups: readonly SectionGroup[] }>) {
   const nav = useRef<HTMLElement>(null);
+  const current = groups.flatMap((group) => group.sections).find((section) => section.current)?.id;
+  // In a narrow window the sections are one row, which can be wider than the window.
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [current]);
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     const items = [...(nav.current?.querySelectorAll<HTMLButtonElement>('button.content-section') ?? [])];
     const index = items.indexOf(document.activeElement as HTMLButtonElement);
