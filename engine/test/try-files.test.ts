@@ -28,6 +28,11 @@ describe.each(['port', 'process'] as const)('X2-AC-1: what Send gets for a file,
     expect(Buffer.from(reply.file?.base64 ?? '', 'base64').equals(bytes)).toBe(true);
   });
 
+  it.each(['//[', '//', '/\\[', '/\t/[', '//a:99999/x'])('X2-AC-1: Send refuses the path %j, which no URL can read', async (path) => {
+    const { reply } = await send(route({ format: 'png' }), way, path);
+    expect(reply).toMatchObject({ status: 400, detail: 'That path cannot be tried.' });
+  });
+
   it('X2-AC-1: a document comes with its name and size, and without its bytes', async () => {
     const { reply } = await send(route({ format: 'pdf', name: 'Rechnung für {{query.who}}' }), way, '/file?who=M%C3%B6na');
     expect(reply).toMatchObject({ contentType: 'application/pdf', body: '', file: { name: 'Rechnung für Möna.pdf' } });

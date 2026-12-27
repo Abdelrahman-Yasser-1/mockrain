@@ -98,6 +98,18 @@ describe('X2-AC-2: what is wrong, and with which field', () => {
     expect(problems[0]).toEqual({ field, message: expect.stringMatching(message) as string });
   });
 
+  it.each(['//[', '//', '//evil.test/x', '/\\[', '/\t/[', '//a:99999/x', 'file/7', ''])('X2-AC-1: refuses the path %j, which is no address of this backend', async (path) => {
+    const { call } = await open();
+    const refused = await call<{ detail: string }>('POST', '/files/preview', { endpointId: 'file', path, file: { format: 'png' } });
+    expect(refused.status).toBe(400);
+    expect(refused.json.detail).toContain('with the path of a call to this endpoint');
+  });
+
+  it.each(['/file/7?q=[', '/file/[', '/file/a%2Fb', '/file/%'])('X2-AC-1: takes the path %j, which an app can call', async (path) => {
+    const { preview } = await open();
+    expect(await preview({ format: 'png' }, path)).toMatchObject({ problems: [], file: { contentType: 'image/png' } });
+  });
+
   it('refuses a call that is not one, and a route that is not there', async () => {
     const { call } = await open();
     expect((await call('POST', '/files/preview', { file: { format: 'png' } })).status).toBe(400);
