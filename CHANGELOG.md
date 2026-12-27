@@ -44,6 +44,7 @@
   and size of the document, and a wrong value says why beside its field.
 - The last response shows a picture as a picture, and a document as its name, type and size.
 - The list of made-up values has `{{fake.document}}`, the address of a document.
+- Fixed: on a slow computer the keyboard focus could get lost after the last item of a list in Content was deleted.
 - Params, Headers and Body of a route have Open in Requests, which takes the call there so you can save it. A
   header with a token or key stays behind, and Act as goes along as the name of the user.
 - Fixed: a Send right after choosing another response could still get the one before. Send now waits for the choice.
