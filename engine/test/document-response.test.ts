@@ -114,6 +114,18 @@ describe('X1-AC-6: values from a request', () => {
     expect(file).toContain(Buffer.from(') Tj ET endstream endobj <script> </w:t> second').toString('hex').toUpperCase());
   });
 
+  it('X1-AC-6: a value from a request is one cell of a table, whatever is in it', async () => {
+    const url = await start({ format: 'csv', text: 'id,name,"Note, {{query.name}}"\n{{params.id}},{{query.name}},"a, {{query.name}}"\n2,Omar' });
+    const table = async (name: string): Promise<string> => text(`${url}/doc/7?name=${encodeURIComponent(name)}`);
+    expect(await table('Mona')).toBe('id,name,"Note, Mona"\r\n7,Mona,"a, Mona"\r\n2,Omar,\r\n');
+    expect(await table('Haddad, "M"\n9,x,y')).toBe('id,name,"Note, Haddad, ""M""\n9,x,y"\r\n7,"Haddad, ""M""\n9,x,y","a, Haddad, ""M""\n9,x,y"\r\n2,Omar,\r\n');
+    expect(await table('=1+A1')).toContain("\r\n7,'=1+A1,");
+    // Many long values stay inside the limit of the text.
+    const many = await start({ format: 'csv', text: `id\n${Array.from({ length: 1000 }, () => '{{query.name}}').join('\n')}` });
+    expect((await text(`${many}/doc/1?name=${'x'.repeat(5000)}`)).length).toBeLessThan(DOCUMENT_TEXT_MAX + 3000);
+    expect(Array.from(Buffer.from(await text(`${many}/doc/1?name=${encodeURIComponent('😀'.repeat(1500))}`), 'latin1').toString()).length).toBeLessThan(DOCUMENT_TEXT_MAX + 3000);
+  });
+
   it('X1-AC-7: letters that a PDF cannot show are a 422, and DOCX and TXT take them', async () => {
     const pdf = await fetch(`${await start({ format: 'pdf', text: '{{query.t}}' })}/doc/1?t=${encodeURIComponent('مرحبا')}`);
     expect([pdf.status, ((await json(pdf)) as { detail: string }).detail]).toEqual([422, expect.stringContaining('cannot show "م"')]);

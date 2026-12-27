@@ -11,6 +11,7 @@ import { contentTypeOf, FORMATS, isImage, type DocumentFormat, type FileFormat, 
 import { planImage } from './image-plan.ts';
 import { DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, IMAGE_TEXT_MAX } from './limits.ts';
 import { plainText } from './plain-text.ts';
+import { tableOf } from './table-text.ts';
 import { fileMaker, fingerprintOf, formatOf, type FileOrder } from './made-file.ts';
 
 /** An order with its name and how it is sent. */
@@ -34,6 +35,18 @@ function textFrom(text: string, values: PlaceholderContext, max: number): string
   const filled = fill(text, values);
   const plain = typeof filled === 'string' ? filled : filled === null || filled === undefined ? '' : typeof filled === 'object' ? JSON.stringify(filled) : String(filled);
   return plainText(plain, max);
+}
+
+/** The table of a definition with each value filled on its own. All values together are as long as a text may be. */
+function tableFrom(text: string, values: PlaceholderContext): string[][] {
+  let left = DOCUMENT_TEXT_MAX;
+  return tableOf(plainText(text, DOCUMENT_TEXT_MAX)).map((row) =>
+    row.map((value) => {
+      const filled = textFrom(value, values, left);
+      left = Math.max(left - filled.length, 0);
+      return filled;
+    }),
+  );
 }
 
 /** The name with the ending of the format, whatever the request put in it. */
@@ -65,7 +78,7 @@ export function offerOf(file: ResponseFile, values: PlaceholderContext, address:
     ? { image: planImage({ ...file, format, width: numberFrom(file.width, inner), height: numberFrom(file.height, inner), text: words(file.text, IMAGE_TEXT_MAX) }, look), ...bytes }
     : {
         document: planDocument(
-          { ...file, format, pages: numberFrom(file.pages, inner), rows: numberFrom(file.rows, inner), title: words(file.title, DOCUMENT_TITLE_MAX), text: words(file.text, DOCUMENT_TEXT_MAX), exact: asked !== undefined },
+          { ...file, format, pages: numberFrom(file.pages, inner), rows: numberFrom(file.rows, inner), title: words(file.title, DOCUMENT_TITLE_MAX), ...(format === 'csv' ? { table: tableFrom(file.text ?? '', inner) } : { text: words(file.text, DOCUMENT_TEXT_MAX) }), exact: asked !== undefined },
           look,
         ),
         ...bytes,

@@ -30,8 +30,6 @@ const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A colour looks like "#3366
 
 /** The part of a text that is the same for every request. */
 const fixedText = (text: string): string => plainText(tokenize(text).filter((piece) => typeof piece === 'string').join('\n'), Number.POSITIVE_INFINITY);
-/** The same with a letter in place of each value of a request, so the number of values in a row is right. */
-const textWithMarks = (text: string): string => plainText(tokenize(text).map((piece) => (typeof piece === 'string' ? piece : 'x')).join(''), Number.POSITIVE_INFINITY);
 
 export const cannotDraw = (format: FileFormat, letter: string): string =>
   isImage(format)
@@ -90,7 +88,7 @@ export const FileSchema = z
       const missing = missingFrom(file.format, fixedText(file[field] ?? ''));
       if (missing !== undefined) ctx.addIssue({ code: 'custom', path: [field], message: cannotDraw(file.format, missing) });
     }
-    const problem = file.format === 'csv' ? tableProblem(tableOf(textWithMarks(file.text ?? ''))) : undefined;
+    const problem = file.format === 'csv' ? tableProblem(tableOf(plainText(file.text ?? '', Number.POSITIVE_INFINITY))) : undefined;
     if (problem !== undefined) ctx.addIssue({ code: 'custom', path: ['text'], message: problem });
   })
   .meta({ title: 'ResponseFile', description: 'A file that the engine makes and sends in place of a JSON body. The success wrapper never wraps it.' });

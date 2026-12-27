@@ -3,6 +3,9 @@ import { CSV_COLUMNS_MAX } from './limits.ts';
 /**
  * The rows of a table as a person writes them: commas between the values, a line for each row, and quotes around a value
  * that has a comma or a line break. Empty lines are left out. The first row has the names of the columns.
+ *
+ * A `{{placeholder}}` is a part of its value, also with a comma in it. So a table is cut into values before a request
+ * fills them, and nothing that a request sends can start a value or a row.
  */
 export function tableOf(text: string): string[][] {
   const rows: string[][] = [[]];
@@ -13,6 +16,12 @@ export function tableOf(text: string): string[][] {
   };
   for (let at = 0; at < text.length; at += 1) {
     const letter = text[at] ?? '';
+    const close = text.startsWith('{{', at) ? text.indexOf('}}', at) : -1;
+    if (close >= 0) {
+      value += text.slice(at, close + 2);
+      at = close + 1;
+      continue;
+    }
     if (quoted && letter === '"' && text[at + 1] === '"') {
       value += letter;
       at += 1;
