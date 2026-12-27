@@ -1362,6 +1362,18 @@ place of `body`:
     - X1-AC-9: the old address of `{{fake.image}}` and what it shows are the same. The new forms open.
     - X1-AC-10: the log, OpenAPI, `/__docs`, types, the Postman export, snapshots and a copied backend know files.
     - X1-AC-11: the examples of the guide run in a test.
+  - **Images done as (2026-12-27).** The first pull request has the shared parts and images: X1-AC-1, 2, 4 to 11, without
+    what they say about documents. X1-AC-3, `{{fake.document}}` and the invoice of the demo shop come with the second. What
+    differs from the plan:
+    - A number from a request that is too large becomes the limit, as planned, and a text from a request that is too long
+      is cut at 500 characters. Both are silent, because a phone sends its real screen size.
+    - Colour in a JPEG keeps its full size, so coloured words stay clean. A file is a little larger for it.
+    - The words of an SVG use the fonts of the reader, so their width differs a little from PNG and JPEG.
+    - The demo shop got `GET /products/:id/image`. The Mobile app preset did not change, because the design pictures of
+      W9 are taken from it.
+    - `fake.image` with Arabic words and `png` gives an address that responds 422, because the words are only known then.
+    - Two errors that could stop a backend were found and mended: a header that cannot be sent on a connection that should
+      drop, and a request for `//`.
 - [ ] **T17.X2** The screens (after W9).
   - Mock response gets a choice for what is sent: JSON, an image or a document, with the fields of the reference page, a
     preview, and the size of the file. Test draft and Send show the picture, and a document with its name, type and size.
