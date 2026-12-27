@@ -68,6 +68,56 @@ describe('N7: the examples of the guide do what the page says', () => {
     expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 0 });
   });
 
+  it('X1-AC-11: images in a response', async () => {
+    const [photo] = examples('response-files');
+    const text = readFileSync(new URL('../../guide/response-files.md', import.meta.url), 'utf8');
+    const links = [...text.matchAll(/`(\{\{fake\.image [^`]+)`/g)].map((match) => match[1] ?? '');
+    expect(links).toHaveLength(2);
+    const { url, call } = await backendWith([...routes(photo), { id: 'links', type: 'static', method: 'GET', path: '/links/:id', body: Object.fromEntries(links.map((link, index) => [`link${String(index)}`, link])) }]);
+    const image = async (path: string): Promise<Buffer> => {
+      const response = await fetch(new URL(path, url));
+      expect([response.status, response.headers.get('content-type')]).toEqual([200, 'image/png']);
+      return Buffer.from(await response.arrayBuffer());
+    };
+    const mona = await image('/people/7/photo?name=Mona%20Haddad');
+    expect([mona.readUInt32BE(16), mona.readUInt32BE(20)]).toEqual([256, 256]);
+    expect(await image('/people/7/photo?name=Mona%20Haddad')).toEqual(mona);
+    for (const link of Object.values((await call('GET /links/7')).body)) expect((await image(String(link))).readUInt32BE(16)).toBe(400);
+  });
+
+  it('X1-AC-11: the fields of a file', async () => {
+    const { url } = await backendWith(routes(examples('reference-response-files')[0]));
+    /** The height and the width in the frame header of a JPEG. */
+    const size = async (query: string): Promise<number[]> => {
+      const bytes = Buffer.from(await (await fetch(`${url}/thumb${query}`)).arrayBuffer());
+      const at = bytes.indexOf(Buffer.from([0xff, 0xc0, 0, 17]));
+      return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+    };
+    expect(await size('?w=90&h=60')).toEqual([90, 60]);
+    expect(await size('?w=wide')).toEqual([800, 600]);
+    expect(await size('?w=99999&h=10')).toEqual([8000, 10]);
+  });
+
+  it('X1-AC-11: a large download that is slow, stops and goes on', async () => {
+    const [route] = routes(examples('recipe-large-download')[0]);
+    const text = readFileSync(new URL('../../guide/recipe-large-download.md', import.meta.url), 'utf8');
+    const [network, faults] = [...text.matchAll(/Add `("(?:network|faults)": .*?\})`/g)].map((match) => JSON.parse(`{${match[1] ?? ''}}`) as object);
+    const { url } = await backendWith([route, { ...route, ...network, id: 'slow', path: '/files/slow' }, { ...route, ...faults, id: 'cut', path: '/files/cut' }] as Endpoints);
+    const whole = await fetch(`${url}/files/big?bytes=50000000`);
+    expect(whole.headers.get('content-length')).toBe('50000000');
+    expect(whole.headers.get('content-disposition')).toContain('attachment; filename="holiday.jpg"');
+    const bytes = Buffer.from(await whole.arrayBuffer());
+    expect(bytes.length).toBe(50_000_000);
+    const rest = await fetch(`${url}/files/big?bytes=50000000`, { headers: { range: 'bytes=25000000-' } });
+    expect(rest.status).toBe(206);
+    expect(Buffer.from(await rest.arrayBuffer()).equals(bytes.subarray(25_000_000))).toBe(true);
+    // 8,000 kilobits are 1 MB for each second, so half a megabyte takes about half a second.
+    const from = performance.now();
+    await (await fetch(`${url}/files/slow?bytes=500000`)).arrayBuffer();
+    expect(performance.now() - from).toBeGreaterThan(300);
+    await expect(fetch(`${url}/files/cut?bytes=500000`).then((response) => response.arrayBuffer())).rejects.toThrow();
+  });
+
   it('settings for each person', async () => {
     const [table, endpoints] = examples('recipe-person-settings');
     const { call, signIn, restart } = await backendWith(routes(endpoints), [table as Collection]);
