@@ -6,7 +6,7 @@
 .md-toast { display: flex; align-items: center; flex-wrap: wrap; gap: var(--md-s6); padding: var(--md-s3) var(--md-s5); pointer-events: auto; overflow-wrap: anywhere; }
 .md-toast button, .md-confirm button { font: inherit; color: var(--md-live); background: var(--md-panel); border: 1px solid var(--md-control-border); border-radius: var(--md-r1); padding: var(--md-s2) var(--md-s4); cursor: pointer; }
 .md-toast button:focus-visible, .md-confirm button:focus-visible { outline: none; box-shadow: var(--md-focus); }
-.md-confirm-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--md-s9); background: var(--md-elev); }
+.md-confirm-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--md-s9); background: var(--md-scrim); }
 .md-confirm { border-radius: var(--md-r5); box-shadow: var(--md-shadow-modal); width: min(100%, calc(var(--md-s9) * 21)); max-height: 90dvh; overflow: auto; padding: var(--md-s8); }
 .md-confirm h2 { margin: 0; font-size: var(--md-fs-title); }
 .md-confirm p { color: var(--md-dim); margin-block: var(--md-s6); }

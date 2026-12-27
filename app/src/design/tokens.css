@@ -94,7 +94,8 @@
   --md-shadow-tab: inset 0 -2px 0 var(--md-live);
   --md-shadow-selected: inset 2px 0 0 var(--md-live);
   --md-shadow-focus: inset 0 0 0 2px var(--md-live);
-  --md-shadow-tour: 0 0 0 100vmax color-mix(in srgb, var(--md-chalk) 45%, transparent);
+  --md-shadow-tour: 0 0 0 100vmax var(--md-scrim);
+  --md-scrim: rgba(0, 0, 0, 0.55);
 }
 
 :root[data-tone='light'] {
@@ -192,7 +193,8 @@
   --md-shadow-tab: inset 0 -2px 0 var(--md-live);
   --md-shadow-selected: inset 2px 0 0 var(--md-live);
   --md-shadow-focus: inset 0 0 0 2px var(--md-live);
-  --md-shadow-tour: 0 0 0 100vmax color-mix(in srgb, var(--md-chalk) 45%, transparent);
+  --md-shadow-tour: 0 0 0 100vmax var(--md-scrim);
+  --md-scrim: rgba(11, 19, 37, 0.33);
 }
 
 /* Opt in on new motion elements; the current UI is unaffected. */
