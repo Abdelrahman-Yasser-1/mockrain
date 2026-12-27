@@ -18,6 +18,7 @@ import { ErrorNote } from '../ui/bits';
 import { deleteWarning, fileAddress, filesCount, mediaSummary, usageOpenLabel, usageParts } from './mediaFiles';
 import { Skeleton } from '../ui/Skeleton';
 import { PageHead } from './PageHead';
+import { rescueFocus } from './rows';
 import { day } from './users';
 
 const LIMIT = 60;
@@ -177,6 +178,7 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
       if (chosen === item.id) setChosen(null);
       addToast({ message: `Deleted ${item.originalName}.` });
       await refresh();
+      rescueFocus('media-title');
     },
     onError: (failure, item) => { setDeleting(null); setProblem(`${item.originalName} was not deleted: ${errorMessage(failure)}`); },
   });
@@ -209,7 +211,7 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
         <PageHead id="media-title" title="Media" count={usage.data === undefined ? undefined : filesCount(usage.data)} line={mediaSummary(usage.data, items[0])}>
           <Write><button type="button" className="primary" disabled={upload.isPending} onClick={() => { upload.mutate(); }}>Upload…</button></Write>
         </PageHead>
-        <Tip id="content-media" screen="data">Your app loads each file from its URL. Used by lists the records and content entries whose media field holds the file.</Tip>
+        <Tip id="content-media" screen="content">Your app loads each file from its URL. Used by lists the records and content entries whose media field holds the file.</Tip>
         <div className="content-filters">
           <label>
             <span className="sr-only">Type</span>

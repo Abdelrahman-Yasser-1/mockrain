@@ -108,6 +108,16 @@ describe('Media (T17.D2, design D6)', () => {
     expect(await screen.findByText('Deleted tee-front.jpg.')).toBeInTheDocument();
   });
 
+  it('W6: the focus goes to the title when the file that held it is deleted', async () => {
+    const gone = new Set<string>();
+    setup({ routes: { 'GET /media': () => ({ items: items.filter((file) => !gone.has(file.id)), total: items.length - gone.size, skip: 0, limit: 60 }), 'DELETE /media/:id': (_request, params) => { gone.add(params.id ?? ''); return { ok: true }; } } });
+    await userEvent.click(await screen.findByRole('button', { name: /^logo\.svg/ }));
+    await userEvent.click(within(screen.getByRole('complementary', { name: 'File logo.svg' })).getByRole('button', { name: 'Delete…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete file' }));
+    await waitFor(() => { expect(screen.queryByRole('button', { name: /^logo\.svg/ })).toBeNull(); });
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Media' })).toHaveFocus(); });
+  });
+
   it('AC-D2-64: a file nothing uses says so in the confirmation', async () => {
     setup();
     await userEvent.click(await screen.findByRole('button', { name: /^logo\.svg/ }));

@@ -16,6 +16,7 @@ import { Skeleton } from '../ui/Skeleton';
 import { directionOf, entriesCount, missingLocales, typeSummary } from './entries';
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
 import { PageHead } from './PageHead';
+import { rescueFocus } from './rows';
 
 import './entries.css';
 
@@ -79,7 +80,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                 return (
                   <tr key={entry.id} className={current === entry.id ? 'on' : undefined} aria-current={current === entry.id ? 'true' : undefined}>
                     <td>
-                      <button type="button" className="entries-open" dir="auto" aria-label={`Open ${name}`} onClick={() => { onOpen(entry.id); }}>{name}</button>
+                      <button type="button" className="entries-open" id={`entry-${String(entry.id)}`} dir="auto" aria-label={`Open ${name}`} onClick={() => { onOpen(entry.id); }}>{name}</button>
                       {entry.slug !== null && entry.title !== null ? <span className="entries-slug">{entry.slug}</span> : null}
                     </td>
                     <td>
@@ -142,7 +143,11 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
     else then();
   };
   const go = (target: Target) => {
-    if (target === null) { close(); return; }
+    if (target === null) {
+      close();
+      rescueFocus(...(current === null ? [] : [`entry-${String(current)}`]), 'entries-title');
+      return;
+    }
     setDirty(false);
     setCurrent(target === 'new' ? null : target);
     setOpened((now) => ({ entryId: target === 'new' ? null : target, n: (now?.n ?? 0) + 1 }));
@@ -213,7 +218,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
           ))}
           <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog(true); }}>+ New type</button></Write>
         </nav>
-        <Tip id="content-entries" screen="data">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. {shortcutLabel({ key: 's' })} saves a draft.</Tip>
+        <Tip id="content-entries" screen="content">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. {shortcutLabel({ key: 's' })} saves a draft.</Tip>
         <EntriesView key={type.name} backend={backend} type={type} config={settings} canWrite={canWrite} current={current} onOpen={requestOpen} />
         {typeDialogs}
         <ConfirmDialog
@@ -237,7 +242,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
           canWrite={canWrite}
           onDirty={setDirty}
           onSaved={(entry) => { setCurrent(entry.id); void refresh(); }}
-          onDeleted={() => { close(); void refresh(); }}
+          onDeleted={() => { close(); void refresh().then(() => { rescueFocus('entries-title'); }); }}
           onClose={() => { requestOpen(null); }}
         />
       )}
