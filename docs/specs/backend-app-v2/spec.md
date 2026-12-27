@@ -1065,7 +1065,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - Get started keeps the five Basics. Testing, Observe and simulate, and Power are in Help, under More to try.
     - In the browser, Export needs a backend that runs, because the engine of the backend makes the file.
     - The Workspace is a list, so it keeps the width of the page. The 760 px are for the other five.
-- [ ] **T17.W8** The guide and the docs site.
+- [x] **T17.W8** The guide and the docs site.
   - Every page uses the new names of places and buttons, in numbered steps, with links that work in the app and on the
     site. A test checks each link and each name of a place or button against the app.
   - The docs site opens with one thing to do that proves it works: start a backend and send one GET, with the answer to
@@ -1075,6 +1075,28 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     Settings, Server and HTTPS, CORS), and `recipe-offline-slow` and `reference-settings-faults` name the old Simulate
     sections.
   - **Done when** W8-AC-1: the link and name tests pass. W8-AC-2: the pictures on the site come from the new app.
+  - Done as (2026-12-27):
+    - `app/src/guide/names.test.ts` checks the 64 guide pages and the pages of the site. The names come from the source
+      of the app (`app/src/test/appNames.ts`): labels, buttons, headings, choices and the commands. In a page, bold is
+      only for such a name, so a name without bold is an error too. `docs-site/src/lib/links.test.ts` checks the links
+      of the guide, of the site's own pages and of its screens.
+    - The test knows that a name is somewhere in the app, not that it is in the place that the page says. The places
+      were checked by reading.
+    - The app can follow a link from one guide page to another. It could not before.
+    - Reference pages are lists, with steps only where there is something to do.
+    - The first page makes a backend from the `products` preset and calls `GET /products/1`. A test runs the commands
+      with the engine of the repository. `npx mockrain` works for a reader only after the first release (T17.K4).
+    - A page that says what the app cannot do yet says so: the proxy, its recordings and the list of snapshots have no
+      screen, and Agents works in the desktop app only.
+    - The picture of Agents takes its answers about MCP from a second engine that runs `serve`, as the desktop app does.
+  - Found in the app, and left for T17.W9:
+    - Old names: the import dialog says "Endpoints", "Endpoints to add", "Endpoints per tag" and "New endpoints"; Last
+      response says "Try it"; the texts of the agent profiles say "endpoints" and "logs"; the notice about the network
+      says "Settings › Server" (it is Server and HTTPS); a hint in the route form says "Data, Users" (it is Users and
+      tokens); Get started says "Create or open a project".
+    - The undo dialog of Agents sends people to Snapshots, which is not in the app.
+    - In the browser dashboard Agents says "MCP was turned off when this backend started". It is never on there.
+    - The example of a route with one row for each person shows the owner field, and the real response leaves it out.
 - [ ] **T17.W9** The final look at everything.
   - Every screen at 1280, 1180 and 800 px in both tones, beside the design file, and every state: empty, loading,
     failed, read-only, long names, Arabic and German text. What differs without a reason is fixed.

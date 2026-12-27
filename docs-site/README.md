@@ -10,6 +10,12 @@ The documentation site for Mockrain: the desktop app's guide and the npm package
 - `content/docs/guide/**` — the overview of the app guide. The guide pages themselves are **not** copied: they are
   read in place from the repo's top-level [`guide/`](../guide) folder as a second Fumadocs collection
   (`src/lib/guide-source.ts`), so the app and the site always show the same text. They render under `/docs/guide/*`.
+  Their order is the list of tasks in `guideTasks`: start, connect an app, show an error, save a response, inspect
+  calls, send requests, then the reference. A test names a page that is not in it.
+- `src/lib/first-steps.ts` — the three commands and the answer on the first page. The docs open with the same ones, and
+  `first-steps.test.ts` runs them with the engine of this repository.
+- `public/guide-shots/**` — the light and dark pictures of the guide's recipes, taken from the app. How to take them
+  again is in [`app/src/guide/README.md`](../app/src/guide/README.md).
 - `src/app/**` — the Next.js app: the landing page, the docs layout, search, `llms.txt` and OpenGraph routes.
 
 ## Develop
@@ -21,6 +27,9 @@ yarn workspace mockrain-docs lint
 yarn workspace mockrain-docs test
 yarn workspace mockrain-docs build
 ```
+
+In a page, bold is only for a name on the screen of the app. `app/src/guide/names.test.ts` checks each one against the
+app, and `src/lib/links.test.ts` checks that each link opens a page.
 
 `postinstall` runs `fumadocs-mdx` to generate the `.source/` collections; run the build or dev once after install so
 the types resolve.
