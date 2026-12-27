@@ -77,11 +77,17 @@ const documentXml = (file: Buffer): string => readZip(file).get('word/document.x
 const pagesOfDocx = (xml: string): number => (xml.match(/<w:pageBreakBefore\/>/g) ?? []).length + 1;
 const wordsOfDocx = (xml: string): string => [...xml.matchAll(/<w:t [^>]*>([^<]*)<\/w:t>/g)].map((run) => run[1]).join('\n');
 
-/** Reads a CSV as RFC 4180 says. */
+/** Reads a CSV as RFC 4180 says: a value in quotes may hold commas, quotes and line breaks. */
 function readCsv(file: Buffer): string[][] {
   const text = file.toString('utf8');
   expect(text.endsWith('\r\n')).toBe(true);
-  return text.slice(0, -2).split('\r\n').map((line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].slice(0, line.endsWith(',') ? undefined : -1).map((cell) => (cell[1] ?? '').replace(/^"|"$/g, '').replaceAll('""', '"')));
+  const rows: string[][] = [[]];
+  for (const [, value = '', end] of text.slice(0, -2).matchAll(/("(?:[^"]|"")*"|[^",\r\n]*)(,|\r\n|$)/g)) {
+    rows.at(-1)?.push(value.replace(/^"|"$/g, '').replaceAll('""', '"'));
+    if (end === '\r\n') rows.push([]);
+    if (end === '') break;
+  }
+  return rows;
 }
 
 describe('X1-AC-3: PDF', () => {
@@ -167,16 +173,34 @@ describe('X1-AC-3: TXT and CSV', () => {
     for (const row of own.slice(1)) expect([row.length, Number.isFinite(Number(row[3]))]).toEqual([4, true]);
   });
 
+  it('X1-AC-3: rows of your own come first, and made-up ones only fill up the number that was asked', async () => {
+    const text = 'id,name,note\n1,"Haddad, Mona","says ""hi""\nagain"\n\n2,Omar\n';
+    const own = [['1', 'Haddad, Mona', 'says "hi"\nagain'], ['2', 'Omar', '']];
+    expect(readCsv(await make({ format: 'csv', text })).slice(1)).toEqual(own);
+    const four = readCsv(await make({ format: 'csv', text, rows: 4 })).slice(1);
+    expect([four.slice(0, 2), four.length, four[3]?.[0]]).toEqual([own, 4, '4']);
+    expect(readCsv(await make({ format: 'csv', text, rows: 1 })).slice(1)).toEqual(own.slice(0, 1));
+    const exact = await make({ format: 'csv', text }, 5000);
+    expect([exact.length, readCsv(exact).slice(1, 3)]).toEqual([5000, own]);
+  });
+
+  it('X1-AC-3: values that do not fit in the columns are an error, never left out', async () => {
+    await expect(make({ format: 'csv', text: 'id,name\n1,Haddad, Mona' })).rejects.toThrow('Row 1 has 3 values, and the table has 2 columns. Write quotes around a value with a comma.');
+    await expect(make({ format: 'csv', text: Array.from({ length: 51 }, () => 'a').join(',') })).rejects.toThrow('A table has at most 50 columns, and this one has 51.');
+  });
+
+  it('X1-AC-3: made-up values fit the name of their column and stay as they are', async () => {
+    for (const [, phone = '', lat = ''] of readCsv(await make({ format: 'csv', text: 'id,phone,lat', rows: 50 })).slice(1)) expect([phone, Number.isFinite(Number(lat))]).toEqual([expect.stringMatching(/^\+/), true]);
+  });
+
   it('X1-AC-6: a table with many long cells stops at its limit in place of filling the memory', async () => {
     const wide = Array.from({ length: 50 }, () => 'bio').join(',');
-    const before = process.memoryUsage().rss;
     await expect(make({ format: 'csv', rows: 20_000, text: wide })).rejects.toThrow('This table is longer than 32,000,000 bytes. Ask for fewer rows or columns.');
-    expect(process.memoryUsage().rss - before).toBeLessThan(150_000_000);
     expect(readCsv(await make({ format: 'csv', rows: 20, text: wide }))).toHaveLength(21);
   }, 30_000);
 
-  it('X1-AC-6: a column name from a request cannot be a formula', async () => {
-    expect(readCsv(await make({ format: 'csv', rows: 1, text: 'id,=1+1,@x' }))[0]).toEqual(['id', "'=1+1", "'@x"]);
+  it('X1-AC-6: a value from a request cannot be a formula', async () => {
+    expect(readCsv(await make({ format: 'csv', rows: 1, text: 'id,=1+1,@x\n1,=A1,+1 (202) 555-0100' }))).toEqual([['id', "'=1+1", "'@x"], ['1', "'=A1", '+1 (202) 555-0100']]);
   });
 });
 

@@ -7,6 +7,8 @@ import { FILE_FORMATS, isImage, type FileFormat } from './formats.ts';
 import { missingInPdf } from './helvetica.ts';
 import { missingLetter } from './letters.ts';
 import { DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_TEXT_MAX } from './limits.ts';
+import { plainText } from './plain-text.ts';
+import { tableOf, tableProblem } from './table-text.ts';
 
 export const IMAGE_STYLES = ['plain', 'gradient', 'pattern', 'initials'] as const;
 export type ImageStyle = (typeof IMAGE_STYLES)[number];
@@ -27,7 +29,9 @@ const numberOrPlaceholder = (max: number, description: string) =>
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A colour looks like "#336699".');
 
 /** The part of a text that is the same for every request. */
-const fixedText = (text: string): string => tokenize(text).filter((piece) => typeof piece === 'string').join('\n');
+const fixedText = (text: string): string => plainText(tokenize(text).filter((piece) => typeof piece === 'string').join('\n'), Number.POSITIVE_INFINITY);
+/** The same with a letter in place of each value of a request, so the number of values in a row is right. */
+const textWithMarks = (text: string): string => plainText(tokenize(text).map((piece) => (typeof piece === 'string' ? piece : 'x')).join(''), Number.POSITIVE_INFINITY);
 
 export const cannotDraw = (format: FileFormat, letter: string): string =>
   isImage(format)
@@ -62,11 +66,11 @@ export const FileSchema = z
     colors: z.array(colour).min(1).max(2).optional().meta({ description: 'One or two colours, as `#336699`. Left out: chosen by the address.' }),
     textColor: colour.optional().meta({ description: 'The colour of the words. Left out: white or black, whichever is easier to read.' }),
     pages: numberOrPlaceholder(DOCUMENT_PAGES_MAX, 'Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.'),
-    rows: numberOrPlaceholder(DOCUMENT_ROWS_MAX, 'Rows of a csv below its header: a number, or one placeholder. 100 when left out.'),
+    rows: numberOrPlaceholder(DOCUMENT_ROWS_MAX, 'Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.'),
     paper: z.enum(PAPERS).optional().meta({ description: 'The paper of a pdf or docx: `a4` (the default) or `letter`.' }),
     sideways: z.boolean().optional().meta({ description: 'True: the paper of a pdf or docx is wider than it is high.' }),
     title: z.string().max(DOCUMENT_TITLE_MAX).optional().meta({ description: 'The title of a pdf, docx or txt, in large letters at the top, with placeholders.' }),
-    text: z.string().max(DOCUMENT_TEXT_MAX).optional().meta({ description: `The words of the file, with line breaks and placeholders. In an image, at most ${String(IMAGE_TEXT_MAX)} characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of \`pages\`. In a csv, the names of the columns with commas between them.` }),
+    text: z.string().max(DOCUMENT_TEXT_MAX).optional().meta({ description: `The words of the file, with line breaks and placeholders. In an image, at most ${String(IMAGE_TEXT_MAX)} characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of \`pages\`. In a csv, the names of the columns with commas between them, and below them your own rows.` }),
     bytes: numberOrPlaceholder(FILE_BYTES_MAX, 'Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.'),
     random: z.enum(RANDOM).optional().meta({ description: '`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.' }),
     name: z.string().min(1).max(200).optional().meta({ description: 'The name of the file, with placeholders. It always gets the ending of its format.' }),
@@ -86,6 +90,8 @@ export const FileSchema = z
       const missing = missingFrom(file.format, fixedText(file[field] ?? ''));
       if (missing !== undefined) ctx.addIssue({ code: 'custom', path: [field], message: cannotDraw(file.format, missing) });
     }
+    const problem = file.format === 'csv' ? tableProblem(tableOf(textWithMarks(file.text ?? ''))) : undefined;
+    if (problem !== undefined) ctx.addIssue({ code: 'custom', path: ['text'], message: problem });
   })
   .meta({ title: 'ResponseFile', description: 'A file that the engine makes and sends in place of a JSON body. The success wrapper never wraps it.' });
 export type ResponseFile = z.infer<typeof FileSchema>;

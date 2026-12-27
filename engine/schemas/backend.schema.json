@@ -1100,7 +1100,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -1131,7 +1131,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -1837,7 +1837,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -1868,7 +1868,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -2204,7 +2204,7 @@
                     ]
                   },
                   "rows": {
-                    "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                    "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                     "anyOf": [
                       {
                         "type": "integer",
@@ -2235,7 +2235,7 @@
                     "maxLength": 200
                   },
                   "text": {
-                    "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                    "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                     "type": "string",
                     "maxLength": 20000
                   },
@@ -2693,7 +2693,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -2724,7 +2724,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -3318,7 +3318,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -3349,7 +3349,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -3935,7 +3935,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -3966,7 +3966,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -4541,7 +4541,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -4572,7 +4572,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -5160,7 +5160,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -5191,7 +5191,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -5776,7 +5776,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -5807,7 +5807,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -6470,7 +6470,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -6501,7 +6501,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -7204,7 +7204,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -7235,7 +7235,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
@@ -7971,7 +7971,7 @@
                           ]
                         },
                         "rows": {
-                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "description": "Rows of a csv below its header: a number, or one placeholder. When left out: as many as `text` has, or 100. Your own rows come first, and made-up ones fill the rest.",
                           "anyOf": [
                             {
                               "type": "integer",
@@ -8002,7 +8002,7 @@
                           "maxLength": 200
                         },
                         "text": {
-                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them, and below them your own rows.",
                           "type": "string",
                           "maxLength": 20000
                         },
