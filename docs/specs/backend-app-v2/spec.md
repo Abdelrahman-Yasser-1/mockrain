@@ -1036,7 +1036,8 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     dashboard: Create backend, Start, Send a sample request, `200 OK`. `settings/readOnly.test.tsx` goes through every
     section of Settings as a viewer and an editor for W7-AC-2. Choices where the plan left them open:
     - A new backend stays in the Workspace with the focus on Start. Before, its routes opened, and the next step was out
-      of sight. An opened folder and an import still show the routes.
+      of sight. An opened folder and an import still show the routes, and an import that cannot start waits in the
+      Workspace.
     - The next step is one button that changes its name, so the focus stays on it. It goes on to Connect your app only
       after a status of 2xx. Another status or a failed call shows in the row, and the step stays.
     - The sample is the first GET that needs no value, sign-in or key, a list before the others. A backend without one is

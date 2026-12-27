@@ -161,7 +161,7 @@ describe('App', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
     expect(await screen.findByText(/didn.t start/)).toBeInTheDocument();
     expect(screen.getByText('Port 8443 is in use.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Open new' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to the Workspace' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
