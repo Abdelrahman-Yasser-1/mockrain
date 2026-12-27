@@ -51,8 +51,8 @@ describe('Settings, Backup (T17.D4, S8)', () => {
     const result = await screen.findByLabelText('Check result');
     expect(within(result).getByRole('status')).toHaveTextContent('3 differences from the file.');
     const rows = within(result).getAllByRole('row').map((row) => row.textContent);
-    expect(rows).toEqual(['EndpointDifference', 'GET /v1/ordersMissing from this backend.', 'PUT /v1/cartExists here as PATCH.', 'GET /v1/productsproducts[].price is a string, the file says number']);
-    expect(result).toHaveTextContent('1 endpoints exist only here. That is fine.');
+    expect(rows).toEqual(['RouteDifference', 'GET /v1/ordersMissing from this backend.', 'PUT /v1/cartExists here as PATCH.', 'GET /v1/productsproducts[].price is a string, the file says number']);
+    expect(result).toHaveTextContent('1 route exists only here. That is fine.');
     vi.mocked(api.checkOpenapi).mockResolvedValue({ code: 2, stdout: '', stderr: 'mockrain: That file is not OpenAPI 3.\n' });
     await userEvent.click(screen.getByRole('button', { name: 'Check against OpenAPI file…' }));
     expect(await screen.findByText('That file is not OpenAPI 3.')).toBeInTheDocument();

@@ -160,7 +160,7 @@ const OFF = (listenOnNetwork: boolean) =>
       'GET /settings/faults': () => ({ faults: {} }),
     }),
   });
-const NOTICE = /This backend listens on this computer only\. Turn on Listen on your network in Settings › Server to use it from a phone\./;
+const NOTICE = /This backend listens on this computer only\. Turn on Listen on your network in Settings › Server and HTTPS to use it from a phone\./;
 
 it('AC-M2: with Listen on your network off, Connect hides the phone address and QR codes and says why', async () => {
   const onSettings = vi.fn();

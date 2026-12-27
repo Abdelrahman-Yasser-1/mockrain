@@ -198,7 +198,7 @@ describe('W3b: a call from Routes', () => {
     startIn('mocks');
     start();
     await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
-    await within(response()).findByText('Try it · Normal');
+    await within(response()).findByText('Route · Normal');
     await userEvent.click(within(response()).getByRole('button', { name: 'Open in Traffic' }));
     await onPage('Traffic');
     expect(await screen.findByRole('region', { name: 'Request detail' })).toBeInTheDocument();
@@ -210,7 +210,7 @@ describe('W3b: a call from Routes', () => {
     startIn('mocks');
     const tryIt = start();
     await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
-    await within(response()).findByText('Try it · Normal');
+    await within(response()).findByText('Route · Normal');
     await userEvent.click(within(response()).getByRole('button', { name: 'Open in Traffic' }));
     await onPage('Traffic');
     const sends = vi.mocked(tryIt).mock.calls.length;
@@ -232,7 +232,7 @@ describe('W3b: a call from Routes', () => {
     await waitFor(() => { expect(list().filter((name) => name?.startsWith('Send '))).toEqual(['Send GET /items', 'Send DELETE /items/:id']); });
     await userEvent.click(screen.getByRole('option', { name: 'Send GET /items' }));
     await onPage('Routes');
-    expect(await screen.findByText('Try it · Normal')).toBeInTheDocument();
+    expect(await screen.findByText('Route · Normal')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Address' })).toHaveFocus();
     expect(tryIt).toHaveBeenCalledTimes(1);
     // A form for a new route gives way to the route that is asked for.
@@ -243,7 +243,7 @@ describe('W3b: a call from Routes', () => {
     expect(screen.queryByRole('region', { name: 'Add routes' })).toBeNull();
     await openPlace('Traffic');
     await openPlace('Routes');
-    expect(await screen.findByRole('region', { name: 'Last response' })).toHaveTextContent('Try it · Normal');
+    expect(await screen.findByRole('region', { name: 'Last response' })).toHaveTextContent('Route · Normal');
     expect(tryIt).toHaveBeenCalledTimes(2);
   });
 });
@@ -274,7 +274,7 @@ describe('W5: routes in Quick open', () => {
       expect(screen.getByRole('textbox', { name: 'Address' })).toHaveFocus();
     }
     // It opens the route, and sends nothing.
-    expect(screen.queryByText(/Try it/)).toBeNull();
+    expect(screen.queryByText(/^Route · /)).toBeNull();
   });
   it('New route opens the form in any place, also when Routes is open already', async () => {
     startIn('settings');

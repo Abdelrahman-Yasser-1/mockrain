@@ -90,7 +90,7 @@ export function FieldDialog({ mode, others, busy, error, onCancel, onSave, child
             {`A new type empties ${mode.field.name} in every record. Before anything is deleted you see how many values would go.`}
           </p>
         ) : null}
-        {mode.kind === 'rename' ? <p className="muted">Records keep their values, and the table's endpoints follow the new name.</p> : null}
+        {mode.kind === 'rename' ? <p className="muted">Records keep their values, and the table's routes follow the new name.</p> : null}
         <ErrorNote error={error} />
         <div className="row end">
           <button type="button" onClick={onCancel}>Cancel</button>

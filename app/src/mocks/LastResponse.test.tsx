@@ -43,7 +43,7 @@ describe('T17.W3b: the last response of a route', () => {
 
   it('has the status with its name, the time, the size and where it came from', () => {
     const { panel } = show(last(answered()));
-    for (const text of ['200 OK', '8 ms', '7 B', 'Try it · Normal']) expect(panel).toHaveTextContent(text);
+    for (const text of ['200 OK', '8 ms', '7 B', 'Route · Normal']) expect(panel).toHaveTextContent(text);
     expect(screen.getByRole('textbox', { name: 'Response body' })).toHaveValue('{\n  "a": 1\n}');
   });
 
@@ -56,7 +56,7 @@ describe('T17.W3b: the last response of a route', () => {
 
   it('says why another response than Normal came, with the way to it', async () => {
     const { openMock, panel } = show(last(answered({ entry: entry({ scenario: 'empty', matchedBy: 'forced' }) })));
-    expect(panel).toHaveTextContent('Try it · empty');
+    expect(panel).toHaveTextContent('Route · empty');
     expect(panel).toHaveTextContent('it is the active response');
     await userEvent.click(screen.getByRole('button', { name: 'Open Mock response' }));
     expect(openMock).toHaveBeenCalledExactlyOnceWith('mock', 'empty');

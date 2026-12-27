@@ -32,13 +32,13 @@ export type SectionId = 'server' | 'responses' | 'signin' | 'push' | 'tests' | '
 
 const SECTIONS: readonly { id: SectionId; label: string; about: string }[] = [
   { id: 'server', label: 'Server and HTTPS', about: '' },
-  { id: 'responses', label: 'Responses', about: 'defaults for every endpoint; an endpoint can set its own' },
-  { id: 'signin', label: 'Sign-in and OAuth', about: 'the OAuth mock, sessions, tokens, and who can issue them' },
-  { id: 'push', label: 'Push and webhooks', about: 'keys, targets, retries, and the capture inbox' },
-  { id: 'tests', label: 'Automated tests', about: 'for UI tests and CI runs' },
-  { id: 'team', label: 'Team', about: 'who can open this backend and what they may do; changes save at once' },
-  { id: 'trust', label: 'Folder trust', about: 'whether this folder may run its handler code; changes save at once' },
-  { id: 'backup', label: 'Backup', about: 'export, restore and the tools of this backend' },
+  { id: 'responses', label: 'Responses', about: 'Defaults for every route. A route can set its own.' },
+  { id: 'signin', label: 'Sign-in and OAuth', about: 'The OAuth mock, sessions, tokens, and who can issue them.' },
+  { id: 'push', label: 'Push and webhooks', about: 'Keys, targets, retries, and the capture inbox.' },
+  { id: 'tests', label: 'Automated tests', about: 'For UI tests and CI runs.' },
+  { id: 'team', label: 'Team', about: 'Who can open this backend and what they may do. Changes save at once.' },
+  { id: 'trust', label: 'Folder trust', about: 'Whether this folder may run its handler code. Changes save at once.' },
+  { id: 'backup', label: 'Backup', about: 'Export, restore and the tools of this backend.' },
 ];
 
 /** The addresses shown under Server and HTTPS, or the saved port of a backend that is not running. */

@@ -27,13 +27,13 @@ const STARTS: { value: Start; title: string; note: string; hint: string }[] = [
     value: 'empty',
     title: 'Blank',
     hint: '',
-    note: 'Nothing yet. Add your own endpoints and data.',
+    note: 'Nothing yet. Add your own routes and data.',
   },
   {
     value: 'openapi',
     title: 'From OpenAPI',
     hint: '',
-    note: 'Starts blank, then imports an OpenAPI or Swagger file. Each operation becomes an endpoint.',
+    note: 'Starts blank, then imports an OpenAPI or Swagger file. Each operation becomes a route.',
   },
   {
     value: 'mobile-app',
@@ -45,7 +45,7 @@ const STARTS: { value: Start; title: string; note: string; hint: string }[] = [
     value: 'crud-starter',
     title: 'CRUD starter',
     hint: '',
-    note: 'A tasks collection with three rows, and list, search, get, create, update and delete at /tasks.',
+    note: 'A tasks table with three records, and list, search, get, create, update and delete at /tasks.',
   },
   {
     value: 'shop-demo',

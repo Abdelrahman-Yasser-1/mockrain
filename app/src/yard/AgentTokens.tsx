@@ -17,7 +17,7 @@ import { RadioGroup } from '../ui/controls';
 
 export const PROFILE_NAMES: Record<McpProfileName, string> = { 'read-only': 'Read only', standard: 'Standard', full: 'Full' };
 const PROFILE_ABOUT: Record<McpProfileName, string> = {
-  'read-only': 'Looks at endpoints, data and logs. Changes nothing.',
+  'read-only': 'Looks at routes, data and traffic. Changes nothing.',
   standard: 'Also makes changes. Each batch saves a snapshot first.',
   full: 'Also deletes, writes handler code and calls other hosts.',
 };

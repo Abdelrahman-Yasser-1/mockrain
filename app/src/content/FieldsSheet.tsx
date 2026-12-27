@@ -239,8 +239,8 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
           {table.fields.length === 0 ? <p className="content-empty">{`${table.name} has no fields yet.${canWrite ? ' Add field makes the first one.' : ''}`}</p> : null}
           <p className="fields-banner" role="note">
             {access.served
-              ? `Read and write follow the endpoints that serve ${table.name}: an open one lets anyone in, one that needs sign-in takes an app user's token from Users and tokens${owner === '' ? '' : `, and "The owner" compares ${owner} with that token's user`}. Who can write is set on those endpoints in Routes, not per field. Nobody also keeps a field out of GraphQL and realtime events.`
-              : `No endpoint serves ${table.name}, so no app can read or write its fields yet. Add one in Routes.`}
+              ? `Read and write follow the routes that serve ${table.name}: an open one lets anyone in, one that needs sign-in takes an app user's token from Users and tokens${owner === '' ? '' : `, and "The owner" compares ${owner} with that token's user`}. Who can write is set on those routes, not per field. Nobody also keeps a field out of GraphQL and realtime events.`
+              : `No route serves ${table.name}, so no app can read or write its fields yet. Add one in Routes.`}
           </p>
         </div>
       </TableViewPanel>
@@ -268,7 +268,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
           onConfirm={() => { const field = removing.field; start((confirm) => adminSend(api, backend, 'DELETE', fieldPath(field, confirm)), `Removed ${field.name} from ${table.name}.`); }}
         >
           <p>
-            The field <strong>{removing.field.name}</strong> disappears from {table.name} and from its endpoints. If records have a value in it, you see how many before anything is deleted.
+            The field <strong>{removing.field.name}</strong> disappears from {table.name} and from its routes. If records have a value in it, you see how many before anything is deleted.
           </p>
           <ErrorNote error={flow.error} />
         </LossConfirm>

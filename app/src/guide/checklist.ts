@@ -12,7 +12,7 @@ export type ChecklistLevel = Readonly<{ name: string; items: readonly ChecklistI
  */
 export const CHECKLIST: readonly ChecklistLevel[] = [
   { name: 'Basics', items: [
-    { flag: 'project', label: 'Create or open a project', target: { page: 'home' }, built: true },
+    { flag: 'project', label: 'Create or open a backend', target: { page: 'home' }, built: true },
     { flag: 'connect-app', label: 'Connect your app', target: { page: 'connect' }, built: true },
     { flag: 'trust-https', label: 'Trust HTTPS on a device', target: { page: 'troubleshoot-https-trust' }, built: true },
     { flag: 'switch-scenario', label: 'Choose another response for your app', target: { page: 'endpoints', place: 'mocks' }, built: true },
@@ -31,7 +31,7 @@ export const CHECKLIST: readonly ChecklistLevel[] = [
     { flag: 'proxy-record', label: 'Record with the proxy', target: { page: 'settings-proxy-record', place: 'settings' }, built: false },
   ] },
   { name: 'Power', items: [
-    { flag: 'snapshot', label: 'Take and restore a snapshot', target: { page: 'settings', place: 'settings' }, built: true },
+    { flag: 'snapshot', label: 'Take and restore a snapshot', target: { page: 'settings', place: 'settings' }, built: false },
     { flag: 'mcp', label: 'Connect an AI agent', target: { page: 'ai-agents', area: 'agents' }, built: true },
     { flag: 'share', label: 'Share a link', target: { page: 'share-a-backend', area: 'share' }, built: true },
     { flag: 'export-openapi', label: 'Export OpenAPI', target: { page: 'export-backend', place: 'mocks' }, built: true },

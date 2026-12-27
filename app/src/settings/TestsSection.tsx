@@ -313,7 +313,7 @@ export function TestsSection({ backend, canEdit, onSimulate }: { backend: Backen
           <dt>x-mockrain-test-faults: 1</dt>
           <dd>With test mode, keeps the faults and limits.</dd>
           <dt>x-mockrain-scenario: name</dt>
-          <dd>Responds with that scenario of the endpoint.</dd>
+          <dd>Sends the response with that name.</dd>
         </dl>
       </SettingRow>
       <SettingRow label="Test mode for every request" help="The same as sending x-mockrain-test-mode with each request.">

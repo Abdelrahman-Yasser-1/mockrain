@@ -182,14 +182,14 @@ describe('Fields sheet (T17.D2, design D4)', () => {
     expect((body(seen[2]) as Definition).collections?.[0]?.fields.map((field) => field.name)).toEqual(['total', 'userId', 'status']);
   });
 
-  it('AC-D2-120: a viewer reads the sheet without controls, and a table no endpoint serves says nobody can reach it', async () => {
+  it('AC-D2-120: a viewer reads the sheet without controls, and a table no route serves says nobody can reach it', async () => {
     setup({ role: 'viewer', definition: { name: 'shop', collections: [orders], endpoints: [] } });
     const sheet = await openFields();
     expect(screen.queryByRole('button', { name: 'Add field' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'total is required' })).toBeDisabled();
-    expect(await screen.findByText('No endpoint serves orders, so no app can read or write its fields yet. Add one in Routes.')).toBeInTheDocument();
+    expect(await screen.findByText('No route serves orders, so no app can read or write its fields yet. Add one in Routes.')).toBeInTheDocument();
     expect(within(row(sheet, 'total')).getAllByRole('cell').slice(3).map((cell) => cell.textContent)).toEqual(['Nobody', 'Nobody']);
   });
 

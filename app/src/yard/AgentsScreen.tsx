@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import type { AgentActivityEntry, AgentActivityList, McpProfileName, McpSettingsInfo, McpStatus, McpToken } from '../api/admin-api.gen';
+import type { AgentActivityEntry, AgentActivityList, McpProfileName, McpSettingsInfo, McpStatus, McpToken, SnapshotRestore } from '../api/admin-api.gen';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
@@ -17,7 +17,7 @@ import '../ui/read-page.css';
 import { AgentTokens, ConnectedAgents, ToolChips, TRANSPORT_OPTIONS } from './AgentTokens';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
-  { id: 'read-only', name: 'Read only', about: 'Agents can look at endpoints, data and logs, and change nothing.' },
+  { id: 'read-only', name: 'Read only', about: 'Agents can look at routes, data and traffic, and change nothing.' },
   { id: 'standard', name: 'Standard', about: 'Agents can also make changes. Each batch saves a snapshot first, so you can undo it below.' },
   { id: 'full', name: 'Full', about: 'Agents can also delete, write handler code and call hosts outside this backend.' },
 ];
@@ -66,15 +66,34 @@ function Activity({ backend }: { backend: BackendStatus }) {
   const refresh = useRefresh(backend.path);
   const feed = useAdminQuery<AgentActivityList>(backend.path, '/mcp/activity', { refetchInterval: 2000 });
   const [confirm, setConfirm] = useState<{ snapshot: string; changes: number } | undefined>();
-  const [undone, setUndone] = useState<ReadonlySet<string>>(new Set());
+  /** Each undone batch, with the snapshot of how the backend was just before the undo. */
+  const [undone, setUndone] = useState<ReadonlyMap<string, string>>(new Map());
+  // Undo and Bring it back take each other's place, so the focus goes to the one that is there now.
+  const moved = useRef<string | null>(null);
+  const restore = (snapshot: string) => adminSend<SnapshotRestore>(api, backend.path, 'POST', `/snapshots/${encodeURIComponent(snapshot)}/restore`);
   const undo = useMutation({
-    mutationFn: (snapshot: string) => adminSend(api, backend.path, 'POST', `/snapshots/${encodeURIComponent(snapshot)}/restore`),
-    onSuccess: async (_answer, snapshot) => {
-      setUndone((previous) => new Set([...previous, snapshot]));
+    mutationFn: restore,
+    onSuccess: async ({ before }, snapshot) => {
+      moved.current = snapshot;
+      setUndone((previous) => new Map([...previous, [snapshot, before.id]]));
       setConfirm(undefined);
       await refresh();
     },
   });
+  const bringBack = useMutation({
+    mutationFn: ({ before }: { batch: string; before: string }) => restore(before),
+    onSuccess: async (_answer, { batch }) => {
+      moved.current = batch;
+      setUndone((previous) => new Map([...previous].filter(([id]) => id !== batch)));
+      await refresh();
+    },
+  });
+  const focusMoved = (batch: string) => (button: HTMLButtonElement | null) => {
+    if (button === null || moved.current !== batch) return;
+    moved.current = null;
+    // After the dialog has given the focus back to a button that is gone.
+    requestAnimationFrame(() => { button.focus(); });
+  };
   const entries = feed.data?.entries ?? [];
   const batches = batchesOf(entries);
   const offered = new Set<string>();
@@ -105,9 +124,25 @@ function Activity({ backend }: { backend: BackendStatus }) {
                 </div>
                 {first && entry.undo !== undefined && (
                   undone.has(entry.undo) ? (
-                    <span className="muted">Undone</span>
+                    <span className="agents-undone">
+                      <span className="muted">Undone</span>
+                      <button
+                        key="back"
+                        ref={focusMoved(entry.undo)}
+                        type="button"
+                        aria-disabled={bringBack.isPending}
+                        onClick={() => {
+                          const before = entry.undo === undefined ? undefined : undone.get(entry.undo);
+                          if (!bringBack.isPending && entry.undo !== undefined && before !== undefined) bringBack.mutate({ batch: entry.undo, before });
+                        }}
+                      >
+                        Bring it back
+                      </button>
+                    </span>
                   ) : (
                     <button
+                      key="undo"
+                      ref={focusMoved(entry.undo)}
                       type="button"
                       onClick={() => {
                         if (entry.undo !== undefined) setConfirm({ snapshot: entry.undo, changes });
@@ -122,6 +157,7 @@ function Activity({ backend }: { backend: BackendStatus }) {
           })}
         </ol>
       )}
+      {bringBack.isError && <p role="alert">{errorMessage(bringBack.error)}</p>}
       {confirm !== undefined && (
         <ConfirmDialog
           title="Undo the agent's changes?"
@@ -137,7 +173,7 @@ function Activity({ backend }: { backend: BackendStatus }) {
         >
           <p>
             {backend.name} goes back to how it was before this batch of {String(confirm.changes)} {confirm.changes === 1 ? 'change' : 'changes'}. Anything
-            changed since then, by you or an agent, goes back too. A snapshot of how it is now is saved first, so you can restore it from Snapshots.
+            changed since then, by you or an agent, goes back too. You can bring it back from the same line while this page is open.
           </p>
           {undo.isError && <p role="alert">{errorMessage(undo.error)}</p>}
         </ConfirmDialog>
@@ -286,6 +322,22 @@ function McpOff({ backend, running }: { backend: BackendStatus; running: readonl
   );
 }
 
+/** Why this backend serves no agent. A dashboard in a browser never does, so it says where to go (T17.W9). */
+function NoMcp({ backend, reason }: Readonly<{ backend: BackendStatus; reason: string | undefined }>) {
+  const { capabilities, team } = useApi();
+  return (
+    <p className="muted">
+      {capabilities.mode === 'web' && team === null ? (
+        <>
+          The dashboard in a browser cannot connect an agent. Do it in the desktop app, or add <code>npx mockrain mcp</code> to your agent.
+        </>
+      ) : (
+        (reason ?? `${backend.name} does not serve MCP.`)
+      )}
+    </p>
+  );
+}
+
 /** The AI agents tab of Connect (T17.W5): MCP on for this backend, then the setup of one agent to copy. */
 export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: BackendStatus; onAgents: (() => void) | undefined }>) {
   const running = backend.state === 'running';
@@ -298,7 +350,7 @@ export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: Backend
     <>
       {!status.data.available ? (
         <>
-          <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
+          <NoMcp backend={backend} reason={status.data.reason} />
           <p>
             <HelpLink page="ai-agents">Learn more</HelpLink>
           </p>
@@ -354,7 +406,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
           ) : status.data === undefined ? (
             <Skeleton label="Reading the agent settings" variant="settings" rows={3} />
           ) : !status.data.available ? (
-            <p className="muted">{status.data.reason ?? `${backend.name} does not serve MCP.`}</p>
+            <NoMcp backend={backend} reason={status.data.reason} />
           ) : !status.data.settings.enabled ? (
             <McpOff backend={backend} running={running} />
           ) : (

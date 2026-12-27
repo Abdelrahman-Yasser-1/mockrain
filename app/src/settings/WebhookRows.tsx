@@ -307,7 +307,7 @@ export function CaptureInboxRow({ backend, definition }: { backend: BackendStatu
   return (
     <SettingRow label="Capture inbox" help="Give this address to Stripe, GitHub and others. Every request sent to it is kept, with its headers and body.">
       {inboxes.length === 0 ? (
-        <p className="settings-note">No capture inbox yet. It is an endpoint of type inbox in backend.json.</p>
+        <p className="settings-note">No capture inbox yet. It is a route that captures webhooks.</p>
       ) : (
         inboxes.map((inbox) => {
           const url = endpointUrl(origin, definition, inbox.path);

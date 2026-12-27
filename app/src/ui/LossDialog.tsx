@@ -6,7 +6,7 @@ export function describeLoss(item: Loss): string {
   const rows = (count: number, noun: string, plural = `${noun}s`): string => `${String(count)} ${count === 1 ? noun : plural}`;
   switch (item.kind) {
     case 'collection':
-      return `The collection "${item.collection}" and its ${rows(item.rows, 'record')}`;
+      return `The table "${item.collection}" and its ${rows(item.rows, 'record')}`;
     case 'field':
       return `The field "${item.collection}.${item.field ?? ''}" and its ${rows(item.rows, 'saved value')}`;
     case 'contentType':

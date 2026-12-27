@@ -116,7 +116,7 @@ function ImportFile({ backend, onCancel, onDone }: SourceProps) {
         <span className="mocks-label">Accepted</span>
         <p className="mocks-muted">
           OpenAPI 3.0 and 3.1, Swagger 2.0, Postman, Insomnia and Bruno collections, a Mockoon environment, a HAR file or a text file of cURL commands. Each
-          request becomes a route; every documented or saved response becomes a scenario. <HelpLink page="import-collections">About collections</HelpLink>
+          request becomes a route; every response in the file can be chosen as the active one. <HelpLink page="import-collections">About collections</HelpLink>
         </p>
       </div>
       <div className="mocks-import-preview">

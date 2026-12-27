@@ -49,7 +49,7 @@ function RunningData({ backend, initialTable }: Readonly<{ backend: BackendStatu
     body = (
       <EmptyState
         title="No tables yet"
-        text="A table holds the records your app reads and writes, like products or orders. Its endpoints serve them."
+        text="A table holds the records your app reads and writes, like products or orders. Its routes serve them."
         {...(canWrite ? { primaryAction: { label: 'New table', onClick: () => { setAdding(true); } } } : {})}
         secondaryAction={{ label: 'Learn more', onClick: () => { showGuide('data'); } }}
       />
