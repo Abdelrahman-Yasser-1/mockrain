@@ -36,7 +36,7 @@ function textFrom(text: string, values: PlaceholderContext, max: number): string
 
 /** The name with the ending of the format, whatever the request put in it. */
 function fileName(name: string, format: ImageFormat): string {
-  const safe = sanitizeName(name).slice(0, 200);
+  const safe = sanitizeName(name.slice(0, 200));
   const { endings } = FORMATS[format];
   return endings.some((ending) => safe.toLowerCase().endsWith(`.${ending}`)) ? safe : `${safe}.${endings[0] ?? format}`;
 }

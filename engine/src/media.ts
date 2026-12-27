@@ -48,7 +48,7 @@ export class UploadError extends Error {
 /** The file name as metadata: no folders, no control characters, at most 255 characters. Never used as a path. */
 export function sanitizeName(raw: string | undefined): string {
   const base = (raw ?? '').split(/[\\/]/).pop() ?? '';
-  const clean = base.replace(/[\u0000-\u001f\u007f]/g, '').replace(/^\.+/, '').trim().slice(0, 255);
+  const clean = base.replace(/[\u0000-\u001f\u007f]/g, '').replace(/^\.+/, '').trim().slice(0, 255).replace(/\p{Surrogate}/gu, '');
   return clean === '' ? 'file' : clean;
 }
 
