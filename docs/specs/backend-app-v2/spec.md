@@ -1392,12 +1392,15 @@ place of `body`:
     - A browser always saves a document, by the rules of `isInlineType`. `download` changes only PNG and JPEG.
     - Without `pages`, a document is as long as its `text`. With `pages`, made-up text fills the rest, and text that is too
       long ends with "…".
+    - The `text` of a table has the columns in its first line and the rows of the person below. They come first, and made-up
+      rows fill up `rows` or `bytes`. A row with too many values, or more than 50 columns, is an error.
     - A table with `rows` has at most 32 MB, because its rows are all different and are in memory. More is a 422.
     - A cell of a CSV that a table program would run as a formula starts with an apostrophe.
     - The Mobile app preset did not change here either. The invoice is in the demo shop: `GET /orders/:id/invoice`.
 - [ ] **T17.X2** The screens (after W9).
   - Mock response gets a choice for what is sent: JSON, an image or a document, with the fields of the reference page, a
     preview, and the size of the file. Test draft and Send show the picture, and a document with its name, type and size.
+  - The list of made-up values in the app gets `{{fake.document}}`, which the engine has since X1.
   - Everything can be set without opening `backend.json`, and what a person wrote there is kept.
   - The guide pages get the steps in the app. The recipe gets its picture, and its name leaves the list of pictures that
     are still to come in `docs-site/src/lib/guide-shots.test.ts`.
