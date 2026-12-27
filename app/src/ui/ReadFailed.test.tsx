@@ -8,6 +8,7 @@ import { ContentPlace } from '../content/ContentPlace';
 import { DataPlace } from '../content/DataPlace';
 import { MocksScreen } from '../mocks/MocksScreen';
 import { HistoryPlace } from '../requests/HistoryPlace';
+import { RequestsScreen } from '../requests/RequestsScreen';
 import { adminRoutes, makeApi, renderWithApi, reply, RUNNING } from '../test/fakeApi';
 import { ReadFailed } from './ReadFailed';
 
@@ -15,6 +16,7 @@ const go = () => undefined;
 const PLACES: Readonly<Record<string, [place: ReactElement, path: string]>> = {
   Routes: [<MocksScreen key="routes" backend={RUNNING} onOpenTable={go} onOpenUsers={go} />, '/definition'],
   History: [<HistoryPlace key="history" backend={RUNNING.path} onOpen={go} onOpenRoute={go} onOpenRoutes={go} />, '/runner/history'],
+  Requests: [<RequestsScreen key="requests" backend={RUNNING.path} />, '/runner/requests'],
   Data: [<DataPlace key="data" backend={RUNNING} />, '/collections'],
   Content: [<ContentPlace key="content" backend={RUNNING} onOpenTable={go} />, '/content/types'],
 };

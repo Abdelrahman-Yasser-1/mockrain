@@ -1217,6 +1217,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
         edited={edited}
         canWrite={canWrite}
         error={tree.error === null ? null : errorMessage(tree.error)}
+        onRetry={() => tree.refetch()}
         state={listState}
         onState={(change) => {
           setListState((previous) => ({ ...previous, ...change }));
