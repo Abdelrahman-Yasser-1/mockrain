@@ -7,6 +7,7 @@ import { SidePane, type SidePaneProps } from '../components/SidePane';
 import { Tree, type TreeFolder } from '../components/Tree';
 import { TREE_WIDTH } from '../mocks/folders';
 import { MenuButton, RadioGroup } from '../ui/controls';
+import { ReadFailed } from '../ui/ReadFailed';
 import { countRequests, findFolder, folderPaths, lastName, parentOf } from './folders';
 
 /** What the list shows: the saved requests, or the environments they are sent with. */
@@ -30,6 +31,8 @@ export type RequestTreeProps = Readonly<{
   edited: ReadonlySet<string>;
   canWrite: boolean;
   error: string | null;
+  /** Reads the list again. */
+  onRetry: () => Promise<unknown>;
   state: ListState;
   onState: (change: Partial<ListState>) => void;
   width: number;
@@ -227,7 +230,7 @@ export function RequestTree(props: RequestTreeProps) {
               />
             </div>
           )}
-          {props.error === null ? null : <p role="alert" className="runner-error runner-list-note">{props.error}</p>}
+          {props.error === null ? null : tree === undefined ? <ReadFailed what="The saved requests" error={props.error} retry={props.onRetry} /> : <p role="alert" className="runner-error runner-list-note">{props.error}</p>}
           {tree === undefined ? (
             <div className="runner-list-body" />
           ) : collections.length === 0 ? (
