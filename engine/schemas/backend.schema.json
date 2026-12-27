@@ -1015,6 +1015,116 @@
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
                     },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
+                    },
                     "headers": {
                       "type": "object",
                       "propertyNames": {
@@ -1593,6 +1703,116 @@
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
                     },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
+                    },
                     "headers": {
                       "type": "object",
                       "propertyNames": {
@@ -1800,7 +2020,117 @@
                 "minimum": 100,
                 "maximum": 599
               },
-              "body": {}
+              "body": {},
+              "file": {
+                "description": "A file that the engine makes, in place of `body`.",
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "jpeg",
+                      "svg"
+                    ],
+                    "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                  },
+                  "width": {
+                    "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8000
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                      }
+                    ]
+                  },
+                  "height": {
+                    "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8000
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                      }
+                    ]
+                  },
+                  "style": {
+                    "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "gradient",
+                      "pattern",
+                      "initials"
+                    ]
+                  },
+                  "colors": {
+                    "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  },
+                  "textColor": {
+                    "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "text": {
+                    "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "bytes": {
+                    "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500000000
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                      }
+                    ]
+                  },
+                  "random": {
+                    "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                    "type": "string",
+                    "enum": [
+                      "same",
+                      "each-request"
+                    ]
+                  },
+                  "name": {
+                    "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "download": {
+                    "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "format"
+                ],
+                "additionalProperties": false,
+                "title": "ResponseFile"
+              }
             },
             "required": [
               "id",
@@ -2130,6 +2460,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",
@@ -2597,6 +3037,116 @@
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
                     },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
+                    },
                     "headers": {
                       "type": "object",
                       "propertyNames": {
@@ -3055,6 +3605,116 @@
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
                     },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
+                    },
                     "headers": {
                       "type": "object",
                       "propertyNames": {
@@ -3501,6 +4161,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",
@@ -3962,6 +4732,116 @@
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
                     },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
+                    },
                     "headers": {
                       "type": "object",
                       "propertyNames": {
@@ -4418,6 +5298,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",
@@ -4953,6 +5943,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",
@@ -5528,6 +6628,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",
@@ -6136,6 +7346,116 @@
                     },
                     "body": {
                       "description": "Sent as the JSON body instead of the normal response."
+                    },
+                    "file": {
+                      "description": "A file that the engine makes, in place of `body`.",
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg",
+                            "svg"
+                          ],
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                        },
+                        "width": {
+                          "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "height": {
+                          "description": "Pixels: a number, or one placeholder. 600 when left out (256 for initials).",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 8000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "description": "`plain`: one colour. `gradient`: two colours. `pattern`: shapes in two colours. `initials`: the first letters of the name in `text`, for a person. Left out: one of the first three, always the same for the same address.",
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "gradient",
+                            "pattern",
+                            "initials"
+                          ]
+                        },
+                        "colors": {
+                          "description": "One or two colours, as `#336699`. Left out: chosen by the address.",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "textColor": {
+                          "description": "The colour of the words. Left out: white or black, whichever is easier to read.",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "bytes": {
+                          "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500000000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "random": {
+                          "description": "`same` (the default): the same address and values always give the same file. `each-request`: a new one each time.",
+                          "type": "string",
+                          "enum": [
+                            "same",
+                            "each-request"
+                          ]
+                        },
+                        "name": {
+                          "description": "The name of the file, with placeholders. It always gets the ending of its format.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "download": {
+                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "format"
+                      ],
+                      "additionalProperties": false,
+                      "title": "ResponseFile"
                     },
                     "headers": {
                       "type": "object",

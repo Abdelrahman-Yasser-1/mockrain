@@ -7,6 +7,7 @@ import { isIdentifier } from './names.ts';
 import { buildGraphqlModel, GraphqlSchemaError } from './graphql-schema.ts';
 import { parseJsonPath } from './ws-rules.ts';
 import { checkContentShape, isSlug, SLUG_HELP } from './content-values.ts';
+import { checkResponseFile, FileSchema } from './files/file-schema.ts';
 import { containsBodyToken, isTemplateRef, TEMPLATE_NAME, WRAP_KEYWORDS } from './responses.ts';
 import { BUILTIN_SCENARIOS } from './shared/scenarios.ts';
 import { strictPatternProblem } from './strict-pattern.ts';
@@ -192,11 +193,13 @@ export const ScenarioSchema = z
     status: z.number().int().min(100).max(599).optional(),
     delayMs: z.number().int().min(0).max(MAX_DELAY_MS).optional().meta({ description: 'Wait this long before answering. It wins over every other delay setting.' }),
     body: z.unknown().optional().meta({ description: 'Sent as the JSON body instead of the normal response.' }),
+    file: FileSchema.optional().meta({ description: 'A file that the engine makes, in place of `body`.' }),
     headers: z.record(z.string(), z.string()).optional(),
     description: z.string().max(500).optional().meta({ description: 'What the response is (from an imported API file).' }),
     schema: z.record(z.string(), z.unknown()).optional().meta({ description: 'JSON Schema of this response body (from an imported API file). Documentation only.' }),
     then: ScenarioThenSchema.optional(),
   })
+  .superRefine(checkResponseFile)
   .meta({ title: 'Scenario', description: 'A canned response, picked with the x-mockrain-scenario header, the admin API or its `when` conditions.' });
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
@@ -398,14 +401,17 @@ export const RequestSchemas = z
   })
   .meta({ title: 'RequestSchemas', description: 'What a request must look like. A request that does not match is noted in the request log or rejected, as `invalidRequests` says.' });
 
-const StaticEndpoint = z.strictObject({
-  ...common,
-  type: z.literal('static'),
-  request: RequestSchemas.optional(),
-  status: z.number().int().min(100).max(599).default(200),
-  headers: z.record(z.string(), z.string()).default({}),
-  body: z.unknown().optional(),
-});
+const StaticEndpoint = z
+  .strictObject({
+    ...common,
+    type: z.literal('static'),
+    request: RequestSchemas.optional(),
+    status: z.number().int().min(100).max(599).default(200),
+    headers: z.record(z.string(), z.string()).default({}),
+    body: z.unknown().optional(),
+    file: FileSchema.optional().meta({ description: 'A file that the engine makes, in place of `body`.' }),
+  })
+  .superRefine(checkResponseFile);
 
 export const AUTH_ACTIONS = ['login', 'refresh', 'me', 'logout', 'register', 'updateMe', 'forgotPassword', 'deleteMe', 'photo', 'resetPassword', 'otpVerify', 'otpResend'] as const;
 const AuthEndpoint = z.strictObject({
