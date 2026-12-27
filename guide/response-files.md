@@ -1,14 +1,14 @@
 ---
-title: Images in a response
-summary: Answer with an image that Mockrain makes, with the size, the look and the words you choose.
+title: Images and documents in a response
+summary: Answer with an image or a document that Mockrain makes, with the size, the look and the words you choose.
 screen: [endpoints]
-keywords: [image, picture, photo, png, jpeg, svg, avatar, thumbnail, initials, random image, binary, file]
+keywords: [image, picture, photo, png, jpeg, svg, avatar, initials, random image, document, pdf, docx, word, csv, txt, invoice, report, binary, file]
 level: testing
-questions: [How do I return an image from a route?, How do I write a value from the request on an image?, How do I get a new image for each request?]
+questions: [How do I return an image from a route?, How do I return a PDF from a route?, How do I write a value from the request on an image?, How do I get a new image for each request?]
 ---
-# Images in a response
+# Images and documents in a response
 
-A route can answer with an image in place of JSON. Mockrain makes it, so you need no files and no other website. Write `file` where `body` would be, in `backend.json` or with an AI agent.
+A route can answer with a file in place of JSON. Mockrain makes it, so you need no files and no other website. Write `file` where `body` would be, in `backend.json` or with an AI agent.
 
 A photo of a person, with the first letters of a name from the address:
 
@@ -17,14 +17,21 @@ A photo of a person, with the first letters of a name from the address:
   "file": { "format": "png", "width": 256, "height": 256, "style": "initials", "text": "{{query.name}}" } }
 ```
 
-Open `/people/7/photo?name=Mona%20Haddad` and you see MH.
+An invoice as a PDF:
 
-Leave out what you do not care about. Mockrain chooses the colours and the style, and the same address always gives the same image. Add `"random": "each-request"` for a new one each time.
+```json
+{ "id": "invoice", "type": "static", "method": "GET", "path": "/invoices/:id",
+  "file": { "format": "pdf", "title": "Invoice {{params.id}}", "text": "Customer: {{fake.name}}\nTotal: 28.00", "name": "invoice-{{params.id}}" } }
+```
 
-A scenario takes `file` too, so one route can give a photo, a broken photo or a slow one. Status, headers, delays and errors work as they do for JSON.
+The other formats are `jpeg`, `svg`, `docx`, `csv` and `txt`. Leave out what you do not care about: Mockrain chooses the look and writes text.
 
-To put the address of an image in JSON, write `{{fake.image 400 300 png 'Red shoes'}}`. The words can come from the request: `{{fake.image 400 300 png params.id}}`.
+The same address always gives the same file. Add `"random": "each-request"` for a new one each time.
 
-PNG and JPEG have no Arabic letters. Use `svg` for them.
+A scenario takes `file` too. Status, headers, delays and errors work as they do for JSON.
 
-For every field and limit, see [Fields of a file](./reference-response-files.md). To test a slow download, see [Test a download with a large file](./recipe-large-download.md).
+To put the address of a file in JSON, write `{{fake.image 400 300 png 'Red shoes'}}` or `{{fake.document 3 pdf params.id}}`, which has 3 pages.
+
+PNG, JPEG and PDF have no Arabic letters. Use `svg` or `docx` for them.
+
+See [Fields of a file](./reference-response-files.md) and [Test a download with a large file](./recipe-large-download.md).

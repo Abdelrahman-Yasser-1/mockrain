@@ -24,7 +24,7 @@ To try one:
 
 - People: `{{fake.name}}`, `{{fake.firstName}}`, `{{fake.lastName}}`, `{{fake.nameAr}}` (Arabic), `{{fake.email}}`, `{{fake.phone}}`
 - Places: `{{fake.street}}`, `{{fake.city}}`, `{{fake.address}}`
-- Pictures: `{{fake.image 400 300}}`, `{{fake.avatar}}`. They point at this backend, never an outside site.
+- Files: `{{fake.image 400 300}}`, `{{fake.avatar}}`, `{{fake.document}}`. They point at this backend, never an outside site.
 - Text: `{{fake.word}}`, `{{fake.words 5}}`, `{{fake.sentence}}`, `{{fake.paragraph}}`
 - Dates: `{{fake.pastDate}}`, `{{fake.futureDate}}`
 - Other: `{{fake.uuid}}`, `{{fake.boolean}}`, `{{fake.number 1 50}}`
