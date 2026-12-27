@@ -66,5 +66,6 @@ export async function writePdf(plan: DocumentPlan): Promise<Written> {
   // A reader starts at the end, which says where the table is. Comments between the two are never read, and the table
   // stays where it is whatever their length.
   const comment = Buffer.from(`%${' '.repeat(1022)}\n`);
-  return withGap(Buffer.concat([...chunks, Buffer.from(table, 'latin1')]), Buffer.from(`startxref\n${String(at)}\n%%EOF\n`), 1, (extra) => (extra === 1 ? [Buffer.from('\n')] : [Buffer.from('%'), ...repeatedToEnd(comment, extra - 1)]));
+  const file = withGap(Buffer.concat([...chunks, Buffer.from(table, 'latin1')]), Buffer.from(`startxref\n${String(at)}\n%%EOF\n`), 1, (extra) => (extra === 1 ? [Buffer.from('\n')] : [Buffer.from('%'), ...repeatedToEnd(comment, extra - 1)]));
+  return { ...file, length: { pages: pages.length } };
 }

@@ -66,6 +66,7 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
   /** Local engines only; a team server lists none. */
   'GET /devices/network': 'viewer',
   'POST /requests/check': 'viewer',
+  'POST /files/preview': 'viewer',
   'POST /runner/parse-curl': 'viewer',
   'POST /runner/code': 'viewer',
   'POST /runner/body-schema': 'viewer',
@@ -223,6 +224,9 @@ export const ADMIN_ROLE_TABLE: Readonly<Record<string, Role>> = {
  * (`GET /snapshot`): that holds the whole database, app users' password hashes included.
  */
 export const READ_DEFINITION_ROUTES: ReadonlySet<string> = new Set(['GET /definition', 'GET /test-snapshot']);
+
+/** Sent on every change in a form, and it only reads, so the audit leaves it out. */
+export const UNAUDITED_ROUTES: ReadonlySet<string> = new Set(['POST /files/preview']);
 
 /** Fields of `backend.json` that are settings, not content: changing them takes an admin. */
 const SETTINGS_FIELDS = ['publicAccess', 'listenOnNetwork', 'port', 'https', 'certsDir', 'latency', 'network', 'testMode', 'responses', 'invalidStatus', 'responseTemplates', 'faults', 'cors', 'oauth', 'proxy'] as const;

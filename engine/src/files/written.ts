@@ -1,4 +1,4 @@
-import type { Part } from './file-body.ts';
+import type { FileLength, Part } from './file-body.ts';
 
 /** What a writer gives: a file that can still be made longer. */
 export interface Written {
@@ -8,6 +8,8 @@ export interface Written {
   padMin: number;
   /** The parts of the file with `extra` more bytes: 0, or `padMin` and up. */
   parts: (extra: number) => Part[] | Promise<Part[]>;
+  /** What a person counts in it. Left out when its exact length decides that. */
+  length?: FileLength;
 }
 
 /** A file in two halves, with a place between them that readers skip. */

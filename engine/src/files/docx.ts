@@ -62,7 +62,7 @@ export async function writeDocx(plan: DocumentPlan): Promise<Written> {
   }
   const margins = ['top', 'right', 'bottom', 'left'].map((side) => ` w:${side}="${String(MARGIN)}"`).join('');
   const size = `<w:pgSz w:w="${String(width)}" w:h="${String(height)}"${plan.sideways ? ' w:orient="landscape"' : ''}/>`;
-  return writeZip(
+  const file = await writeZip(
     {
       '[Content_Types].xml': TYPES,
       '_rels/.rels': RELATIONS,
@@ -71,4 +71,5 @@ export async function writeDocx(plan: DocumentPlan): Promise<Written> {
     },
     'word/filling.bin',
   );
+  return { ...file, length: { pages: pages.length } };
 }

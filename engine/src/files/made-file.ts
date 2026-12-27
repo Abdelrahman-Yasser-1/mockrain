@@ -31,14 +31,17 @@ const count = (value: number): string => value.toLocaleString('en-US');
 
 async function makeFile(order: FileOrder): Promise<FileBody> {
   const format = formatOf(order);
-  const missing = missingFrom(format, 'image' in order ? order.image.text : `${order.document.title}\n${order.document.text ?? ''}`);
-  if (missing !== undefined) throw new FileProblem(422, cannotDraw(format, missing));
-  const { size, padMin, parts } = await write(order);
+  const words = 'image' in order ? { text: order.image.text } : { title: order.document.title, text: order.document.text ?? '' };
+  for (const [field, text] of Object.entries(words) as ['title' | 'text', string][]) {
+    const missing = missingFrom(format, text);
+    if (missing !== undefined) throw new FileProblem(422, cannotDraw(format, missing), field);
+  }
+  const { size, padMin, parts, length } = await write(order);
   const extra = (order.bytes ?? size) - size;
   if (extra !== 0 && extra < padMin) {
-    throw new FileProblem(422, `This ${format} file needs ${count(size + (extra < 0 ? 0 : padMin))} bytes or more, and the route asks for ${count(order.bytes ?? 0)}. Ask for more bytes, or make the ${'image' in order ? 'image' : 'document'} smaller.`);
+    throw new FileProblem(422, `This ${format} file needs ${count(size + (extra < 0 ? 0 : padMin))} bytes or more, and the route asks for ${count(order.bytes ?? 0)}. Ask for more bytes, or make the ${'image' in order ? 'image' : 'document'} smaller.`, 'bytes');
   }
-  return new FileBody(await parts(extra));
+  return new FileBody(await parts(extra), length);
 }
 
 function write(order: FileOrder): Written | Promise<Written> {

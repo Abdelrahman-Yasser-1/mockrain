@@ -1014,6 +1014,40 @@ export interface TryFile {
   base64?: string;
 }
 
+/** `POST /files/preview`: a `file` that is not saved, and the call that would get it. */
+export interface FilePreviewRequest {
+  endpointId: string;
+  method?: string;
+  /** The path with its query, base path included. */
+  path: string;
+  file: unknown;
+}
+
+/** What is wrong with a file. `field` is its name in `backend.json`, or null when it is about none of them. */
+export interface FileFieldProblem {
+  field: string | null;
+  message: string;
+}
+
+/** `POST /files/preview`: the file, or why it cannot be made. */
+export interface FilePreview {
+  problems: FileFieldProblem[];
+  file?: {
+    name: string;
+    contentType: string;
+    /** In bytes. */
+    size: number;
+    /** Of an image, in pixels. */
+    width?: number;
+    height?: number;
+    /** Of a document, when they can be counted. */
+    pages?: number;
+    rows?: number;
+    /** An image of up to 8 MB. */
+    base64?: string;
+  };
+}
+
 /** Where a request was sent from: Requests, a route's own send, or a test of a response that is not saved yet. */
 export type RunnerHistorySource = 'request' | 'route' | 'draft';
 

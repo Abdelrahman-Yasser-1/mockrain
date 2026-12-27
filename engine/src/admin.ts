@@ -17,7 +17,7 @@ import { pushSendAudit, pushUploadAudit } from './admin-push.ts';
 import { importAuditBody } from './import/admin-import.ts';
 import { jsonReply, problemReply, readJson, type Reply, type RequestCtx } from './http.ts';
 import { Manager, NotFoundError } from './manager.ts';
-import { atLeast, decide, settingsChanged, type AdminAccess } from './roles.ts';
+import { atLeast, decide, settingsChanged, UNAUDITED_ROUTES, type AdminAccess } from './roles.ts';
 import { DefinitionError, issuesFromZod, ScenarioSchema, type Collection } from './schema.ts';
 import { DRAFT_HEADER, DRAFT_TTL_MS } from './shared/scenarios.ts';
 import { readBody, sendReply, toCtx } from './server.ts';
@@ -441,7 +441,7 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
       known = true;
       if (route.method !== ctx.method) continue;
       const key = `${route.method} ${route.pattern}`;
-      const writing = access !== undefined && route.method !== 'GET';
+      const writing = access !== undefined && route.method !== 'GET' && !UNAUDITED_ROUTES.has(key);
       const report = (status: number, denied: boolean, before: unknown): void => {
         if (!writing) return;
         const length = Number(req.headers['content-length']);

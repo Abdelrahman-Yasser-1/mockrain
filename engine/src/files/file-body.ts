@@ -3,6 +3,9 @@ import { Readable } from 'node:stream';
 /** A part of a file: its bytes, or a block that comes again and again. */
 export type Part = Buffer | { block: Buffer; times: number };
 
+/** The pages of a document, or the rows of a table below its header. */
+export type FileLength = { pages: number } | { rows: number };
+
 /** The largest piece handed to the network at once. */
 const PIECE = 65_536;
 
@@ -26,9 +29,11 @@ export class FileBody {
   readonly size: number;
   /** The memory the parts use. */
   readonly held: number;
+  readonly length: FileLength | undefined;
   private readonly parts: readonly Part[];
 
-  constructor(parts: readonly Part[]) {
+  constructor(parts: readonly Part[], length?: FileLength) {
+    this.length = length;
     this.parts = parts.flatMap(joined);
     this.size = this.parts.reduce((sum, part) => sum + sizeOf(part), 0);
     this.held = this.parts.reduce((sum, part) => sum + (Buffer.isBuffer(part) ? part.length : part.block.length), 0);
