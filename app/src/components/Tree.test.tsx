@@ -124,3 +124,122 @@ describe('Tree', () => {
     expect(screen.getAllByRole('treeitem').filter((item) => item.tabIndex === 0)).toHaveLength(1);
   });
 });
+
+const nested: readonly TreeFolder[] = [
+  {
+    id: 'Shop',
+    name: 'Shop',
+    folders: [{ id: 'Shop/Admin', name: 'Admin', folders: [], items: [{ id: 'ban', name: 'POST Ban', typed: 'Ban', content: 'ban' }] }],
+    items: [{ id: 'cart', name: 'GET Cart', typed: 'Cart', content: 'cart' }],
+  },
+  { id: 'Empty', name: 'Empty', folders: [], items: [] },
+];
+const openedFolder = vi.fn();
+const askedFolder = vi.fn();
+const dropped = vi.fn();
+function Nested({ start = [], selectedFolder = null, drops = true }: Readonly<{ start?: string[]; selectedFolder?: string | null; drops?: boolean }>) {
+  const [folded, setFolded] = useState<readonly string[]>(start);
+  return (
+    <Tree
+      label="Saved requests"
+      folders={nested}
+      folded={folded}
+      selected={null}
+      selectedFolder={selectedFolder}
+      countLabel={(count) => `${String(count)} requests`}
+      onFold={(id, fold) => {
+        setFolded((previous) => (fold ? [...previous, id] : previous.filter((item) => item !== id)));
+      }}
+      onOpen={opened}
+      onOpenFolder={openedFolder}
+      onFolderMenu={askedFolder}
+      {...(drops ? { onDrop: dropped } : {})}
+    />
+  );
+}
+const dataTransfer = () => {
+  const held = new Map<string, string>();
+  return {
+    effectAllowed: '',
+    dropEffect: '',
+    get types() {
+      return [...held.keys()];
+    },
+    setData: (type: string, value: string) => {
+      held.set(type, value);
+    },
+    getData: (type: string) => held.get(type) ?? '',
+  };
+};
+
+describe('Tree with folders in folders', () => {
+  beforeEach(() => {
+    openedFolder.mockClear();
+    askedFolder.mockClear();
+    dropped.mockClear();
+  });
+
+  it('says the level and the place of a folder in a folder, and counts all that is in it', () => {
+    render(<Nested selectedFolder="Shop/Admin" />);
+    expect(names()).toEqual(['Shop, 2 requests', 'Admin, 1 requests', 'POST Ban', 'GET Cart', 'Empty, 0 requests']);
+    expect(row('Admin, 1 requests')).toHaveAttribute('aria-level', '2');
+    expect(row('POST Ban')).toHaveAttribute('aria-level', '3');
+    expect(row('GET Cart')).toHaveAttribute('aria-level', '2');
+    expect(row('GET Cart')).toHaveAttribute('aria-posinset', '2');
+    expect(row('GET Cart')).toHaveAttribute('aria-setsize', '2');
+    expect(row('Admin, 1 requests')).toHaveAttribute('aria-selected', 'true');
+    expect(row('Admin, 1 requests')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('opens a folder with a press, and folds it with its arrow and with the keys', async () => {
+    render(<Nested />);
+    await userEvent.click(row('Shop, 2 requests'));
+    expect(openedFolder).toHaveBeenLastCalledWith('Shop', false);
+    expect(row('Shop, 2 requests')).toHaveAttribute('aria-expanded', 'true');
+    const arrow = row('Shop, 2 requests').querySelector('.md-tree-chevron');
+    if (arrow === null) throw new Error('no arrow');
+    await userEvent.click(arrow);
+    expect(openedFolder).toHaveBeenCalledTimes(1);
+    expect(names()).toEqual(['Shop, 2 requests', 'Empty, 0 requests']);
+    await userEvent.keyboard('{ArrowRight}');
+    expect(names()).toHaveLength(5);
+    await userEvent.keyboard('{Enter}');
+    expect(openedFolder).toHaveBeenLastCalledWith('Shop', true);
+  });
+
+  it('goes from an item to its folder, and from a folder that is folded to the one around it', async () => {
+    render(<Nested />);
+    row('POST Ban').focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(row('Admin, 1 requests')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(row('Shop, 2 requests')).toHaveFocus();
+  });
+
+  it('asks for the menu of a folder', () => {
+    render(<Nested />);
+    const folder = row('Admin, 1 requests');
+    fireEvent.contextMenu(folder, { clientX: 3, clientY: 4 });
+    expect(askedFolder).toHaveBeenLastCalledWith('Shop/Admin', { x: 3, y: 4 }, folder);
+    fireEvent.keyDown(folder, { key: 'F10', shiftKey: true });
+    expect(askedFolder).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes an item that is dropped on a folder, and nothing else', () => {
+    render(<Nested />);
+    const held = dataTransfer();
+    fireEvent.dragStart(row('GET Cart'), { dataTransfer: held });
+    fireEvent.dragOver(row('Empty, 0 requests'), { dataTransfer: held });
+    expect(row('Empty, 0 requests')).toHaveAttribute('data-dropping', 'true');
+    fireEvent.drop(row('Empty, 0 requests'), { dataTransfer: held });
+    expect(dropped).toHaveBeenCalledWith('cart', 'Empty');
+    expect(row('Empty, 0 requests')).not.toHaveAttribute('data-dropping');
+    fireEvent.drop(row('Empty, 0 requests'), { dataTransfer: dataTransfer() });
+    expect(dropped).toHaveBeenCalledTimes(1);
+  });
+
+  it('has nothing to drag when nothing can be dropped', () => {
+    render(<Nested drops={false} />);
+    expect(row('GET Cart')).not.toHaveAttribute('draggable', 'true');
+  });
+});

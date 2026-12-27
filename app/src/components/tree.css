@@ -8,6 +8,8 @@
 .md-tree-folder { font-weight: var(--md-fw-semibold); }
 .md-tree-folder:not(:first-child) { margin-top: var(--md-s2); }
 .md-tree-row:hover { background: var(--md-live-dim); }
+.md-tree-folder[aria-selected='true'] { background: var(--md-live-dim); color: var(--md-live); }
+.md-tree-row[data-dropping] { background: var(--md-live-dim); outline: 1px dashed var(--md-live); outline-offset: -1px; }
 .md-tree-item[aria-selected='true'] { background: var(--md-live-dim); color: var(--md-live); font-weight: var(--md-fw-semibold); }
 /* The tree clips what is drawn outside a row, so the ring sits inside it. */
 .md-tree-row:focus-visible { outline: none; box-shadow: var(--md-shadow-focus); }
