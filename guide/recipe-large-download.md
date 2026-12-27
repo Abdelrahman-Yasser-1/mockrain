@@ -10,18 +10,13 @@ questions: [How do I test a large download?, How do I test a progress bar?, How 
 
 Is your progress bar right, and what happens when the connection stops? Mockrain makes a file of any size for this.
 
-1. Add this route to `backend.json`. The app chooses the size.
+1. Make a route with a **Fixed response**, such as `GET /files/big`, and open **Mock response**.
+2. In **What it sends**, choose **A document**. Under **More options**, write `50000000` in **Exact size in bytes**. With `{{query.bytes}}` your app chooses the size.
+3. Choose **Save**, and download the file in your app. `Content-Length` is 50000000, and the file opens.
+4. Make it slow. In **Settings** of the route, set **Network** to **Custom** and write 8000 in **Download (kbps, optional)**. Choose **Save route**. 50 MB now takes about 50 seconds.
+5. Make it stop. Write 100 in **Dropped connections (%)**, and save. The connection closes after half of the file. Your app should say so and keep no broken file.
+6. Remove the fault and go on from the middle. Send `Range: bytes=25000000-` and you get 206 with the second half.
 
-```json
-{ "id": "big-file", "type": "static", "method": "GET", "path": "/files/big",
-  "file": { "format": "jpeg", "bytes": "{{query.bytes}}", "name": "holiday", "download": true } }
-```
-
-2. Download `/files/big?bytes=50000000`. `Content-Length` is 50000000, and the file opens as an image.
-3. Make it slow. Add `"network": { "preset": "custom", "downloadKbps": 8000 }` to the route. 50 MB now takes about 50 seconds.
-4. Make it stop. Add `"faults": { "dropRate": 1 }`. The connection closes after half of the file. Your app should say so and keep no broken file.
-5. Remove the fault and go on from the middle. Send `Range: bytes=25000000-` and you get 206 with the second half.
-
-The file is the same each time, so both halves fit together. The largest is 500 MB, and it takes no space on your disk. For a document, use the format `pdf` or `docx`.
+The file is the same each time, so both halves fit together. The largest is 500 MB, and it takes no space on your disk.
 
 For slow networks in all routes, see [Test offline and slow networks](./recipe-offline-slow.md). For every field, see [Fields of a file](./reference-response-files.md).

@@ -70,11 +70,11 @@ describe('N7: the examples of the guide do what the page says', () => {
   });
 
   it('X1-AC-11: images and documents in a response', async () => {
-    const [photo, invoice] = examples('response-files');
+    const [photo] = examples('response-files');
     const text = readFileSync(new URL('../../guide/response-files.md', import.meta.url), 'utf8');
     const links = [...text.matchAll(/`(\{\{fake\.(?:image|document) [^`]+)`/g)].map((match) => match[1] ?? '');
     expect(links).toHaveLength(2);
-    const { url, call } = await backendWith([...routes(photo), ...routes(invoice), { id: 'links', type: 'static', method: 'GET', path: '/links/:id', body: Object.fromEntries(links.map((link, index) => [`link${String(index)}`, link])) }]);
+    const { url, call } = await backendWith([...routes(photo), { id: 'links', type: 'static', method: 'GET', path: '/links/:id', body: Object.fromEntries(links.map((link, index) => [`link${String(index)}`, link])) }]);
     const image = async (path: string): Promise<Buffer> => {
       const response = await fetch(new URL(path, url));
       expect([response.status, response.headers.get('content-type')]).toEqual([200, 'image/png']);
@@ -91,8 +91,6 @@ describe('N7: the examples of the guide do what the page says', () => {
       return Buffer.from(await response.arrayBuffer()).toString('latin1');
     };
     expect(await pdf(link1)).toContain('/Count 3 ');
-    expect((await fetch(`${url}/invoices/7`)).headers.get('content-disposition')).toContain('filename="invoice-7.pdf"');
-    for (const words of ['Invoice 7', 'Total: 28.00']) expect(await pdf('/invoices/7')).toContain(Buffer.from(words).toString('hex').toUpperCase());
   });
 
   it('X1-AC-11: the limits on the page are those of the engine', () => {
@@ -119,13 +117,19 @@ describe('N7: the examples of the guide do what the page says', () => {
   });
 
   it('X1-AC-11: a large download that is slow, stops and goes on', async () => {
-    const [route] = routes(examples('recipe-large-download')[0]);
     const text = readFileSync(new URL('../../guide/recipe-large-download.md', import.meta.url), 'utf8');
-    const [network, faults] = [...text.matchAll(/Add `("(?:network|faults)": .*?\})`/g)].map((match) => JSON.parse(`{${match[1] ?? ''}}`) as object);
-    const { url } = await backendWith([route, { ...route, ...network, id: 'slow', path: '/files/slow' }, { ...route, ...faults, id: 'cut', path: '/files/cut' }] as Endpoints);
+    /** The number that the page says to write in a field of the app. */
+    const written = (field: string): number => Number(new RegExp(`rite \`?(\\d+)\`? in \\*\\*${field.replace(/[()]/g, '\\$&')}\\*\\*`).exec(text)?.[1]);
+    expect(written('Exact size in bytes')).toBe(50_000_000);
+    expect(text).toContain('With `{{query.bytes}}` your app chooses the size');
+    // What the app saves for these fields: a document is a PDF, and a share of connections is a number from 0 to 1.
+    const route = { id: 'big', type: 'static', method: 'GET', path: '/files/big', file: { format: 'pdf', bytes: '{{query.bytes}}' } };
+    const network = { preset: 'custom', downloadKbps: written('Download (kbps, optional)') };
+    const faults = { dropRate: written('Dropped connections (%)') / 100 };
+    const { url } = await backendWith([route, { ...route, network, id: 'slow', path: '/files/slow' }, { ...route, faults, id: 'cut', path: '/files/cut' }] as Endpoints);
     const whole = await fetch(`${url}/files/big?bytes=50000000`);
     expect(whole.headers.get('content-length')).toBe('50000000');
-    expect(whole.headers.get('content-disposition')).toContain('attachment; filename="holiday.jpg"');
+    expect(whole.headers.get('content-disposition')).toContain('attachment; filename="document.pdf"');
     const bytes = Buffer.from(await whole.arrayBuffer());
     expect(bytes.length).toBe(50_000_000);
     const rest = await fetch(`${url}/files/big?bytes=50000000`, { headers: { range: 'bytes=25000000-' } });

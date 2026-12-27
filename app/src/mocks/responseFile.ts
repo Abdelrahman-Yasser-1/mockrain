@@ -3,9 +3,9 @@ import type { FileFormat, ResponseFile } from '../api/types';
 /** The engine's limits (`engine/src/files/limits.ts`). A test compares them with the engine's schema. */
 const LIMITS = { side: 8_000, pixels: 12_000_000, imageText: 500, pages: 500, rows: 100_000, text: 20_000, title: 200, name: 200, bytes: 500_000_000 } as const;
 
-export const IMAGE_FORMATS = [['png', 'PNG'], ['jpeg', 'JPEG'], ['svg', 'SVG']] as const;
-export const DOCUMENT_FORMATS = [['pdf', 'PDF'], ['docx', 'Word (DOCX)'], ['csv', 'Table (CSV)'], ['txt', 'Text (TXT)']] as const;
-export const isImageFormat = (format: FileFormat): boolean => IMAGE_FORMATS.some(([value]) => value === format);
+export const IMAGE_FORMATS = [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }, { value: 'svg', label: 'SVG' }];
+export const DOCUMENT_FORMATS = [{ value: 'pdf', label: 'PDF' }, { value: 'docx', label: 'Word (DOCX)' }, { value: 'csv', label: 'Table (CSV)' }, { value: 'txt', label: 'Text (TXT)' }];
+export const isImageFormat = (format: FileFormat): boolean => IMAGE_FORMATS.some(({ value }) => value === format);
 
 /**
  * A file as the screen edits it. A number is text, because it can be a dynamic value too. Null is a choice that was
