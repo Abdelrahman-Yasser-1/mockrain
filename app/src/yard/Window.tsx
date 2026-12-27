@@ -43,6 +43,7 @@ import { canShare } from '../share/useShare';
 import { ShortcutsSheet } from './ShortcutsSheet';
 import { TrustNotice } from './TrustNotice';
 import { PlaceView } from './PlaceView';
+import { forgetSample } from './nextStep';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import type { Destination } from './signalStore';
 import { useBackendAddress } from './useBackendMenu';
@@ -91,6 +92,8 @@ function SignalWindow() {
   const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
+  /** Where the focus goes in the Workspace once a backend was made or removed. */
+  const [homeFocus, setHomeFocus] = useState<{ path: string | null } | null>(null);
   /** A guide page over Connect. */
   const [helpPage, setHelpPage] = useState<string | null>(null);
   /** The guide page that Help shows. Without one, Help shows its start. */
@@ -134,14 +137,21 @@ function SignalWindow() {
       })
       .catch(report);
   };
-  const opened = (value: BackendStatus) => {
+  const added = (value: BackendStatus, show: (path: string) => void) => {
     queries.setQueryData<BackendStatus[]>(keys.backends, (previous) => [
       ...(previous ?? []).filter((b) => b.path !== value.path),
       value,
     ]);
     setDialog(null);
-    nav.open(value.path);
+    show(value.path);
     void queries.invalidateQueries({ queryKey: keys.backends });
+  };
+  const opened = (value: BackendStatus) => { added(value, nav.open); };
+  /** A new backend waits in the Workspace, on its first step. One that runs already, after an import, shows its routes. */
+  const created = (value: BackendStatus) => {
+    forgetSample(value.path);
+    if (value.state === 'running') opened(value);
+    else added(value, (path) => { nav.showNew(path, () => { setHomeFocus({ path }); }); });
   };
   const openFolder = () => {
     if (api.capabilities.mode === 'web') {
@@ -324,11 +334,15 @@ function SignalWindow() {
     setRemovingBusy(true);
     try {
       await api.removeBackend(removing.path);
+      const at = list.findIndex((b) => b.path === removing.path);
+      forgetSample(removing.path);
       nav.forget(removing.path);
       queries.setQueryData<BackendStatus[]>(keys.backends, (previous) =>
         previous?.filter((b) => b.path !== removing.path),
       );
       setRemoving(null);
+      // The menu's button went with its row, so the next row takes the focus.
+      setHomeFocus({ path: (list[at + 1] ?? list[at - 1])?.path ?? null });
       await queries.invalidateQueries({ queryKey: keys.backends });
     } catch (error) {
       report(error);
@@ -411,6 +425,7 @@ function SignalWindow() {
                     onGo={goTo}
                     onConnect={() => { if (nav.target) setConnecting(nav.target); }}
                     onTour={startTour}
+                    onShowMe={showMe}
                   />
                 ) : route.area === 'whats-new' ? (
                   <WhatsNewScreen onGuide={showGuide} />
@@ -439,6 +454,8 @@ function SignalWindow() {
                 onGuide={showGuide}
                 canCreate={canCreate}
                 canManage={canManage}
+                focus={homeFocus}
+                onFocused={() => { setHomeFocus(null); }}
               />
             ) : backend ? (
               <PlaceView backend={backend} place={route.place} role={roleFor(backend.path)} nav={nav} routes={routesPane} />
@@ -509,7 +526,7 @@ function SignalWindow() {
             onClose={() => {
               setDialog(null);
             }}
-            onCreated={opened}
+            onCreated={created}
           />
         )}
         {dialog === 'open' && (

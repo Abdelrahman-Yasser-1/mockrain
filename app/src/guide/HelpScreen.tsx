@@ -4,9 +4,12 @@ import type { Command } from '../commands/registry';
 import { ReadSection } from '../ui/ReadPage';
 import type { Destination } from '../yard/signalStore';
 import { ShortcutList } from '../yard/ShortcutList';
+import type { ShowTarget } from './checklist';
+import { MoreToTry } from './GetStarted';
 import { GuideContent } from './GuideContent';
 import { guidePages } from './index';
 import { TOURS, type TourDef } from './tours';
+import { useUsage } from './usage';
 
 export type HelpScreenProps = Readonly<{
   /** The guide page to read, or null for the start of Help. */
@@ -19,10 +22,13 @@ export type HelpScreenProps = Readonly<{
   onGo: (id: Destination) => void;
   onConnect: () => void;
   onTour: (tour: TourDef) => void;
+  /** Opens the place of a task, with its guide page. */
+  onShowMe: (target: ShowTarget) => void;
 }>;
 
 /** Help (T17.W5): how to do the common things, the keys, the guide, the tours and what is new. A guide page opens in it. */
-export function HelpScreen({ page: chosen, onPage, commands, canOpenPlaces, onGo, onConnect, onTour }: HelpScreenProps) {
+export function HelpScreen({ page: chosen, onPage, commands, canOpenPlaces, onGo, onConnect, onTour, onShowMe }: HelpScreenProps) {
+  const used = useUsage();
   const root = useRef<HTMLDivElement>(null);
   const pages = useMemo(() => [...guidePages()].sort((a, b) => a.title.localeCompare(b.title)), []);
   const page = pages.find((entry) => entry.id === chosen);
@@ -115,6 +121,12 @@ export function HelpScreen({ page: chosen, onPage, commands, canOpenPlaces, onGo
               </details>
             </GuideContent>
           </ReadSection>
+          {canOpenPlaces ? (
+            <ReadSection title="More to try">
+              <p>Tasks for when the basics work. Each one gets a tick when you have done it.</p>
+              <MoreToTry used={used} onShowMe={onShowMe} />
+            </ReadSection>
+          ) : null}
           <ReadSection title="Take a tour">
             <p>A tour shows the parts of a place, one at a time. Escape leaves it.</p>
             <div className="read-row">

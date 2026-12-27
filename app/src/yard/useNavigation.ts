@@ -102,6 +102,15 @@ export function useNavigation(list: readonly BackendStatus[]) {
     open: (path: string, place?: Place) => {
       travel({ type: 'open', backend: path, ...(place === undefined ? {} : { place }) });
     },
+    /** Shows a backend that was just made in the Workspace, where its first step is. The bar opens its places on it. */
+    showNew: (path: string, then: () => void) => {
+      leave(() => {
+        move({ type: 'open', backend: path });
+        move({ type: 'home' });
+        setRequest(null);
+        then();
+      });
+    },
     /** Another backend in the same place (UX-1). From the Workspace or a page, the place it was in last. */
     switchTo: (path: string) => {
       travel({ type: 'open', backend: path, ...(route.kind === 'place' ? { place: route.place } : {}) });

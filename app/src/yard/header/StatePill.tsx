@@ -1,6 +1,6 @@
 import type { BackendStatus } from '../../api/types';
 import { commandMenu, type Menus } from '../../commands/commandMenu';
-import { BackendState, STATE_WORD, stateLine } from '../BackendState';
+import { BackendState, stateLine, stateWord } from '../BackendState';
 import { WindowMenu } from '../WindowMenu';
 
 /** Where the focus goes when the pill beside this one leaves. */
@@ -8,7 +8,7 @@ export const STATE_PILL_ID = 'yard-state';
 
 /** The state of the backend in use, with a shape and a word of its own. It opens what a person can do about it. */
 export function StatePill({ backend, menus }: Readonly<{ backend: BackendStatus; menus: Menus }>) {
-  const words = backend.state === 'running' ? stateLine(backend) : STATE_WORD[backend.state];
+  const words = backend.state === 'running' ? stateLine(backend) : stateWord(backend);
   return (
     <WindowMenu
       id={STATE_PILL_ID}
@@ -25,7 +25,7 @@ export function StatePill({ backend, menus }: Readonly<{ backend: BackendStatus;
         { id: 'docs', label: 'API documentation' },
       ])}
     >
-      <BackendState state={backend.state} />
+      <BackendState backend={backend} />
       <span className="yard-pill-words">{words}</span>
     </WindowMenu>
   );

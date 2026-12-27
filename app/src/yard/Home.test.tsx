@@ -1,9 +1,10 @@
-import { fireEvent, screen, within, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { WEB_CAPABILITIES } from '../api/client';
 import { revealTitle } from '../commands/registry';
 import { markDemo } from '../guide/demo';
-import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED } from '../test/fakeApi';
-import { Home } from './Home';
+import { adminRoutes, makeApi, renderWithApi, reply, RUNNING, STOPPED } from '../test/fakeApi';
+import { Home, homeNudge } from './Home';
 const props = () => ({
   onOpen: vi.fn(),
   onConnect: vi.fn(),
@@ -26,7 +27,7 @@ it('W2-AC-4: a card\'s menu holds what the Backends list had, and says why an en
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const menu = await openMenu();
   expect(within(menu).getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual([
-    'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy base URL', revealTitle(), 'Remove from list',
+    'Connect your app', 'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy base URL', revealTitle(), 'Copy folder path', 'Export backend archive (.zip)', 'Remove from list',
   ]);
   for (const name of ['Restart', 'Share a link…', 'Copy base URL']) {
     expect(within(menu).getByRole('menuitem', { name })).toHaveAccessibleDescription('Start the backend first');
@@ -64,13 +65,13 @@ it('W2: someone who may not make a backend sees no New backend, Open folder or I
   await screen.findByRole('listitem', { name: 'shop' });
   for (const name of ['New backend', 'Open folder', 'Import…']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
-it('AC-1 shows one card per backend with its port and runs Start (A1)', async () => {
+it('AC-1 shows one row per backend with its port and runs Start (A1)', async () => {
   const callbacks = props();
   const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]) });
   renderWithApi(<Home {...callbacks} />, api);
   const card = await screen.findByRole('listitem', { name: 'shop' });
   expect(within(card).getByRole('heading', { level: 2, name: 'shop' })).toBeInTheDocument();
-  expect(within(card).getByText(':8556')).toHaveClass('yard-chip');
+  expect(within(card).getByText(':8556')).toBeInTheDocument();
   expect(screen.getByText('1 backend · 0 running · 1 stopped')).toBeInTheDocument();
   fireEvent.click(within(card).getByRole('button', { name: 'Open shop' }));
   expect(callbacks.onOpen).toHaveBeenCalledWith(STOPPED.path);
@@ -143,19 +144,18 @@ it('AC-5 names its heading, list, states and progress for assistive technology',
   expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Stopped' })).toBeInTheDocument();
-  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '15');
+  expect(screen.getByRole('progressbar', { name: 'Get started progress' })).toHaveAttribute('max', '5');
 });
-it('AC-M23: UX-16 a card has one primary action, Connect in place of QR, and no repeated name', async () => {
+it('AC-M23: UX-16 a row has one next step, no repeated name, and opens with a click on it', async () => {
   const callbacks = props();
   const named = { ...RUNNING, path: '/work/Shop', name: 'shop' };
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([named]) }));
-  const card = await screen.findByRole('listitem', { name: 'shop' });
-  const visible = within(card).getAllByRole('button').filter((button) => !button.classList.contains('yard-card-open'));
-  expect(visible.map((button) => button.textContent)).toEqual(['⋮', 'Connect', 'Stop']);
-  expect(card.querySelector('.signal-folder')).toBeNull();
-  fireEvent.click(within(card).getByRole('button', { name: 'Connect shop' }));
-  expect(callbacks.onConnect).toHaveBeenCalledWith(named);
-  fireEvent.click(within(card).getByRole('button', { name: 'Open shop' }));
+  const row = await screen.findByRole('listitem', { name: 'shop' });
+  const visible = within(row).getAllByRole('button').filter((button) => button.getAttribute('aria-label') !== 'Open shop');
+  expect(visible.map((button) => button.textContent)).toEqual(['Stop', 'Send a sample request', '⋮']);
+  expect(within(row).getByText('https://localhost:8556')).toBeInTheDocument();
+  expect(within(row).queryByText('/work/Shop')).toBeNull();
+  fireEvent.click(within(row).getByRole('button', { name: 'Open shop' }));
   expect(callbacks.onOpen).toHaveBeenCalledWith('/work/Shop');
 });
 it('AC-10 shares a running backend from its menu and shows the open link on its card (T17.I3)', async () => {
@@ -181,20 +181,15 @@ it('AC-10 shares a running backend from its menu and shows the open link on its 
   expect(summary).toHaveTextContent('Anyone with the link, read only, stops when you stop it or stop the backend');
   expect(within(summary).getByRole('button', { name: 'Stop sharing shop' })).toBeInTheDocument();
 });
-it('AC-8: J4 groups Get started by level, ticks items from real use and leaves unbuilt features off', async () => {
+it('AC-8: J4 ticks Get started from real use, and the tasks for specialists are in the guide', async () => {
   localStorage.setItem('mockrain.usage', JSON.stringify(['send-request', 'mcp']));
   const callbacks = props();
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([RUNNING]) }));
-  const basics = await screen.findByRole('list', { name: 'Basics' });
-  expect(screen.getByRole('list', { name: 'Testing' })).toBeInTheDocument();
-  expect(screen.getByRole('list', { name: 'Observe and simulate' })).toBeInTheDocument();
-  expect(screen.getByRole('list', { name: 'Power' })).toBeInTheDocument();
-  expect(screen.getByText('3 of 15 done')).toBeInTheDocument();
-  const send = within(basics).getByText('Send a request').closest('li');
-  expect(send).toHaveTextContent('Done');
+  const basics = await screen.findByRole('list', { name: 'Get started' });
+  for (const name of ['Testing', 'Observe and simulate', 'Power']) expect(screen.queryByRole('list', { name })).toBeNull();
+  expect(screen.getByText('2 of 5 done')).toBeInTheDocument();
+  expect(within(basics).getByText('Send a request').closest('li')).toHaveTextContent('Done');
   expect(within(basics).getByText('Choose another response for your app').closest('li')).toHaveTextContent('Not done yet');
-  expect(within(screen.getByRole('list', { name: 'Power' })).getByText('Share a link').closest('li')).toHaveTextContent('Not done yet');
-  expect(screen.queryByText('Run the collection')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Show me: Send a request' }));
   expect(callbacks.onShowMe).toHaveBeenCalledWith({ page: 'requests', place: 'runner' });
   localStorage.removeItem('mockrain.usage');
@@ -304,4 +299,133 @@ it('AC-M16: a fresh profile sees one nudge on Home', async () => {
   await screen.findByRole('listitem', { name: 'shop' });
   await screen.findByRole('heading', { name: 'Get started' });
   expect(document.querySelectorAll('[data-nudge]')).toHaveLength(1);
+});
+
+const row = () => screen.findByRole('listitem', { name: 'shop' });
+const sampleApi = (more: Parameters<typeof makeApi>[0] = {}) => makeApi({
+  listBackends: () => Promise.resolve([RUNNING]),
+  admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', endpoints: [{ id: 'list', type: 'crud', method: 'GET', path: '/products', collection: 'products', action: 'list' }] }) }),
+  tryIt: () => Promise.resolve(reply([{ id: 1, title: 'Lamp' }])),
+  ...more,
+});
+it('W7-AC-1: a sample request shows its answer in the row, and then the app is next', async () => {
+  localStorage.clear();
+  const callbacks = props();
+  const api = sampleApi();
+  renderWithApi(<Home {...callbacks} />, api);
+  const send = within(await row()).getByRole('button', { name: 'Send a sample request' });
+  send.focus();
+  fireEvent.click(send);
+  const answer = await within(await row()).findByRole('region', { name: 'GET /products' });
+  expect(await within(answer).findByText('200 OK')).toBeInTheDocument();
+  expect(within(answer).getByRole('region', { name: 'Answer of shop' })).toHaveTextContent('Lamp');
+  expect(api.tryIt).toHaveBeenCalledWith(RUNNING.path, expect.objectContaining({ method: 'GET', path: '/products' }));
+  expect(callbacks.onOpen).not.toHaveBeenCalled();
+  const next = within(await row()).getByRole('button', { name: 'Connect your app to shop' });
+  expect(next).toHaveFocus();
+  expect(next).toHaveTextContent('Connect your app');
+  fireEvent.click(next);
+  expect(callbacks.onConnect).toHaveBeenCalledWith(RUNNING);
+  fireEvent.click(within(answer).getByRole('button', { name: 'Close' }));
+  expect(within(await row()).queryByRole('region', { name: 'GET /products' })).toBeNull();
+  expect(next).toHaveFocus();
+  localStorage.clear();
+});
+it('W7: an answer that is not a success is shown as it is, and the step stays', async () => {
+  localStorage.clear();
+  renderWithApi(<Home {...props()} />, sampleApi({ tryIt: () => Promise.resolve(reply({ detail: 'Down' }, 503)) }));
+  fireEvent.click(within(await row()).getByRole('button', { name: 'Send a sample request' }));
+  expect(await within(await row()).findByText('503 Service Unavailable')).toBeInTheDocument();
+  expect(within(await row()).getByRole('button', { name: 'Send a sample request' })).toBeInTheDocument();
+});
+it('W7: a sample request that gets no answer says why', async () => {
+  localStorage.clear();
+  renderWithApi(<Home {...props()} />, sampleApi({ tryIt: () => Promise.reject(new Error('connect ECONNREFUSED')) }));
+  fireEvent.click(within(await row()).getByRole('button', { name: 'Send a sample request' }));
+  expect(await within(await row()).findByText('The backend is not running')).toBeInTheDocument();
+  expect(within(await row()).getByRole('button', { name: 'Send a sample request' })).toBeInTheDocument();
+});
+it('W7: a backend that stopped by itself says what happened, and has Start again and the log', async () => {
+  localStorage.clear();
+  const crashed = { ...STOPPED, state: 'error' as const, crashed: true, error: 'The engine stopped (exit code 1).\nOut of memory', logTail: ['last words'] };
+  const api = makeApi({ listBackends: () => Promise.resolve([crashed]), engineLog: () => Promise.resolve(['{"level":50,"msg":"Out of memory"}']) });
+  renderWithApi(<Home {...props()} />, api);
+  const crash = await row();
+  expect(within(crash).getByRole('img', { name: 'Stopped by itself' })).toBeInTheDocument();
+  expect(within(crash).queryByText(/Could not start/)).toBeNull();
+  expect(within(crash).getByText(/exit code 1/)).toBeInTheDocument();
+  const show = within(crash).getByRole('button', { name: 'Show the log' });
+  expect(show).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(show);
+  expect(show).toHaveAttribute('aria-expanded', 'true');
+  const log = within(crash).getByRole('region', { name: 'Log of shop' });
+  await waitFor(() => { expect(log).toHaveTextContent('Out of memory'); });
+  fireEvent.click(within(crash).getByRole('button', { name: 'Start again' }));
+  await waitFor(() => { expect(api.startBackend).toHaveBeenCalledWith(STOPPED.path, null); });
+});
+it('W7: the focus stays in the row when Stop goes away', async () => {
+  localStorage.clear();
+  let now = RUNNING;
+  const api = makeApi({ listBackends: () => Promise.resolve([now]), stopBackend: () => { now = STOPPED; return Promise.resolve(STOPPED); } });
+  renderWithApi(<Home {...props()} />, api);
+  const stop = within(await row()).getByRole('button', { name: 'Stop' });
+  stop.focus();
+  fireEvent.click(stop);
+  await waitFor(() => { expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus(); });
+});
+it('W7: Start keeps the focus while the backend starts, and does not start twice', async () => {
+  localStorage.clear();
+  const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]), startBackend: vi.fn(() => new Promise<never>(() => undefined)) });
+  renderWithApi(<Home {...props()} />, api);
+  const start = within(await row()).getByRole('button', { name: 'Start' });
+  start.focus();
+  fireEvent.click(start);
+  await waitFor(() => { expect(start).toHaveAttribute('aria-disabled', 'true'); });
+  fireEvent.click(start);
+  expect(start).toHaveFocus();
+  expect(api.startBackend).toHaveBeenCalledTimes(1);
+});
+it('W7: the menu exports the backend, copies its folder and connects the app', async () => {
+  const callbacks = props();
+  const writeText = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]), exportSnapshot: () => Promise.resolve('/tmp/shop.zip') });
+  renderWithApi(<Home {...callbacks} />, api);
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Export backend archive (.zip)' }));
+  expect(await screen.findByText('Saved to /tmp/shop.zip.')).toHaveAttribute('role', 'status');
+  expect(api.exportSnapshot).toHaveBeenCalledWith(STOPPED.path);
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy folder path' }));
+  await waitFor(() => { expect(writeText).toHaveBeenCalledWith(STOPPED.path); });
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Connect your app' }));
+  expect(callbacks.onConnect).toHaveBeenCalledWith(STOPPED);
+});
+it('W7: in the browser a stopped backend is exported after it starts', async () => {
+  renderWithApi(<Home {...props()} />, makeApi({ capabilities: WEB_CAPABILITIES, listBackends: () => Promise.resolve([STOPPED]) }));
+  expect(within(await openMenu()).getByRole('menuitem', { name: 'Export backend archive (.zip)' })).toHaveAccessibleDescription('Start the backend first');
+});
+it('W7: two backends with one name show their folders', async () => {
+  const twin = { ...STOPPED, path: '/other/shop' };
+  renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([STOPPED, twin]) }));
+  expect(await screen.findByText('/work/shop')).toBeInTheDocument();
+  expect(screen.getByText('/other/shop')).toBeInTheDocument();
+});
+it('W7: the empty Workspace names the computer at hand', async () => {
+  renderWithApi(<Home {...props()} />, makeApi());
+  expect(await screen.findByText(/serves it on this computer\./)).toBeInTheDocument();
+});
+it('W7: Get started ends with the basics, and the tip comes after the suggestions', () => {
+  const basics = new Set(['project', 'connect-app', 'trust-https', 'switch-scenario', 'send-request'] as const);
+  const more = { setup: false, demo: false, backends: 1 };
+  expect(homeNudge({ ...more, used: new Set(['project']), suggestion: true })).toBe('get-started');
+  expect(homeNudge({ ...more, used: basics, suggestion: true })).toBe('did-you-know');
+  expect(homeNudge({ ...more, used: basics, suggestion: false })).toBe('tip');
+});
+it('W7: the focus goes to the backend that was made, and to the title when the last one goes', async () => {
+  localStorage.clear();
+  const api = makeApi({ listBackends: () => Promise.resolve([STOPPED]) });
+  renderWithApi(<Home {...props()} focus={{ path: STOPPED.path }} />, api);
+  await waitFor(() => { expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus(); });
+  cleanup();
+  renderWithApi(<Home {...props()} focus={{ path: null }} />, makeApi());
+  await waitFor(() => { expect(screen.getByRole('heading', { name: 'Workspace' })).toHaveFocus(); });
 });
