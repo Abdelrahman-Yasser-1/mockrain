@@ -103,6 +103,14 @@
 
 ### Engine and package
 
+- A route or a scenario can answer with an image that Mockrain makes: `file` in place of `body`. It is a PNG, JPEG or
+  SVG with the size, style, colours and words that you choose, also with values from the request, or with the initials of
+  a person. The same address gives the same image, or each request gets a new one. `bytes` makes a file of an exact
+  length, up to 500 MB, to test a large download. Documents come next.
+- `{{fake.image 400 300 png 'Red shoes'}}` gives the address of such an image. The old forms did not change.
+- The demo shop has a picture for each product: `GET /products/:id/image`.
+- A reply with a header that cannot be sent no longer stops the backend when the connection should drop, and neither does
+  a request for `//`.
 - The OpenAPI export and the TypeScript types describe what every route really sends and takes: without hidden fields and
   the owner, with `sortBy` and `order`, the marks of a deleted row, `dir` of content, all profile fields of a user, and
   the replies 400, 403 and 429. A PATCH asks for no field. The responses themselves did not change.
@@ -157,6 +165,8 @@
 
 ### Guide and docs site
 
+- New pages: [Images in a response](guide/response-files.md), [Fields of a file](guide/reference-response-files.md) and
+  [Test a download with a large file](guide/recipe-large-download.md).
 - Every page of the guide uses the names that are on the screen now, with numbered steps for each task. Pages link to
   each other, in the app and on the site.
 - The site opens with three commands that start a backend and ask it for a product, and the answer to expect. The pages
