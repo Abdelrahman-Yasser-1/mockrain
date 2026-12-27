@@ -36,6 +36,9 @@ async function clearKeepsHistory(page) {
   const before = await texts(page, 'Sent requests', 'request');
   await openPlace(page, 'Traffic');
   await rowsOf(page, 'Requests').first().waitFor({ timeout: TIMEOUT });
+  // Traffic draws the first 20 calls at once and a longer log a moment later, so a clear at once would miss the rest.
+  await page.getByText('Live', { exact: true }).waitFor({ timeout: TIMEOUT });
+  await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Clear traffic', exact: true }).click({ timeout: TIMEOUT });
   await page.getByText('No calls yet.').waitFor({ timeout: TIMEOUT });
   await openPlace(page, 'History');
