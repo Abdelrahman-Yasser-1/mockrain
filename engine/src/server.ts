@@ -86,6 +86,12 @@ export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): 
   }
   if (reply.drop === true) {
     // The `dropRate` fault: the head and half of the body go out, then the connection is destroyed.
+    if (reply.made !== undefined && !headOnly) {
+      const { body, start, end } = reply.made;
+      res.writeHead(reply.status, reply.headers);
+      void cutOff(body.open(start, start + Math.ceil((end - start + 1) / 2) - 1), res, reply.downloadKbps);
+      return;
+    }
     const whole = reply.raw !== undefined ? reply.raw : reply.body === undefined ? undefined : JSON.stringify(reply.body);
     if (whole === undefined || whole.length < 2) return void res.destroy();
     res.writeHead(reply.status, { ...reply.headers, 'content-length': String(Buffer.byteLength(whole)) });
@@ -123,6 +129,10 @@ export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): 
     streamOut(source, res, reply.downloadKbps);
     return;
   }
+  if (reply.made !== undefined && !headOnly) {
+    streamOut(reply.made.body.open(reply.made.start, reply.made.end), res, reply.downloadKbps);
+    return;
+  }
   if (reply.stream !== undefined) {
     if (headOnly) reply.stream.destroy();
     else streamOut(reply.stream, res, reply.downloadKbps);
@@ -140,6 +150,17 @@ export function sendReply(res: ServerResponse, reply: Reply, headOnly = false): 
 function streamOut(source: Readable, res: ServerResponse, kbps: number | undefined): void {
   if (kbps === undefined) pipeline(source, res, () => undefined);
   else pipeline(source, new ThrottleStream(kbps), res, () => undefined);
+}
+
+/** Sends a part of a body and then destroys the connection, once the client's side has it all. */
+async function cutOff(source: Readable, res: ServerResponse, kbps: number | undefined): Promise<void> {
+  const slowed = kbps === undefined ? source : pipeline(source, new ThrottleStream(kbps), () => undefined);
+  try {
+    for await (const chunk of slowed) await new Promise<void>((sent, failed) => void res.write(chunk, (error) => (error ? failed(error) : sent())));
+  } catch {
+    // The client left first.
+  }
+  res.destroy();
 }
 
 export interface PublicListenOptions {

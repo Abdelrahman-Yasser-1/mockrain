@@ -22,6 +22,8 @@ import { handleContent } from './content-public.ts';
 import { crudHandler } from './crud.ts';
 import { EventBus } from './events.ts';
 import { GraphqlRuntime, type GqlContext } from './graphql.ts';
+import { addressOf, fileReply, offerOf } from './files/file-reply.ts';
+import type { ResponseFile } from './files/file-schema.ts';
 import { buildGraphqlModel } from './graphql-schema.ts';
 import { GRAPHQL_WS_PROTOCOL, runGraphqlSocket } from './graphql-ws.ts';
 import { hiddenFieldsByCollection, Realtime } from './realtime.ts';
@@ -405,7 +407,8 @@ export class Engine {
               ctx.requestIssues = found;
             }
           }
-          return this.staticReply(endpoint, ctx.values ?? this.placeholders(ctx, endpoint, params));
+          const values = ctx.values ?? this.placeholders(ctx, endpoint, params);
+          return endpoint.file === undefined ? this.staticReply(endpoint, values) : this.sendFile(ctx, endpoint, endpoint.file, endpoint.status, {}, values);
         };
       }
       case 'inbox':
@@ -1062,6 +1065,9 @@ export class Engine {
     const { name, scenario, matchedBy } = choice;
     ctx.scenario = name;
     const extra = cleanHeaders(scenario.headers, values);
+    if (scenario.file !== undefined) {
+      return { ...(await this.sendFile(ctx, endpoint, scenario.file, scenario.status ?? 200, extra, values)), scenario: name, matchedBy };
+    }
     if (scenario.body !== undefined) {
       const expanded = this.bodyOf(scenario.body, values);
       const status = scenario.status ?? expanded.status ?? 200;
@@ -1077,6 +1083,12 @@ export class Engine {
   }
 
   // ---- shared response shape
+
+  /** A file in place of a body: made for this request, with the headers of the backend, the endpoint and the scenario. */
+  private sendFile(ctx: RequestCtx, endpoint: Endpoint, file: ResponseFile, status: number, extra: Record<string, string>, values: PlaceholderContext): Promise<Reply> {
+    const headers = { ...cleanHeaders(this.state.definition.responses?.headers, values), ...cleanHeaders(endpoint.headers, values), ...extra };
+    return fileReply(offerOf(file, values, addressOf(endpoint.id, ctx.path, ctx.query)), { status, headers, request: ctx.headers, signal: ctx.signal });
+  }
 
   /** The static endpoint's answer: its body (a template reference is expanded first), status and headers. */
   private staticReply(endpoint: Pick<StaticEndpoint, 'body' | 'status' | 'headers'>, values: PlaceholderContext): Reply {

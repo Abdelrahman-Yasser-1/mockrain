@@ -5,6 +5,7 @@ import { problem, PROBLEM_CONTENT_TYPE, type FieldIssue } from './shared/problem
 import type { MatchedBy } from './shared/scenarios.ts';
 
 import type { AuthUser } from './accounts.ts';
+import type { FileBody } from './files/file-body.ts';
 import type { RequestPlan } from './network.ts';
 import type { PlaceholderContext } from './placeholders.ts';
 
@@ -61,6 +62,8 @@ export interface Reply {
   raw?: string | Uint8Array;
   /** A stored file to stream, with the byte range to send. */
   file?: { path: string; start: number; end: number };
+  /** A file that the engine made, with the byte range to send. */
+  made?: { body: FileBody; start: number; end: number };
   /** A stream sent as the body (a snapshot); it is destroyed if the client goes away. */
   stream?: Readable;
   /** The scenario that shaped this reply. */
