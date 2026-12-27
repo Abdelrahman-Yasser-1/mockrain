@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { adminGet } from '../api/client';
 import { useApi } from '../api/context';
@@ -69,6 +69,9 @@ export function BackendRow({ backend, showFolder, sampled, startError, manage, b
   const { name, state } = backend;
   const running = state === 'running';
   const crashed = state === 'error' && backend.crashed === true;
+  // An answer is about this run of the backend, so it goes with it.
+  const { reset } = sample;
+  useEffect(() => { if (!running) reset(); }, [running, reset]);
   const step = nextStep(doing === 'start' ? { ...backend, state: 'starting' } : backend, sampled);
   const waits = step.id === 'send' ? sample.isPending : step.id !== 'connect' && (busy || step.id === 'wait');
   const port = backendPort(backend);
@@ -174,7 +177,7 @@ export function BackendRow({ backend, showFolder, sampled, startError, manage, b
                   facts: [`${String(sample.data.ms)} ms`, formatBytes(byteSize(sample.data.body))],
                 })}
             failure={sample.error === null ? undefined : failureOf(errorMessage(sample.error))}
-            actions={sample.isPending ? null : <button type="button" className="ghost" onClick={() => { sample.reset(); toNext(); }}>Close</button>}
+            actions={sample.isPending ? null : <button type="button" className="ghost" onClick={() => { reset(); toNext(); }}>Close</button>}
             note={sample.data === undefined ? null : (
               <>
                 {asked?.path === HEALTH ? <p className="md-response-note">No route here answers without a value, a sign-in or a key, so this only asks if the backend is there.</p> : null}
