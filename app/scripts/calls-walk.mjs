@@ -7,6 +7,18 @@ const table = (page, name) => page.getByRole('table', { name, exact: true });
 const rowsOf = (page, name) => table(page, name).locator('.call-row');
 const texts = (page, name, column) => rowsOf(page, name).locator(`.call-${column}`).allInnerTexts();
 
+/** Waits until Traffic has its whole log. The first 20 calls show at once and the others a moment later. */
+export async function logArrived(page) {
+  const count = page.locator('.calls-place .calls-count');
+  for (let before = null, tries = 0; tries < 40; tries += 1) {
+    const now = await count.innerText({ timeout: TIMEOUT });
+    if (now === before) return;
+    before = now;
+    await page.waitForTimeout(400);
+  }
+  throw new Error('the log of Traffic never came to rest.');
+}
+
 /** A send from Requests, one from a route and a draft test are the three newest rows of History, with their sources. */
 async function threeSources(page) {
   await openPlace(page, 'Requests');
@@ -36,6 +48,7 @@ async function clearKeepsHistory(page) {
   const before = await texts(page, 'Sent requests', 'request');
   await openPlace(page, 'Traffic');
   await rowsOf(page, 'Requests').first().waitFor({ timeout: TIMEOUT });
+  await logArrived(page);
   await page.getByRole('button', { name: 'Clear traffic', exact: true }).click({ timeout: TIMEOUT });
   await page.getByText('No calls yet.').waitFor({ timeout: TIMEOUT });
   await openPlace(page, 'History');
