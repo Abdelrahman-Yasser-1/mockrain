@@ -137,12 +137,12 @@ export function isInlineType(mime: string): boolean {
   return /^(image|video|audio)\//.test(mime) && mime !== 'image/svg+xml';
 }
 
-/** `inline` or `attachment` with an ASCII fallback name and an RFC 5987 `filename*`. */
-export function contentDisposition(name: string, mime: string): string {
+/** `inline` or `attachment` with an ASCII fallback name and an RFC 5987 `filename*`. `download` saves a type that could be shown. */
+export function contentDisposition(name: string, mime: string, download = false): string {
   const safe = sanitizeName(name);
   const fallback = safe.replace(/[^\x20-\x7e]/g, '_').replace(/["\\%;]/g, '_');
   const encoded = encodeURIComponent(safe).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
-  return `${isInlineType(mime) ? 'inline' : 'attachment'}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+  return `${isInlineType(mime) && !download ? 'inline' : 'attachment'}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
 /** One byte range of a `Range` header. `unsatisfiable` is a 416; `ignore` sends the whole file. */
@@ -161,6 +161,20 @@ export function parseRange(header: string | undefined, size: number): { start: n
   if (start >= size) return 'unsatisfiable';
   const end = last === '' ? size - 1 : Math.min(Number(last), size - 1);
   return end < start ? 'ignore' : { start, end };
+}
+
+type RequestHeaders = Record<string, string | string[] | undefined>;
+
+/** Whether `If-None-Match` has this ETag, so the client's copy is still good. */
+export function notModified(headers: RequestHeaders, etag: string): boolean {
+  const none = String(headers['if-none-match'] ?? '');
+  return none !== '' && (none.trim() === '*' || none.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag));
+}
+
+/** The range a request asks for, when its `If-Range` still fits the file. */
+export function rangeOf(headers: RequestHeaders, etag: string, size: number): ReturnType<typeof parseRange> {
+  const ifRange = headers['if-range'];
+  return parseRange(typeof headers.range === 'string' && (ifRange === undefined || ifRange === etag) ? headers.range : undefined, size);
 }
 
 // ---- the service
@@ -439,10 +453,11 @@ export function uploadFailure(error: unknown): Reply {
 
 // ---- download
 
-const NOSNIFF = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
+/** Headers of every file: a browser takes its type as it is, and nothing in it may run. */
+export const NOSNIFF = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
 
 /** Streams a stored file: type, length, ETag, one `Range`, safe disposition. */
-export function downloadReply(service: MediaService, id: string, headers: Record<string, string | string[] | undefined>): Reply {
+export function downloadReply(service: MediaService, id: string, headers: RequestHeaders): Reply {
   const record = service.get(id);
   if (record === undefined) return problemReply(404, { detail: `No media with id '${id}'.` });
   const path = service.pathOf(id);
@@ -463,13 +478,8 @@ export function downloadReply(service: MediaService, id: string, headers: Record
     'cache-control': 'private, max-age=0, must-revalidate',
     ...NOSNIFF,
   };
-  const none = String(headers['if-none-match'] ?? '');
-  if (none !== '' && (none.trim() === '*' || none.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag))) {
-    return { status: 304, headers: { etag, ...NOSNIFF } };
-  }
-  const ifRange = headers['if-range'];
-  const rangeHeader = typeof headers.range === 'string' && (ifRange === undefined || ifRange === etag) ? headers.range : undefined;
-  const range = parseRange(rangeHeader, size);
+  if (notModified(headers, etag)) return { status: 304, headers: { etag, ...NOSNIFF } };
+  const range = rangeOf(headers, etag, size);
   if (range === 'unsatisfiable') {
     return problemReply(416, { title: 'Range Not Satisfiable', headers: { 'content-range': `bytes */${size}` } });
   }

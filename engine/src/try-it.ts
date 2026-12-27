@@ -63,7 +63,7 @@ export function directDraft(auth: AuthService, sent: { ctx: RequestCtx; reply: R
   if (reply.close === true || reply.abandoned === true) return { ...entry, error: 'The backend closed the connection without a response.' };
   if (reply.drop === true) return { ...entry, error: CUT_OFF };
   const payload = reply.raw ?? (reply.body === undefined ? '' : JSON.stringify(reply.body));
-  return { ...entry, status: reply.status, ...(sent.name === undefined ? {} : { response: sent.name }), totalMs: sent.ms, size: Buffer.byteLength(payload) };
+  return { ...entry, status: reply.status, ...(sent.name === undefined ? {} : { response: sent.name }), totalMs: sent.ms, size: reply.made === undefined ? Buffer.byteLength(payload) : reply.made.end - reply.made.start + 1 };
 }
 
 /** What the audit of a team server keeps of a send from a route: no headers and no body, because both may hold a credential. */
@@ -156,6 +156,7 @@ async function tryInProcess(engine: Engine, call: TryCall): Promise<Reply> {
   if (reply.raw !== undefined) text = typeof reply.raw === 'string' ? reply.raw : Buffer.from(reply.raw).toString('utf8');
   else if (reply.body !== undefined) text = JSON.stringify(reply.body);
   else if (reply.file !== undefined) text = `[a stored file, ${String(reply.file.end - reply.file.start + 1)} bytes]`;
+  else if (reply.made !== undefined) text = `[a made file, ${String(reply.made.end - reply.made.start + 1)} bytes]`;
   else if (reply.stream !== undefined) {
     reply.stream.destroy();
     text = '[a stream]';

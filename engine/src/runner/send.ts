@@ -593,7 +593,10 @@ export async function sendInProcess(engine: Engine, request: RunnerRequest): Pro
   if (reply.raw !== undefined) raw = typeof reply.raw === 'string' ? Buffer.from(reply.raw, 'utf8') : Buffer.from(reply.raw);
   else if (reply.body !== undefined) raw = Buffer.from(JSON.stringify(reply.body), 'utf8');
   else if (reply.file !== undefined) raw = readRange(reply.file.path, reply.file.start, reply.file.end);
-  else {
+  else if (reply.made !== undefined) {
+    const { body, start, end } = reply.made;
+    raw = Buffer.concat(await body.open(start, Math.min(end, start + MAX_RUNNER_RESPONSE)).toArray() as Buffer[]);
+  } else {
     reply.stream?.destroy();
     raw = Buffer.alloc(0);
   }
