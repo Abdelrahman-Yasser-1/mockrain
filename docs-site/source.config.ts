@@ -1,6 +1,6 @@
 import { applyMdxPreset, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
-import { guideDir, guideFrontmatterSchema, remarkGuideHeadings } from './src/lib/guide-source';
+import { guideDir, guideFrontmatterSchema, remarkGuideHeadings, remarkGuideLinks } from './src/lib/guide-source';
 
 export const docs = defineDocs({
   dir: 'content/docs',
@@ -26,7 +26,7 @@ export const appGuide = defineDocs({
       includeProcessedMarkdown: true,
     },
     mdxOptions: applyMdxPreset({
-      remarkPlugins: (plugins) => [remarkGuideHeadings, ...plugins],
+      remarkPlugins: (plugins) => [remarkGuideHeadings, remarkGuideLinks, ...plugins],
     }),
   },
   meta: {

@@ -7,19 +7,18 @@ import { guidePageId, guideSection, guideSectionPages } from './guide-source';
 type GuideFiles = ReturnType<typeof appGuide.toFumadocsSource>['files'];
 type GuidePageData = Extract<GuideFiles[number], { type: 'page' }>['data'];
 
-/** The guide pages under `guide/`, plus a generated `meta.json` that groups them by level. */
+/** The guide pages under `guide/`, plus a generated `meta.json` that puts them in the order of a person's tasks. */
 function guideSource(): StaticSource<{ pageData: GuidePageData; metaData: MetaData }> {
   const pages = appGuide
     .toFumadocsSource({ baseDir: guideSection })
     .files.filter((file): file is Extract<typeof file, { type: 'page' }> => file.type === 'page');
-  const entries = pages.map((file) => ({ id: guidePageId(file.path), level: file.data.level }));
   const meta = {
     type: 'meta' as const,
     path: `${guideSection}/meta.json`,
     data: {
       title: 'App guide',
-      description: 'Local backends, mocks and a request runner for any app. The same pages as the app’s Guide panel.',
-      pages: guideSectionPages(entries),
+      description: 'Local backends, mocks and a request runner for any app. The same pages as Help in the app.',
+      pages: guideSectionPages(pages.map((file) => guidePageId(file.path))),
     },
   };
   return { files: [...pages, meta] };

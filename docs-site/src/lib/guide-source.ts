@@ -8,18 +8,9 @@
 export const guideDir = '../guide';
 /** The section's folder in the page tree, and so its URL: `/docs/guide/<page id>`. */
 export const guideSection = 'guide';
-/** Quick start pages (T17.J7) are named `quickstart-<framework>` and listed first. */
-export const quickStartPrefix = 'quickstart-';
 
 export const guideLevels = ['basics', 'testing', 'observe', 'advanced'] as const;
 export type GuideLevel = (typeof guideLevels)[number];
-
-const levelTitles: Record<GuideLevel, string> = {
-  basics: 'Basics',
-  testing: 'Testing',
-  observe: 'Observe and simulate',
-  advanced: 'Advanced',
-};
 
 export type GuideFrontmatter = {
   title: string;
@@ -90,24 +81,100 @@ export const guideFrontmatterSchema = {
   };
 };
 
-export type GuideEntry = { id: string; level: GuideLevel };
+/**
+ * The pages of the section in the order of the tasks a person has (T17.W8), then the reference.
+ * Every page has one place here; a test names the one that is missing.
+ */
+export const guideTasks: readonly Readonly<{ title: string; pages: readonly string[] }>[] = [
+  { title: 'Start', pages: ['install', 'home', 'import-collections', 'troubleshoot-port-in-use'] },
+  {
+    title: 'Connect an app',
+    pages: [
+      'connect',
+      'quickstart-react-native',
+      'quickstart-flutter',
+      'quickstart-swift',
+      'quickstart-kotlin',
+      'quickstart-web-vite',
+      'quickstart-web-next',
+      'devices',
+      'recipe-https-device',
+      'recipe-share-with-qa',
+      'share-a-backend',
+      'troubleshoot-android-emulator',
+      'troubleshoot-lan-firewall',
+      'troubleshoot-https-trust',
+      'troubleshoot-cors',
+    ],
+  },
+  {
+    title: 'Show an error',
+    pages: ['recipe-error-states', 'recipe-offline-slow', 'stateful-scenarios', 'scenario-conditions', 'scenario-rotation'],
+  },
+  {
+    title: 'Save a response',
+    pages: [
+      'endpoints',
+      'data',
+      'content',
+      'recipe-notifications',
+      'recipe-person-settings',
+      'recipe-profile-photo',
+      'recipe-reset-password',
+      'recipe-delete-account',
+      'settings-proxy',
+      'recipe-mock-and-proxy',
+      'settings-proxy-record',
+      'ai-agents',
+      'recipe-ai-agents',
+      'export-backend',
+    ],
+  },
+  { title: 'Inspect calls', pages: ['traffic', 'troubleshoot-proxy-errors'] },
+  {
+    title: 'Send requests',
+    pages: ['requests', 'recipe-test-user', 'recipe-chain-requests', 'recipe-collection-ci', 'requests-live'],
+  },
+  {
+    title: 'Reference',
+    pages: [
+      'settings',
+      'reference-settings-network',
+      'reference-settings-faults',
+      'reference-settings-responses',
+      'reference-validation-status',
+      'reference-settings-oauth',
+      'reference-settings-push',
+      'reference-settings-webhooks',
+      'reference-settings-tools',
+      'reference-local-security',
+      'reference-table-actions',
+      'reference-account-actions',
+      'reference-account-photo',
+      'reference-builtin-routes',
+      'reference-dynamic-values',
+      'reference-content-locales',
+      'reference-cli',
+      'reference-cli-test',
+      'report-a-problem',
+    ],
+  },
+];
 
 /**
- * The section's page order: the overview, the quick starts, then one group per level.
- * Within a group, pages keep filename order, as the app's index does.
- * Each id is a file name without `.md`; `---Title---` is a Fumadocs separator.
+ * The section's page order: the overview, then the pages of each task. A page that has no task yet goes to the end, so
+ * the site never hides one. Each id is a file name without `.md`; `---Title---` is a Fumadocs separator.
  */
-export function guideSectionPages(entries: readonly GuideEntry[]): string[] {
-  const sorted = [...entries].sort((a, b) => a.id.localeCompare(b.id));
-  const quickStarts = sorted.filter((entry) => entry.id.startsWith(quickStartPrefix));
-  const rest = sorted.filter((entry) => !entry.id.startsWith(quickStartPrefix));
-  const pages = ['index'];
-  if (quickStarts.length > 0) pages.push('---Quick starts---', ...quickStarts.map((entry) => entry.id));
-  for (const level of guideLevels) {
-    const group = rest.filter((entry) => entry.level === level);
-    if (group.length > 0) pages.push(`---${levelTitles[level]}---`, ...group.map((entry) => entry.id));
-  }
-  return pages;
+export function guideSectionPages(ids: readonly string[]): string[] {
+  const listed = new Set(guideTasks.flatMap(({ pages }) => pages));
+  const rest = ids.filter((id) => !listed.has(id)).sort();
+  return [
+    'index',
+    ...guideTasks.flatMap(({ title, pages }, index) => {
+      const here = [...pages.filter((id) => ids.includes(id)), ...(index === guideTasks.length - 1 ? rest : [])];
+      return here.length === 0 ? [] : [`---${title}---`, ...here];
+    }),
+  ];
 }
 
 /** The page id of a guide file path such as `connect.md` or `guide/connect.md`. */
@@ -123,4 +190,16 @@ export function remarkGuideHeadings() {
       if (node.type === 'heading' && node.depth === 1) node.depth = 2;
     }
   };
+}
+
+type MarkdownNode = { type: string; url?: string; children?: MarkdownNode[] };
+
+/** A guide page links to another as `./connect.md`, which the app reads too. Here that is `/docs/guide/connect`. */
+export function remarkGuideLinks() {
+  const visit = (node: MarkdownNode) => {
+    const id = node.type === 'link' ? /^\.\/([\w-]+)\.md$/.exec(node.url ?? '')?.[1] : undefined;
+    if (id !== undefined) node.url = `/docs/${guideSection}/${id}`;
+    node.children?.forEach(visit);
+  };
+  return visit;
 }
