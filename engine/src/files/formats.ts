@@ -1,4 +1,4 @@
-/** The images that Mockrain makes. */
+/** The images that the engine makes. */
 export const IMAGE_FORMATS = ['png', 'jpeg', 'svg'] as const;
 export type ImageFormat = (typeof IMAGE_FORMATS)[number];
 
@@ -9,5 +9,5 @@ export const FORMATS: Readonly<Record<ImageFormat, { mime: string; endings: read
   svg: { mime: 'image/svg+xml', endings: ['svg'] },
 };
 
-/** Whether a content type is one of the files that Mockrain makes. */
+/** Whether a content type is one of the files that the engine makes. */
 export const isMadeFile = (mime: string): boolean => Object.values(FORMATS).some((format) => format.mime === mime);
