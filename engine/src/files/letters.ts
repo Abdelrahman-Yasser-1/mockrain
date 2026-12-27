@@ -161,26 +161,26 @@ const segments = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 /** What a person sees as letters: a letter keeps its accents, an emoji is one. */
 export const lettersOf = (text: string): string[] => Array.from(segments.segment(text), ({ segment }) => segment);
 
-const drawn = new Map<string, Letter | undefined>();
+/** The letters used before. The font times its accents is all it can hold, because a letter has at most one accent. */
+const drawn = new Map<string, Letter>();
 
-/** A letter with its accents, or `undefined` when the font has no drawing of it. */
+/** A letter with its accent, or `undefined` when the font has no drawing of it. */
 export function letterOf(letter: string): Letter | undefined {
-  if (drawn.has(letter)) return drawn.get(letter);
-  const made = draw(letter);
-  // Only what the font has is kept, so text from requests cannot fill the memory.
-  if (made !== undefined) drawn.set(letter, made);
+  // `ø` and the like have no decomposition and have drawings of their own.
+  const [base = '', ...marks] = letter === '\u00a0' || letter === '\t' ? [' '] : Array.from(letter.normalize('NFD'));
+  const [mark] = marks;
+  if (!Object.hasOwn(LETTERS, base) || marks.length > 1 || (mark !== undefined && !Object.hasOwn(ACCENTS, mark))) return undefined;
+  const key = base + (mark ?? '');
+  const made = drawn.get(key) ?? draw(base, mark === undefined ? undefined : ACCENTS[mark]);
+  drawn.set(key, made);
   return made;
 }
 
-function draw(letter: string): Letter | undefined {
-  // `ø` and the like have no decomposition and have drawings of their own.
-  const [base = '', ...marks] = letter === '\u00a0' || letter === '\t' ? [' '] : Array.from(letter.normalize('NFD'));
-  const accents = marks.map((mark) => ACCENTS[mark]);
-  if (!Object.hasOwn(LETTERS, base) || accents.includes(undefined)) return undefined;
-  const art = (accents.some((accent) => accent?.below === undefined) ? DOTLESS[base] : undefined) ?? LETTERS[base] ?? '';
-  const rows = art.split(' ');
-  const inkWidth = rows[0]?.length ?? 0;
-  const width = Math.max(inkWidth, ...accents.map((accent) => accent?.rows.indexOf(' ') ?? 0));
+function draw(base: string, accent: { rows: string; below?: true } | undefined): Letter {
+  const above = accent !== undefined && accent.below !== true;
+  const rows = ((above ? DOTLESS[base] : undefined) ?? LETTERS[base] ?? '').split(' ');
+  const marks = accent?.rows.split(' ') ?? [];
+  const width = Math.max(rows[0]?.length ?? 0, marks[0]?.length ?? 0);
   const ink = new Uint8Array(width * ROWS);
   const put = (lines: readonly string[], top: number): void => {
     const left = Math.floor((width - (lines[0]?.length ?? 0)) / 2);
@@ -189,13 +189,8 @@ function draw(letter: string): Letter | undefined {
     });
   };
   put(rows, ABOVE);
-  const highest = rows.findIndex((line) => line.includes('#'));
-  let above = ABOVE + highest - 3;
-  for (const accent of accents) {
-    if (accent === undefined) continue;
-    put(accent.rows.split(' '), accent.below === true ? ABOVE + CAPITAL : Math.max(above, 0));
-    if (accent.below === undefined) above -= 2;
-  }
+  // One empty row stays between a small letter and its accent; a capital starts higher, so its accent does too.
+  if (accent !== undefined) put(marks, above ? ABOVE + rows.findIndex((line) => line.includes('#')) - 3 : ABOVE + CAPITAL);
   return { width, ink };
 }
 

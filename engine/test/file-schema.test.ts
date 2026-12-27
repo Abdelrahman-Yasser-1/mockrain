@@ -91,6 +91,12 @@ describe('X1-AC-7: letters that a picture cannot draw', () => {
     expect(fileProblems({ ...png, text: text.normalize('NFD') })).toBe('');
   });
 
+  it('X1-AC-7: a letter has one accent, so text cannot make letters without end', () => {
+    expect(fileProblems({ ...png, text: 'a\u0301' })).toBe('');
+    expect(fileProblems({ ...png, text: 'a\u0301\u0301' })).toMatch(/cannot draw/);
+    expect(fileProblems({ ...png, text: 'c\u0327\u0301' })).toMatch(/cannot draw/);
+  });
+
   it('X1-AC-7: a placeholder in the text is not read as letters', () => {
     expect(fileProblems({ ...png, text: 'Product {{params.id}}\n{{fake.name}}' })).toBe('');
   });
