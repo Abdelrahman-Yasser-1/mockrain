@@ -16,6 +16,7 @@ it.each([
   ['self-signed certificate in certificate chain', 'certificate', 'The certificate was not accepted'],
   ['Failed to fetch', 'offline', 'No connection to Mockrain'],
   ['Load failed', 'offline', 'No connection to Mockrain'],
+  ['No connection to Mockrain. Check that it still runs, then try again.', 'offline', 'No connection to Mockrain'],
   ['Could not connect to the server. Is it running, and does the certificate match?', 'offline', 'No connection to Mockrain'],
   ['No token was issued: That user is disabled.', 'other', 'The request was not sent'],
   ['That path cannot be tried.', 'other', 'The request was not sent'],
