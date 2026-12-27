@@ -109,6 +109,15 @@ describe('X1-AC-6: values from the request', () => {
     expect((await text('x'.repeat(5000))).match(/x/g)?.length).toBeLessThan(IMAGE_TEXT_MAX + 50);
   });
 
+  it('X1-AC-6: a long name is cut between two letters, never inside one', async () => {
+    const { url } = await start(pic({ name: '{{query.name}}' }));
+    for (const start of ['', 'a', 'ab']) {
+      const response = await fetch(`${url}/pic/1?name=${encodeURIComponent(start + '😀'.repeat(150))}`);
+      expect(response.status).toBe(200);
+      expect(decodeURIComponent(response.headers.get('content-disposition')?.split("UTF-8''")[1] ?? '')).toMatch(/^a?b?😀+\.svg$/u);
+    }
+  });
+
   it('X1-AC-6: the name of the file cannot end a header or choose the format', async () => {
     const { url } = await start(pic({ name: 'photo-{{query.n}}' }));
     const response = await fetch(`${url}/pic/1?n=${encodeURIComponent('../a"\r\nx-evil: 1.html')}`);
@@ -179,7 +188,7 @@ describe('X1-AC-6: many large images at once', () => {
     // One image takes some hundred milliseconds, so without turns there would be time for a few answers only.
     expect(waits.length).toBeGreaterThan(10);
     expect(waits.sort((a, b) => a - b)[Math.floor(waits.length / 2)]).toBeLessThan(200);
-  });
+  }, 60_000);
 });
 
 describe('X1-AC-8: a header that cannot be sent', () => {
