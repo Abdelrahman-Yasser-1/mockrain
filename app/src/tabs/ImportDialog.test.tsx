@@ -61,12 +61,12 @@ describe('AC-LP-5 importing an API file', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Choose a file…' }));
     const review = await screen.findByRole('dialog', { name: 'Review the import' });
     expect(bodyOf(calls.previews[0])).toEqual({ text: '{"swagger":"2.0"}', name: 'petstore.json' });
-    const tags = within(review).getByRole('table', { name: 'Endpoints per tag' });
+    const tags = within(review).getByRole('table', { name: 'Routes per tag' });
     expect(within(tags).getByRole('row', { name: /pets 3/ })).toBeInTheDocument();
     expect(within(tags).getByRole('row', { name: /photos 1/ })).toBeInTheDocument();
     expect(within(review).getByRole('list', { name: 'Warnings' })).toHaveTextContent('Webhooks');
-    expect(within(review).getByRole('region', { name: 'New endpoints' })).toHaveTextContent('/listStores');
-    expect(within(review).getByRole('region', { name: 'Changed endpoints' })).toHaveTextContent('scenario added: 429 tooManyRequests');
+    expect(within(review).getByRole('region', { name: 'New routes' })).toHaveTextContent('/listStores');
+    expect(within(review).getByRole('region', { name: 'Changed routes' })).toHaveTextContent('scenario added: 429 tooManyRequests');
     expect(within(review).getByText('you edited it')).toBeInTheDocument();
     expect(within(review).getByRole('combobox', { name: 'What to do with GET /listPets' })).toHaveValue('keep-mine');
     expect(within(review).getByRole('combobox', { name: 'What to do with POST /createPet' })).toHaveValue('take-new');

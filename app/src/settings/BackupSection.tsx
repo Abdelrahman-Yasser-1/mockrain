@@ -24,13 +24,13 @@ function ReportView({ report }: { report: ContractReport }) {
   return (
     <div aria-label="Check result">
       <p className={report.ok ? 'settings-note pass' : 'settings-note fail'} role="status">
-        {report.ok ? `No differences. Every endpoint in the file is here and its responses fit (${String(report.counts.matched)} checked).` : `${String(problems)} ${problems === 1 ? 'difference' : 'differences'} from the file.`}
+        {report.ok ? `No differences. Every route in the file is here and its responses fit (${String(report.counts.matched)} checked).` : `${String(problems)} ${problems === 1 ? 'difference' : 'differences'} from the file.`}
       </p>
       {rows.length === 0 ? null : (
         <table className="settings-table" aria-label="Differences">
           <thead>
             <tr>
-              <th scope="col">Endpoint</th>
+              <th scope="col">Route</th>
               <th scope="col">Difference</th>
             </tr>
           </thead>
@@ -47,7 +47,7 @@ function ReportView({ report }: { report: ContractReport }) {
         </table>
       )}
       {report.unchecked.length === 0 ? null : <p className="settings-note">{report.unchecked.length} responses could not be compared, for example ones made by custom code.</p>}
-      {report.extra.length === 0 ? null : <p className="settings-note">{report.extra.length} endpoints exist only here. That is fine.</p>}
+      {report.extra.length === 0 ? null : <p className="settings-note">{report.extra.length === 1 ? '1 route exists' : `${String(report.extra.length)} routes exist`} only here. That is fine.</p>}
     </div>
   );
 }
@@ -181,7 +181,7 @@ export function BackupSection({ backend, onOpen, onRemoved }: { backend: Backend
         <ErrorNote error={failure ?? (check.error === null ? null : errorMessage(check.error))} />
         {report === null ? null : <ReportView report={report} />}
       </SettingRow>
-      <SettingRow label="TypeScript types" help="One file with a type for each collection, content type, request and response, for the app that calls this backend. Save it again after the backend changes.">
+      <SettingRow label="TypeScript types" help="One file with a type for each table, content type, request and response, for the app that calls this backend. Save it again after the backend changes.">
         {running ? (
           <div className="settings-actions">
             <button type="button" disabled={types.isPending} onClick={() => { types.mutate(); }}>

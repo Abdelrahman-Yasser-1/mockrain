@@ -257,12 +257,12 @@ describe('T17.W3b: the call of a route', () => {
     await screen.findByRole('tree');
     expect(panel()).toHaveTextContent('Send a request to inspect the result.');
     await send();
-    expect(await screen.findByText('Try it · declined')).toBeInTheDocument();
+    expect(await screen.findByText('Route · declined')).toBeInTheDocument();
     expect(panel()).toHaveTextContent('declined was sent, because the request met its conditions.');
     await route(/^GET \/items$|^GET \/items,/);
     expect(panel()).toHaveTextContent('Send a request to inspect the result.');
     await userEvent.click(screen.getByRole('tab', { name: 'POST /checkout' }));
-    expect(panel()).toHaveTextContent('Try it · declined');
+    expect(panel()).toHaveTextContent('Route · declined');
     await userEvent.click(within(panel()).getByRole('button', { name: 'Open Mock response' }));
     expect(screen.getByRole('tab', { name: 'Mock response' })).toHaveAttribute('aria-selected', 'true');
   });
@@ -270,7 +270,7 @@ describe('T17.W3b: the call of a route', () => {
   it('AC-D1-51: copies the call as cURL and the body, and saves it as a response of the route', async () => {
     const { calls } = setup();
     await send();
-    await screen.findByText('Try it · declined');
+    await screen.findByText('Route · declined');
     const more = async (name: string) => {
       await userEvent.click(within(panel()).getByRole('button', { name: 'More for this response' }));
       await userEvent.click(screen.getByRole('menuitem', { name }));
@@ -309,7 +309,7 @@ describe('T17.W3b: the call of a route', () => {
     expect(rows()).toHaveLength(2);
     expect(rows()[1]).toHaveTextContent('31 ms');
     await send();
-    await screen.findByText('Try it · declined');
+    await screen.findByText('Route · declined');
     await userEvent.click(screen.getByRole('tab', { name: /^From your app/ }));
     expect(screen.getByRole('tab', { name: /^From your app/ })).toHaveTextContent('1');
     expect(rows()).toHaveLength(3);
@@ -341,7 +341,7 @@ describe('T17.W3b: the call of a route', () => {
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Send' }));
     await waitFor(() => { expect(sentTo(api).map((request) => request.path)).toEqual(['/v1/checkout?currency=EGPX']); });
-    expect(await screen.findByText('Try it · declined')).toBeInTheDocument();
+    expect(await screen.findByText('Route · declined')).toBeInTheDocument();
     await route(/^GET \/items$|^GET \/items,/);
     await route(/^POST \/checkout/);
     expect(api.tryIt).toHaveBeenCalledTimes(1);

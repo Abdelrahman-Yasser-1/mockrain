@@ -360,7 +360,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
         {dropping && drop.lost === null ? (
           <LossConfirm title={`Delete the table ${table.name}?`} confirmLabel="Delete table" busy={drop.busy} onCancel={() => { setDropping(false); }} onConfirm={() => { void drop.start(); }}>
             <p>
-              The table <strong>{table.name}</strong>, its fields and its {counted(table.rows ?? 0)} are deleted. Endpoints that use it stop working until you change them.
+              The table <strong>{table.name}</strong>, its fields and its {counted(table.rows ?? 0)} are deleted. Routes that use it stop working until you change them.
             </p>
             <ErrorNote error={drop.error} />
           </LossConfirm>

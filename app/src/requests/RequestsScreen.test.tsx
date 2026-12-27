@@ -1098,7 +1098,7 @@ describe('Request bodies', () => {
     expect(screen.getByText(/Valid JSON\./)).toBeInTheDocument();
   });
 
-  it('shows the fields the endpoint takes and what the body misses', async () => {
+  it('shows the fields the route takes and what the body misses', async () => {
     const { calls } = setup({
       'POST /runner/body-schema': (request) =>
         (json(request) as { request: { url: string } }).request.url.endsWith('/todos')
@@ -1119,7 +1119,7 @@ describe('Request bodies', () => {
       target: { value: '{{baseUrl}}/api/todos' },
     });
     await userEvent.click(screen.getByRole('radio', { name: 'JSON' }));
-    const hint = await screen.findByRole('region', { name: 'What this endpoint takes' });
+    const hint = await screen.findByRole('region', { name: 'What this route takes' });
     expect(hint).toHaveTextContent('Body for POST /api/todos, which needs one.');
     expect(hint).toHaveTextContent('title string required');
     expect(hint).toHaveTextContent('done boolean');
@@ -1141,7 +1141,7 @@ describe('Request bodies', () => {
       target: { value: 'https://example.com/other' },
     });
     await waitFor(() => {
-      expect(screen.queryByRole('region', { name: 'What this endpoint takes' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'What this route takes' })).toBeNull();
     });
   });
 

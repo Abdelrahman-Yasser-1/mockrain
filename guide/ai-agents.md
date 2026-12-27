@@ -8,7 +8,7 @@ questions: [How do I let Claude or Cursor edit my mocks?]
 ---
 # Connect an AI agent over MCP
 
-An AI coding agent can talk to your backend through the Model Context Protocol (MCP). It sees the same live backend as the app, so it can check your routes.
+An AI coding agent can talk to your backend through the Model Context Protocol (MCP). It sees the same live backend as your app.
 
 1. In the desktop app, start the backend and open **Agents** from **More**. The dashboard in a browser cannot do this.
 2. If MCP is off, choose **Turn on MCP for …**.
@@ -18,7 +18,7 @@ An AI coding agent can talk to your backend through the Model Context Protocol (
 
 **Add agent** gives one agent its own token, shown once. **Revoke** stops that agent only. **Connected** lists the agents that use the backend.
 
-A snapshot is saved before each batch of changes, so you can undo the batch. Request logs reach the agent marked as data, with sign-in headers hidden.
+You can undo each batch of changes, and **Bring it back** reverses the undo. Request logs reach the agent marked as data, with sign-in headers hidden.
 
 Without the app, add the `mcp` command to your agent: `claude mcp add mockrain -- npx mockrain mcp`. It finds the backend that runs. If several run, add `--backend` and a name. If none runs, add the folder of the backend, and the command serves it.
 

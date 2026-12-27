@@ -207,7 +207,7 @@ function BodyHint({
   const gaps = problem ? undefined : bodyGaps(text, hint.schema);
   const starter = starterBody(hint);
   return (
-    <section className="runner-body-hint" aria-label="What this endpoint takes">
+    <section className="runner-body-hint" aria-label="What this route takes">
       <p className="runner-muted">
         {hint.schema === undefined ? (
           <>
@@ -231,7 +231,7 @@ function BodyHint({
         </ul>
       )}
       {gaps?.notObject === true && (
-        <p className="runner-problem">This endpoint takes a JSON object.</p>
+        <p className="runner-problem">This route takes a JSON object.</p>
       )}
       {gaps !== undefined && gaps.missing.length > 0 && (
         <p className="runner-problem">
@@ -241,7 +241,7 @@ function BodyHint({
       )}
       {gaps !== undefined && gaps.extra.length > 0 && (
         <p className="runner-problem">
-          The endpoint doesn’t take {gaps.extra.join(', ')}, so it may answer 400.
+          The route doesn’t take {gaps.extra.join(', ')}, so it may answer 400.
         </p>
       )}
       {starter !== undefined && text.trim() === '' && (

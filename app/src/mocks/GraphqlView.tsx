@@ -138,7 +138,7 @@ export function GraphqlView({ backend, endpoint, url, basePath, canWrite }: Grap
               </pre>
             </>
           ) : schema.isPending || canWrite ? null : (
-            <p className="mocks-muted">The schema is made from the collections this route serves.</p>
+            <p className="mocks-muted">The schema is made from the tables this route serves.</p>
           )}
         </aside>
 

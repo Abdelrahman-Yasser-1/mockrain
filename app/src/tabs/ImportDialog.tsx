@@ -174,13 +174,13 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
   return (
     <Modal title="Review the import" onClose={onClose} wide>
       <p>
-        <strong>{preview.total}</strong> endpoint{preview.total === 1 ? '' : 's'} from <code>{preview.source}</code> ({FORMATS[preview.format]})
+        <strong>{preview.total}</strong> route{preview.total === 1 ? '' : 's'} from <code>{preview.source}</code> ({FORMATS[preview.format]})
       </p>
-      <table className="table" aria-label="Endpoints per tag">
+      <table className="table" aria-label="Routes per tag">
         <thead>
           <tr>
             <th>Tag</th>
-            <th>Endpoints</th>
+            <th>Routes</th>
           </tr>
         </thead>
         <tbody>
@@ -206,9 +206,9 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
       )}
 
       {diff.added.length === 0 ? null : (
-        <section aria-label="New endpoints">
+        <section aria-label="New routes">
           <div className="row">
-            <h3>{preview.firstImport ? 'Endpoints to add' : 'New in the file'} ({diff.added.length})</h3>
+            <h3>{preview.firstImport ? 'Routes to add' : 'New in the file'} ({diff.added.length})</h3>
             <span className="spacer" />
             <button type="button" className="ghost" onClick={() => { set({ add: setAll(choices.add, true) }); }}>
               Select all
@@ -231,7 +231,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
       )}
 
       {diff.changed.length === 0 ? null : (
-        <section aria-label="Changed endpoints">
+        <section aria-label="Changed routes">
           <div className="row">
             <h3>Changed in the file ({diff.changed.length})</h3>
             <span className="spacer" />
@@ -272,7 +272,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
       )}
 
       {diff.removed.length === 0 ? null : (
-        <section aria-label="Endpoints not in the file any more">
+        <section aria-label="Routes not in the file any more">
           <div className="row">
             <h3>Not in the file any more ({diff.removed.length})</h3>
             <span className="spacer" />
@@ -302,7 +302,7 @@ export function ImportDialog({ backend, onClose, onDone }: Props) {
           Left out because another one has the same method and path: {diff.skipped.map((entry) => `${entry.method} ${entry.path}`).join(', ')}.
         </p>
       )}
-      {diff.unchanged.length === 0 ? null : <p className="muted">{diff.unchanged.length} endpoint{diff.unchanged.length === 1 ? ' is' : 's are'} the same as before.</p>}
+      {diff.unchanged.length === 0 ? null : <p className="muted">{diff.unchanged.length} route{diff.unchanged.length === 1 ? ' is' : 's are'} the same as before.</p>}
       <ErrorNote error={error === undefined ? null : errorMessage(error)} />
       <div className="row">
         <button

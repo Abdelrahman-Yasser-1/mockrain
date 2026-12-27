@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import type { AgentActivityEntry, McpAgent, McpConnection, McpSettingsInfo, McpStatus } from '../api/admin-api.gen';
+import { WEB_CAPABILITIES } from '../api/client';
 import type { HttpRequest } from '../api/types';
 import { agentSnippet, maskedSnippet, serverName } from '../lib/agentSnippets';
 import { adminRoutes, makeApi, renderWithApi, reply, RUNNING, STOPPED } from '../test/fakeApi';
@@ -71,7 +72,7 @@ function setup(entries: AgentActivityEntry[] = [], enabled = true) {
     'GET /mcp/activity': () => ({ entries }),
     'POST /snapshots/:id/restore': (_request, params) => {
       restored.push(params.id ?? '');
-      return { restored: {}, before: {} };
+      return { restored: { id: params.id }, before: { id: `before-${params.id ?? ''}` } };
     },
   });
   const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin });
@@ -136,6 +137,30 @@ it('AC-G4: lists tool calls and undoes a whole batch after asking', async () => 
   fireEvent.click(within(dialog).getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(restored).toEqual(['snap-1']));
   expect(await within(feed).findByText('Undone')).toBeInTheDocument();
+});
+
+it('W9: an undone batch can be brought back from the same line, and the question does not send people to a page that is not there', async () => {
+  const { restored } = setup([entry('b', 'Update a record', 'snap-1')]);
+  const feed = await screen.findByRole('region', { name: 'Agent activity' });
+  fireEvent.click(await within(feed).findByRole('button', { name: 'Undo this change' }));
+  const dialog = await screen.findByRole('dialog', { name: "Undo the agent's changes?" });
+  expect(dialog).toHaveTextContent('You can bring it back from the same line while this page is open.');
+  expect(dialog).not.toHaveTextContent('Snapshots');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Undo' }));
+  const back = await within(feed).findByRole('button', { name: 'Bring it back' });
+  await waitFor(() => { expect(back).toHaveFocus(); });
+  fireEvent.click(back);
+  await waitFor(() => { expect(restored).toEqual(['snap-1', 'before-snap-1']); });
+  const again = await within(feed).findByRole('button', { name: 'Undo this change' });
+  await waitFor(() => { expect(again).toHaveFocus(); });
+});
+
+it('W9: in a browser the page says where agents can be connected, and not that something was turned off', async () => {
+  const off = { ...statusOf({ enabled: false, profile: 'standard', disabledTools: [] }), available: false, reason: 'MCP was turned off when this backend started.' };
+  const api = makeApi({ listBackends: () => Promise.resolve([RUNNING]), admin: adminRoutes({ 'GET /mcp': () => off }) });
+  renderWithApi(<AgentsScreen recent={[RUNNING.path]} />, { ...api, capabilities: WEB_CAPABILITIES });
+  expect(await screen.findByText(/The dashboard in a browser cannot connect an agent\./)).toBeInTheDocument();
+  expect(screen.queryByText(/turned off/)).toBeNull();
 });
 
 it('AC-G4: groups calls by the snapshot that undoes them', () => {

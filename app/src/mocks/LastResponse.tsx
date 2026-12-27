@@ -37,7 +37,7 @@ const cut = (shown: string, all: string) => `This body is large, so only the fir
 const responseName = (endpoint: EndpointDef, name: string): string =>
   endpoint.scenarios?.[name] === undefined ? (BUILT_IN_RESPONSES[name]?.label ?? name) : name;
 function sourceOf(endpoint: EndpointDef, outcome: Exclude<Outcome, { kind: 'cancelled' }>): string {
-  const from = outcome.source === 'draft' ? 'Draft' : 'Try it';
+  const from = outcome.source === 'draft' ? 'Draft' : 'Route';
   const { entry } = outcome;
   const name = outcome.name ?? (entry?.matchedBy === undefined ? undefined : entry.matchedBy === 'normal' || entry.scenario === undefined ? null : entry.scenario);
   return name === undefined ? from : `${from} · ${name === null ? 'Normal' : responseName(endpoint, name)}`;

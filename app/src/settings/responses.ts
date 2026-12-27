@@ -108,7 +108,7 @@ export function responsesProblems(form: ResponsesForm): ResponsesProblems {
   if (form.wrapOn) {
     const read = readText(form.wrapper);
     if (!read.ok) problems.wrapper = `The success wrapper is not valid JSON: ${read.message}`;
-    else if (!hasBodySlot(read.value)) problems.wrapper = 'The success wrapper needs "{{body}}" (the whole string) where the endpoint\'s body goes.';
+    else if (!hasBodySlot(read.value)) problems.wrapper = 'The success wrapper needs "{{body}}" (the whole string) where the route\'s body goes.';
   }
   if (form.format === 'custom') {
     const read = readText(form.errorTemplate);

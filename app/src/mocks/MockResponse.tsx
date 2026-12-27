@@ -217,7 +217,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
         </div>
       )}
       {item?.extra.description === undefined ? null : <p className="mocks-muted">{item.extra.description}</p>}
-      {faults === null ? null : <p className="mocks-muted" aria-label="Endpoint faults">{faults}</p>}
+      {faults === null ? null : <p className="mocks-muted" aria-label="Faults of this route">{faults}</p>}
       {source === null ? null : (
         <div className="mocks-mock-source">
           <p>{source.text}{text === '' ? (endpoint.type === 'handler' ? ' Send the route once to see an example.' : '') : ' Below is an example of what your app gets.'}</p>

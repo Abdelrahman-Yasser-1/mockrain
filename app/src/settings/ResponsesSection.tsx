@@ -77,7 +77,7 @@ export function ResponsesSection({ form, saved, problems, update }: { form: Sett
 
   return (
     <>
-      <SettingRow label="Wrap every success response" htmlFor="settings-wrap" help={'The string "{{body}}" (the whole string) is replaced by the endpoint\'s body, so {"data": "{{body}}"} keeps arrays and objects as they are. Errors are not wrapped.'}>
+      <SettingRow label="Wrap every success response" htmlFor="settings-wrap" help={'The string "{{body}}" (the whole string) is replaced by the route\'s body, so {"data": "{{body}}"} keeps arrays and objects as they are. Errors are not wrapped.'}>
         <Switch id="settings-wrap" checked={value.wrapOn} onChange={(wrapOn) => { set((r) => ({ ...r, wrapOn })); }} />
         {value.wrapOn ? <JsonEditor label="Success wrapper" value={value.wrapper} onChange={(wrapper) => { set((r) => ({ ...r, wrapper })); }} saved={saved.wrapOn ? saved.wrapper : undefined} height={150} invalid={problems.wrapper !== undefined} /> : null}
         <Problem text={problems.wrapper} />
@@ -114,7 +114,7 @@ export function ResponsesSection({ form, saved, problems, update }: { form: Sett
           <option value="401">401</option>
         </select>
       </SettingRow>
-      <SettingRow label="Common headers" help="Added to every endpoint's responses. A header an endpoint sets wins.">
+      <SettingRow label="Common headers" help="Added to every route's responses. A header that a route sets wins.">
         <KeyValueTable compact rows={value.headers} onChange={(headers) => { set((r) => ({ ...r, headers: [...headers] })); }} createRow={emptyHeaderRow} labels={headerLabels('Common headers')} />
         <Problem text={problems.responseHeaders} />
       </SettingRow>
@@ -122,7 +122,7 @@ export function ResponsesSection({ form, saved, problems, update }: { form: Sett
         label="Response templates"
         help={
           <>
-            A response you reuse. Use one as an endpoint or scenario body with <code>{'{ "template": "name", "with": { "message": "Gone" } }'}</code>, and <code>{'{{with.message}}'}</code> is filled in.
+            A response you reuse. Use one as the body of a response with <code>{'{ "template": "name", "with": { "message": "Gone" } }'}</code>, and <code>{'{{with.message}}'}</code> is filled in.
           </>
         }
       >

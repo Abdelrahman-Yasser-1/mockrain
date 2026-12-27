@@ -130,7 +130,7 @@ describe('Team: members, roles and the two-step reset (T17.D4, S7)', () => {
     await userEvent.type(within(form).getByLabelText('Email'), 'new@example.com');
     await userEvent.type(within(form).getByLabelText('Name'), 'Nia');
     await userEvent.selectOptions(within(form).getByLabelText('Role'), 'editor');
-    expect(form).toHaveTextContent('Also changes endpoints, data, media');
+    expect(form).toHaveTextContent('Also changes routes, data, media');
     await userEvent.click(within(form).getByRole('button', { name: 'Invite' }));
     await waitFor(() => {
       expect(team.invite).toHaveBeenCalledWith(RUNNING.path, { email: 'new@example.com', name: 'Nia', role: 'editor' });
@@ -302,7 +302,7 @@ describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
     const team = makeTeam();
     settings(team, 'admin');
     const section = await screen.findByRole('region', { name: 'Team' });
-    expect(screen.getByText('who can open this backend and what they may do; changes save at once')).toBeInTheDocument();
+    expect(screen.getByText('Who can open this backend and what they may do. Changes save at once.')).toBeInTheDocument();
     await userEvent.selectOptions(await within(section).findByLabelText('Role of p2@example.com'), 'viewer');
     await waitFor(() => {
       expect(team.setRole).toHaveBeenCalledWith(RUNNING.path, 2, 'viewer');

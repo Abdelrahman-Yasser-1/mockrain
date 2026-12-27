@@ -34,7 +34,7 @@ export function FaultsFields({ form, onChange }: { form: FaultsForm; onChange: (
             }}
           >
             <option value="inherit">{SAME}</option>
-            <option value="off">Off for this endpoint</option>
+            <option value="off">Off for this route</option>
             <option value="own">Own limit</option>
           </select>
         </label>
