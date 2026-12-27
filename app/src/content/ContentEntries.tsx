@@ -13,7 +13,7 @@ import { labelOf, whenText } from '../lib/content';
 import { ContentTypeDialog } from '../tabs/ContentTypeDialog';
 import { ErrorNote } from '../ui/bits';
 import { Skeleton } from '../ui/Skeleton';
-import { directionOf, entriesCount, missingLocales, typeSummary } from './entries';
+import { directionOf, entriesCount, missingLocales, missingWords, typeSummary } from './entries';
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
 import { PageHead } from './PageHead';
 import { rescueFocus } from './rows';
@@ -76,6 +76,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
             <tbody>
               {items.map((entry) => {
                 const missing = missingLocales(type, config, entry);
+                const words = missingWords(missing);
                 const name = entryName(entry);
                 return (
                   // The button is for the keyboard and for screen readers. Its click arrives here too.
@@ -92,7 +93,7 @@ function EntriesView({ backend, type, config, canWrite, current, onOpen }: Reado
                       {type.localized === true ? (
                         <span className="entries-langs">
                           {entry.locales.map((code) => <span key={code} className="content-chip" dir={directionOf(code)}>{code}</span>)}
-                          {missing.length > 0 ? <span className="muted">{`missing: ${missing.join(', ')}`}</span> : null}
+                          {missing.length > 0 ? <span className="muted" title={words.all}>{words.text}{words.all === undefined ? null : <span className="signal-sr-only">{` ${words.all}`}</span>}</span> : null}
                         </span>
                       ) : (
                         <span className="muted">{`${config.defaultLocale} only`}</span>

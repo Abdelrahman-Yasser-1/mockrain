@@ -1,3 +1,4 @@
+import { clockTime } from '../lib/clock';
 import { atLeast } from '../api/team';
 import type { RequestEntry } from '../api/types';
 import { CallDetail, type HeadersShown } from '../calls/CallDetail';
@@ -73,7 +74,7 @@ export function RequestDetail({ backend, origin, entry, from, shown, onShown, on
   return (
     <CallDetail
       status={entry.status}
-      facts={[SENT_FROM[from], ...(sender === null ? [] : [sender]), new Date(entry.at).toLocaleTimeString(), `${String(entry.ms)} ms`]}
+      facts={[SENT_FROM[from], ...(sender === null ? [] : [sender]), clockTime(entry.at), `${String(entry.ms)} ms`]}
       shown={shown}
       onShown={onShown}
       notes={notes}

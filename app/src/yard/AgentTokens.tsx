@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import type { McpAgent, McpAgentCreated, McpConnection, McpProfileName, McpStatus } from '../api/admin-api.gen';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -220,7 +221,7 @@ export function ConnectedAgents({ backend }: Readonly<{ backend: BackendStatus }
               <span className="agents-token-name">{connection.name}</span>
               <span className="yard-chip">{connection.transport === 'stdio' ? 'stdio' : 'HTTP'}</span>
               {connection.live ? <StatusChip tone="ok" icon="●" text="live" /> : <StatusChip tone="neutral" icon="○" text="idle" />}
-              <span className="muted">{`seen ${new Date(connection.lastSeenAt).toLocaleTimeString()}`}</span>
+              <span className="muted">{`seen ${clockTime(connection.lastSeenAt)}`}</span>
             </li>
           ))}
         </ul>

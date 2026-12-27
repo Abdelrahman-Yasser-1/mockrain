@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import type { RunnerRunReport } from '../api/admin-api.gen';
 import { formatSize, statusTone } from './model';
 import { checkCount, checksText, failedPaths, isFailure, runCommand } from './runs';
@@ -17,13 +18,6 @@ export type RunReportProps = Readonly<{
   onOpen: (path: string) => void;
   onClose: () => void;
 }>;
-
-const time = (startedAt: string): string =>
-  new Date(startedAt).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
 
 const seconds = (ms: number): string => `${(ms / 1000).toFixed(2)} s`;
 
@@ -81,7 +75,7 @@ export function RunReport({
             <p className="runner-muted">
               {[
                 report.environment ?? 'no environment',
-                time(report.startedAt),
+                clockTime(report.startedAt),
                 `${String(report.total)} request${report.total === 1 ? '' : 's'}`,
                 seconds(report.totalMs),
               ].join(' · ')}

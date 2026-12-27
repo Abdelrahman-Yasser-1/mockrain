@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import type { RunnerHistoryRow } from '../api/admin-api.gen';
 import type { EndpointDef, RequestEntry } from '../api/types';
 import { BodyText } from '../components/BodyText';
@@ -30,7 +31,6 @@ const RECENT_SHOWN = 5;
 const LARGE = 1_000_000;
 const WORDS = { title: 'Last response', empty: 'Send a request to inspect the result.', busy: 'Sending…', cancel: 'Cancel' };
 const DRAFT_HEADER = 'x-mockrain-draft';
-const clock = (at: string): string => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const cut = (shown: string, all: string) => `This body is large, so only the first ${formatBytes(Number(shown))} of ${formatBytes(Number(all))} show here. Copy takes all of it.`;
 
 /** A name as the person knows it: a response of the route keeps its own, a built-in has the one in Active response. */
@@ -86,7 +86,7 @@ function Recent({ entries, own, error }: { entries: readonly RequestEntry[]; own
       <tbody>
         {entries.map((item) => (
           <tr key={item.id}>
-            <td className="v"><time dateTime={new Date(item.at).toISOString()}>{clock(item.at)}</time></td>
+            <td className="v"><time dateTime={new Date(item.at).toISOString()}>{clockTime(item.at)}</time></td>
             <td className="v">{item.url}{own.has(item.id) ? <span className="mocks-own">Sent from here</span> : null}</td>
             <td><span className={`mocks-status ${statusTone(item.status)}`}>{item.status === 0 ? 'closed' : item.status}</span></td>
             <td className="v">{item.ms} ms</td>

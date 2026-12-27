@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import type { AgentActivityEntry, AgentActivityList, McpProfileName, McpSettingsInfo, McpStatus, McpToken, SnapshotRestore } from '../api/admin-api.gen';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -115,7 +116,7 @@ function Activity({ backend }: { backend: BackendStatus }) {
             return (
               <li key={entry.id} className="agents-entry">
                 <time dateTime={entry.at} className="muted">
-                  {new Date(entry.at).toLocaleTimeString()}
+                  {clockTime(entry.at)}
                 </time>
                 <div>
                   <strong>{entry.title}</strong>

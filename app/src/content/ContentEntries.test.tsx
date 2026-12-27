@@ -11,6 +11,7 @@ import { GuideContext } from '../guide/context';
 import { RoleProvider } from '../hooks/team';
 import { adminRoutes, makeApi, renderWithApi, reply, RUNNING, type RouteHandler } from '../test/fakeApi';
 import { ContentEntries } from './ContentEntries';
+import { missingWords } from './entries';
 import { ContentPlace } from './ContentPlace';
 import { ContentTypes } from './ContentTypes';
 import { Languages } from './Languages';
@@ -169,6 +170,12 @@ describe('Content entries (T17.D2, design D1)', () => {
     expect(within(rows[2] as HTMLElement).getByText('Published')).toBeInTheDocument();
     expect(within(rows[2] as HTMLElement).getByText('ar')).toHaveAttribute('dir', 'rtl');
     expect(within(rows[2] as HTMLElement).queryByText(/missing/)).toBeNull();
+  });
+
+  it('W9: counts the missing languages when there are many, and still names them', () => {
+    expect(missingWords(['ar'])).toEqual({ text: 'missing: ar' });
+    expect(missingWords(['ar', 'fr'])).toEqual({ text: 'missing: ar, fr' });
+    expect(missingWords(['fr', 'es', 'de'])).toEqual({ text: '3 missing', all: 'Missing: fr, es, de' });
   });
 
   it('AC-D2-82: shows Scheduled with its time, and filters by status and search text through the engine', async () => {

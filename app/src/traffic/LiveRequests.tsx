@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { BackendStatus, Definition, EndpointDef, RequestEntry } from '../api/types';
@@ -158,7 +159,7 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
 
   const columns = useMemo<readonly CallColumn<RequestEntry>[]>(
     () => [
-      { id: 'time', label: 'Time', cell: (entry) => <time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleTimeString()}</time> },
+      { id: 'time', label: 'Time', cell: (entry) => <time dateTime={new Date(entry.at).toISOString()}>{clockTime(entry.at)}</time> },
       {
         id: 'request',
         label: 'Request',

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus, Definition } from '../api/types';
@@ -208,7 +209,7 @@ export function WebhookRows({ backend }: { backend: BackendStatus }) {
                   </td>
                   <td>
                     {delivery.attempts.length === 0 ? '—' : delivery.attempts.map(attemptText).join(', ')}
-                    {delivery.status === 'pending' && typeof delivery.nextAt === 'string' ? <span className="settings-unit"> · next try {new Date(delivery.nextAt).toLocaleTimeString()}</span> : null}
+                    {delivery.status === 'pending' && typeof delivery.nextAt === 'string' ? <span className="settings-unit"> · next try {clockTime(delivery.nextAt)}</span> : null}
                   </td>
                   <td>
                     <button type="button" disabled={act.isPending} onClick={() => { act.mutate({ kind: 'redeliver', id: delivery.id }); }}>
