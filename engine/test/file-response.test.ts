@@ -233,6 +233,6 @@ describe('X1-AC-10: the places that read a response', () => {
     const sent = await sendInProcess(backend.engine, { method: 'GET', url: 'http://team.example/b/x/pic/1', headers: [] });
     expect(sent.size).toBe(4321);
     expect(sent.headers).toContainEqual({ name: 'content-type', value: 'image/svg+xml' });
-    expect((await tryIt(backend.engine, '', { method: 'GET', path: '/pic/1' })).body).toMatchObject({ status: 200, contentType: 'image/svg+xml', body: '[a made file, 4321 bytes]' });
+    expect((await tryIt(backend.engine, '', { method: 'GET', path: '/pic/1' })).body).toMatchObject({ status: 200, contentType: 'image/svg+xml', file: { name: 'image.svg', size: 4321 } });
   });
 });

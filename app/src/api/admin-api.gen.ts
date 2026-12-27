@@ -1000,6 +1000,18 @@ export interface TryReply {
   body: string;
   ms: number;
   contentType: string | null;
+  /** The response is a file, such as an image, a document or an upload. */
+  file?: TryFile;
+}
+
+/** A response that is a file. `body` has its text when it is text, and is empty otherwise. */
+export interface TryFile {
+  /** Its name in `Content-Disposition`, or null without one. */
+  name: string | null;
+  /** Its length in bytes, also when it is too long to come along. */
+  size: number;
+  /** The bytes of an image of up to 8 MB. */
+  base64?: string;
 }
 
 /** Where a request was sent from: Requests, a route's own send, or a test of a response that is not saved yet. */

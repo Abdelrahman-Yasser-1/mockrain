@@ -1,20 +1,23 @@
-import { readFileSync } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
+import type { Readable } from 'node:stream';
 
 import type { AuthService } from './auth.ts';
 import type { Engine } from './engine.ts';
 import { jsonReply, problemReply, type Reply, type RequestCtx } from './http.ts';
 import { publicPathOk } from './public-path.ts';
 import { LOCAL_ENVIRONMENT } from './runner/files.ts';
-import type { RunnerHeader, RunnerHistoryEntry, RunnerRequest, TryReply } from './shared/admin-api.ts';
+import type { RunnerHeader, RunnerHistoryEntry, RunnerRequest, TryFile, TryReply } from './shared/admin-api.ts';
 import { REDACTED, redactUrl } from './shared/redact.ts';
 import { DRAFT_HEADER, SCENARIO_HEADER } from './shared/scenarios.ts';
 
 const METHODS: readonly string[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 const MAX_TRY_BODY = 8 * 1024 * 1024;
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
+/** An image this long still fits in a reply of the admin API, where it is a third longer. */
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const CUT_OFF = 'The backend closed the connection before the response was complete.';
 /** The headers the history keeps of a send from a route. A draft's token works once, so it is not one of them. */
 const KEPT_HEADERS: readonly string[] = ['content-type', 'authorization', 'accept', SCENARIO_HEADER];
@@ -119,6 +122,39 @@ export async function tryIt(engine: Engine, baseUrl: string, value: unknown): Pr
   return jsonReply(200, result.reply);
 }
 
+/** The name of a file in a `Content-Disposition` header. */
+function nameIn(disposition: string | undefined): string | null {
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition ?? '')?.[1];
+  try {
+    if (encoded !== undefined) return decodeURIComponent(encoded);
+  } catch {
+    // Not written as the standard says, so the plain name counts.
+  }
+  return /filename="?([^";]+)"?/i.exec(disposition ?? '')?.[1] ?? null;
+}
+
+const isText = (type: string): boolean => type === '' || /^text\/|json|xml|javascript|ecmascript|yaml|graphql|csv|x-www-form-urlencoded/i.test(type);
+
+interface Came {
+  status: number;
+  type: string | undefined;
+  disposition: string | undefined;
+  /** Its length, and the bytes when they are not too many to show. */
+  size: number;
+  bytes: Buffer | undefined;
+  ms: number;
+}
+
+/** Whether a response is a file: it has a name, or it is not text. */
+const isFile = (type: string | undefined, disposition: string | undefined): boolean => nameIn(disposition) !== null || !isText(type ?? '');
+
+/** What the app shows of a response. The bytes of a file that is not text never go into `body`, where they would be damaged. */
+function shownReply({ status, type, disposition, size, bytes, ms }: Came): TryReply {
+  const file: TryFile | undefined = isFile(type, disposition) ? { name: nameIn(disposition), size } : undefined;
+  if (file !== undefined && bytes !== undefined && size > 0 && size <= MAX_IMAGE_BYTES && /^image\//i.test(type ?? '')) file.base64 = bytes.toString('base64');
+  return { status, body: bytes !== undefined && isText(type ?? '') ? bytes.toString('utf8') : '', ms, contentType: type ?? null, ...(file === undefined ? {} : { file }) };
+}
+
 function overPort(base: URL, ca: Buffer | undefined, call: TryCall): Promise<{ reply: TryReply; size: number } | { error: string }> {
   const started = Date.now();
   return new Promise((done) => {
@@ -128,18 +164,23 @@ function overPort(base: URL, ca: Buffer | undefined, call: TryCall): Promise<{ r
     const send = secure ? httpsRequest : httpRequest;
     const headers = { ...call.headers, ...(call.body === undefined ? {} : { 'content-length': String(Buffer.byteLength(call.body)) }) };
     const req = send({ host: '127.0.0.1', port: base.port, path: call.path, method: call.method, headers, timeout: 30_000, ...(secure ? { ca, servername: 'localhost' } : {}) }, (res) => {
+      const type = res.headers['content-type'];
+      const disposition = res.headers['content-disposition'];
       const chunks: Buffer[] = [];
       let size = 0;
       res.on('data', (chunk: Buffer) => {
         size += chunk.length;
-        if (size > MAX_REPLY_BYTES) {
+        if (size > MAX_REPLY_BYTES && isFile(type, disposition)) {
+          // Read to its end, as an app does, but only its length is kept.
+          chunks.length = 0;
+        } else if (size > MAX_REPLY_BYTES) {
           done({ error: 'The reply is larger than 16 MB.' });
           req.destroy();
         } else chunks.push(chunk);
       });
       // The connection closed in the middle of the response.
       res.on('error', () => done({ error: CUT_OFF }));
-      res.on('end', () => done({ size, reply: { status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), ms: Date.now() - started, contentType: res.headers['content-type'] ?? null } }));
+      res.on('end', () => done({ size, reply: shownReply({ status: res.statusCode ?? 0, type, disposition, size, bytes: size > MAX_REPLY_BYTES ? undefined : Buffer.concat(chunks), ms: Date.now() - started }) }));
     });
     req.on('timeout', () => req.destroy(new Error('The backend did not answer in 30 seconds.')));
     req.on('error', failed);
@@ -152,14 +193,21 @@ async function tryInProcess(engine: Engine, call: TryCall): Promise<Reply> {
   const started = Date.now();
   const url = new URL(call.path, 'http://local');
   const reply = await engine.handle({ method: call.method, path: url.pathname, url: call.path, query: url.searchParams, headers: call.headers, bodyText: call.body ?? '' });
-  let text = '';
-  if (reply.raw !== undefined) text = typeof reply.raw === 'string' ? reply.raw : Buffer.from(reply.raw).toString('utf8');
-  else if (reply.body !== undefined) text = JSON.stringify(reply.body);
-  else if (reply.file !== undefined) text = `[a stored file, ${String(reply.file.end - reply.file.start + 1)} bytes]`;
-  else if (reply.made !== undefined) text = `[a made file, ${String(reply.made.end - reply.made.start + 1)} bytes]`;
-  else if (reply.stream !== undefined) {
-    reply.stream.destroy();
-    text = '[a stream]';
+  const type = reply.headers['content-type'];
+  const disposition = reply.headers['content-disposition'];
+  const shown = (size: number, bytes: Buffer | undefined): Reply => jsonReply(200, shownReply({ status: reply.status, type, disposition, size, bytes, ms: Date.now() - started }) satisfies TryReply);
+  const part = reply.file ?? reply.made;
+  if (part !== undefined) {
+    const size = part.end - part.start + 1;
+    if (size > MAX_REPLY_BYTES) return shown(size, undefined);
+    const stream: Readable = 'body' in part ? part.body.open(part.start, part.end) : createReadStream(part.path, { start: part.start, end: part.end });
+    return shown(size, Buffer.concat((await stream.toArray()) as Buffer[]));
   }
-  return jsonReply(200, { status: reply.status, body: text.slice(0, MAX_REPLY_BYTES), ms: Date.now() - started, contentType: reply.headers['content-type'] ?? null } satisfies TryReply);
+  if (reply.stream !== undefined) {
+    reply.stream.destroy();
+    return jsonReply(200, { status: reply.status, body: '[a stream]', ms: Date.now() - started, contentType: type ?? null } satisfies TryReply);
+  }
+  const { raw = reply.body === undefined ? '' : JSON.stringify(reply.body) } = reply;
+  const bytes = typeof raw === 'string' ? Buffer.from(raw) : Buffer.from(raw);
+  return shown(bytes.length, bytes.subarray(0, MAX_REPLY_BYTES));
 }
