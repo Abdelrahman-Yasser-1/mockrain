@@ -2,6 +2,14 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* An answer to compare word for word: all of it is on the screen, and beside the copy button. */
+.wrap-lines pre {
+  width: 100%;
+  padding-right: 2.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 html {
   scrollbar-gutter: stable;
 }

@@ -203,3 +203,6 @@ export function remarkGuideLinks() {
   };
   return visit;
 }
+
+/** The same links in the text for language models, which is cut from the file and not made from the changed tree. */
+export const guideLinksInText = (text: string) => text.replace(/\]\(\.\/([\w-]+)\.md\)/g, `](/docs/${guideSection}/$1)`);

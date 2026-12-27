@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { guideLinksInText,
   guidePageId,
   guideSectionPages,
   guideTasks,
@@ -97,4 +97,10 @@ describe('guidePageId', () => {
     expect(guidePageId('guide/connect.md')).toBe('connect');
     expect(guidePageId('home.md')).toBe('home');
   });
+});
+
+it('W8-AC-1: a link between guide pages works in the text for language models too', () => {
+  expect(guideLinksInText('See [Connect](./connect.md) and [the web](https://example.com/a.md).')).toBe(
+    'See [Connect](/docs/guide/connect) and [the web](https://example.com/a.md).',
+  );
 });
