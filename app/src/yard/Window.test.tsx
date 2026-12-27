@@ -446,7 +446,8 @@ it('AC-D1-16: "Fields from" on a crud route opens its table in Data', async () =
   await userEvent.click(await screen.findByRole('button', { name: 'Fields from cart_items →' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
   const list = await screen.findByRole('navigation', { name: 'Data sections' });
-  expect(within(list).getByRole('button', { current: 'page' })).toHaveTextContent('cart_items');
+  // The list shows before its tables are read.
+  expect(await within(list).findByRole('button', { current: 'page' })).toHaveTextContent('cart_items');
 });
 it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it off the list', async () => {
   saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: STOPPED.path, place: 'settings' }));

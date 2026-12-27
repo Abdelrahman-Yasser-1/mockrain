@@ -470,6 +470,15 @@ describe('Content entries: draft and publish', () => {
     await waitFor(() => { expect(screen.queryByRole('complementary', { name: 'Article entry 1' })).toBeNull(); });
   });
 
+  it('W6: the focus goes back to the row of an entry that closes, and to the title when the entry is deleted', async () => {
+    setup();
+    await userEvent.click(within(await openHello()).getByRole('button', { name: 'Close entry 1' }));
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Open Hello' })).toHaveFocus(); });
+    await userEvent.click(within(await openHello()).getByRole('button', { name: 'Delete entry' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Delete this entry?' })).getByRole('button', { name: 'Delete entry' }));
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Article' })).toHaveFocus(); });
+  });
+
   it('AC-D2-97: Markdown is shown as text, never as HTML, in the preview', async () => {
     const hostile = ['<script>alert(1)</script>', '<img src=x onerror="alert(2)">', '[link](javascript:alert(4))', '**bold**'].join('\n\n');
     setup({ routes: { 'GET /content/entries/:id': () => detail({ values: { en: { title: 'T', body: hostile } } }) } });
@@ -554,6 +563,14 @@ describe('Content types (T17.D2, design D7, T17.W6)', () => {
     await userEvent.click(within(screen.getByRole('dialog', { name: 'Delete the content type Article?' })).getByRole('button', { name: 'Delete type' }));
     await waitFor(() => { expect(screen.queryByRole('button', { name: 'Article' })).toBeNull(); });
     await waitFor(() => { expect(screen.getByRole('button', { name: 'Home' })).toHaveFocus(); });
+  });
+
+  it('W6: the focus goes to the title when the last type is deleted', async () => {
+    let list = [article];
+    setup({ section: 'types', routes: { 'GET /content/types': () => list, 'DELETE /content/types/:name': () => { list = []; return { ok: true }; } } });
+    await userEvent.click(within(await openType()).getByRole('button', { name: 'Delete type' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Delete the content type Article?' })).getByRole('button', { name: 'Delete type' }));
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Content types' })).toHaveFocus(); });
   });
 
   it('AC-D2-102: a viewer reads entries without the controls that change them', async () => {

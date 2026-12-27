@@ -224,6 +224,25 @@ describe('Users and tokens (T17.D2, design D5)', () => {
     await waitFor(() => { expect(screen.getByRole('button', { name: 'omar' })).toHaveFocus(); });
   });
 
+  it('W6: the focus stays on the page when the last user or the last session goes', async () => {
+    let left = [omar];
+    let sessions = [{ id: 7, userId: 3, username: 'omar', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3_000_000).toISOString() }];
+    setup({
+      routes: {
+        'GET /users': () => ({ users: left, total: left.length, skip: 0, limit: 100 }),
+        'GET /sessions': () => ({ sessions }),
+        'DELETE /users/:id': () => { left = []; return { ok: true }; },
+        'DELETE /sessions/:id': () => { sessions = []; return { ok: true }; },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out omar, session 7' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Sign out this session?' })).getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Signed in now' })).toHaveFocus(); });
+    await userEvent.click(within(await actionsOf('omar')).getByRole('button', { name: 'Delete…' }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Delete this user?' })).getByRole('button', { name: 'Delete user' }));
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Users and tokens' })).toHaveFocus(); });
+  });
+
   it('AC-D2-50: the search asks the engine, and a token the engine refuses says why', async () => {
     const { seen } = setup({ routes: { 'POST /users/:id/token': () => reply({ detail: 'This user is disabled.' }, 403) } });
     await userEvent.type(await screen.findByRole('searchbox', { name: 'Search app users' }), 'om');

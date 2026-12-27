@@ -18,7 +18,7 @@ import { LossDialog } from '../ui/LossDialog';
 import { Skeleton } from '../ui/Skeleton';
 import { entriesCount, fieldTypeText, nextScheduled, servedAt } from './entries';
 import { PageHead } from './PageHead';
-import { neighbourOf } from './rows';
+import { neighbourOf, rescueFocus } from './rows';
 
 const keyOf = (type: ContentTypeDef): string => type.name;
 
@@ -98,7 +98,10 @@ export function ContentTypes({ backend }: Readonly<{ backend: string }>) {
       const next = dropping === null ? null : neighbourOf(list.map(keyOf), dropping.name);
       setDropping(null);
       setOpen(null);
-      void refresh().then(() => { setGoTo(next); });
+      void refresh().then(() => {
+        if (next === null) rescueFocus('types-title');
+        else setGoTo(next);
+      });
     },
   );
   const columns = useMemo<readonly CallColumn<ContentTypeDef>[]>(

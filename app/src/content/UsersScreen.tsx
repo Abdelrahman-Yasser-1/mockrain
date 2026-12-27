@@ -14,7 +14,7 @@ import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
 import { Skeleton } from '../ui/Skeleton';
 import { PageHead } from './PageHead';
-import { neighbourOf } from './rows';
+import { neighbourOf, rescueFocus } from './rows';
 import { AddUserDialog, IssueTokenDialog, ResetPasswordDialog } from './UserDialogs';
 import { clock, day, expiresIn, fullName, lifeLeft, lifetime, maskToken, usersCount, type IssuedToken } from './users';
 
@@ -148,6 +148,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
       if (item.kind === 'delete') setOpen(null);
       await refresh();
       if (next !== null) setGoTo(next);
+      else rescueFocus(item.kind === 'session' ? 'users-signed-in' : 'users-title');
     },
     onError: (failure) => { setPending(null); setProblem(errorMessage(failure)); },
   });
@@ -266,7 +267,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
           {more ? <p className="muted users-more">{`Showing ${String(list.length)} of ${String(users.data.total)}. Search to find the others.`}</p> : null}
         </div>
         <div className="users-col">
-          <h3 className="users-label" id="users-signed-in">Signed in now</h3>
+          <h3 className="users-label" id="users-signed-in" tabIndex={-1}>Signed in now</h3>
           {sessions.data === undefined ? (
             sessions.isError ? null : <Skeleton label="Reading the sessions" variant="table" />
           ) : active.length === 0 ? (
