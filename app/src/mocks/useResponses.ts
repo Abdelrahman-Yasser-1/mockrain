@@ -9,6 +9,9 @@ import { builtInItem, dropOne } from './oneResponse';
 import { BUILTIN_SCENARIOS, builtKey, draftOf, mergeResponses, presetsFor, savedKey, type FixedResponse, type ResponsesDraft, type ScenarioItem } from './responses';
 
 /** The responses of a route as they are edited here, and which of them the editor shows (T17.W3c). */
+/** A response without the file it does not send, so looking at Image and going back is no edit. */
+const sent = (value: ScenarioItem | FixedResponse | null | undefined): unknown => (value === null || value === undefined ? value : ('body' in value ? value.body : value.sends) === 'file' ? value : { ...value, file: null });
+
 export function useResponses(backend: string, endpoint: EndpointDef) {
   const saved = useMemo(() => draftOf(endpoint), [endpoint]);
   /** `base` is what the edits started from, so a response added to the route elsewhere is not lost on Save (T17.S8). */
@@ -63,7 +66,7 @@ export function useResponses(backend: string, endpoint: EndpointDef) {
     },
     editNormal: (fixed: FixedResponse) => { update((value) => ({ ...value, fixed })); },
     /** Whether a response has edits that are not saved. */
-    changed: (key: string): boolean => (key === NORMAL ? !same(draft.fixed, saved.fixed) : !same(draft.items.find((item) => item.key === key), savedItem(key))),
+    changed: (key: string): boolean => (key === NORMAL ? !same(sent(draft.fixed), sent(saved.fixed)) : !same(sent(draft.items.find((item) => item.key === key)), sent(savedItem(key)))),
     /** Drops the edits of one response. */
     reset: (key: string) => { setKept((existing) => dropOne(endpoint, existing, key)); },
   };

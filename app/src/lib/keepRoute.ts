@@ -3,7 +3,7 @@ const isPlain = (value: unknown): value is Plain => typeof value === 'object' &&
 const alike = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** The settings that are made of settings, so one part can change alone. A body or a fixed value is taken as a whole. */
-const NESTED = new Set(['then', 'request', 'schema', 'faults', 'latency', 'network']);
+const NESTED = new Set(['then', 'request', 'schema', 'faults', 'latency', 'network', 'file']);
 
 /**
  * A saved object with an edit on top (T17.W3c). `before` is what the editor made of the original, and `after` what it

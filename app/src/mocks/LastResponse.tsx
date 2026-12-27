@@ -17,6 +17,7 @@ import { matchSends } from '../lib/sends';
 import { MenuButton } from '../ui/controls';
 import { NORMAL } from './choices';
 import { failureOf } from './failure';
+import { FileCard } from './FileCard';
 import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
 import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
@@ -98,11 +99,19 @@ function Recent({ entries, own, error }: { entries: readonly RequestEntry[]; own
 }
 
 function Body({ outcome }: { outcome: Reply }) {
-  const { body, contentType } = outcome.reply;
+  const { body, contentType, file } = outcome.reply;
   const large = body.length > LARGE;
   // Reading and writing JSON again takes long for a large body, so that one stays as it came.
   const text = useMemo(() => (large ? body : prettyText(body)), [large, body]);
   const json = /json/i.test(contentType ?? '') || (contentType === null && text !== body);
+  if (file !== undefined && file.size > 0) {
+    return (
+      <>
+        <div className="mocks-file-last"><FileCard file={{ ...file, contentType }} alt={file.name ?? 'The image of this response'} /></div>
+        {body !== '' && file.base64 === undefined ? <BodyText label="Response body" text={body} language="plaintext" cut={cut} /> : null}
+      </>
+    );
+  }
   if (body === '') return <p className="md-response-note">This response has no body.</p>;
   if (!isTextType(contentType)) {
     const size = Number(outcome.entry?.res.headers?.['content-length']);
@@ -236,7 +245,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
         ? {}
         : {
             status: { text: `${String(reply.reply.status)} ${statusText(reply.reply.status)}`.trim(), tone: statusTone(reply.reply.status) },
-            facts: [`${String(reply.reply.ms)} ms`, ...(isTextType(reply.reply.contentType) ? [formatBytes(byteSize(reply.reply.body))] : [])],
+            facts: [`${String(reply.reply.ms)} ms`, ...(reply.reply.file !== undefined ? [formatBytes(reply.reply.file.size)] : isTextType(reply.reply.contentType) ? [formatBytes(byteSize(reply.reply.body))] : [])],
           })}
       source={outcome === null || outcome.kind === 'cancelled' ? undefined : sourceOf(endpoint, outcome)}
       failure={failure}
@@ -252,7 +261,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
             <MenuButton
               label="More for this response"
               className="ghost"
-              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null ? [{ id: 'save', label: 'Save as response…' }] : [])]}
+              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null && reply.reply.file === undefined ? [{ id: 'save', label: 'Save as response…' }] : [])]}
               onSelect={(id) => {
                 if (id === 'curl') copy(curlOf(built, origin), 'Copied the cURL command.');
                 else setNaming(last?.run ?? null);

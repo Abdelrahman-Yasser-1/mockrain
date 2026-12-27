@@ -35,7 +35,7 @@ export interface Choice {
 const rotates = (endpoint: EndpointDef): boolean => (endpoint.rotation ?? 'matching') !== 'matching' && Object.keys(endpoint.scenarios ?? {}).length > 0;
 
 /** The status a saved response sends. One with only a delay keeps the status of Normal. */
-const statusOf = (scenario: Scenario, endpoint: EndpointDef): number | null => scenario.status ?? (scenario.body === undefined ? normalStatus(endpoint) : 200);
+const statusOf = (scenario: Scenario, endpoint: EndpointDef): number | null => scenario.status ?? (scenario.body === undefined && scenario.file === undefined ? normalStatus(endpoint) : 200);
 
 /** The buttons of Active response, in their order: Normal, the route's own, then the built-in ones. */
 export function choicesOf(endpoint: EndpointDef, picked: string | undefined): Choice[] {

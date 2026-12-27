@@ -54,6 +54,6 @@ describe('AC-LP-6 schema diagnostics ignore placeholders', () => {
 describe('made-up value helpers (M21)', () => {
   it('AC-M21: lists every fake helper the engine knows, and nothing it does not', () => {
     const names = FAKE_HELPERS.map((item) => item.token.replace(/^\{\{fake\./, '').replace(/\}\}$/, '').split(' ')[0]);
-    expect(names).toEqual(['name', 'firstName', 'lastName', 'nameAr', 'email', 'phone', 'street', 'city', 'address', 'image', 'avatar', 'word', 'words', 'sentence', 'paragraph', 'pastDate', 'futureDate', 'uuid', 'boolean', 'number']);
+    expect(names).toEqual(['name', 'firstName', 'lastName', 'nameAr', 'email', 'phone', 'street', 'city', 'address', 'image', 'document', 'avatar', 'word', 'words', 'sentence', 'paragraph', 'pastDate', 'futureDate', 'uuid', 'boolean', 'number']);
   });
 });

@@ -71,11 +71,11 @@ export function SelectField<K extends keyof EndpointForm>({ part, name, label, h
   );
 }
 
-export function Check({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
+export function Check({ label, hint, on, disabled = false, onChange }: { label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   const id = useId();
   return (
     <div className="mocks-set-check">
-      <Checkbox id={id} checked={on} onChange={(event) => { onChange(event.target.checked); }} />
+      <Checkbox id={id} checked={on} disabled={disabled} onChange={(event) => { onChange(event.target.checked); }} />
       <label htmlFor={id}>{label}</label>
       {hint === undefined ? null : <Hint text={hint} />}
     </div>

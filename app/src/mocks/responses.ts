@@ -2,6 +2,7 @@ import { mergeDraft, mergeItems } from '../hooks/draftMerge';
 import type { CollectionDef, EndpointDef, LatencyDef, Scenario, ScenarioCondition, ScenarioThen } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
 import { keepOrder } from '../lib/keepRoute';
+import { fileDraftOf, fileOf, fileProblems, NEW_FILE, type FileDraft } from './responseFile';
 
 /** The engine's limits (`engine/src/schema.ts` ScenarioSchema and `engine/src/constants.ts` MAX_DELAY_MS). */
 export const SCENARIO_LIMITS = { delayMs: 60_000, run: 10_000, conditions: 20, value: 2000, conditionName: 200, name: 100 } as const;
@@ -21,10 +22,10 @@ export const BUILTIN_SCENARIOS: Readonly<Record<string, Scenario>> = {
 };
 
 /**
- * Where a scenario's body comes from. `written`: its own JSON body. `normal`: the route's normal response (from the table,
+ * Where a scenario's body comes from. `written`: its own JSON body. `file`: an image or a document. `normal`: the route's normal response (from the table,
  * from code or as set), only delayed. `none`: just the status, which for 4xx and 5xx is the backend's error document.
  */
-export type BodyKind = 'written' | 'normal' | 'none';
+export type BodyKind = 'written' | 'file' | 'normal' | 'none';
 
 export interface ConditionRow {
   key: string;
@@ -50,6 +51,8 @@ export interface ScenarioItem {
   delay: string;
   body: BodyKind;
   bodyText: string;
+  /** The image or document, also while something else is sent. */
+  file: FileDraft;
   headers: KeyValueRow[];
   when: ConditionRow[];
   then: ThenDraft | null;
@@ -60,7 +63,9 @@ export interface ScenarioItem {
 /** The own response of a fixed route, or what a capture route sends back. */
 export interface FixedResponse {
   status: string;
+  sends: 'written' | 'file';
   bodyText: string;
+  file: FileDraft;
   headers: KeyValueRow[];
 }
 
@@ -96,6 +101,7 @@ export const emptyHeader = (): KeyValueRow => ({ id: newKey('h'), enabled: true,
 
 export function bodyKindOf(scenario: Scenario): BodyKind {
   if (scenario.body !== undefined) return 'written';
+  if (scenario.file !== undefined) return 'file';
   return scenario.status === undefined ? 'normal' : 'none';
 }
 
@@ -109,6 +115,7 @@ export function itemOf(key: string, name: string, scenario: Scenario): ScenarioI
     delay: scenario.delayMs === undefined ? '' : String(scenario.delayMs),
     body: bodyKindOf(scenario),
     bodyText: scenario.body === undefined ? '' : pretty(scenario.body),
+    file: fileDraftOf(scenario.file),
     headers: headerRows(scenario.headers, key),
     when: conditionRows(scenario.when, key),
     then:
@@ -125,7 +132,13 @@ export function draftOf(endpoint: EndpointDef): ResponsesDraft {
     items: Object.entries(endpoint.scenarios ?? {}).map(([name, scenario]) => itemOf(savedKey(name), name, scenario)),
     fixed:
       endpoint.type === 'static' || endpoint.type === 'inbox'
-        ? { status: String(endpoint.status ?? 200), bodyText: endpoint.body === undefined ? '' : pretty(endpoint.body), headers: headerRows(endpoint.headers, 'normal') }
+        ? {
+            status: String(endpoint.status ?? 200),
+            sends: endpoint.type === 'static' && endpoint.file !== undefined ? 'file' : 'written',
+            bodyText: endpoint.body === undefined ? '' : pretty(endpoint.body),
+            file: fileDraftOf(endpoint.type === 'static' ? endpoint.file : undefined),
+            headers: headerRows(endpoint.headers, 'normal'),
+          }
         : null,
   };
 }
@@ -157,11 +170,12 @@ export function canonical(draft: ResponsesDraft): string {
       delay: item.delay,
       body: item.body,
       bodyText: item.body === 'written' ? item.bodyText : '',
+      file: item.body === 'file' ? fileOf(item.file) : null,
       headers: headersKey(item.headers),
       when: conditionsKey(item.when),
       then: item.then === null ? null : { scenario: item.then.scenario, mode: item.then.mode, value: item.then.mode === 'after' ? item.then.after : conditionsKey(item.then.when) },
     })),
-    fixed: draft.fixed === null ? null : { status: draft.fixed.status, bodyText: draft.fixed.bodyText, headers: headersKey(draft.fixed.headers) },
+    fixed: draft.fixed === null ? null : { status: draft.fixed.status, ...(draft.fixed.sends === 'file' ? { file: fileOf(draft.fixed.file) } : { bodyText: draft.fixed.bodyText }), headers: headersKey(draft.fixed.headers) },
   });
 }
 
@@ -179,6 +193,7 @@ export function scenarioOf(item: ScenarioItem): Scenario {
   if (item.body !== 'normal' && item.status.trim() !== '') scenario.status = Number(item.status);
   if (item.delay.trim() !== '') scenario.delayMs = Number(item.delay);
   if (item.body === 'written') scenario.body = parse(item.bodyText);
+  if (item.body === 'file') scenario.file = fileOf(item.file);
   const headers = headerRecord(item.headers);
   if (Object.keys(headers).length > 0) scenario.headers = headers;
   if (item.then !== null) {
@@ -210,7 +225,12 @@ function described(endpoint: EndpointDef, draft: ResponsesDraft): EndpointDef {
   else next.scenarios = scenarios;
   if ((next.type === 'static' || next.type === 'inbox') && draft.fixed !== null) {
     next.status = Number(draft.fixed.status);
-    if (draft.fixed.bodyText.trim() === '') delete next.body;
+    const { sends } = draft.fixed;
+    if (next.type === 'static') {
+      if (sends === 'file') next.file = fileOf(draft.fixed.file);
+      else delete next.file;
+    }
+    if (sends === 'file' || draft.fixed.bodyText.trim() === '') delete next.body;
     else next.body = parse(draft.fixed.bodyText);
     const headers = headerRecord(draft.fixed.headers);
     if (Object.keys(headers).length === 0) delete next.headers;
@@ -265,6 +285,13 @@ function conditionProblem(rows: readonly ConditionRow[]): string | null {
   return null;
 }
 
+/** Statuses whose response has no content (`checkResponseFile` in `engine/src/files/file-schema.ts`). */
+const EMPTY_STATUS = /^\s*(?:1\d\d|204|205|304)\s*$/;
+function fileProblem(status: string, file: FileDraft): string | null {
+  if (EMPTY_STATUS.test(status)) return `a ${status.trim()} response has no content, so it cannot send an image or a document; use another status`;
+  return Object.keys(fileProblems(file)).length > 0 ? 'a value of the file is wrong; see the field that is marked' : null;
+}
+
 /** What is wrong with one scenario, if anything, as a phrase. `names` are every scenario name in the draft. */
 export function itemProblem(item: ScenarioItem, names: readonly string[]): string | null {
   const name = item.name.trim();
@@ -273,9 +300,11 @@ export function itemProblem(item: ScenarioItem, names: readonly string[]): strin
   if (/^\d+$/.test(name)) return 'a name of digits alone cannot keep its place in the order; add a letter';
   if (names.filter((other) => other.trim() === name).length > 1) return `two responses are named "${name}"`;
   if (item.body === 'none' && !isWhole(item.status, 100, 599)) return 'a response without a body needs a status from 100 to 599';
-  if (item.body === 'written' && item.status.trim() !== '' && !isWhole(item.status, 100, 599)) return 'the status is a number from 100 to 599';
+  if ((item.body === 'written' || item.body === 'file') && item.status.trim() !== '' && !isWhole(item.status, 100, 599)) return 'the status is a number from 100 to 599';
   if (item.delay.trim() !== '' && !isWhole(item.delay, 0, SCENARIO_LIMITS.delayMs)) return `the delay is a number of milliseconds up to ${SCENARIO_LIMITS.delayMs.toLocaleString('en-US')}`;
   if (item.body === 'written' && !isJson(item.bodyText)) return 'the body is not valid JSON';
+  const file = item.body === 'file' ? fileProblem(item.status, item.file) : null;
+  if (file !== null) return file;
   const headers = headerProblem(item.headers);
   if (headers !== null) return headers;
   const when = conditionProblem(item.when);
@@ -296,7 +325,10 @@ export function itemProblem(item: ScenarioItem, names: readonly string[]): strin
 /** What is wrong with the response of a fixed route, as a phrase. */
 export function fixedProblem(fixed: FixedResponse): string | null {
   if (!isWhole(fixed.status, 100, 599)) return 'the status is a number from 100 to 599';
-  if (fixed.bodyText.trim() !== '' && !isJson(fixed.bodyText)) return 'the body is not valid JSON';
+  if (fixed.sends === 'file') {
+    const problem = fileProblem(fixed.status, fixed.file);
+    if (problem !== null) return problem;
+  } else if (fixed.bodyText.trim() !== '' && !isJson(fixed.bodyText)) return 'the body is not valid JSON';
   return headerProblem(fixed.headers);
 }
 
@@ -329,7 +361,7 @@ export function delayText(latency: LatencyDef | 'inherit' | undefined): string |
 /** The status a scenario sends, where it is known: its own, or the normal one when it keeps the normal response. */
 export function itemStatus(item: ScenarioItem, endpoint: EndpointDef): number | null {
   if (item.body !== 'normal' && isWhole(item.status, 100, 599)) return Number(item.status);
-  if (item.body === 'written') return 200;
+  if (item.body === 'written' || item.body === 'file') return 200;
   return normalStatus(endpoint);
 }
 
@@ -355,6 +387,7 @@ const blankItem = (name: string): ScenarioItem => ({
   delay: '',
   body: 'none',
   bodyText: '',
+  file: NEW_FILE,
   headers: [],
   when: [],
   then: null,
