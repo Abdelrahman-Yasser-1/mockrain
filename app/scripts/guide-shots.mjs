@@ -118,7 +118,9 @@ export const RECIPE_SHOTS = [
 /** What must not be in a picture: the name of the person, their folders and the address of their computer. */
 function privateWords(work) {
   const own = Object.values(networkInterfaces()).flat().filter((net) => net && !net.internal).map((net) => net.address);
-  return [userInfo().username, userInfo().homedir, work, tmpdir(), ...own].filter((word) => word.length > 3);
+  // The user of a CI machine is a word such as `runner`, not a person.
+  const person = process.env.CI ? '' : userInfo().username;
+  return [person, userInfo().homedir, work, tmpdir(), ...own].filter((word) => word.length > 3);
 }
 
 async function choose(page, { settle = 250, role, fold, ...find }) {
