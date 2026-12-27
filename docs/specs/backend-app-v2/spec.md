@@ -1097,6 +1097,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - The undo dialog of Agents sends people to Snapshots, which is not in the app.
     - In the browser dashboard Agents says "MCP was turned off when this backend started". It is never on there.
     - The example of a route with one row for each person shows the owner field, and the real response leaves it out.
+    - The engine still answers an unknown address with "No endpoint for GET …".
 - [ ] **T17.W9** The final look at everything.
   - Every screen at 1280, 1180 and 800 px in both tones, beside the design file, and every state: empty, loading,
     failed, read-only, long names, Arabic and German text. What differs without a reason is fixed.
