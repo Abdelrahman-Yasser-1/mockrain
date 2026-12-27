@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EndpointDef } from '../api/types';
-import { addressOf, buildCall, callOf, defaultCall, editCall, noticeOf, paramNames, type CallKept } from './call';
+import { addressOf, buildCall, callOf, defaultCall, editCall, noticeOf, runnerCall, paramNames, type CallKept } from './call';
 
 const checkout = {
   id: 'post.checkout',
@@ -98,5 +98,28 @@ describe('T17.W3b: the call of one route', () => {
     expect(noticeOf(text)).toBeNull();
     expect(noticeOf({ ...call, params: { cartId: ' ' } })).toBe('cartId has no value, so the address holds :cartId. Fill it in under Params.');
     expect(noticeOf({ ...call, path: '/:a/:b', params: {} })).toBe('a and b have no value, so the address holds :a and :b. Fill them in under Params.');
+  });
+
+  it('W9: becomes a request of Requests, with the address, the headers and the body as they are here', () => {
+    const call = defaultCall(checkout, '/api', null);
+    const { request, left } = runnerCall(call);
+    expect(request).toMatchObject({ method: 'POST', url: '{{baseUrl}}/api/carts/crt%2077/checkout?currency=EGP', body: { kind: 'json', text: call.body } });
+    // Requests can send every header, also the ones that a Send in Routes leaves out.
+    expect(request.headers.map(({ name }) => name)).toEqual(['Idempotency-Key', 'Content-Type']);
+    expect(left).toEqual([]);
+    const text = [{ id: 'h', enabled: true, key: 'content-type', value: 'text/plain', description: '' }];
+    expect(runnerCall({ ...call, headers: text }).request.body).toMatchObject({ kind: 'text' });
+    expect(runnerCall({ ...call, method: 'GET' }).request).not.toHaveProperty('body');
+  });
+
+  it('W9: takes no secret to Requests, because its open tabs are kept on this computer', () => {
+    const call = { ...defaultCall(checkout, '/api', null), actAs: issued };
+    const actAs = runnerCall(call);
+    expect(actAs.request.headers).toContainEqual({ name: 'Authorization', value: `Bearer {{$appUser:${issued.username}}}` });
+    expect(JSON.stringify(actAs)).not.toContain(issued.token);
+    const typed = ['Authorization', 'Cookie', 'X-Api-Key'].map((key) => ({ id: key, enabled: true, key, value: 'do-not-keep', description: '' }));
+    const own = runnerCall({ ...call, actAs: null, headers: typed });
+    expect(own.left).toEqual(['Authorization', 'Cookie', 'X-Api-Key']);
+    expect(JSON.stringify(own)).not.toContain('do-not-keep');
   });
 });

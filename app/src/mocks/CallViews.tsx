@@ -30,13 +30,19 @@ const QUERY = labels('Query params', 'Query param');
 const HEADERS = labels('Headers', 'Header');
 const emptyRow = () => ({ id: newKey('try'), enabled: true, key: '', value: '', description: '' });
 
-type ViewProps = Readonly<{ endpoint: EndpointDef; call: RouteCall }>;
+type ViewProps = Readonly<{
+  endpoint: EndpointDef;
+  call: RouteCall;
+  /** Opens the call in Requests, where it can be saved. */
+  onOpenRequests?: (() => void) | undefined;
+}>;
 
 /** Says what these views are: the call, and not the route. */
-function OnlyThisCall({ call }: { call: RouteCall }) {
+function OnlyThisCall({ call, onOpenRequests }: Omit<ViewProps, 'endpoint'>) {
   return (
     <p className="mocks-only">
       Only for this call. Nothing here is saved in the route: its description is in Rules.
+      {onOpenRequests === undefined ? null : <button type="button" className="mocks-link" title="Save the call there, or send it with every header" onClick={onOpenRequests}>Open in Requests</button>}
       {call.changed ? <button type="button" className="mocks-link" onClick={(event) => {
         // The button goes away with the edits, so the view gets the focus.
         focusView(event.currentTarget);
@@ -46,13 +52,13 @@ function OnlyThisCall({ call }: { call: RouteCall }) {
   );
 }
 
-export function CallParams({ endpoint, call }: ViewProps) {
+export function CallParams({ endpoint, call, onOpenRequests }: ViewProps) {
   const names = paramNames(call.call);
   const known = paramRows(endpoint);
   const [writing, setWriting] = useState(false);
   return (
     <div className="mocks-call">
-      <OnlyThisCall call={call} />
+      <OnlyThisCall call={call} onOpenRequests={onOpenRequests} />
       {names.length === 0 ? null : (
         <>
           <h3 className="mocks-label">In the path</h3>
@@ -94,7 +100,7 @@ function ActAsField({ backend, endpoint, call, canWrite }: ViewProps & Readonly<
         : endpoint.auth === 'bearer'
           ? 'This route needs sign-in: pick an app user.'
           : users.data !== undefined && list.length === 0
-            ? 'No app users yet: add them in Data, Users.'
+            ? 'No app users yet: add them in Data, Users and tokens.'
             : '';
   return (
     <>
@@ -124,7 +130,7 @@ function ActAsField({ backend, endpoint, call, canWrite }: ViewProps & Readonly<
   );
 }
 
-export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & Readonly<{ backend: string; canWrite: boolean }>) {
+export function CallHeaders({ backend, endpoint, call, canWrite, onOpenRequests }: ViewProps & Readonly<{ backend: string; canWrite: boolean }>) {
   const { actAs, headers } = call.call;
   const { leftOut, allHeaders } = call.built;
   /** A body brings its type, unless a row of the call has one. */
@@ -132,7 +138,7 @@ export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & R
   const brought = headers.some((row) => row.enabled && isType(row.key)) ? undefined : allHeaders.find(([name]) => isType(name));
   return (
     <div className="mocks-call">
-      <OnlyThisCall call={call} />
+      <OnlyThisCall call={call} onOpenRequests={onOpenRequests} />
       <ActAsField backend={backend} endpoint={endpoint} call={call} canWrite={canWrite} />
       {actAs === null ? null : (
         <table className="mocks-table" aria-label="Signed-in header">
@@ -155,12 +161,12 @@ export function CallHeaders({ backend, endpoint, call, canWrite }: ViewProps & R
   );
 }
 
-export function CallBody({ endpoint, call }: ViewProps) {
+export function CallBody({ endpoint, call, onOpenRequests }: ViewProps) {
   const { method, body } = call.call;
   const [writing, setWriting] = useState(false);
   return (
     <div className="mocks-call">
-      <OnlyThisCall call={call} />
+      <OnlyThisCall call={call} onOpenRequests={onOpenRequests} />
       {method === 'GET' ? (
         <p className="mocks-muted">A GET request has no body.</p>
       ) : endpoint.type === 'upload' ? (

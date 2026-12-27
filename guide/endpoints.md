@@ -12,7 +12,7 @@ questions: [How do I add a route?, How do I send a request to a route?, How do I
 2. Type in **Filter routes** to find a method, a path or a note, then choose a route. It opens in a tab.
 3. Choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The answer shows under **Last response**.
 
-**Params**, **Headers** and **Body** are for this call only. **Act as**, in Headers, signs the call in as one of your users.
+**Params**, **Headers** and **Body** are for this call only. **Act as**, in Headers, signs the call in as one of your users. To keep a call, choose **Open in Requests** and save it there.
 
 The other views change the route for your app:
 

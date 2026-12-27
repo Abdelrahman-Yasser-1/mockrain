@@ -46,7 +46,7 @@ export function PlaceView({ backend, place, role, nav, routes }: Readonly<{
   const { path } = backend;
   const { request } = nav;
   const screens: Readonly<Record<Place, () => ReactNode>> = {
-    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} onOpenUsers={() => { nav.openTable(APP_USERS); }} onOpenTraffic={nav.openTraffic} onAskedTaken={nav.requestTaken} {...(request?.place === 'mocks' ? { asked: request.ask } : {})} />} />,
+    mocks: () => <BackendOnly backend={backend} show={() => <MocksScreen backend={backend} pane={routes} view={{ value: nav.state.routes[path], change: (update) => { nav.changeRoutes(path, update); } }} onOpenTable={nav.openTable} onOpenUsers={() => { nav.openTable(APP_USERS); }} onOpenTraffic={nav.openTraffic} onOpenRequests={() => { nav.go('runner'); }} onAskedTaken={nav.requestTaken} {...(request?.place === 'mocks' ? { asked: request.ask } : {})} />} />,
     history: () => <BackendOnly backend={backend} show={() => <HistoryPlace backend={path} onOpen={nav.openRequest} onOpenRoute={nav.openRoute} onOpenRoutes={() => { nav.go('mocks'); }} />} />,
     traffic: () => (
       <BackendOnly
