@@ -25,7 +25,7 @@ export default function HomePage() {
         {firstSteps.map(({ title, command }) => (
           <li key={command} className="pl-1">
             {title}
-            <ServerCodeBlock code={command} lang="bash" themes={themes} codeblock={{ className: 'my-2' }} />
+            <ServerCodeBlock code={command} lang="bash" themes={themes} codeblock={{ className: 'wrap-lines my-2' }} />
           </li>
         ))}
       </ol>
