@@ -35,7 +35,7 @@ export default function HomePage() {
         code={firstAnswer}
         lang="json"
         themes={themes}
-        codeblock={{ className: 'my-2 border-fd-primary/50 [&_code]:whitespace-pre-wrap [&_code]:break-words' }}
+        codeblock={{ className: 'wrap-lines my-2 border-fd-primary/50' }}
       />
 
       <p className="mt-6">
