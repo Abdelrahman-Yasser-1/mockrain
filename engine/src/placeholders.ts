@@ -3,6 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { isSensitiveKey } from './shared/redact.ts';
 
 import { Fake } from './fake.ts';
+import { IMAGE_FORMATS, type ImageFormat } from './files/formats.ts';
 import type { Rng } from './import/generate.ts';
 
 /**
@@ -64,11 +65,27 @@ interface Token {
   path: string[];
   args: number[];
   filter: Filter;
+  /** The rest of `{{fake.image 400 300 png 'Red shoes'}}`: a format, and words as text or as the path of a value. */
+  image?: { format: ImageFormat; text?: string | Token };
 }
 type Piece = string | Token | null;
 
+const IMAGE_TOKEN = new RegExp(`^\\s*fake\\.image((?:\\s+-?\\d{1,15}){0,2})\\s+(${IMAGE_FORMATS.join('|')})(?:\\s+(?:'([^']*)'|([A-Za-z0-9_.]+)))?\\s*$`);
+
+/** `{{fake.image}}` with a format. The words may hold spaces and `|`, so this is read before the general form. */
+function parseImage(inner: string): Token | null | undefined {
+  const found = IMAGE_TOKEN.exec(inner);
+  if (found === null) return undefined;
+  const [, numbers = '', format, words, path] = found;
+  const text = path === undefined ? words : parseToken(path);
+  if (text === null) return null;
+  return { path: ['fake', 'image'], args: numbers.trim().split(/\s+/).filter((part) => part !== '').map(Number), filter: undefined, image: { format: format as ImageFormat, ...(text === undefined ? {} : { text }) } };
+}
+
 /** `null` marks a token that is not valid (it answers as a missing value). */
 function parseToken(inner: string): Token | null {
+  const image = parseImage(inner);
+  if (image !== undefined) return image;
   const [main = '', filter, ...rest] = inner.split('|');
   if (rest.length > 0 || (filter !== undefined && filter.trim() !== 'number')) return null;
   const [path = '', ...args] = main.trim().split(/\s+/);
@@ -155,8 +172,13 @@ function lookup(token: Token, ctx: PlaceholderContext): unknown {
       const high = Math.max(a, b);
       return ctx.rng.int(low, high);
     }
-    case 'fake':
-      return rest.length === 1 ? new Fake(ctx.rng, { now: ctx.now, ...(ctx.origin === undefined ? {} : { origin: ctx.origin }), ...(ctx.prefix === undefined ? {} : { prefix: ctx.prefix }) }).helper(rest[0] ?? '', token.args) : undefined;
+    case 'fake': {
+      if (rest.length !== 1) return undefined;
+      const fake = new Fake(ctx.rng, { now: ctx.now, ...(ctx.origin === undefined ? {} : { origin: ctx.origin }), ...(ctx.prefix === undefined ? {} : { prefix: ctx.prefix }) });
+      if (token.image === undefined) return fake.helper(rest[0] ?? '', token.args);
+      const { format, text } = token.image;
+      return fake.image(token.args[0], token.args[1], { format, text: typeof text === 'object' ? textOf(valueOf(text, ctx)) : text });
+    }
     default:
       return root !== undefined && ctx.vars !== undefined && Object.hasOwn(ctx.vars, root) ? walk(ctx.vars[root], rest) : undefined;
   }
@@ -172,12 +194,14 @@ function valueOf(token: Token | null, ctx: PlaceholderContext): unknown {
   return value;
 }
 
-function asText(value: unknown, budget: Budget): string {
+function textOf(value: unknown): string {
   if (value === undefined || value === null) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  budget.spend(0);
-  return JSON.stringify(value) ?? '';
+  return typeof value === 'object' ? (JSON.stringify(value) ?? '') : String(value);
+}
+
+function asText(value: unknown, budget: Budget): string {
+  if (typeof value === 'object') budget.spend(0);
+  return textOf(value);
 }
 
 class Budget {

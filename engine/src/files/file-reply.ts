@@ -4,17 +4,12 @@ import { Rng } from '../import/generate.ts';
 import { contentDisposition, NOSNIFF, notModified, rangeOf, sanitizeName } from '../media.ts';
 import { fill, type PlaceholderContext } from '../placeholders.ts';
 
-import type { ImageFormat, ResponseFile } from './file-schema.ts';
+import type { ResponseFile } from './file-schema.ts';
+import { FORMATS, type ImageFormat } from './formats.ts';
 import { planImage } from './image-plan.ts';
 import { FILE_BYTES_MAX, IMAGE_TEXT_MAX } from './limits.ts';
+import { plainText } from './plain-text.ts';
 import { fileMaker, FileProblem, fingerprintOf, type FileOrder } from './made-file.ts';
-
-const TYPES: Readonly<Record<ImageFormat, { mime: string; endings: readonly string[] }>> = {
-  png: { mime: 'image/png', endings: ['png'] },
-  jpeg: { mime: 'image/jpeg', endings: ['jpg', 'jpeg'] },
-  svg: { mime: 'image/svg+xml', endings: ['svg'] },
-};
-export const mimeOf = (format: ImageFormat): string => TYPES[format].mime;
 
 /** An order with its name and how it is sent. */
 export interface FileOffer {
@@ -36,13 +31,13 @@ function numberFrom(value: number | string | undefined, values: PlaceholderConte
 function textFrom(text: string, values: PlaceholderContext, max: number): string {
   const filled = fill(text, values);
   const plain = typeof filled === 'string' ? filled : filled === null || filled === undefined ? '' : typeof filled === 'object' ? JSON.stringify(filled) : String(filled);
-  return Array.from(plain.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')).slice(0, max).join('');
+  return plainText(plain, max);
 }
 
 /** The name with the ending of the format, whatever the request put in it. */
 function fileName(name: string, format: ImageFormat): string {
   const safe = sanitizeName(name).slice(0, 200);
-  const { endings } = TYPES[format];
+  const { endings } = FORMATS[format];
   return endings.some((ending) => safe.toLowerCase().endsWith(`.${ending}`)) ? safe : `${safe}.${endings[0] ?? format}`;
 }
 
@@ -78,6 +73,12 @@ export function offerOf(file: ResponseFile, values: PlaceholderContext, address:
   };
 }
 
+/** The image behind an address of `{{fake.image}}`. Everything comes from the address, and nothing in it is filled in. */
+export function linkedImage(format: ImageFormat, width: number, height: number, colour: string, text: string | null): FileOffer {
+  const image = planImage({ format, width, height, text: text === null ? undefined : plainText(text, IMAGE_TEXT_MAX) }, new Rng(`link:${colour}`));
+  return { order: { image }, name: fileName('image', format), download: false, fresh: false };
+}
+
 export interface FileSend {
   status: number;
   /** Headers of the backend, the route and the scenario. What describes the file itself wins over them. */
@@ -102,7 +103,7 @@ export async function fileReply(offer: FileOffer, send: FileSend): Promise<Reply
   }
   if (send.signal?.aborted === true) return { status: 499, headers: {}, abandoned: true };
   const ranges = plain && !offer.fresh;
-  const mime = mimeOf(offer.order.image.format);
+  const mime = FORMATS[offer.order.image.format].mime;
   const headers: Record<string, string> = {
     'cache-control': offer.fresh ? 'no-store' : 'private, max-age=0, must-revalidate',
     ...send.headers,

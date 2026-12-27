@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import { BRAND } from './brand.ts';
 import { readSwaggerAsset } from './assets.ts';
 import type { Engine } from './engine.ts';
-import type { RequestCtx } from './http.ts';
+import { fileReply, linkedImage } from './files/file-reply.ts';
+import { IMAGE_FORMATS, type ImageFormat } from './files/formats.ts';
+import { problemReply, type RequestCtx } from './http.ts';
 import { buildOpenApi } from './openapi.ts';
 import { placeholderSvg } from './fake.ts';
-import { certsDirOf } from './server.ts';
+import { certsDirOf, sendReply } from './server.ts';
 
 const page = (prefix: string): string => `<!doctype html>
 <html lang="en">
@@ -28,6 +30,9 @@ const page = (prefix: string): string => `<!doctype html>
 
 const initializer = (prefix: string): string => `window.ui = SwaggerUIBundle({ url: '${prefix}/__docs/openapi.json', dom_id: '#swagger-ui', deepLinking: true, persistAuthorization: false });
 `;
+
+/** The address of an image from `{{fake.image}}`: its size and format. The query has the colour and the words. */
+const LINKED = new RegExp(`^/__placeholder/(\\d{2,4})x(\\d{2,4})\\.(${IMAGE_FORMATS.join('|')})$`);
 
 /** The only Swagger UI files that are served, by fixed name; nothing is read from a path in the request. */
 const ASSETS: Readonly<Record<string, string>> = {
@@ -55,13 +60,19 @@ export function docsHandler(engine: Engine): (ctx: RequestCtx, res: ServerRespon
     const path = ctx.path.replace(/\/+$/, '');
     if (path === '/__docs' || path === '/__docs/index.html') return send(res, 'text/html; charset=utf-8', page(engine.publicPrefix), head);
     if (path === '/__docs/openapi.json') return send(res, 'application/json; charset=utf-8', `${JSON.stringify(buildOpenApi(engine.definition, { prefix: engine.publicPrefix }), null, 2)}\n`, head);
-    const picture = /^\/__placeholder\/(\d{2,4})x(\d{2,4})\.svg$/.exec(path);
+    const picture = LINKED.exec(path);
     if (picture !== null) {
       // The picture `{{fake.image}}` points at: drawn here from its size, so no outside host is ever involved.
       const width = Math.min(Math.max(Number(picture[1]), 16), 2000);
       const height = Math.min(Math.max(Number(picture[2]), 16), 2000);
       const colour = /^[0-9a-f]{6}$/.test(ctx.query.get('c') ?? '') ? (ctx.query.get('c') ?? '') : '5a8fb0';
-      return send(res, 'image/svg+xml', placeholderSvg(width, height, colour), head);
+      const format = picture[3] as ImageFormat;
+      const text = ctx.query.get('t');
+      if (format === 'svg' && text === null) return send(res, 'image/svg+xml', placeholderSvg(width, height, colour), head);
+      void fileReply(linkedImage(format, width, height, colour, text), { status: 200, headers: {}, request: ctx.headers, signal: ctx.signal })
+        .catch(() => problemReply(500, { detail: 'The image could not be made.' }))
+        .then((reply) => sendReply(res, reply, head));
+      return true;
     }
     if (path === '/__ca.pem') {
       // The PUBLIC half of the local CA, so a phone can install it. The file is read by fixed name and must be a plain file.
