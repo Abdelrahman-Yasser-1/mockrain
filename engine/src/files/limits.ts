@@ -10,6 +10,15 @@ export const IMAGE_SIZE = { width: 800, height: 600 } as const;
 export const INITIALS_SIZE = { width: 256, height: 256 } as const;
 /** The most characters drawn in an image. */
 export const IMAGE_TEXT_MAX = 500;
+/** The most pages of a document, and the most rows of a table. */
+export const DOCUMENT_PAGES_MAX = 500;
+export const DOCUMENT_ROWS_MAX = 100_000;
+/** The rows of a table that does not say how many. */
+export const CSV_ROWS = 100;
+export const CSV_COLUMNS_MAX = 50;
+/** The most characters of a document that a person writes, and of its title. */
+export const DOCUMENT_TEXT_MAX = 20_000;
+export const DOCUMENT_TITLE_MAX = 200;
 /** The longest file, in bytes. */
 export const FILE_BYTES_MAX = 500_000_000;
 

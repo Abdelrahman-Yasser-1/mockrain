@@ -1,7 +1,7 @@
 import { padSizes } from './file-body.ts';
-import { TURN_MS } from './limits.ts';
-import type { Written } from './made-file.ts';
 import type { Picture } from './picture.ts';
+import { turnTaker } from './turns.ts';
+import { withGap, type Written } from './written.ts';
 
 /**
  * A baseline JPEG: blocks of 8 by 8 pixels as waves, with the usual tables of the standard (ITU T.81, Annex K). Colour
@@ -171,7 +171,7 @@ async function scan(picture: Picture, light: Float64Array, colour: Float64Array)
   const rows = Array.from({ length: 8 }, () => new Uint8Array(width * 3));
   const [y, cb, cr] = [new Float64Array(64), new Float64Array(64), new Float64Array(64)];
   let [lastY, lastCb, lastCr] = [0, 0, 0];
-  let turn = performance.now();
+  const turn = turnTaker();
   for (let top = 0; top < height; top += 8) {
     // The last row and the last column are repeated to fill the blocks at the edge.
     rows.forEach((row, index) => picture.row(Math.min(top + index, height - 1), row));
@@ -188,10 +188,7 @@ async function scan(picture: Picture, light: Float64Array, colour: Float64Array)
       lastCb = writeBlock(cb, colour, lastCb, TABLES.colour, out);
       lastCr = writeBlock(cr, colour, lastCr, TABLES.colour, out);
     }
-    if (performance.now() - turn > TURN_MS) {
-      await new Promise<void>((next) => setImmediate(next));
-      turn = performance.now();
-    }
+    await turn();
   }
   return out.end();
 }
@@ -214,20 +211,17 @@ export async function writeJpeg(picture: Picture): Promise<Written> {
   const [light, colour] = [scaled(LIGHT), scaled(COLOUR)];
   const ordered = (table: readonly number[]): number[] => ZIGZAG.map((from) => table[from] ?? 1);
   const table = (id: number, { counts, symbols }: Codes): Buffer => Buffer.concat([Buffer.from([id]), counts, symbols]);
-  return {
-    // The start of an image and the usual first block of a JPEG file, with no density. Then the tables and the size.
-    before: Buffer.concat([
-      Buffer.from([0xff, 0xd8]),
-      segment(0xe0, Buffer.from('JFIF\0', 'latin1'), [1, 1, 0, 0, 1, 0, 1, 0, 0]),
-      segment(0xdb, [0], ordered(light), [1], ordered(colour)),
-      segment(0xc0, [8, height >> 8, height & 255, width >> 8, width & 255, 3, 1, 0x11, 0, 2, 0x11, 1, 3, 0x11, 1]),
-      segment(0xc4, table(0x00, TABLES.light.dc), table(0x10, TABLES.light.ac), table(0x01, TABLES.colour.dc), table(0x11, TABLES.colour.ac)),
-    ]),
-    after: Buffer.concat([segment(0xda, [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]), await scan(picture, divisors(light), divisors(colour)), Buffer.from([0xff, 0xd9])]),
-    padMin: COMMENT_MIN,
-    pad: (total) => {
-      const { times, large, rest } = padSizes(total, COMMENT_MIN, COMMENT_MAX);
-      return [...(times > 0 ? [{ block: comment(large), times }] : []), ...rest.map(comment)];
-    },
-  };
+  // The start of an image and the usual first block of a JPEG file, with no density. Then the tables and the size.
+  const before = Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    segment(0xe0, Buffer.from('JFIF\0', 'latin1'), [1, 1, 0, 0, 1, 0, 1, 0, 0]),
+    segment(0xdb, [0], ordered(light), [1], ordered(colour)),
+    segment(0xc0, [8, height >> 8, height & 255, width >> 8, width & 255, 3, 1, 0x11, 0, 2, 0x11, 1, 3, 0x11, 1]),
+    segment(0xc4, table(0x00, TABLES.light.dc), table(0x10, TABLES.light.ac), table(0x01, TABLES.colour.dc), table(0x11, TABLES.colour.ac)),
+  ]);
+  const after = Buffer.concat([segment(0xda, [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]), await scan(picture, divisors(light), divisors(colour)), Buffer.from([0xff, 0xd9])]);
+  return withGap(before, after, COMMENT_MIN, (extra) => {
+    const { times, large, rest } = padSizes(extra, COMMENT_MIN, COMMENT_MAX);
+    return [...(times > 0 ? [{ block: comment(large), times }] : []), ...rest.map(comment)];
+  });
 }

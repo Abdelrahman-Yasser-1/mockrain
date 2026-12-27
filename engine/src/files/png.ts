@@ -1,8 +1,8 @@
 import { crc32, createDeflate } from 'node:zlib';
 
 import { padSizes } from './file-body.ts';
-import type { Written } from './made-file.ts';
 import type { Picture } from './picture.ts';
+import { withGap, type Written } from './written.ts';
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 /** What a chunk needs around its data: its length, its name and its checksum. */
@@ -54,13 +54,8 @@ export async function writePng(picture: Picture): Promise<Written> {
   // 8 bits for each of red, green and blue.
   header.set([8, 2, 0, 0, 0], 8);
   const filler = (size: number): Buffer => chunk(FILLER, Buffer.alloc(size - CHUNK));
-  return {
-    before: Buffer.concat([SIGNATURE, chunk('IHDR', header), chunk('IDAT', await compress(picture))]),
-    after: chunk('IEND', Buffer.alloc(0)),
-    padMin: CHUNK,
-    pad: (total) => {
-      const { times, large, rest } = padSizes(total, CHUNK, FILLER_MAX);
-      return [...(times > 0 ? [{ block: filler(large), times }] : []), ...rest.map(filler)];
-    },
-  };
+  return withGap(Buffer.concat([SIGNATURE, chunk('IHDR', header), chunk('IDAT', await compress(picture))]), chunk('IEND', Buffer.alloc(0)), CHUNK, (extra) => {
+    const { times, large, rest } = padSizes(extra, CHUNK, FILLER_MAX);
+    return [...(times > 0 ? [{ block: filler(large), times }] : []), ...rest.map(filler)];
+  });
 }
