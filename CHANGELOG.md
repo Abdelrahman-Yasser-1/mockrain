@@ -84,8 +84,8 @@
   Simulate.
 - Fixed: the palette and the menus still said Home, Mocks and Content; the header showed Mac shortcuts on Windows
   and Linux; Workspace cards in one row were not level.
-- Fixed: Requests showed a collection's requests beside its name, cut to one letter; Collections or History now shows
-  which one is on; the choices in Set up and the checkbox in a parameter row are drawn as they should be.
+- Fixed: Requests showed a collection's requests beside its name, cut to one letter; the choices in Set up and the
+  checkbox in a parameter row are drawn as they should be.
 - Fixed: Checks did not list the requests that a backend refused with 422, as new backends from the Mobile app preset
   do, and Strict said 400 there. It reads both and names the status that the backend uses.
 - Installers for macOS (Apple silicon and Intel), Windows and Linux (AppImage and .deb), with SHA-256 sums. They are not

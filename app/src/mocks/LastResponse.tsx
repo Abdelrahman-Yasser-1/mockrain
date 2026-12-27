@@ -167,7 +167,7 @@ function SaveAs({ backend, endpoint, outcome, onDone, onSaved }: { backend: stri
     },
   });
   return (
-    <form className="mocks-try-save" aria-label="Save as a response" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
+    <form className="mocks-try-save" aria-label="Save as response" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
       <label className="mocks-field grow">
         <span className="mocks-muted">Name of the response</span>
         <input value={name} autoFocus onChange={(event) => { setName(event.target.value); }} />
@@ -252,7 +252,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
             <MenuButton
               label="More for this response"
               className="ghost"
-              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null ? [{ id: 'save', label: 'Save as a response…' }] : [])]}
+              items={[{ id: 'curl', label: 'Copy as cURL' }, ...(canWrite && reply !== null ? [{ id: 'save', label: 'Save as response…' }] : [])]}
               onSelect={(id) => {
                 if (id === 'curl') copy(curlOf(built, origin), 'Copied the cURL command.');
                 else setNaming(last?.run ?? null);

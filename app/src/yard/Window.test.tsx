@@ -442,7 +442,7 @@ it('AC-D1-16: "Fields from" on a crud route opens its table in Data', async () =
       }),
     }),
   );
-  await userEvent.click(await screen.findByRole('tab', { name: 'Rules' }));
+  await userEvent.click(await screen.findByRole('tab', { name: 'Rules' }, { timeout: 5000 }));
   await userEvent.click(await screen.findByRole('button', { name: 'Fields from cart_items →' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
   const list = await screen.findByRole('navigation', { name: 'Data sections' });

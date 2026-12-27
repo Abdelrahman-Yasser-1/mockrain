@@ -470,6 +470,13 @@ describe('Content entries: draft and publish', () => {
     await waitFor(() => { expect(screen.queryByRole('complementary', { name: 'Article entry 1' })).toBeNull(); });
   });
 
+  it('W6: a click anywhere in the row of an entry opens it', async () => {
+    setup();
+    const row = (await screen.findByRole('button', { name: 'Open Hello' })).closest('tr');
+    await userEvent.click(within(row as HTMLElement).getAllByRole('cell')[1] as HTMLElement);
+    expect(await editor('Article entry 1')).toBeInTheDocument();
+  });
+
   it('W6: the focus goes back to the row of an entry that closes, and to the title when the entry is deleted', async () => {
     setup();
     await userEvent.click(within(await openHello()).getByRole('button', { name: 'Close entry 1' }));
