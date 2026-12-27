@@ -1,5 +1,6 @@
 // The walks through Data, Content and Requests that only a real browser can prove (spec T17.W6). `design-shots.mjs` runs
 // them last, because they add tables and saved requests.
+import { logArrived } from './calls-walk.mjs';
 import { openPlace } from './web-session.mjs';
 
 const TIMEOUT = 10_000;
@@ -71,6 +72,7 @@ async function waysIn(page, base) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openPlace(page, 'Traffic');
   // The walks before this one leave a long list with an open row, which keeps new calls out of view.
+  await logArrived(page);
   const clear = page.getByRole('button', { name: 'Clear traffic', exact: true });
   if (await clear.isEnabled()) await clear.click({ timeout: TIMEOUT });
   await fetch(`${base}/products?limit=3`);
