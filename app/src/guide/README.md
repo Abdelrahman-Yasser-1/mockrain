@@ -80,11 +80,12 @@ immediately and storage events keep other windows in sync.
 
 ## Get started and usage flags
 
-Home's Get started checklist (A4, T17.J4) comes from `checklist.ts`, grouped
-into Basics, Testing, Observe and simulate, and Power. Each item names a usage
+The Get started checklist (A4, T17.J4) comes from `checklist.ts`, grouped into
+Basics, Testing, Observe and simulate, and Power. The Workspace shows Basics, and
+Help shows the others under More to try (T17.W7). Each item names a usage
 flag, a guide page and where Show me goes (a backend's place or a rail area);
 Show me opens that place with the page in the Guide panel. Items whose screen
-is not built yet have `built: false` and stay off Home. The phase that builds
+is not built yet have `built: false` and do not show. The phase that builds
 the screen sets it to true.
 
 Items tick from real use, never from clicks on the list. `usage.ts` keeps the

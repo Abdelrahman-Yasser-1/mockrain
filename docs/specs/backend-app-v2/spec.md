@@ -1041,7 +1041,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
       own, because their cells are edited in place.
     - "Fields and locales" is now two sections. The app says language in place of locale; `backend.json` and the public
       API keep `locale`. The guide has a page for Content, which Help opens there.
-- [ ] **T17.W7** Workspace, Settings, Agents, Share, What's new and About.
+- [x] **T17.W7** Workspace, Settings, Agents, Share, What's new and About.
   - **Workspace:** one row per backend with its state, its address and one clear next step: Start, then "Send a sample
     request", then Connect your app. Folder, export, remove and the other rare actions are in the row's menu. Tasks for
     specialists move to the guide.
@@ -1049,6 +1049,21 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     forms. They keep every function.
   - **Done when** W7-AC-1: from an empty Workspace a person creates a backend, starts it and sees a 200 in three
     clicks after naming it (Playwright). W7-AC-2: the settings that need an admin are read-only for others, as today.
+  - Done as (2026-12-27): both criteria pass. `scripts/workspace-walk.mjs` walks W7-AC-1 in a real browser on an empty web
+    dashboard: Create backend, Start, Send a sample request, `200 OK`. `settings/readOnly.test.tsx` goes through every
+    section of Settings as a viewer and an editor for W7-AC-2. Choices where the plan left them open:
+    - A new backend stays in the Workspace with the focus on Start. Before, its routes opened, and the next step was out
+      of sight. An opened folder and an import still show the routes.
+    - The next step is one button that changes its name, so the focus stays on it. It goes on to Connect your app only
+      after a status of 2xx. Another status or a failed call shows in the row, and the step stays.
+    - The sample is the first GET that needs no value, sign-in or key, a list before the others. A backend without one is
+      asked for `/__health`, and the row says so. The app remembers on this computer which backends answered.
+    - Stop stays in the row, because it is used often. The folder shows in the row only when two backends have one name.
+    - A backend that ended by itself says "Stopped by itself" in the Workspace, the header and the bar above its places,
+      with Start again and its log. Only the desktop app knows this: the web dashboard does not report it.
+    - Get started keeps the five Basics. Testing, Observe and simulate, and Power are in Help, under More to try.
+    - In the browser, Export needs a backend that runs, because the engine of the backend makes the file.
+    - The Workspace is a list, so it keeps the width of the page. The 760 px are for the other five.
 - [ ] **T17.W8** The guide and the docs site.
   - Every page uses the new names of places and buttons, in numbered steps, with links that work in the app and on the
     site. A test checks each link and each name of a place or button against the app.
