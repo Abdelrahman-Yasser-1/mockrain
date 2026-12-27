@@ -75,7 +75,7 @@ from the audit of 2026-12-15. Both are checked here.
 | M7 Send and Requests at 1180 px | Routes puts the response below the request. Requests has them as tabs when the pane is narrow | Pictures `mocks-try-it` and `requests-response` at 1180 px |
 | M8 the rules of a built-in route | Routes, Rules; Body is filled with an example | `builtinRules.test.tsx`, `builtin-request.test.ts` |
 | M9 the engine in development is current | `src-tauri/src/engine.rs` | Its tests |
-| M10 the design check stops a change | `design-check.yml` | On again with the new baselines |
+| M10 the design check stops a change | `design-check.yml` | On again. Run 52181696200 failed on a change of one pixel |
 | M11 safe presets | The presets of the engine | `preset-security.test.ts` |
 | M12 the certificate follows the network | Settings, Server and HTTPS, and the Workspace | `certificate-addresses.test.ts`, `NetworkLine.test.tsx` |
 | M13 Arabic in the editor | Content, an entry | `ContentEntries.test.tsx`, picture `content-entry-arabic` |
