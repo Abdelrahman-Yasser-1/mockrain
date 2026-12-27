@@ -1016,7 +1016,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - Connect has no tabs on a team server, because devices, a link and MCP belong to the computer of the backend. AI
       agents turns MCP on and gives the setup of one agent. Tokens, permissions and what agents did stay on Agents.
     - The guide has a new screen, `simulate`, so help in Simulate opens "Test offline and slow networks".
-- [ ] **T17.W6** Data, Content and Requests in the new look.
+- [x] **T17.W6** Data, Content and Requests in the new look.
   - Data holds Tables, and Users and tokens. Content holds Entries, Content types, Languages and Media. Both use the
     page of the design: title, count, one quiet line, filters, a table, rows that open.
   - Requests uses the tree, the tabs, the address line and the response of Routes, with the same components.
@@ -1024,6 +1024,23 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     a bare icon, and the section picker fits.
   - **Done when** W6-AC-1: Requests and Routes draw their address line, tabs and response with the same components.
     W6-AC-2: at 800 × 600 every section of the three places can be opened, and its name can be read.
+  - **Done as** (2026-12-27): `AddressLine`, `ViewTabs`, `ResponsePanel` and `Tree` of `components/` draw Routes and
+    Requests. `scripts/sections-walk.mjs` walks W6-AC-2 in a real browser with 14 tables that have long names, and also
+    Open in Requests from Traffic and History, Save as request and Save as response. The engine did not change. Choices
+    where the plan left them open:
+    - A shared part got additions only: the address line can hold a field to type in, methods in groups and buttons
+      after Send, and the tree can hold folders in folders with a page and a menu of their own.
+    - Run is in the menu of a folder and on its page. The page also moves requests, so nobody has to drag.
+    - The list of the last eight sends beside Requests is gone. The History button at the foot of the tree, and ⌘Y, open
+      all sends of Requests. The place History has the sends of every place.
+    - Each backend keeps its own open tabs. The names in the browser's storage did not change.
+    - App users, content types and languages use `CallTable` of `calls/`. The menu of a user's row stays on the right
+      click and on ⇧F10, and has the same actions as the opened row.
+    - A record and an entry still open beside their table, and over it in a narrow window. They hold text that is not
+      saved, and a row can go while a person writes. The grid of records and the fields of a table stay tables of their
+      own, because their cells are edited in place.
+    - "Fields and locales" is now two sections. The app says language in place of locale; `backend.json` and the public
+      API keep `locale`. The guide has a page for Content, which Help opens there.
 - [ ] **T17.W7** Workspace, Settings, Agents, Share, What's new and About.
   - **Workspace:** one row per backend with its state, its address and one clear next step: Start, then "Send a sample
     request", then Connect your app. Folder, export, remove and the other rare actions are in the row's menu. Tasks for

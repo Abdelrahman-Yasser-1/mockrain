@@ -58,6 +58,15 @@
 - In the desktop app ⌘W closes the tab, in Routes and in Requests, and ⇧⌘W closes the window. ⌃Tab and ⌃⇧Tab move
   between tabs. On Windows and Linux: Ctrl+W, Ctrl+Shift+W, Ctrl+Tab and Ctrl+Shift+Tab.
 - What is simulated shows in the header in place of the amber bar, with Open Simulate and Turn off.
+- Requests looks and works like Routes: the same address line with Send, the same tabs and the same response. The saved
+  requests are a tree of folders in folders that you can fold, filter and make wider, with Collections and Environments
+  at its top. A folder has a page of its own to run, rename, reorder and move it, also without dragging. In a narrow
+  window Saved requests is a button with its name.
+- Data and Content have the page of the other places: the title, how much it holds, one line, then a table. App users,
+  content types and languages open in their row, with what you can do there.
+- Content has four sections now: Entries, Content types, Languages and Media. Fields and locales is gone: the fields of
+  a type are in its row, and Languages adds and removes a language and chooses the default.
+- In a narrow window the sections of Data and Content are one row that scrolls to the open one, and no name is cut.
 - New status bar: the calls since the backend started, the delay, your unsaved drafts and Help.
 - The places have new keys: ⌘1 to ⌘7 in the bar's order, ⌘0 for the Workspace and ⌘, for Settings (Ctrl on Windows and
   Linux). ⌘B shows and hides the routes.
