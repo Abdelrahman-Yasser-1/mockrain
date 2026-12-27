@@ -6,7 +6,9 @@
 //
 // Build the web dashboard first (`yarn workspace mockrain build:dashboard`) and install Chromium
 // (`yarn playwright install chromium`). A screen that cannot be reached is logged and left out; the run fails only
-// when no screenshot was taken at all. With --guide <dir> it also takes the guide recipes' screenshots (guide-shots.mjs).
+// when no screenshot was taken at all. With --guide <dir> it also takes the pictures of the guide's recipes
+// (guide-shots.mjs), and with --guide alone only those: `yarn screenshots --guide ../docs-site/public/guide-shots`.
+// --only recipe-share-with-qa takes the picture of one page again. --port is the port of the sample backend.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,14 +17,17 @@ import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
-import { shootRecipes } from './guide-shots.mjs';
-import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
+import { RECIPE_SHOTS, shootRecipes } from './guide-shots.mjs';
+import { cli, maskLan, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
-  options: { out: { type: 'string', default: 'screenshots' }, guide: { type: 'string' } },
+  options: { out: { type: 'string' }, guide: { type: 'string' }, only: { type: 'string' }, port: { type: 'string', default: '8443' } },
 });
-const out = resolve(values.out);
+const port = Number(values.port);
+if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error('--port is a number from 1 to 65535.');
 const guideOut = values.guide === undefined ? undefined : resolve(values.guide);
+// With only --guide, the pictures of the guide are all that is asked for.
+const out = values.out === undefined && guideOut !== undefined ? undefined : resolve(values.out ?? 'screenshots');
 
 const BACKEND = 'Shop';
 /** The places of the bar, then the pages of More. */
@@ -109,47 +114,55 @@ async function walk(page, origin, tone, first) {
   }
 }
 
-const work = mkdtempSync(join(tmpdir(), 'app-shots-'));
-const backends = join(work, 'backends');
-mkdirSync(backends);
-mkdirSync(out, { recursive: true });
-execFileSync(
-  process.execPath,
-  [cli, 'create', join(backends, 'shop'), '--name', BACKEND, '--preset', 'products'],
-  { stdio: 'inherit' },
-);
+/** The Workspace, the places and the pages of More, in both tones. */
+async function shootScreens(browser) {
+  const work = mkdtempSync(join(tmpdir(), 'app-shots-'));
+  const backends = join(work, 'backends');
+  mkdirSync(backends);
+  mkdirSync(out, { recursive: true });
+  execFileSync(
+    process.execPath,
+    [cli, 'create', join(backends, 'shop'), '--name', BACKEND, '--preset', 'products', '--port', String(port)],
+    { stdio: 'inherit' },
+  );
+  const web = await startWeb(backends);
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      deviceScaleFactor: 2,
+    });
+    await maskLan(context);
+    const page = await context.newPage();
+    await signIn(page, web.origin, web.code);
+    for (const [index, tone] of TONES.entries()) {
+      await page.emulateMedia({ colorScheme: tone });
+      await walk(page, web.origin, tone, index === 0);
+    }
+    await context.close();
+  } finally {
+    web.child.kill('SIGTERM');
+    rmSync(work, { recursive: true, force: true });
+  }
+  writeFileSync(join(out, 'shots.json'), `${JSON.stringify([...screens.values()], null, 2)}\n`);
+  console.log(`${taken} screenshots in ${out}`);
+}
 
-const web = await startWeb(backends);
 const browser = await chromium.launch();
+let failed = false;
 try {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
-    deviceScaleFactor: 2,
-  });
-  const page = await context.newPage();
-  await signIn(page, web.origin, web.code);
-  for (const [index, tone] of TONES.entries()) {
-    await page.emulateMedia({ colorScheme: tone });
-    await walk(page, web.origin, tone, index === 0);
+  if (out !== undefined) {
+    await shootScreens(browser);
+    failed = taken === 0;
   }
   if (guideOut !== undefined) {
-    mkdirSync(guideOut, { recursive: true });
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.evaluate(() => localStorage.setItem('studio.theme.v1', 'light'));
-    await page.goto(`${web.origin}/`);
-    const recipes = await shootRecipes({ page, out: guideOut, step, goHome, heading });
-    writeFileSync(join(guideOut, 'guide-shots.json'), `${JSON.stringify(recipes, null, 2)}\n`);
-    console.log(`${recipes.length} guide screenshots in ${guideOut}`);
+    const { length } = await shootRecipes({ browser, out: guideOut, port, only: values.only });
+    console.log(`${length} of ${RECIPE_SHOTS.length} guide pictures in ${guideOut}`);
+    if (out === undefined) failed = length < RECIPE_SHOTS.length;
   }
 } finally {
   await browser.close();
-  web.child.kill('SIGTERM');
-  rmSync(work, { recursive: true, force: true });
 }
-
-writeFileSync(join(out, 'shots.json'), `${JSON.stringify([...screens.values()], null, 2)}\n`);
-if (taken === 0) {
-  console.error('No screenshot was taken.');
+if (failed) {
+  console.error(out === undefined ? 'A picture of the guide is missing.' : 'No screenshot was taken.');
   process.exit(1);
 }
-console.log(`${taken} screenshots in ${out}`);

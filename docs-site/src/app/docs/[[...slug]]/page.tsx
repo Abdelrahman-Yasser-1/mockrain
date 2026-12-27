@@ -9,6 +9,9 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
+import { GuidePicture } from '@/components/GuidePicture';
+import { guidePageId } from '@/lib/guide-source';
+import { shotOf } from '@/lib/guide-shots';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 
@@ -19,6 +22,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 
   const MDX = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
+  const shot = page.type === 'guide' ? shotOf(guidePageId(page.path)) : undefined;
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
@@ -29,6 +33,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={getPageGithubUrl(page)} />
       </div>
       <DocsBody>
+        {shot === undefined ? null : <GuidePicture shot={shot} />}
         <MDX
           components={getMDXComponents({
             a: createRelativeLink(source, page),
