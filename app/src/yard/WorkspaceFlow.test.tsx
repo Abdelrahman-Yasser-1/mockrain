@@ -21,6 +21,7 @@ function server(start: readonly BackendStatus[]) {
     listBackends: () => Promise.resolve(list),
     createBackend: () => { list = [...list, fresh]; return Promise.resolve(fresh); },
     startBackend: (path) => Promise.resolve(set(path, { ...RUNNING, path, name: 'My Shop' })),
+    stopBackend: (path) => Promise.resolve(set(path, { ...STOPPED, path, name: 'My Shop' })),
     removeBackend: (path) => { list = list.filter((item) => item.path !== path); return Promise.resolve(); },
     admin: adminRoutes({
       'GET /definition': () => ({ name: 'My Shop', endpoints: [{ id: 'list', type: 'crud', method: 'GET', path: '/products', collection: 'products', action: 'list' }] }),
@@ -67,4 +68,15 @@ it('W7: the focus goes to the next row when a backend is removed, and to the tit
   await waitFor(() => { expect(within(screen.getByRole('listitem', { name: 'My Shop' })).getByRole('button', { name: 'Start' })).toHaveFocus(); });
   await remove('My Shop');
   await waitFor(() => { expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toHaveFocus(); });
+});
+
+it('W7: an answer from before a stop does not come back with the next start', async () => {
+  renderWithApi(<Window />, server([{ ...RUNNING, path: 'my-shop', name: 'My Shop' }]));
+  const row = within(await screen.findByRole('listitem', { name: 'My Shop' }));
+  await userEvent.click(row.getByRole('button', { name: 'Send a sample request' }));
+  expect(await row.findByText('200 OK')).toBeInTheDocument();
+  await userEvent.click(row.getByRole('button', { name: 'Stop' }));
+  await userEvent.click(await row.findByRole('button', { name: 'Start' }));
+  await row.findByRole('button', { name: 'Stop' });
+  expect(row.queryByText('200 OK')).toBeNull();
 });
