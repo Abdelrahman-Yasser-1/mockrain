@@ -216,7 +216,7 @@ export function HistoryView({
                     const on = selected !== undefined && historyKey(selected) === key;
                     return (
                       <tr key={key} className={on ? 'on' : undefined}>
-                        <td title={new Date(entry.at).toLocaleString()}>{sentAt(entry.at)}</td>
+                        <td><time dateTime={entry.at} title={new Date(entry.at).toLocaleString()}>{sentAt(entry.at)}</time></td>
                         <td>
                           <button
                             type="button"
@@ -247,7 +247,7 @@ export function HistoryView({
                   </div>
                   <dl className="runner-history-facts">
                     <dt>Sent</dt>
-                    <dd>{new Date(selected.at).toLocaleString()}</dd>
+                    <dd><time dateTime={selected.at}>{new Date(selected.at).toLocaleString()}</time></dd>
                     <dt>Environment</dt>
                     <dd>{selected.environment ?? 'None'}</dd>
                     {selected.size !== undefined && (
