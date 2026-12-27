@@ -560,6 +560,14 @@
 .share-summary {
   margin: 8px 0;
 }
+/* In a narrow row the text takes a second line, so the buttons stay together. */
+.share-summary-text {
+  flex: 1 1 240px;
+}
+.share-summary-do {
+  display: flex;
+  gap: 8px;
+}
 .share-choices {
   border: 0;
   margin: 0;

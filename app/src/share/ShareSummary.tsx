@@ -13,28 +13,29 @@ export function ShareSummary({ backend, onDetails }: { backend: BackendStatus; o
   return (
     <div className="share-summary" role="group" aria-label={`Share link of ${backend.name}`}>
       <span className="yard-chip live">Shared</span>
-      <span className="signal-muted">
+      <span className="signal-muted share-summary-text">
         {VISIBILITY_NAMES[share.visibility]}
         {share.readOnly ? ', read only' : ''}, stops {expiresText(share)}
       </span>
-      <span className="signal-grow" />
-      <CopyButton text={share.link} label="Copy link" />
-      {onDetails && (
-        <button type="button" className="ghost" onClick={onDetails}>
-          Details
+      <div className="share-summary-do">
+        <CopyButton text={share.link} label="Copy link" />
+        {onDetails && (
+          <button type="button" className="ghost" onClick={onDetails}>
+            Details
+          </button>
+        )}
+        <button
+          type="button"
+          className="ghost"
+          disabled={revoke.isPending}
+          aria-label={`Stop sharing ${backend.name}`}
+          onClick={() => {
+            revoke.mutate();
+          }}
+        >
+          Stop sharing
         </button>
-      )}
-      <button
-        type="button"
-        className="ghost"
-        disabled={revoke.isPending}
-        aria-label={`Stop sharing ${backend.name}`}
-        onClick={() => {
-          revoke.mutate();
-        }}
-      >
-        Stop sharing
-      </button>
+      </div>
       {revoke.isError && <p role="alert">{errorMessage(revoke.error)}</p>}
     </div>
   );
