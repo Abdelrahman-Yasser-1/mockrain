@@ -13,7 +13,6 @@ import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useMe, useRole } from '../hooks/team';
 import { useTrust } from '../hooks/trust';
 import { errorMessage } from '../lib/errors';
-import { ErrorNote } from '../ui/bits';
 import { MenuButton } from '../ui/controls';
 import { AddRoutes, CopyRoute, isCurl, type AddTab } from './AddRoutes';
 import { kindOf } from './kinds';
@@ -29,6 +28,7 @@ import type { RouteAsk } from '../yard/useNavigation';
 import { routeName, TAB_GROUP, useRouteTabs, type KeptView } from './useRouteTabs';
 import './mocks.css';
 import { Skeleton } from '../ui/Skeleton';
+import { ReadFailed } from '../ui/ReadFailed';
 
 /** What the main column shows in place of the open tab: Add routes on one of its tabs, or the form for a copy of a route. */
 type Panel = { kind: 'add'; tab: AddTab; curl?: string } | { kind: 'copy'; endpoint: EndpointDef };
@@ -190,7 +190,7 @@ export function MocksScreen({
   const report = (error: unknown) => {
     addToast({ message: errorMessage(error), tone: 'error' });
   };
-  if (definition.isError) return <ErrorNote error={definition.error} />;
+  if (definition.isError) return <ReadFailed what="The routes" error={definition.error} retry={definition.refetch} />;
   if (definition.data === undefined) return <Skeleton label="Reading the routes" variant="list" />;
   const data = definition.data;
   const endpoints = data.endpoints ?? [];

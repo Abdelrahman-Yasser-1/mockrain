@@ -14,6 +14,7 @@ import { ResponseEditor } from '../ui/ResponseEditor';
 import { ErrorNote } from '../ui/bits';
 import { DIRECTION_WORDS, directionOf, followsDirection, localeName, visibleLocales } from './entries';
 import { Skeleton } from '../ui/Skeleton';
+import { ReadFailed } from '../ui/ReadFailed';
 
 type Pending = Readonly<{ kind: 'unpublish' } | { kind: 'delete' } | { kind: 'revert'; version: number }>;
 
@@ -444,7 +445,7 @@ export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId:
           <span className="grow" />
           <button type="button" className="ghost content-icon content-close" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
         </div>
-        <div className="content-record-body">{loaded.isError ? <ErrorNote error={loaded.error} /> : <Skeleton label="Reading the entry" />}</div>
+        <div className="content-record-body">{loaded.isError ? <ReadFailed what="The entry" error={loaded.error} retry={loaded.refetch} /> : <Skeleton label="Reading the entry" />}</div>
       </aside>
     );
   }

@@ -7,13 +7,13 @@ import { GuideContext } from '../guide/context';
 import { useAdminQuery, useRefresh } from '../hooks/lb';
 import { useRole, Write } from '../hooks/team';
 import { useLeave } from '../hooks/unsaved';
-import { ErrorNote } from '../ui/bits';
 import { Skeleton } from '../ui/Skeleton';
 import { SectionList } from './SectionList';
 import { NewTableDialog } from './TableDialogs';
 import { TablesScreen } from './TablesScreen';
 import { APP_USERS } from './appUsers';
 import { UsersScreen } from './UsersScreen';
+import { ReadFailed } from '../ui/ReadFailed';
 
 import './content.css';
 
@@ -41,7 +41,7 @@ function RunningData({ backend, initialTable }: Readonly<{ backend: BackendStatu
   };
 
   let body: ReactNode;
-  if (collections.isError) body = <ErrorNote error={collections.error} />;
+  if (collections.isError) body = <ReadFailed what="The tables" error={collections.error} retry={collections.refetch} />;
   else if (collections.data === undefined) body = <Skeleton label="Reading the tables" variant="list" />;
   else if (chosen?.kind === 'users') body = <UsersScreen backend={backend.path} />;
   else if (table !== undefined) body = <TablesScreen key={table.name} backend={backend.path} table={table} tables={tables.map((item) => item.name)} />;
