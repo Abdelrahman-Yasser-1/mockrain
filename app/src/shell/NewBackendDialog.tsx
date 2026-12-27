@@ -78,7 +78,7 @@ function StartChoices({ start, onChange }: { start: Start; onChange: (start: Sta
   );
 }
 
-/** "From OpenAPI", after the blank backend exists: start it, then the usual import dialog. Either way it opens. */
+/** "From OpenAPI", after the blank backend exists: start it, then the usual import dialog. One that cannot start waits in the Workspace. */
 function ImportAfterCreate({
   created,
   onDone,
@@ -132,7 +132,7 @@ function ImportAfterCreate({
                 onDone(created);
               }}
             >
-              Open {created.name}
+              Go to the Workspace
             </button>
           </div>
         </>
