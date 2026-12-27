@@ -52,6 +52,7 @@ import { chromium } from 'playwright';
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
 import { walkCalls } from './calls-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
+import { walkSections } from './sections-walk.mjs';
 import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
@@ -128,6 +129,8 @@ const manyTabs = [
   { role: 'tab', name: 'Rules', exact: true },
   { role: 'switch', name: 'Needs sign-in', exact: true },
 ];
+/** The list of Requests lies over the page in a narrow window. Wider there is no button, because it is beside the page. */
+const savedRequests = { role: 'button', name: 'Saved requests', exact: true, ifVisible: true };
 const VISITS = [
   { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
   {
@@ -135,10 +138,46 @@ const VISITS = [
     screens: 'R1',
     place: 'Requests',
     steps: [
-      { role: 'button', name: 'Show collections', ifVisible: true },
-      { role: 'button', name: 'New request', exact: true, within: { role: 'navigation', name: 'Collections' } },
+      savedRequests,
+      { role: 'treeitem', name: /Create a product/ },
+      { role: 'tab', name: /^Body/ },
     ],
     probe: { role: 'textbox', name: 'URL' },
+  },
+  {
+    id: 'requests-response',
+    screens: 'R1, R8',
+    place: 'Requests',
+    steps: [savedRequests, { role: 'treeitem', name: /List products/ }, { role: 'button', name: 'Send', exact: true }],
+    probe: { role: 'tab', name: 'Timeline' },
+  },
+  {
+    id: 'requests-list',
+    screens: 'R1 (the list over the page at 800)',
+    place: 'Requests',
+    steps: [savedRequests],
+    probe: { role: 'tree', name: 'Saved requests' },
+  },
+  {
+    id: 'requests-folder',
+    screens: 'R10',
+    place: 'Requests',
+    steps: [savedRequests, { role: 'treeitem', name: /^Shop API/ }],
+    probe: { role: 'region', name: 'Folder Shop API' },
+  },
+  {
+    id: 'requests-environments',
+    screens: 'R9',
+    place: 'Requests',
+    steps: [savedRequests, { role: 'radio', name: 'Environments', force: true }, { role: 'button', name: /^Staging/, within: nav('Environment list') }],
+    probe: { role: 'heading', name: 'Staging' },
+  },
+  {
+    id: 'requests-history',
+    screens: 'R11',
+    place: 'Requests',
+    steps: [savedRequests, { role: 'button', name: 'History', exact: true, within: { role: 'complementary', name: 'Saved requests' } }],
+    probe: { role: 'region', name: 'History' },
   },
   {
     id: 'connect',
@@ -300,8 +339,8 @@ const VISITS = [
     id: 'content-users',
     screens: 'D5',
     place: 'Data',
-    steps: [inData('Users and tokens')],
-    probe: { role: 'heading', name: 'Signed in now' },
+    steps: [inData('Users and tokens'), { role: 'button', name: 'sam', exact: true }],
+    probe: { role: 'region', name: 'User sam' },
   },
   { id: 'content-media', screens: 'D6', place: 'Content', steps: [inContent('Media')] },
   {
@@ -334,7 +373,22 @@ const VISITS = [
     id: 'content-types',
     screens: 'D7',
     place: 'Content',
-    steps: [{ role: 'tab', name: 'Fields and locales' }],
+    steps: [inContent('Content types'), { role: 'button', name: 'Announcement', exact: true }],
+    probe: { role: 'table', name: 'Fields of Announcement' },
+  },
+  {
+    id: 'content-type-dialog',
+    screens: 'D7 (Edit type)',
+    place: 'Content',
+    steps: [inContent('Content types'), { role: 'button', name: 'Announcement', exact: true }, { role: 'button', name: 'Edit type' }],
+    probe: { role: 'dialog', name: 'Edit Announcement' },
+  },
+  {
+    id: 'content-languages',
+    screens: 'D7 (languages)',
+    place: 'Content',
+    steps: [inContent('Languages'), { role: 'button', name: 'ar', exact: true }],
+    probe: { role: 'region', name: 'Language ar' },
   },
   {
     id: 'agents',
@@ -609,7 +663,8 @@ async function take(page, visit, size, tone) {
         if (!shows) continue;
       }
       if (action.inRoutes === true) await showRoutes(page);
-      await locate(page, action).click({ timeout: STEP_TIMEOUT });
+      // `force`: the input of a radio lies unseen over its label, which Playwright takes for something in the way.
+      await locate(page, action).click({ timeout: STEP_TIMEOUT, force: action.force === true });
     }
     if (visit.probe !== undefined)
       await locate(page, visit.probe).waitFor({ timeout: STEP_TIMEOUT });
@@ -700,14 +755,22 @@ writeFileSync(shopFile, `${JSON.stringify(shop, null, 2)}\n`);
 // Saved requests, so Requests shows its collection list and not only the empty state.
 const collection = join(backends, 'shop', 'requests', 'Shop API');
 mkdirSync(collection, { recursive: true });
-for (const [name, method, path] of [
+mkdirSync(join(collection, 'Cart and checkout'), { recursive: true });
+for (const [name, method, path, more = {}] of [
   ['1 List products', 'GET', '/products?limit=10'],
-  ['2 Create a product', 'POST', '/products'],
+  ['2 Create a product', 'POST', '/products', { headers: [{ name: 'Accept-Language', value: 'ar-EG' }], body: { kind: 'json', text: '{\n  "title": "Desk lamp",\n  "price": 40\n}' } }],
+  ['Cart and checkout/Add a product to the cart of the customer', 'POST', '/products'],
 ])
   writeFileSync(
     join(collection, `${name}.json`),
-    `${JSON.stringify({ method, url: `{{baseUrl}}${path}`, headers: [] }, null, 2)}\n`,
+    `${JSON.stringify({ method, url: `{{baseUrl}}${path}`, headers: [], ...more }, null, 2)}\n`,
   );
+const environments = join(backends, 'shop', 'environments');
+mkdirSync(environments, { recursive: true });
+writeFileSync(
+  join(environments, 'Staging.json'),
+  `${JSON.stringify({ variables: [{ name: 'baseUrl', value: 'https://staging.example.com' }, { name: 'apiKey', secret: true }] }, null, 2)}\n`,
+);
 
 const web = await startWeb(backends);
 const browser = await chromium.launch();
@@ -752,12 +815,16 @@ try {
     ['/runner/send', { request: { method: 'GET', url: '{{baseUrl}}/products?limit=10', headers: [] }, environment: 'Local' }],
     ['/try', { method: 'POST', path: '/products', headers: [['content-type', 'application/json']], body: '{"title":"Desk lamp","price":40}' }],
     ['/try', { method: 'GET', path: '/products/999999', headers: [] }],
+    // Two people to sign in as, so Users and tokens has rows.
+    ['/users', { username: 'sam', password: 'sampass', email: 'sam@example.com', firstName: 'Sam', lastName: 'Reed' }],
+    ['/users', { username: 'noor', password: 'noorpass', email: 'noor.alhashimi@example.com', firstName: 'Noor', lastName: 'Al-Hashimi' }],
+    ['/users/1/token', {}],
   ]) {
     const status = await page.evaluate(
       async ([url, token, text]) => (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': token }, body: text })).status,
       [`/__admin/b/shop${path}`, csrf, JSON.stringify(body)],
     );
-    if (status !== 200) console.warn(`the send ${path} got ${String(status)}`);
+    if (status >= 300) console.warn(`the send ${path} got ${String(status)}`);
   }
   for (const tone of TONES) {
     await page.emulateMedia({ colorScheme: tone });
@@ -775,7 +842,7 @@ try {
   if (!layoutMode && (only === undefined || only.has('walk'))) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, { place: 'Routes' });
-    failedWalks = [...(await walkRoutes(page)), ...(await walkCalls(page, base))];
+    failedWalks = [...(await walkRoutes(page)), ...(await walkCalls(page, base)), ...(await walkSections(page, base))];
   }
 } finally {
   await browser.close();
