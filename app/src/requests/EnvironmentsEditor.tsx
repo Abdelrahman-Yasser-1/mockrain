@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useImperativeHandle, useState, type Ref } from 'react';
 
 import type {
   RunnerEnvironment,
@@ -29,8 +29,13 @@ export type EnvironmentsEditorProps = Readonly<{
   environments: readonly RunnerEnvironment[];
   /** The environment the requests send with. */
   active: string;
-  /** The environment shown when the editor opens. */
+  /** The environment shown when the editor opens. The list beside it opens the others, through `ref`. */
   initial: string;
+  ref?: Ref<EnvironmentsHandle>;
+  /** Opens with the question for the name of a new environment. */
+  naming?: boolean;
+  /** Says which environment is on show, for the mark in the list. */
+  onShown?: (name: string) => void;
   canWrite: boolean;
   /** Where the backend keeps secret values: the Mac keychain or its .data folder. */
   secretsIn?: 'keychain' | 'file';
@@ -48,10 +53,17 @@ export type EnvironmentsEditorProps = Readonly<{
   saveDefaults?: (name: string, defaults: RunnerEnvironmentDefaults) => Promise<RunnerEnvironment>;
 }>;
 
-type Pending = { kind: 'switch'; name: string } | { kind: 'close' } | { kind: 'delete' };
+type Pending = { kind: 'leave'; then: () => void } | { kind: 'delete' };
+
+/** What the list beside the editor asks of it (T17.W6). Each step asks first when there are unsaved edits. */
+export type EnvironmentsHandle = Readonly<{
+  show: (name: string) => void;
+  create: () => void;
+  leave: (then: () => void) => void;
+}>;
 
 /** Environments (R9, T17.E1): the variables of each environment, edited in a table, with secrets masked. */
-export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
+export function EnvironmentsEditor({ ref, ...props }: EnvironmentsEditorProps) {
   const { active, canWrite, usage } = props;
   // Created and deleted here, until the list is read again.
   const [added, setAdded] = useState<readonly RunnerEnvironment[]>([]);
@@ -73,11 +85,38 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
   const [dirty, setDirty] = useState(false);
   const [showSecrets, setShowSecrets] = useState(false);
   const [pasting, setPasting] = useState<string | null>(null);
-  const [naming, setNaming] = useState<'new' | 'duplicate' | null>(null);
+  const [naming, setNaming] = useState<'new' | 'duplicate' | null>(props.naming === true ? 'new' : null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+
+  const show = (name: string, list = environments) => {
+    const next = list.find((item) => item.name === name);
+    setSelected(name);
+    props.onShown?.(name);
+    setRows(next === undefined ? [] : rowsOf(next));
+    setDirty(false);
+    setPasting(null);
+    setError(null);
+    setNote(null);
+  };
+  const leave = (then: () => void) => {
+    if (dirty) setPending({ kind: 'leave', then });
+    else then();
+  };
+  useImperativeHandle(ref, () => ({
+    show: (name) => {
+      if (name !== environment?.name) leave(() => { show(name); });
+    },
+    create: () => {
+      leave(() => {
+        if (environment !== undefined && dirty) show(environment.name);
+        setNaming('new');
+      });
+    },
+    leave,
+  }));
 
   if (environment === undefined)
     return (
@@ -97,15 +136,6 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
       ),
   );
 
-  const show = (name: string, list = environments) => {
-    const next = list.find((item) => item.name === name);
-    setSelected(name);
-    setRows(next === undefined ? [] : rowsOf(next));
-    setDirty(false);
-    setPasting(null);
-    setError(null);
-    setNote(null);
-  };
   const edit = (next: readonly EnvRow[]) => {
     setRows(next);
     setDirty(true);
@@ -160,8 +190,7 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
     const what = pending;
     setPending(null);
     if (what === null) return;
-    if (what.kind === 'switch') show(what.name);
-    else if (what.kind === 'close') props.onClose();
+    if (what.kind === 'leave') what.then();
     else {
       setBusy(true);
       try {
@@ -193,39 +222,6 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
 
   return (
     <section className="runner-envs" aria-label="Environments">
-      <nav className="runner-env-nav" aria-label="Environment list">
-        <ul>
-          {environments.map((item) => (
-            <li key={item.name}>
-              <button
-                type="button"
-                aria-current={item.name === environment.name ? 'true' : undefined}
-                onClick={() => {
-                  if (item.name === environment.name) return;
-                  if (dirty) setPending({ kind: 'switch', name: item.name });
-                  else show(item.name);
-                }}
-              >
-                <span className="runner-env-dot" aria-hidden="true" />
-                <span>{item.name}</span>
-                <span className="runner-count">
-                  {item.name === active ? 'active' : item.variables.length}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {canWrite && (
-          <button
-            type="button"
-            onClick={() => {
-              setNaming('new');
-            }}
-          >
-            New environment
-          </button>
-        )}
-      </nav>
       <div className="runner-env-main">
         <div className="runner-env-head">
           <div>
@@ -240,8 +236,7 @@ export function EnvironmentsEditor(props: EnvironmentsEditorProps) {
             <button
               type="button"
               onClick={() => {
-                if (dirty) setPending({ kind: 'close' });
-                else props.onClose();
+                leave(props.onClose);
               }}
             >
               Back to requests

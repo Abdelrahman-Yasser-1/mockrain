@@ -88,7 +88,6 @@ function CookieJarList({ backend, canEdit }: CookieJarAccess) {
         {canEdit && cookies.length > 0 && (
           <button
             type="button"
-            className="runner-head-action"
             disabled={busy}
             onClick={() => {
               void remove({});

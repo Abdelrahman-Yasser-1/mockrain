@@ -359,7 +359,6 @@ export function FolderView({
       <header className="runner-run-head">
         <div>
           <h2>
-            <span aria-hidden="true">▤ </span>
             {folder.name}
           </h2>
           <p className="runner-muted">
@@ -493,7 +492,7 @@ export function FolderView({
                       onOpenFolder(child.path);
                     }}
                   >
-                    <span aria-hidden="true">▤</span>
+                    <svg className="md-tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.7l1.6 1.8h4.7A1.5 1.5 0 0 1 14 6.3v5.2a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>
                     <span>{child.name}</span>
                   </button>
                 </td>

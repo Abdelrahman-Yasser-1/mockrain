@@ -109,9 +109,15 @@ function setup(
 /** The tabs of a strip. The strip owns them by id, so they are beside the tab list in the page. */
 const tabsOf = (list: HTMLElement) => within(list.parentElement ?? list);
 
+/** Runs the collection from the menu of its row. */
+const runShop = async () => {
+  fireEvent.contextMenu(await screen.findByRole('treeitem', { name: /^Shop/ }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Run' }));
+};
+
 const newRequest = () =>
   userEvent.click(
-    within(screen.getByRole('navigation', { name: 'Collections' })).getByRole('button', {
+    within(screen.getByRole('complementary', { name: 'Saved requests' })).getByRole('button', {
       name: 'New request',
     }),
   );
@@ -131,13 +137,13 @@ const environmentList = async (): Promise<HTMLElement> => {
 describe('Requests', () => {
   it('lists saved requests and environments, and opens a request in a tab', async () => {
     setup();
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /List products/ }));
     expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(
       '{{baseUrl}}/v1/products?page=1',
     );
-    expect(within(pane).getByRole('button', { name: /List products/ })).toHaveAttribute(
-      'aria-current',
+    expect(within(pane).getByRole('treeitem', { name: /List products/ })).toHaveAttribute(
+      'aria-selected',
       'true',
     );
     expect(screen.getByRole('tab', { name: /List products/ })).toBeInTheDocument();
@@ -146,20 +152,6 @@ describe('Requests', () => {
         name: /Local/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('AC-M23: UX-15 below 960 px the list is one button away, and opening a request folds it again', async () => {
-    setup();
-    const runner = document.querySelector('.runner') as HTMLElement;
-    const show = screen.getByRole('button', { name: 'Show collections' });
-    expect(show).toHaveAttribute('aria-expanded', 'false');
-    expect(runner).not.toHaveAttribute('data-list', 'open');
-    await userEvent.click(show);
-    expect(runner).toHaveAttribute('data-list', 'open');
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
-    await screen.findByRole('textbox', { name: 'URL' });
-    expect(runner).not.toHaveAttribute('data-list', 'open');
   });
 
   it('names environment files it could not read', async () => {
@@ -421,7 +413,7 @@ describe('Requests', () => {
       'POST /runner/junit': () => ({ xml: '<testsuites/>' }),
     });
     vi.mocked(api.saveExport).mockResolvedValue('/tmp/Shop-run.xml');
-    await userEvent.click(await screen.findByRole('button', { name: 'Run Shop' }));
+    await runShop();
     const report = await screen.findByRole('region', { name: 'Run of Shop' });
     expect(await within(report).findByText('Answered 402 Payment Required.')).toBeInTheDocument();
     expect(within(report).getByText('1 of 1')).toBeInTheDocument();
@@ -490,7 +482,7 @@ describe('Requests', () => {
       ],
     };
     setup({ 'POST /runner/run': () => skippedRun });
-    await userEvent.click(await screen.findByRole('button', { name: 'Run Shop' }));
+    await runShop();
     const report = await screen.findByRole('region', { name: 'Run of Shop' });
     expect(await within(report).findByTitle(reason)).toHaveTextContent('skipped');
     expect(within(report).getByTitle(/Live requests stay open/)).toHaveTextContent('1 skipped');
@@ -529,8 +521,7 @@ describe('Requests', () => {
       },
       'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl checkout' }),
     });
-    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Show all' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'History' }));
     const view = screen.getByRole('region', { name: 'History' });
     expect(within(view).getByText('2 of 200 kept · newest first')).toBeInTheDocument();
     const card = within(view).getByRole('complementary', { name: 'Send' });
@@ -598,14 +589,12 @@ describe('Requests', () => {
         },
       ],
     });
-    await userEvent.click(await screen.findByRole('radio', { name: 'History' }));
-    await screen.findByRole('button', { name: 'Show all' });
-    fireEvent.keyDown(screen.getByRole('navigation', { name: 'Collections' }), {
+    fireEvent.keyDown(screen.getByRole('complementary', { name: 'Saved requests' }), {
       key: 'y',
       ctrlKey: true,
     });
     const view = await screen.findByRole('region', { name: 'History' });
-    await userEvent.click(within(view).getByRole('button', { name: 'Restore into editor' }));
+    await userEvent.click(await within(view).findByRole('button', { name: 'Restore into editor' }));
     expect(await screen.findByRole('textbox', { name: 'URL' })).toHaveValue(
       '{{baseUrl}}/v1/checkout',
     );
@@ -637,14 +626,14 @@ describe('Requests', () => {
         reply({ ...(json(request) as object), name: 'Orders', folders: [], requests: [] }, 201),
       'DELETE /runner/folders': () => ({ ok: true }),
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
     expect(within(view).getByText('List products.json')).toBeInTheDocument();
     expect(within(view).getByText('Cart/')).toBeInTheDocument();
     expect(within(view).getByText('not run')).toBeInTheDocument();
-    expect(within(pane).getByRole('button', { name: /^Shop/ })).toHaveAttribute(
-      'aria-current',
+    expect(within(pane).getByRole('treeitem', { name: /^Shop/ })).toHaveAttribute(
+      'aria-selected',
       'true',
     );
 
@@ -715,10 +704,10 @@ describe('Requests', () => {
         return { path: 'Store', kind: 'folder' };
       },
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /List products/ }));
     await screen.findByRole('textbox', { name: 'URL' });
-    await userEvent.click(within(pane).getByRole('button', { name: /^Shop/ }));
+    await userEvent.click(within(pane).getByRole('treeitem', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
     await userEvent.click(within(view).getByRole('button', { name: 'Rename…' }));
     const dialog = await screen.findByRole('dialog', { name: 'Rename Shop' });
@@ -735,8 +724,8 @@ describe('Requests', () => {
         name: /^GET\s*List products/,
       }),
     );
-    expect(within(pane).getByRole('button', { name: /List products/ })).toHaveAttribute(
-      'aria-current',
+    expect(within(pane).getByRole('treeitem', { name: /List products/ })).toHaveAttribute(
+      'aria-selected',
       'true',
     );
     expect(calls('GET', '/runner/request')).toHaveLength(1);
@@ -749,8 +738,8 @@ describe('Requests', () => {
         return reply({ path: `${from} copy`, kind: from === 'Shop' ? 'folder' : 'request' }, 201);
       },
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
 
     await userEvent.click(within(view).getByRole('button', { name: 'More for List products' }));
@@ -802,8 +791,8 @@ describe('Requests', () => {
         order: (json(sent) as { order: string[] }).order,
       }),
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
 
     fireEvent.keyDown(within(view).getByRole('button', { name: 'Reorder List' }), {
@@ -855,8 +844,8 @@ describe('Requests', () => {
         return stored;
       },
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const form = await screen.findByRole('form', { name: 'Folder settings' });
     await userEvent.click(within(form).getByRole('button', { name: 'Add variable' }));
     await userEvent.type(
@@ -880,7 +869,7 @@ describe('Requests', () => {
       auth: { kind: 'bearer', token: '{{token}}' },
     });
 
-    await userEvent.click(within(pane).getByRole('button', { name: /List products/ }));
+    await userEvent.click(within(pane).getByRole('treeitem', { name: /List products/ }));
     const chips = await screen.findByRole('list', { name: 'Variables in the URL' });
     expect(await within(chips).findByText('cartId → crt_77')).toBeInTheDocument();
     await userEvent.click(
@@ -920,8 +909,8 @@ describe('Requests', () => {
         return stored;
       },
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const form = await screen.findByRole('form', { name: 'Folder settings' });
     await userEvent.click(within(form).getByRole('button', { name: 'Add header' }));
     await userEvent.type(within(form).getByRole('textbox', { name: 'Header 1 name' }), 'Accept');
@@ -947,7 +936,7 @@ describe('Requests', () => {
       ],
     });
 
-    await userEvent.click(within(pane).getByRole('button', { name: /List products/ }));
+    await userEvent.click(within(pane).getByRole('treeitem', { name: /List products/ }));
     await userEvent.click(
       tabsOf(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Headers/,
@@ -971,8 +960,8 @@ describe('Requests', () => {
       },
       'viewer',
     );
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /^Shop/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /^Shop/ }));
     const view = screen.getByRole('region', { name: 'Folder Shop' });
     expect(within(view).queryByRole('button', { name: 'Rename…' })).not.toBeInTheDocument();
     expect(within(view).queryByRole('combobox', { name: /Move/ })).not.toBeInTheDocument();
@@ -986,8 +975,10 @@ describe('Requests', () => {
 
   it('offers no run to a viewer', async () => {
     setup({}, 'viewer');
-    await screen.findByRole('button', { name: /List products/ });
-    expect(screen.queryByRole('button', { name: 'Run Shop' })).not.toBeInTheDocument();
+    await screen.findByRole('treeitem', { name: /List products/ });
+    fireEvent.contextMenu(screen.getByRole('treeitem', { name: /^Shop/ }));
+    expect(await screen.findByRole('menuitem', { name: 'Open the folder' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Run' })).not.toBeInTheDocument();
   });
 
   it('saves a new request as a file in a collection', async () => {
@@ -1045,8 +1036,8 @@ describe('Requests', () => {
   it('lets a viewer read requests but not send or save them', async () => {
     setup({}, 'viewer');
     expect(screen.queryByRole('button', { name: 'New request' })).not.toBeInTheDocument();
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /List products/ }));
     expect(await screen.findByRole('button', { name: 'Send' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
@@ -1615,8 +1606,8 @@ describe('Response views', () => {
       'PUT /runner/example': () => ({ saved: withExample, leftOut: ['set-cookie'] }),
       'DELETE /runner/example': () => saved,
     });
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /List products/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     await screen.findByText('200 OK');
     expect(screen.queryByRole('combobox', { name: 'Open an example' })).not.toBeInTheDocument();
@@ -2097,8 +2088,8 @@ describe('Environments', () => {
         name: /Staging/,
       }),
     );
-    const pane = screen.getByRole('navigation', { name: 'Collections' });
-    await userEvent.click(await within(pane).findByRole('button', { name: /List products/ }));
+    const pane = screen.getByRole('complementary', { name: 'Saved requests' });
+    await userEvent.click(await within(pane).findByRole('treeitem', { name: /List products/ }));
     await userEvent.click(
       tabsOf(await screen.findByRole('tablist', { name: 'Request parts' })).getByRole('tab', {
         name: /^Headers/,
@@ -2150,20 +2141,6 @@ describe('Settings', () => {
 });
 
 describe('AC-M23: UX-15 one list and an environment menu', () => {
-  it('AC-M23: UX-15 Collections and History are one list with a switch, and History says when it is empty', async () => {
-    setup({ 'GET /runner/history': () => [] });
-    const pane = await screen.findByRole('navigation', { name: 'Collections' });
-    const list = within(pane).getByRole('radiogroup', { name: 'List' });
-    expect(within(list).getByRole('radio', { name: 'Collections' })).toBeChecked();
-    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
-    expect(within(pane).queryByRole('list', { name: 'Environments' })).toBeNull();
-    await userEvent.click(within(list).getByRole('radio', { name: 'History' }));
-    expect(within(pane).queryByRole('button', { name: /List products/ })).toBeNull();
-    expect(within(pane).getByText('Nothing sent yet. Requests you send show up here.')).toBeInTheDocument();
-    await userEvent.click(within(list).getByRole('radio', { name: 'Collections' }));
-    expect(await within(pane).findByRole('button', { name: /List products/ })).toBeInTheDocument();
-  });
-
   it('AC-M23: UX-15 the toolbar menu picks the environment, opens on the Environment command and closes on Escape', async () => {
     setup();
     const trigger = await screen.findByRole('button', { name: /^Environment:/ });
@@ -2194,7 +2171,7 @@ describe('AC-M23: UX-3 Requests at narrow widths', () => {
     const views = screen.getByRole('tablist', { name: 'Request and response' });
     expect(tabsOf(views).getByRole('tab', { name: 'Request' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('region', { name: 'Response' })).toBeNull();
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), { key: 'Enter', metaKey: true });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'URL' }), { key: 'Enter', ctrlKey: true });
     expect(tabsOf(views).getByRole('tab', { name: 'Response' })).toHaveAttribute('aria-selected', 'true');
     const response = await screen.findByRole('region', { name: 'Response' });
     expect(await within(response).findByText('200 OK')).toBeInTheDocument();

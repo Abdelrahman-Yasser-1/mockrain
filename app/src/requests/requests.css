@@ -1,12 +1,12 @@
-/* Requests (R1, R2): the collections column, the open requests, the request line, its parts and the response.
+/* Requests (R1, R2): the list of saved requests, the open requests, the request line, its parts and the response.
    Values come from the Familiar tokens (src/design/tokens.css). */
 .signal-place.runner-place {
   padding: 0;
   height: 100%;
 }
 .runner {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  position: relative;
+  display: flex;
   height: 100%;
   min-height: 0;
   font-size: var(--md-fs-base);
@@ -57,57 +57,188 @@
   color: var(--md-failed);
 }
 
-/* The collections column. */
-.runner-collections {
-  background: var(--md-panel);
-  border-right: 1px solid var(--md-line);
-  overflow: auto;
-  padding: var(--md-s6) var(--md-s5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-s3);
-}
-.runner-collections-head {
+/* The list beside the requests: the pane and the rows are those of Routes (components/side-pane.css, tree.css). */
+.runner-list-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--md-s2);
+  min-height: 32px;
+  padding: var(--md-s6) var(--md-s5) var(--md-s4) var(--md-s7);
 }
-.runner-collections h2 {
+.runner-list-head h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  font-size: var(--md-fs-lg);
+  font-size: var(--md-fs-base);
   font-weight: var(--md-fw-semibold);
 }
-.runner-filter {
-  width: 100%;
-}
-/* Collections or History: one list with a switch (UX-15). */
-.runner-switch {
+.runner-list-head button {
   display: inline-flex;
-  gap: var(--md-s1);
-  padding: var(--md-s1);
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r2);
-}
-.runner-collections .runner-switch button {
-  width: auto;
-  padding: var(--md-s2) var(--md-s4);
-  border-radius: var(--md-r1);
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
   color: var(--md-dim);
 }
-.runner-collections .runner-switch button[aria-checked='true'] {
-  color: var(--md-chalk);
-  background: var(--md-elev2);
+.runner-list-head button:hover:not(:disabled) {
+  background: var(--md-live-dim);
+  color: var(--md-live);
 }
-.runner-collections .runner-collections-head > button {
-  width: auto;
+.runner-list-head .md-menu-caret {
+  display: none;
 }
-.runner-toolbar {
+.runner-list-add svg,
+.runner-list-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.runner-list-switch {
   display: flex;
-  justify-content: flex-end;
-  padding: var(--md-s2) var(--md-s4) 0;
+  margin: 0 var(--md-s5) var(--md-s5);
+}
+.runner-list-switch .md-seg-item {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
+.runner-list-filter {
+  display: flex;
+  padding: 0 var(--md-s5) var(--md-s5);
+}
+.runner-list-filter input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  font-size: var(--md-fs-sm);
+}
+.runner-list-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.runner-list-body .runner-method {
+  flex: none;
+  min-width: 34px;
+}
+.runner-list-empty {
+  flex: 1;
+  padding: var(--md-s10) var(--md-s7);
+  text-align: center;
+  font-size: var(--md-fs-sm);
+}
+.runner-list-empty p {
+  margin: 0 0 var(--md-s4);
+}
+.runner-list-note {
+  margin: 0;
+  padding: var(--md-s4) var(--md-s7);
+  overflow-wrap: anywhere;
+}
+.runner-list-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-s4);
+  padding: var(--md-s2) var(--md-s5) var(--md-s2) var(--md-s7);
+  border-top: 1px solid var(--md-line);
+  color: var(--md-dim);
+  font-size: var(--md-fs-xs);
+}
+.runner-list-foot button {
+  font-size: var(--md-fs-sm);
+}
+.runner-env-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--md-s5) var(--md-s7);
+}
+.runner-env-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.runner-env-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+  width: 100%;
+  min-height: 31px;
+  padding: 0 var(--md-s4);
+  border: 0;
+  border-radius: var(--md-r1);
+  background: transparent;
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-regular);
+  text-align: left;
+}
+.runner-env-list button:hover {
+  background: var(--md-live-dim);
+}
+.runner-env-list button[aria-current='true'] {
+  background: var(--md-live-dim);
+  color: var(--md-live);
+  font-weight: var(--md-fw-semibold);
+}
+.runner-env-active {
+  flex: none;
+  margin-left: auto;
+  color: var(--md-healthy);
+  font-size: var(--md-fs-xs);
+  font-weight: var(--md-fw-semibold);
+}
+
+/* What is beside the list: one row with the open requests and the environment, then the page. */
+.runner-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.runner-main > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+.runner-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  background: var(--md-panel);
+  border-bottom: 1px solid var(--md-line);
+}
+.runner-top .md-tabs {
+  flex: 1;
+  border-bottom: 0;
+}
+.runner-list-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--md-s3);
+  margin: var(--md-s2) var(--md-s3);
+  white-space: nowrap;
+}
+.runner-open-error {
+  flex: none;
+  margin: 0;
+  padding: var(--md-s4) var(--md-s6);
+  border-bottom: 1px solid var(--md-line);
+  background: var(--md-failed-dim);
 }
 .runner-env-menu {
   position: relative;
+  flex: none;
+  margin: var(--md-s2) var(--md-s3) var(--md-s2) auto;
 }
 .runner-env-trigger {
   display: inline-flex;
@@ -150,48 +281,17 @@
   width: 100%;
 }
 
-.runner-collections ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.runner-collections button {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s4);
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--md-chalk);
-  text-align: left;
-  padding: var(--md-s3) var(--md-s4);
-  border-radius: var(--md-r2);
-}
-.runner-collections button:hover:not(:disabled) {
-  background: var(--md-elev);
-}
-.runner-collections button[aria-current='true'] {
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-selected);
-}
-.runner-request-name,
-.runner-folder-name {
+.runner-request-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.runner-chevron {
-  color: var(--md-faint);
-  width: 10px;
-}
 .runner-section {
   margin: var(--md-s6) 0 var(--md-s2);
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--md-chalk);
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-semibold);
 }
 .runner-env-dot {
   width: 6px;
@@ -379,12 +479,13 @@
 }
 .runner-inline {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--md-s3);
   color: var(--md-dim);
   font-size: var(--md-fs-sm);
 }
-.runner-inline input {
+.runner-inline input:not([type='checkbox']) {
   flex: 1;
 }
 .runner-status-line {
@@ -589,41 +690,6 @@
   color: var(--md-machine);
 }
 
-/* Below 960 px the list folds to a 32 px strip; Show collections lays it over the work area (UX-15). */
-.runner-list-strip {
-  display: none;
-}
-@media (max-width: 959px) {
-  .runner {
-    position: relative;
-    grid-template-columns: 32px minmax(0, 1fr);
-  }
-  .runner-list-strip {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: var(--md-s5);
-    border: 0;
-    border-right: 1px solid var(--md-line);
-    border-radius: 0;
-    background: var(--md-panel);
-    color: var(--md-dim);
-  }
-  .runner-list-strip:focus-visible {
-    box-shadow: var(--md-shadow-focus);
-  }
-  .runner-collections {
-    display: none;
-  }
-  .runner[data-list='open'] > .runner-collections {
-    display: flex;
-    position: absolute;
-    inset: 0 auto 0 32px;
-    width: min(280px, calc(100% - 32px));
-    z-index: 5;
-    box-shadow: var(--md-shadow-popover);
-  }
-}
 .runner-graphql label.runner-inline {
   display: flex;
 }
@@ -720,9 +786,6 @@
 }
 .runner-mark.current {
   outline: 1px solid var(--md-live);
-}
-.runner-head-action {
-  margin-left: auto;
 }
 .runner-tree {
   list-style: none;
@@ -852,53 +915,16 @@
 }
 .runner-envs {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
   min-width: 0;
   min-height: 0;
   overflow: auto;
-}
-.runner-env-nav {
-  display: grid;
-  align-content: start;
-  gap: var(--md-s3);
-  padding: var(--md-s6) var(--md-s4);
-  border-right: 1px solid var(--md-line);
-}
-.runner-env-nav ul {
-  display: grid;
-  gap: var(--md-s1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.runner-env-nav li button {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s3);
-  width: 100%;
-  padding: var(--md-s3) var(--md-s4);
-  border: none;
-  border-radius: var(--md-r2);
-  background: none;
-  color: var(--md-chalk);
-  text-align: left;
-}
-.runner-env-nav li button .runner-count {
-  margin-left: auto;
-}
-.runner-env-nav li button[aria-current='true'] {
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-selected);
-}
-.runner-env-nav li button[aria-current='true'] .runner-env-dot {
-  background: var(--md-healthy);
 }
 .runner-env-main {
   display: grid;
   align-content: start;
   gap: var(--md-s4);
-  padding: var(--md-s6) var(--md-s8);
+  padding: 25px 28px;
   min-width: 0;
 }
 .runner-env-head {
@@ -908,13 +934,11 @@
   justify-content: space-between;
   gap: var(--md-s4);
 }
-.runner-env-head h2 {
-  margin: 0;
-}
 .runner-env-head p {
   margin: var(--md-s2) 0 0;
 }
-.runner-env-actions {
+.runner-env-actions,
+.runner-env-main > .runner-row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--md-s3);
@@ -922,16 +946,15 @@
 .runner-env-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--md-mono);
   font-size: var(--md-fs-sm);
 }
+.runner-env-table td {
+  font-family: var(--md-mono);
+}
 .runner-env-table th {
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
+  color: var(--md-dim);
   font-weight: var(--md-fw-medium);
   text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .runner-env-table th,
 .runner-env-table td {
@@ -949,8 +972,19 @@
   font-family: var(--md-mono);
 }
 .runner-envs > .runner-aside {
-  padding: var(--md-s6) var(--md-s4);
+  padding: 25px var(--md-s7);
   border-left: 1px solid var(--md-line);
+}
+/* The notes go under the values, so a value has room to be read. */
+@media (max-width: 1100px) {
+  .runner-envs {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .runner-envs > .runner-aside {
+    padding: 0 28px 25px;
+    border-left: 0;
+  }
 }
 .runner-copy-env {
   display: flex;
@@ -997,32 +1031,12 @@
   margin-right: auto;
 }
 
-/* Run a folder from the list, and the run report (R13). */
-.runner-folder-row {
-  display: flex;
-  align-items: center;
-}
-.runner-folder-row .runner-folder {
-  flex: 1;
-  min-width: 0;
-}
-.runner-collections .runner-folder-run {
-  width: auto;
-  flex: none;
-  color: var(--md-dim);
-  font-size: var(--md-fs-xs);
-  padding: var(--md-s1) var(--md-s3);
-  opacity: 0;
-}
-.runner-folder-row:hover .runner-folder-run,
-.runner-folder-run:focus-visible {
-  opacity: 1;
-}
+/* The run report (R13). */
 .runner-run {
   flex: 1;
   min-width: 0;
   overflow: auto;
-  padding: var(--md-s6);
+  padding: 25px 28px;
   display: flex;
   flex-direction: column;
   gap: var(--md-s5);
@@ -1034,9 +1048,15 @@
   justify-content: space-between;
   gap: var(--md-s4);
 }
-.runner-run-head h2 {
+/* A page beside the list has the title of every other page of the app. */
+.runner-run-head h2,
+.runner-env-head h2 {
   margin: 0;
-  font-size: var(--md-fs-lg);
+  font-size: var(--md-fs-page);
+  font-weight: var(--md-fw-semibold);
+  letter-spacing: -0.02em;
+  line-height: var(--md-lh-tight);
+  overflow-wrap: anywhere;
 }
 .runner-run-head p {
   margin: var(--md-s1) 0 0;
@@ -1153,7 +1173,8 @@
   width: auto;
 }
 .runner-history-view .runner-run-table tr.on {
-  background: var(--md-elev);
+  background: var(--md-live-dim);
+  box-shadow: var(--md-shadow-selected);
 }
 .runner-history-view .runner-run-table td:nth-child(4) {
   font-family: var(--md-mono);
@@ -1196,38 +1217,6 @@
 }
 .runner-history-card .runner-pre {
   max-height: 30vh;
-}
-.runner-section-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: var(--md-s6) 0 var(--md-s2);
-}
-.runner-section-row .runner-section {
-  margin: 0;
-}
-.runner-section-more {
-  border: 0;
-  background: transparent;
-  color: var(--md-dim);
-  font-size: var(--md-fs-xs);
-  padding: 0 var(--md-s3);
-}
-.runner-section-more:hover {
-  color: var(--md-chalk);
-}
-.runner-collections .runner-chevron-button {
-  width: auto;
-  flex: none;
-  padding: var(--md-s3) var(--md-s1) var(--md-s3) var(--md-s3);
-}
-.runner-folder-row .runner-folder {
-  padding-left: var(--md-s2);
-}
-.runner-folder-row.dropping {
-  border-radius: var(--md-r2);
-  box-shadow: var(--md-shadow-tab);
-  background: var(--md-elev);
 }
 .runner-folder-file {
   font-family: var(--md-mono);
@@ -1319,9 +1308,8 @@
   margin: 0;
 }
 .runner-folder-settings label {
-  display: flex;
-  align-items: center;
-  gap: var(--md-s3);
+  align-items: flex-start;
+  gap: var(--md-s2);
 }
 
 /* What a send to the backend's own login did to Local's {{token}}. */
@@ -1360,6 +1348,9 @@
   align-items: baseline;
   gap: var(--md-s3);
   margin-top: var(--md-s4);
+}
+.runner-cookie-head button {
+  margin-left: auto;
 }
 .runner-cookie-value {
   font-family: var(--md-mono);
