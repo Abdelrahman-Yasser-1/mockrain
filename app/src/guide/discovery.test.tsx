@@ -28,7 +28,7 @@ it('AC-9: J6 shows one Did you know with Show me, and Dismiss hides it for good'
   expect(screen.queryByRole('complementary', { name: 'Did you know' })).toBeNull();
   unmount();
   render(<DidYouKnow used={new Set()} onShowMe={onShowMe} />);
-  expect(screen.getByText(/saved as a scenario/)).toBeInTheDocument();
+  expect(screen.getByText(/saved on a route/)).toBeInTheDocument();
 });
 
 it('AC-9: J6 hides Did you know while tips are off', () => {

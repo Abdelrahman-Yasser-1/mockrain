@@ -4,7 +4,7 @@ import type { UsageFlag } from './usage';
 /** "Did you know" suggestions for Home (A8, T17.J6), in the order they are offered. Each names the flag that means "tried". */
 export const SUGGESTIONS: readonly Readonly<{ flag: UsageFlag; text: string; target: ShowTarget }>[] = [
   { flag: 'switch-scenario', text: 'A route can send another response only when the request matches, for example when Authorization is missing. Conditions in Mock response does it.', target: { page: 'scenario-conditions', place: 'mocks' } },
-  { flag: 'save-as-scenario', text: 'Any response in Requests can be saved as a scenario, so your app gets the same response from the mock.', target: { page: 'requests', place: 'runner' } },
+  { flag: 'save-as-scenario', text: 'Any response in Requests can be saved on a route, so your app gets the same response from your backend.', target: { page: 'requests', place: 'runner' } },
   { flag: 'simulate-offline', text: 'Offline in Simulate closes every connection, so you can see what your app does with no network.', target: { page: 'recipe-offline-slow', place: 'simulate' } },
   { flag: 'env-secret', text: 'An environment secret is kept out of the project folder, so saved requests can go into git without it.', target: { page: 'requests', place: 'runner' } },
   { flag: 'mcp', text: 'Claude, Codex or Cursor can change your mocks over MCP, and each batch of changes is one click to undo.', target: { page: 'ai-agents', area: 'agents' } },
