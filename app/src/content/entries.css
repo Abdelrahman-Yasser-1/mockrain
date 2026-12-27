@@ -44,6 +44,15 @@
   border: 1px solid var(--md-line);
   border-radius: var(--md-r4);
 }
+/* With an entry open beside it, the list has no room for the date. The entry shows it under Versions (T17.W9). */
+.content-rows[data-scroll-x] {
+  container-type: inline-size;
+}
+@container (max-width: 520px) {
+  .entries-table :is(th, td):last-child {
+    display: none;
+  }
+}
 .entries-table {
   font-size: var(--md-fs-base);
 }

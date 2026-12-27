@@ -17,6 +17,7 @@ import { directionOf, entriesCount, missingLocales, missingWords, typeSummary } 
 import { EntryLoader, EntryStatusChip } from './EntryPanel';
 import { PageHead } from './PageHead';
 import { rescueFocus } from './rows';
+import { ReadFailed } from '../ui/ReadFailed';
 
 import './entries.css';
 
@@ -172,7 +173,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
     buttons[(index + step + buttons.length) % buttons.length]?.focus();
   };
 
-  if (types.isError || config.isError) return <div className="content-legacy"><ErrorNote error={types.error ?? config.error} /></div>;
+  if (types.isError || config.isError) return <ReadFailed what="The content" error={types.error ?? config.error} retry={() => Promise.all([types.refetch(), config.refetch()])} />;
   if (types.data === undefined || config.data === undefined) return <Skeleton label="Reading the content" variant="list" />;
   const settings = config.data;
 

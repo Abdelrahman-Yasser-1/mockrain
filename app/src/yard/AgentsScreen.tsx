@@ -16,6 +16,7 @@ import { Checkbox, RadioGroup } from '../ui/controls';
 import { Skeleton } from '../ui/Skeleton';
 import '../ui/read-page.css';
 import { AgentTokens, ConnectedAgents, ToolChips, TRANSPORT_OPTIONS } from './AgentTokens';
+import { ReadFailed } from '../ui/ReadFailed';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
   { id: 'read-only', name: 'Read only', about: 'Agents can look at routes, data and traffic, and change nothing.' },
@@ -345,7 +346,7 @@ export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: Backend
   const backends = useBackends();
   const status = useAdminQuery<McpStatus>(backend.path, '/mcp', { enabled: running });
   if (!running) return <p>Start {backend.name} to connect an agent to it.</p>;
-  if (status.isError) return <p role="alert">{errorMessage(status.error)}</p>;
+  if (status.isError) return <ReadFailed what="The setup for agents" error={status.error} retry={status.refetch} />;
   if (status.data === undefined) return <Skeleton label="Reading the agent settings" variant="settings" rows={3} />;
   return (
     <>
@@ -403,7 +404,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
             </div>
           )}
           {status.isError ? (
-            <p role="alert">{errorMessage(status.error)}</p>
+            owner ? <ReadFailed what="The setup for agents" error={status.error} retry={status.refetch} /> : <p role="alert">{errorMessage(status.error)}</p>
           ) : status.data === undefined ? (
             <Skeleton label="Reading the agent settings" variant="settings" rows={3} />
           ) : !status.data.available ? (

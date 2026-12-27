@@ -1,0 +1,16 @@
+/* A page or a list that could not be read (T17.W9). It stands where the page would be. */
+.read-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-s5);
+  padding: var(--md-s8);
+}
+.read-failed p {
+  margin: 0;
+}
+.read-failed .read-failed-title {
+  margin-bottom: var(--md-s2);
+  color: var(--md-chalk);
+  font-weight: var(--md-fw-semibold);
+}

@@ -26,6 +26,7 @@ import { Icon } from '../yard/Icon';
 
 import { bodyText, EMPTY_FILTER, filterHistory, historyChoices, NO_ENVIRONMENT, sentAt, STATUS_FILTERS, type HistoryFilter } from './history';
 import { formatSize, type HandedEntry } from './model';
+import { ReadFailed } from '../ui/ReadFailed';
 
 const HIDDEN = '[REDACTED]';
 const BASE = '{{baseUrl}}';
@@ -131,7 +132,7 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
     wasEmpty.current = isEmpty;
   }, [isEmpty]);
 
-  if (rows === undefined) return error === null ? <Skeleton label="Reading the history" variant="table" /> : <ErrorNote error={error} />;
+  if (rows === undefined) return error === null ? <Skeleton label="Reading the history" variant="table" /> : <ReadFailed what="The history" error={error} retry={refresh} />;
 
   const detail = (row: RunnerHistoryRow) => {
     const entry = logged.get(row.id);
