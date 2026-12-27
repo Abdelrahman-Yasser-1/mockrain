@@ -17,9 +17,9 @@ A backend is a folder. The app and the package both read it, so it is the one th
 ## backend.json
 
 `backend.json` is the definition: the backend's name and port, its collections (a name and typed fields, which
-become REST endpoints), any custom endpoints and their responses, scenarios, and settings. `mockrain create`
-writes one from a preset; the app's [Endpoints](/docs/guide/endpoints) and [Data](/docs/guide/data) screens
-edit it.
+become REST routes), your own routes (`endpoints`) with their other responses (`scenarios`), and the settings.
+`mockrain create` writes one from a preset. In the app you edit it in [Routes](/docs/guide/endpoints) and
+[Data](/docs/guide/data).
 
 Validate one in code with `parseBackend`, or against its JSON Schema:
 
