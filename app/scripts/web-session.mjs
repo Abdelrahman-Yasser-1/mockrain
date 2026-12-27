@@ -1,6 +1,7 @@
 // The web dashboard with sample backends, for the scripts that take screenshots of it (screenshots.mjs and
 // design-shots.mjs): run the engine's `web` command on a backends folder and sign in with the code it prints.
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,4 +76,37 @@ export async function maskLan(context) {
     }
     await route.fulfill({ response, json: info });
   });
+}
+
+/** The folder of the backend in the setup of an agent, in place of the temporary one. */
+const SHOT_DIR = '/Users/you/backends/shop';
+
+/**
+ * Agents works in the desktop app, which starts each backend with `serve`. The web dashboard starts it without MCP. So a
+ * second engine serves the same sample as the desktop app does, and the page gets the answers about MCP from there.
+ *
+ * `env` has a home folder of its own, because the token for agents is kept there. Resolves with the process and `ask`,
+ * which sends a request to the admin API of this engine.
+ */
+export async function serveMcp(context, dir, env, isOn = () => true) {
+  const child = spawn(process.execPath, [cli, 'serve', dir, '--port', '0'], { env, stdio: ['ignore', 'pipe', 'ignore'] });
+  const { admin } = await new Promise((done, fail) => {
+    let text = '';
+    child.stdout.setEncoding('utf8').on('data', (chunk) => {
+      text += chunk;
+      const line = text.split('\n').find((item) => item.startsWith('{"event":"ready"'));
+      if (line !== undefined && text.includes(`${line}\n`)) done(JSON.parse(line));
+    });
+    child.once('exit', () => { fail(new Error('The engine with MCP stopped.')); });
+  });
+  const ask = (path, body) => fetch(`http://${admin.host}:${String(admin.port)}/__admin${path}`, {
+    headers: { Authorization: `Bearer ${admin.token}`, 'content-type': 'application/json' },
+    ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+  });
+  await context.route(/\/__admin\/b\/[^/]+\/mcp(\/\w+)?$/, async (routed) => {
+    if (!isOn()) return routed.fallback();
+    const response = await ask(/\/mcp(\/\w+)?$/.exec(new URL(routed.request().url()).pathname)?.[0] ?? '');
+    await routed.fulfill({ status: response.status, contentType: 'application/json', body: (await response.text()).replaceAll(realpathSync(dir), SHOT_DIR).replaceAll(dir, SHOT_DIR) });
+  });
+  return { child, ask };
 }
