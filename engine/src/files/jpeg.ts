@@ -215,16 +215,15 @@ export async function writeJpeg(picture: Picture): Promise<Written> {
   const ordered = (table: readonly number[]): number[] => ZIGZAG.map((from) => table[from] ?? 1);
   const table = (id: number, { counts, symbols }: Codes): Buffer => Buffer.concat([Buffer.from([id]), counts, symbols]);
   return {
-    // The start of an image and the usual first block of a JPEG file, with no density.
-    before: Buffer.concat([Buffer.from([0xff, 0xd8]), segment(0xe0, Buffer.from('JFIF\0', 'latin1'), [1, 1, 0, 0, 1, 0, 1, 0, 0])]),
-    after: Buffer.concat([
+    // The start of an image and the usual first block of a JPEG file, with no density. Then the tables and the size.
+    before: Buffer.concat([
+      Buffer.from([0xff, 0xd8]),
+      segment(0xe0, Buffer.from('JFIF\0', 'latin1'), [1, 1, 0, 0, 1, 0, 1, 0, 0]),
       segment(0xdb, [0], ordered(light), [1], ordered(colour)),
       segment(0xc0, [8, height >> 8, height & 255, width >> 8, width & 255, 3, 1, 0x11, 0, 2, 0x11, 1, 3, 0x11, 1]),
       segment(0xc4, table(0x00, TABLES.light.dc), table(0x10, TABLES.light.ac), table(0x01, TABLES.colour.dc), table(0x11, TABLES.colour.ac)),
-      segment(0xda, [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]),
-      await scan(picture, divisors(light), divisors(colour)),
-      Buffer.from([0xff, 0xd9]),
     ]),
+    after: Buffer.concat([segment(0xda, [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]), await scan(picture, divisors(light), divisors(colour)), Buffer.from([0xff, 0xd9])]),
     padMin: COMMENT_MIN,
     pad: (total) => {
       const { times, large, rest } = padSizes(total, COMMENT_MIN, COMMENT_MAX);

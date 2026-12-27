@@ -171,6 +171,8 @@ describe('X1-AC-2: JPEG', () => {
       expect(file.length).toBe(bytes);
       expect(readJpeg(file).width).toBe(40);
     }
+    // Apps read the size of an image from its first bytes, so the filling comes after it.
+    expect((await image(wish, 200_001)).indexOf(Buffer.from([0xff, 0xc0, 0, 17]))).toBeLessThan(200);
     await expect(image(wish, base + 3)).rejects.toThrow(`needs ${(base + 4).toLocaleString('en-US')} bytes or more`);
   });
 
