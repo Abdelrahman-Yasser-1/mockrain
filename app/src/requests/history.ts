@@ -1,3 +1,4 @@
+import { clockTime } from '../lib/clock';
 import type { RunnerHistoryEntry, RunnerRequest } from '../api/admin-api.gen';
 
 /** The status filter of History (R11). */
@@ -105,7 +106,7 @@ export function sentAt(at: string, now: Date = new Date()): string {
   const sent = new Date(at);
   const day = (value: Date) => value.toDateString();
   if (day(sent) === day(now))
-    return sent.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return clockTime(sent);
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (day(sent) === day(yesterday)) return 'Yesterday';

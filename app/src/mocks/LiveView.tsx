@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef, LiveClient, LiveLine } from '../api/types';
@@ -16,7 +17,6 @@ import { clientName, connectedFor, lineRoute, liveAddress, messageText, messageV
 /** How often the clients and the messages are read again, in milliseconds. */
 const EVERY = 2000;
 
-const clock = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const clientsWord = (count: number): string => `${String(count)} ${count === 1 ? 'client' : 'clients'}`;
 
 /** The time now, moved on every few seconds, for how long each client has been connected. */
@@ -97,7 +97,7 @@ export function LiveClients({
                   {client.protocol === undefined ? '' : ` · ${client.protocol}`}
                 </span>
               </span>
-              <span className="mocks-muted mocks-mono" title={`Connected at ${clock(client.connectedAt)}`}>
+              <span className="mocks-muted mocks-mono" title={`Connected at ${clockTime(client.connectedAt)}`}>
                 {connectedFor(client.connectedAt, now)}
               </span>
               {canWrite ? (
@@ -148,7 +148,7 @@ export function MessageLog({ messages, clients }: { messages: readonly LiveLine[
             const route = lineRoute(line, clients);
             return (
               <li key={`${line.at}-${String(index)}`}>
-                <span className="mocks-mono mocks-muted">{clock(line.at)}</span>
+                <span className="mocks-mono mocks-muted">{clockTime(line.at)}</span>
                 <span className={`mocks-wire-way ${route.tone}`}>{route.text}</span>
                 <span className="mocks-wire-text">
                   {line.event === undefined ? null : <b>{line.event} · </b>}

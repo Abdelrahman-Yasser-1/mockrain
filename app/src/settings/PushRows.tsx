@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
@@ -158,7 +159,7 @@ export function PushRows({ backend }: { backend: BackendStatus }) {
             <tbody>
               {status.history.map((row) => (
                 <tr key={row.id}>
-                  <td>{new Date(row.at).toLocaleTimeString()}</td>
+                  <td>{clockTime(row.at)}</td>
                   <td>{row.platform === 'apns' ? 'APNs' : 'FCM'}</td>
                   <td>
                     <code>{row.token}</code>

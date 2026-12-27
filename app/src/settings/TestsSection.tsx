@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import type { ExpectationReport } from '../api/admin-api.gen';
 import { adminSend } from '../api/client';
 import { useApi } from '../api/context';
@@ -16,7 +17,6 @@ import { emptyExpectation, EXPECT_METHODS, expectationProblem, expectationsOf, n
 import { SettingRow } from './parts';
 import { Skeleton } from '../ui/Skeleton';
 
-const timeOf = (iso: string): string => new Date(iso).toLocaleTimeString();
 
 /** The expected requests: a table to fill in, a check against the request log, and the file for the CLI. */
 function ExpectedRequests({ backend }: { backend: BackendStatus }) {
@@ -122,7 +122,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
           </button>
         </div>
         <p className="settings-note">
-          {running ? (since === null ? 'Every request in the log counts.' : `Only requests from ${timeOf(since)} on count.`) : `Start ${backend.name} to check its requests.`}
+          {running ? (since === null ? 'Every request in the log counts.' : `Only requests from ${clockTime(since)} on count.`) : `Start ${backend.name} to check its requests.`}
         </p>
         {savedTo === null ? null : (
           <p className="settings-note pass" role="status">

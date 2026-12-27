@@ -1,3 +1,4 @@
+import { dateAndTime } from './clock';
 import type { ContentFieldDef, ContentFieldType, ContentTypeDef, EntryDetail, EntryStatus, EntryValues } from '../api/types';
 
 export const TYPE_WORDS: Record<ContentFieldType, string> = {
@@ -164,5 +165,5 @@ export function fromLocalInput(value: string): string | null {
 export function whenText(iso: string | null): string {
   if (iso === null) return '';
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : dateAndTime(date);
 }

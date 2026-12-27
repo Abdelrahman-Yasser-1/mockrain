@@ -57,6 +57,10 @@ export function fieldTypeText(field: ContentFieldDef): string {
 export const missingLocales = (type: ContentTypeDef, config: ContentConfig, entry: EntrySummary): string[] =>
   type.localized === true ? config.locales.filter((code) => !entry.locales.includes(code)) : [];
 
+/** The missing languages in a few words: their names up to two, and a count with the names in `all` from three on. */
+export const missingWords = (codes: readonly string[]): { text: string; all?: string } =>
+  codes.length > 2 ? { text: `${String(codes.length)} missing`, all: `Missing: ${codes.join(', ')}` } : { text: `missing: ${codes.join(', ')}` };
+
 /** The entry that goes live next among scheduled ones, or `null` when none is scheduled. */
 export function nextScheduled(items: readonly EntrySummary[]): EntrySummary | null {
   let next: EntrySummary | null = null;

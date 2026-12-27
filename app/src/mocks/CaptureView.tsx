@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef } from '../api/types';
@@ -31,7 +32,6 @@ interface CapturedDetail extends Captured {
   curl: string;
 }
 
-const clock = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const requestsWord = (count: number): string => `${String(count)} captured ${count === 1 ? 'request' : 'requests'}`;
 
 /** One captured request: its headers (credentials already hidden), the body pretty or raw, Copy as cURL and Replay. */
@@ -79,7 +79,7 @@ function CapturedRequest({ backend, detail, onClose }: { backend: string; detail
         </span>
       </div>
       <p className="mocks-muted">
-        {clock(detail.at)} · {formatBytes(detail.size)} · responded {detail.status}
+        {clockTime(detail.at)} · {formatBytes(detail.size)} · responded {detail.status}
       </p>
       <h4 className="mocks-label">Headers · {headers.length}</h4>
       <table className="mocks-table" aria-label="Captured headers">
@@ -255,7 +255,7 @@ export function CaptureView({ backend, endpoint, url, canWrite }: CaptureViewPro
             {[...entries].reverse().map((entry) => (
               <tr key={entry.id} aria-current={open?.id === entry.id ? 'true' : undefined}>
                 <td className="v">
-                  <time dateTime={entry.at}>{clock(entry.at)}</time>
+                  <time dateTime={entry.at}>{clockTime(entry.at)}</time>
                 </td>
                 <td className="v">{entry.method}</td>
                 <td className="k">{entry.path}</td>

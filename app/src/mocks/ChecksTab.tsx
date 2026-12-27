@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
+import { clockTime } from '../lib/clock';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { Definition, EndpointDef, RequestEntry } from '../api/types';
@@ -18,7 +19,6 @@ const READ_EVERY = 3000;
 const SHOWN = 50;
 
 const FORMAT_WORDS: Record<string, string> = { 'openapi-3.0': 'OpenAPI 3.0', 'openapi-3.1': 'OpenAPI 3.1', 'swagger-2.0': 'Swagger 2.0' };
-const clock = (date: Date): string => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /** The request log's entries for this route that broke the spec, read every few seconds while Checks is open. */
 function useViolations(backend: string, endpoint: EndpointDef, basePath: string | undefined, enabled: boolean): { violations: Violation[]; error: string | null } {
@@ -69,7 +69,7 @@ function ViolationRows({ violations }: { violations: Violation[] }) {
       </thead>
       <tbody>
         {violations.map((item) => {
-          const time = clock(new Date(item.entry.at));
+          const time = clockTime(item.entry.at);
           const shown = open === item.key;
           return (
             <Fragment key={item.key}>
