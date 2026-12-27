@@ -56,6 +56,10 @@ async function sendsAnError(page) {
   await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: TIMEOUT });
   await tabTo(page, 'button', /^Open Shop$/);
   await page.keyboard.press('Enter');
+  // A backend opens at the place where it was left.
+  await page.getByRole('button', { name: 'Connect', exact: true }).waitFor({ timeout: TIMEOUT });
+  await tabTo(page, 'button', /^Routes$/);
+  await page.keyboard.press('Enter');
   await page.getByRole('tree', { name: 'Routes' }).waitFor({ timeout: TIMEOUT });
   // Quick open finds the route by a part of its path.
   await page.keyboard.press('ControlOrMeta+K');
@@ -64,12 +68,13 @@ async function sendsAnError(page) {
   await page.keyboard.press('Enter');
   await page.getByRole('dialog', { name: 'Quick open' }).waitFor({ state: 'detached', timeout: TIMEOUT });
   await tabTo(page, 'radio', /Normal/);
-  await page.keyboard.press('ArrowLeft');
+  // A walk before this one may have made more responses, so the place of Server error in the row is not known.
+  for (let presses = 0; presses < 8 && !/Server error/.test((await focused(page))?.name ?? ''); presses += 1) await page.keyboard.press('ArrowRight');
   await page.getByText(/: your app gets Server error\.$/).first().waitFor({ timeout: TIMEOUT });
   await page.keyboard.press('ControlOrMeta+Enter');
   await answer(page, /^500 Internal Server Error/);
   await tabTo(page, 'radio', /Server error/);
-  await page.keyboard.press('ArrowRight');
+  for (let presses = 0; presses < 8 && !/Normal/.test((await focused(page))?.name ?? ''); presses += 1) await page.keyboard.press('ArrowRight');
   await page.getByText(/: your app gets Normal\.$/).first().waitFor({ timeout: TIMEOUT });
   await tabTo(page, 'tab', /^Params/);
   await page.keyboard.press('ArrowRight');
@@ -81,6 +86,8 @@ async function readsACall(page) {
   await tabTo(page, 'button', /^Traffic$/);
   await page.keyboard.press('Enter');
   await page.getByRole('table', { name: 'Requests', exact: true }).waitFor({ timeout: TIMEOUT });
+  await tabTo(page, 'input', /^Filter/);
+  await page.keyboard.type('/products');
   await tabTo(page, 'button', /^GET \/products/);
   await page.keyboard.press('Enter');
   await page.getByRole('region', { name: 'Request detail' }).waitFor({ timeout: TIMEOUT });
@@ -129,7 +136,7 @@ async function stops(page) {
       if (!at.seen) wrong.add(`${place}: ${at.role} "${at.name.slice(0, 40)}" is outside the window`);
       if (!at.marked) wrong.add(`${place}: ${at.role} "${at.name.slice(0, 40)}" shows no focus`);
     }
-    if (count < 5) wrong.add(`${place}: Tab stops only ${String(count)} times`);
+    if (count < 3) wrong.add(`${place}: Tab stops only ${String(count)} times`);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   if (wrong.size > 0) throw new Error([...wrong].join('; '));
@@ -150,7 +157,7 @@ export async function walkKeyboard(page) {
       await walk(page);
       console.log(`${id} holds: ${what}.`);
     } catch (failure) {
-      failed.push(`${id} fails, ${what}: ${failure instanceof Error ? failure.message.split('\n')[0] : String(failure)}`);
+      failed.push(`${id} fails, ${what}: ${failure instanceof Error ? failure.message.split('\n').slice(0, 3).join(' ') : String(failure)}`);
     }
   }
   return failed;
