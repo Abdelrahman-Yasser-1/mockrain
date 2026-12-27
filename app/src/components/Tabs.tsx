@@ -89,6 +89,8 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
   }, [tabs]);
   // Which tabs there are, as text: a caller can make a new list for every render.
   const order = tabs.map((tab) => tab.id).join('\n');
+  // What makes the open tab wider while it stays the open one: a longer name, or the mark of an edit.
+  const width = [active?.title, active?.dirty, active?.running].join(' ');
   useEffect(() => {
     // The tab with its close button, not only its name.
     const tab = activeId ? document.getElementById(tabWiring(id, activeId).tabId)?.parentElement : null;
@@ -98,7 +100,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
     const [box, edge] = [tab.getBoundingClientRect(), strip.getBoundingClientRect()];
     if (box.left < edge.left) strip.scrollLeft += box.left - edge.left;
     else if (box.right > edge.right) strip.scrollLeft += box.right - edge.right;
-  }, [id, activeId, order]);
+  }, [id, activeId, order, width, overflow]);
   function activate(target: string) {
     onActivate(target);
     document.getElementById(tabWiring(id, target).tabId)?.focus();
@@ -137,7 +139,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
       { id: 'pin', label: (target.pinned ? labels.unpin : labels.pin) ?? '', onSelect: () => { onPin(target.id, !target.pinned); } },
     ]),
   ] : tabs.map((tab) => ({ id: tab.id, label: nameOf(tab), current: tab.id === activeId, onSelect: () => { activate(tab.id); } }));
-  return <div className={`md-tabs md-tabs-${variant}`}>
+  return <div className={`md-tabs md-tabs-${variant}`} data-fixed={fixed || undefined}>
     <div role="tablist" aria-label={labels.list} aria-orientation="horizontal" aria-owns={tabs.map((tab) => tabWiring(id, tab.id).tabId).join(' ')} />
     <div className="md-tab-scroll" ref={scroller} data-scroll-x>
       {tabs.map((tab, index) => {

@@ -215,9 +215,6 @@
   flex: none;
   padding-inline: var(--md-s8);
 }
-.mocks-route .md-views > .md-tabs .md-tab-wrap {
-  border: 0;
-}
 .mocks-route .mocks-last .md-tabs,
 .mocks-route .md-response-head {
   padding-inline: var(--md-s8);
@@ -444,11 +441,9 @@
 .mocks-label {
   display: block;
   margin: var(--md-s8) 0 var(--md-s3);
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
+  color: var(--md-chalk);
+  font-size: var(--md-fs-sm);
   font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .mocks-request-col > .mocks-label:first-child {
   margin-top: 0;
@@ -466,11 +461,9 @@
   border-bottom: 1px solid var(--md-line);
   background: var(--md-panel);
   color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: 0.07em;
+  font-size: var(--md-fs-sm);
+  font-weight: var(--md-fw-medium);
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .mocks-table td {

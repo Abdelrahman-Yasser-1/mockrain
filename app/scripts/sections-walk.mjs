@@ -51,6 +51,11 @@ async function everySection(page) {
   if (data < TABLES.length + 2) throw new Error(`Data has ${String(data)} sections.`);
   const content = await openEach(page, 'Content', 'Content sections');
   if (content !== 4) throw new Error(`Content has ${String(content)} sections.`);
+  await openPlace(page, 'Settings');
+  const settings = page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button');
+  await settings.first().waitFor({ timeout: TIMEOUT });
+  // Settings has few sections, so all of them are in view at once (T17.W9).
+  for (const button of await settings.all()) await readable(button, (await button.innerText()).trim());
   await openPlace(page, 'Requests');
   const toggle = page.getByRole('button', { name: 'Saved requests', exact: true });
   await readable(toggle, 'Saved requests');
@@ -113,7 +118,7 @@ async function waysIn(page, base) {
 
 const WALKS = [
   ['W6-ways', 'Open in Requests, Save as request and Save as response arrive in Requests', waysIn],
-  ['W6-AC-2', 'every section of Data, Content and Requests opens at 800 × 600 and its name can be read', everySection],
+  ['W6-AC-2', 'every section of Data, Content, Settings and Requests opens at 800 × 600 and its name can be read', everySection],
 ];
 
 /** Runs each walk in the open backend, whose own address is `base`. Returns what failed, as text. */
