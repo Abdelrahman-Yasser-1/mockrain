@@ -176,76 +176,78 @@ export function RunReport({
               />
             </div>
           </div>
-          <table className="runner-run-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Request</th>
-                <th>Status</th>
-                <th>Checks</th>
-                <th>Time</th>
-                <th>Timing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.results.map((result, index) => (
-                <tr key={result.path} className={isFailure(result) ? 'failed' : undefined}>
-                  <td>{index + 1}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="runner-run-open"
-                      title={`Open ${result.path}`}
-                      onClick={() => {
-                        onOpen(result.path);
-                      }}
-                    >
-                      {result.method !== undefined && (
-                        <span className={`runner-method m-${result.method.toLowerCase()}`}>
-                          {result.method === 'DELETE' ? 'DEL' : result.method}
+          <div className="runner-table-box" data-scroll-x>
+            <table className="runner-run-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Request</th>
+                  <th>Status</th>
+                  <th>Checks</th>
+                  <th>Time</th>
+                  <th>Timing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.results.map((result, index) => (
+                  <tr key={result.path} className={isFailure(result) ? 'failed' : undefined}>
+                    <td>{index + 1}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="runner-run-open"
+                        title={`Open ${result.path}`}
+                        onClick={() => {
+                          onOpen(result.path);
+                        }}
+                      >
+                        {result.method !== undefined && (
+                          <span className={`runner-method m-${result.method.toLowerCase()}`}>
+                            {result.method === 'DELETE' ? 'DEL' : result.method}
+                          </span>
+                        )}
+                        {result.name}
+                      </button>
+                    </td>
+                    <td>
+                      {result.skipped === true ? (
+                        <span className="runner-muted" title={result.error}>
+                          skipped
+                        </span>
+                      ) : result.status === undefined ? (
+                        <span className="runner-muted">no answer</span>
+                      ) : (
+                        <span className={`runner-status ${statusTone(result.status)}`}>
+                          {result.status}
                         </span>
                       )}
-                      {result.name}
-                    </button>
-                  </td>
-                  <td>
-                    {result.skipped === true ? (
-                      <span className="runner-muted" title={result.error}>
-                        skipped
-                      </span>
-                    ) : result.status === undefined ? (
-                      <span className="runner-muted">no answer</span>
-                    ) : (
-                      <span className={`runner-status ${statusTone(result.status)}`}>
-                        {result.status}
-                      </span>
-                    )}
-                  </td>
-                  <td
-                    className={
-                      result.checks?.some((check) => !check.passed) === true
-                        ? 'runner-run-bad'
-                        : undefined
-                    }
-                  >
-                    {checksText(result)}
-                  </td>
-                  <td>
-                    {result.totalMs === undefined ? '' : `${String(Math.round(result.totalMs))} ms`}
-                    {result.size === undefined ? '' : ` · ${formatSize(result.size)}`}
-                  </td>
-                  <td>
-                    <div className="runner-run-timing" aria-hidden="true">
-                      <i
-                        className={isFailure(result) ? 'bad' : undefined}
-                        style={{ width: `${String(((result.totalMs ?? 0) / slowest) * 100)}%` }}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                    <td
+                      className={
+                        result.checks?.some((check) => !check.passed) === true
+                          ? 'runner-run-bad'
+                          : undefined
+                      }
+                    >
+                      {checksText(result)}
+                    </td>
+                    <td>
+                      {result.totalMs === undefined ? '' : `${String(Math.round(result.totalMs))} ms`}
+                      {result.size === undefined ? '' : ` · ${formatSize(result.size)}`}
+                    </td>
+                    <td>
+                      <div className="runner-run-timing" aria-hidden="true">
+                        <i
+                          className={isFailure(result) ? 'bad' : undefined}
+                          style={{ width: `${String(((result.totalMs ?? 0) / slowest) * 100)}%` }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {report.results.filter(isFailure).map((result) => (
             <div key={result.path} className="runner-run-failure" role="note">
               <span>

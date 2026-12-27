@@ -1169,6 +1169,24 @@
   gap: var(--md-s5);
   align-items: start;
 }
+/* A narrow page: one column in History, and the kinds of a body on more rows. */
+@media (max-width: 740px) {
+  .runner-run,
+  .runner-env-main {
+    padding-inline: 14px;
+  }
+  .runner-history-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .runner-body-bar .md-seg {
+    flex-wrap: wrap;
+  }
+}
+/* A flex item, so a wide table scrolls in it and does not widen the page. */
+.runner-table-box {
+  flex: none;
+  min-width: 0;
+}
 .runner-history-view .runner-run-table th:last-child {
   width: auto;
 }

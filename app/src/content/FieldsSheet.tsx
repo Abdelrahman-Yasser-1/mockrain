@@ -181,7 +181,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
       <TableViewPanel view="fields">
         {note === null ? null : <p className="ok content-line" role="status">{note}</p>}
         <ErrorNote error={[definition.error, definitionChange.error, required.error].map((item) => (item === null ? null : errorMessage(item))).find((item) => item !== null) ?? null} />
-        <div className="content-scroll fields-sheet">
+        <div className="content-scroll fields-sheet" data-scroll-x>
           <table className="users-table" aria-label={`Fields of ${table.name}`}>
             <thead>
               <tr>

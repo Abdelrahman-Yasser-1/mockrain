@@ -444,149 +444,151 @@ export function FolderView({
           This {kind} is empty. Save a request here, or move one in from another folder.
         </p>
       ) : (
-        <table className="runner-run-table">
-          <thead>
-            <tr>
-              {canWrite && (
-                <th>
-                  <span className="sr-only">Order</span>
-                </th>
-              )}
-              <th>Name</th>
-              <th>File</th>
-              <th>Last run</th>
-              {canWrite && <th>Move to</th>}
-              <th>
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {childFolders.map((child) => (
-              <tr
-                key={child.path}
-                className={dropClass('folder', child.name)}
-                {...dropProps('folder', child.name)}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  openMenu(
-                    { path: child.path, name: child.name, kind: 'folder' },
-                    event.currentTarget,
-                    {
-                      x: event.clientX,
-                      y: event.clientY,
-                    },
-                  );
-                }}
-              >
-                {handle(
-                  'folder',
-                  child.name,
-                  childFolders.map((item) => item.name),
+        <div className="runner-table-box" data-scroll-x>
+          <table className="runner-run-table">
+            <thead>
+              <tr>
+                {canWrite && (
+                  <th>
+                    <span className="sr-only">Order</span>
+                  </th>
                 )}
-                <td>
-                  <button
-                    type="button"
-                    className="runner-run-open"
-                    onClick={() => {
-                      onOpenFolder(child.path);
-                    }}
-                  >
-                    <svg className="md-tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.7l1.6 1.8h4.7A1.5 1.5 0 0 1 14 6.3v5.2a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>
-                    <span>{child.name}</span>
-                  </button>
-                </td>
-                <td className="runner-folder-file">{child.name}/</td>
-                <td className="runner-muted">
-                  {countRequests(child)} request{countRequests(child) === 1 ? '' : 's'}
-                </td>
-                {canWrite && <td />}
-                {actions({ path: child.path, name: child.name, kind: 'folder' })}
+                <th>Name</th>
+                <th>File</th>
+                <th>Last run</th>
+                {canWrite && <th>Move to</th>}
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            ))}
-            {childRequests.map((summary) => {
-              const result = lastResult(runs, summary.path);
-              const classes = [
-                result?.passed === false ? 'failed' : '',
-                dropClass('request', summary.name) ?? '',
-              ]
-                .filter((item) => item !== '')
-                .join(' ');
-              return (
+            </thead>
+            <tbody>
+              {childFolders.map((child) => (
                 <tr
-                  key={summary.path}
-                  className={classes === '' ? undefined : classes}
-                  {...dropProps('request', summary.name)}
+                  key={child.path}
+                  className={dropClass('folder', child.name)}
+                  {...dropProps('folder', child.name)}
                   onContextMenu={(event) => {
                     event.preventDefault();
                     openMenu(
-                      { path: summary.path, name: summary.name, kind: 'request' },
+                      { path: child.path, name: child.name, kind: 'folder' },
                       event.currentTarget,
-                      { x: event.clientX, y: event.clientY },
+                      {
+                        x: event.clientX,
+                        y: event.clientY,
+                      },
                     );
                   }}
                 >
                   {handle(
-                    'request',
-                    summary.name,
-                    childRequests.map((item) => item.name),
+                    'folder',
+                    child.name,
+                    childFolders.map((item) => item.name),
                   )}
                   <td>
                     <button
                       type="button"
                       className="runner-run-open"
-                      title={`Open ${summary.path}`}
                       onClick={() => {
-                        onOpenRequest(summary.path);
+                        onOpenFolder(child.path);
                       }}
                     >
-                      <span className={`runner-method m-${summary.method.toLowerCase()}`}>
-                        {summary.method === 'DELETE' ? 'DEL' : summary.method}
-                      </span>
-                      <span>{summary.name}</span>
+                      <svg className="md-tree-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.7l1.6 1.8h4.7A1.5 1.5 0 0 1 14 6.3v5.2a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>
+                      <span>{child.name}</span>
                     </button>
                   </td>
-                  <td className="runner-folder-file">{summary.name}.json</td>
-                  <td>
-                    {result === undefined ? (
-                      <span className="runner-muted">not run</span>
-                    ) : result.status === undefined ? (
-                      <span className="runner-run-bad">{result.error ?? 'failed'}</span>
-                    ) : (
-                      <span>
-                        <span className={`runner-status ${statusTone(result.status)}`}>
-                          {result.status}
-                        </span>
-                        {result.totalMs === undefined ? '' : ` · ${String(result.totalMs)} ms`}
-                      </span>
-                    )}
+                  <td className="runner-folder-file">{child.name}/</td>
+                  <td className="runner-muted">
+                    {countRequests(child)} request{countRequests(child) === 1 ? '' : 's'}
                   </td>
-                  {canWrite && (
+                  {canWrite && <td />}
+                  {actions({ path: child.path, name: child.name, kind: 'folder' })}
+                </tr>
+              ))}
+              {childRequests.map((summary) => {
+                const result = lastResult(runs, summary.path);
+                const classes = [
+                  result?.passed === false ? 'failed' : '',
+                  dropClass('request', summary.name) ?? '',
+                ]
+                  .filter((item) => item !== '')
+                  .join(' ');
+                return (
+                  <tr
+                    key={summary.path}
+                    className={classes === '' ? undefined : classes}
+                    {...dropProps('request', summary.name)}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      openMenu(
+                        { path: summary.path, name: summary.name, kind: 'request' },
+                        event.currentTarget,
+                        { x: event.clientX, y: event.clientY },
+                      );
+                    }}
+                  >
+                    {handle(
+                      'request',
+                      summary.name,
+                      childRequests.map((item) => item.name),
+                    )}
                     <td>
-                      <select
-                        aria-label={`Move ${summary.name} to`}
-                        value=""
-                        onChange={(event) => {
-                          if (event.target.value !== '') move(summary.path, event.target.value);
+                      <button
+                        type="button"
+                        className="runner-run-open"
+                        title={`Open ${summary.path}`}
+                        onClick={() => {
+                          onOpenRequest(summary.path);
                         }}
                       >
-                        <option value="">Move to…</option>
-                        {folders
-                          .filter((path) => path !== folder.path)
-                          .map((path) => (
-                            <option key={path} value={path}>
-                              {path}
-                            </option>
-                          ))}
-                      </select>
+                        <span className={`runner-method m-${summary.method.toLowerCase()}`}>
+                          {summary.method === 'DELETE' ? 'DEL' : summary.method}
+                        </span>
+                        <span>{summary.name}</span>
+                      </button>
                     </td>
-                  )}
-                  {actions({ path: summary.path, name: summary.name, kind: 'request' })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td className="runner-folder-file">{summary.name}.json</td>
+                    <td>
+                      {result === undefined ? (
+                        <span className="runner-muted">not run</span>
+                      ) : result.status === undefined ? (
+                        <span className="runner-run-bad">{result.error ?? 'failed'}</span>
+                      ) : (
+                        <span>
+                          <span className={`runner-status ${statusTone(result.status)}`}>
+                            {result.status}
+                          </span>
+                          {result.totalMs === undefined ? '' : ` · ${String(result.totalMs)} ms`}
+                        </span>
+                      )}
+                    </td>
+                    {canWrite && (
+                      <td>
+                        <select
+                          aria-label={`Move ${summary.name} to`}
+                          value=""
+                          onChange={(event) => {
+                            if (event.target.value !== '') move(summary.path, event.target.value);
+                          }}
+                        >
+                          <option value="">Move to…</option>
+                          {folders
+                            .filter((path) => path !== folder.path)
+                            .map((path) => (
+                              <option key={path} value={path}>
+                                {path}
+                              </option>
+                            ))}
+                        </select>
+                      </td>
+                    )}
+                    {actions({ path: summary.path, name: summary.name, kind: 'request' })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       <FolderSettings
         key={settings === undefined ? 'loading' : settings.path}
