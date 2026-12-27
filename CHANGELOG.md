@@ -39,6 +39,11 @@
   makes one request fail in two clicks. Beside it you choose Matching, In turn or Random.
 - Mock response is an editor for one response, with Format, Reset, Test draft and Save. Its state is in words: Saved,
   Unsaved draft, or Invalid JSON with the line, the column and what to change. JSON that is not valid cannot be saved.
+- Mock response sends an image or a document too. Choose An image in What it sends, and nothing else is needed. Format,
+  size and words come first, and the rest is under More options. The preview shows the picture, or the name, type, pages
+  and size of the document, and a wrong value says why beside its field.
+- The last response shows a picture as a picture, and a document as its name, type and size.
+- The list of made-up values has `{{fake.document}}`, the address of a document.
 - Params, Headers and Body of a route have Open in Requests, which takes the call there so you can save it. A
   header with a token or key stays behind, and Act as goes along as the name of the user.
 - Fixed: a Send right after choosing another response could still get the one before. Send now waits for the choice.

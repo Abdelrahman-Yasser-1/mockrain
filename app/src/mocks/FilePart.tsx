@@ -7,8 +7,14 @@ import { Check, Field } from './FormFields';
 import { DOCUMENT_FORMATS, draftField, fileOf, fileProblems, hasField, IMAGE_FORMATS, isImageFormat, withFormat, type FileDraft, type FileField } from './responseFile';
 import { useFilePreview, type PreviewCall } from './useFilePreview';
 
-const STYLES = [['', 'Chosen for you'], ['plain', 'One colour'], ['gradient', 'Two colours'], ['pattern', 'Pattern'], ['initials', 'Initials of a name']] as const;
-const PAPERS = [['a4', 'A4'], ['letter', 'Letter']] as const;
+const STYLES = [
+  { value: '', label: 'Chosen for you' },
+  { value: 'plain', label: 'One colour' },
+  { value: 'gradient', label: 'Two colours' },
+  { value: 'pattern', label: 'Pattern' },
+  { value: 'initials', label: 'Initials of a name' },
+];
+const PAPERS = [{ value: 'a4', label: 'A4' }, { value: 'letter', label: 'Letter' }];
 /** What stands under More options. */
 const MORE: readonly FileField[] = ['style', 'color', 'color2', 'textColor', 'title', 'paper', 'sideways', 'empty', 'bytes', 'name', 'random', 'download'];
 const isSet = (draft: FileDraft, field: FileField): boolean => hasField(draft.format, field) && draft[field] !== '' && draft[field] !== null && draft[field] !== false;
@@ -46,11 +52,11 @@ export function FilePart({ file, onChange, canWrite, call, title, actions }: Fil
       {(props) => <input {...props} className={more.short === true ? 'short' : undefined} value={file[name]} placeholder={more.placeholder} readOnly={readOnly} spellCheck={false} onChange={(event) => { set({ [name]: event.target.value }); }} />}
     </Field>
   );
-  const select = (name: 'format' | 'style' | 'paper', label: string, value: string, options: readonly (readonly [string, string])[]) => (
+  const select = (name: 'format' | 'style' | 'paper', label: string, value: string, options: readonly Readonly<{ value: string; label: string }>[]) => (
     <Field label={label} error={problems[name]}>
       {(props) => (
         <select {...props} value={value} disabled={readOnly} onChange={(event) => { set(name === 'format' ? withFormat(file, event.target.value as FileFormat) : { [name]: event.target.value }); }}>
-          {options.map(([id, words]) => <option key={id} value={id}>{words}</option>)}
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       )}
     </Field>

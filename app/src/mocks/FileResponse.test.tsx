@@ -150,7 +150,16 @@ describe('X2-AC-1: an image or a document in Mock response', () => {
     await waitFor(() => { expect(asked).toEqual([{ endpointId: 'photo', method: 'GET', path: '/photo', file: { format: 'png' } }]); });
   });
 
-  it('X2-AC-1: a table route has no such choice for Normal, and the body of Normal shows as the file it is', async () => {
+  it('X2-AC-1: Normal of a table route comes from its table, so it has no such choice, but its other responses have', async () => {
+    await setup({ route: { type: 'crud', collection: 'photos', action: 'list', body: undefined } as Partial<EndpointDef>, routes: { 'GET /data/:name': () => ({ rows: [], total: 0 }) } });
+    await screen.findByRole('combobox', { name: 'Response to edit' });
+    expect(screen.queryByRole('combobox', { name: 'What it sends' })).toBeNull();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Response to edit' }), 'gone');
+    await send('An image');
+    expect(await within(await preview()).findByRole('img')).toBeInTheDocument();
+  });
+
+  it('X2-AC-1: the body of Normal shows as the file it is', async () => {
     await setup({ route: { body: undefined, file: { format: 'png' }, scenarios: { late: { delayMs: 9 } } } as Partial<EndpointDef> });
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Response to edit' }), 'late');
     expect(await kind()).toHaveDisplayValue('The body of Normal');

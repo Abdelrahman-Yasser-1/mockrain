@@ -74,6 +74,7 @@ export interface MockResponseProps {
 
 /** What a person chooses to send. An image and a document are both a file. */
 type Kind = Exclude<BodyKind, 'file'> | 'image' | 'document';
+const SENDS: Record<Exclude<Kind, 'none'>, string> = { written: 'The JSON below', image: 'An image', document: 'A document', normal: 'The body of Normal' };
 type Part = 'name' | 'headers' | 'when' | 'then';
 
 /** The editor of one response of a route (T17.W3c): its status, delay, headers, conditions and what follows in a line, then its body. */
@@ -140,7 +141,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
   // The file of Normal shows too when this response sends the body of Normal.
   const normalFile = endpoint.type === 'static' ? endpoint.file : undefined;
   const file = sendsFile ? (item?.file ?? fixed?.file ?? null) : item?.body === 'normal' && normalFile !== undefined ? fileDraftOf(normalFile) : null;
-  const kinds: Record<Kind, string> = { written: 'The JSON below', image: 'An image', document: 'A document', normal: 'The body of Normal', none: Number(item?.status) >= 400 ? 'The error text of the backend' : 'No body' };
+  const nothing = Number(item?.status) >= 400 ? 'The error text of the backend' : 'No body';
   const kind: Kind = file !== null && sendsFile ? (isImageFormat(file.format) ? 'image' : 'document') : item === null || item.body === 'file' ? 'written' : item.body;
   const choose = (next: Kind) => {
     if (next === 'image' || next === 'document') {
@@ -206,7 +207,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
           <label className="mocks-mock-field">
             What it sends
             <select value={kind} disabled={!canWrite} onChange={(event) => { choose(event.target.value as Kind); }}>
-              {(item === null ? (['written', 'image', 'document'] as const) : (['written', 'image', 'document', 'normal', 'none'] as const)).map((id) => <option key={id} value={id}>{kinds[id]}</option>)}
+              {(item === null ? (['written', 'image', 'document'] as const) : (['written', 'image', 'document', 'normal', 'none'] as const)).map((id) => <option key={id} value={id}>{id === 'none' ? nothing : SENDS[id]}</option>)}
             </select>
           </label>
         )}

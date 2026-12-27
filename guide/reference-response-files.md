@@ -8,14 +8,14 @@ questions: [How large can an image be?, How many pages can a PDF have?, Which fi
 ---
 # Fields of a file
 
-`file` takes the place of `body`. Only `format` is required.
+**Mock response** has these fields. In `backend.json`, `file` takes the place of `body`. Only `format` is required.
 
 ## Images: `png`, `jpeg`, `svg`
 
 - `width`, `height`: 1 to 8000 pixels, 12 million in all. Usually 800 × 600.
 - `style`: `plain`, `gradient`, `pattern` or `initials`.
 - `colors`: one or two, such as `["#224466"]`. `textColor`: for the words.
-- `text`: up to 500 characters. Without it you see the size.
+- `text`: up to 500 characters, or the size.
 
 ## Documents: `pdf`, `docx`, `csv`, `txt`
 
@@ -37,7 +37,7 @@ questions: [How large can an image be?, How many pages can a PDF have?, Which fi
   "file": { "format": "jpeg", "width": "{{query.w}}", "height": "{{query.h}}" } }
 ```
 
-Values that are too large become the limit.
+Larger values become the limit.
 
 ## Errors
 
