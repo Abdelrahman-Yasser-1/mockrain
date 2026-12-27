@@ -4,6 +4,7 @@ import mark from '../assets/brand-mark.svg';
 import { BRAND } from '../brand';
 import { currentPlatform } from '../commands/registry';
 import { CopyButton } from '../ui/CopyButton';
+import '../ui/read-page.css';
 
 /** Until the first release sets a version, every package says 0.0.0, which would read like a real number here. */
 export const versionLabel = (value: string): string => (value === '0.0.0' ? 'Development build' : `Version ${value}`);
@@ -18,7 +19,7 @@ export function AboutScreen({ onWhatsNew, onGuide, onShortcuts }: Readonly<{ onW
   const running = desktop ? `Desktop app on ${PLATFORM[currentPlatform()]}` : api.team !== null ? 'Team server' : 'Web dashboard';
   const build = versionLabel(version);
   return (
-    <div className="screen info-screen">
+    <div className="read-page info-screen">
       <h1>About</h1>
       <div className="about-head">
         <img src={mark} alt="" width={64} height={64} />

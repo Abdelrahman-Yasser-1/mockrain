@@ -13,6 +13,7 @@ import { errorMessage } from '../lib/errors';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Checkbox, RadioGroup } from '../ui/controls';
 import { Skeleton } from '../ui/Skeleton';
+import '../ui/read-page.css';
 import { AgentTokens, ConnectedAgents, ToolChips, TRANSPORT_OPTIONS } from './AgentTokens';
 
 const PROFILES: { id: McpProfileName; name: string; about: string }[] = [
@@ -79,7 +80,7 @@ function Activity({ backend }: { backend: BackendStatus }) {
   const offered = new Set<string>();
 
   return (
-    <section className="card" aria-label="Agent activity">
+    <section className="read-section" aria-label="Agent activity">
       <h2>Agent activity</h2>
       {feed.isError ? (
         <p role="alert">{errorMessage(feed.error)}</p>
@@ -158,7 +159,7 @@ function Connect({ backend, status, inSheet = false }: { backend: BackendStatus;
   const connection = { backend: backend.name, url: url ?? '', token: '', transport, dir: status.dir };
 
   return (
-    <section className={inSheet ? 'card agents-in-sheet' : 'card'} aria-label="Connect an agent">
+    <section className={inSheet ? 'card agents-in-sheet' : 'read-section'} aria-label="Connect an agent">
       <h2>Connect an agent</h2>
       {url === null ? (
         <p className="muted">Turn agent access on to get the address and setup.</p>
@@ -232,7 +233,7 @@ function Access({ status, running }: { status: McpStatus; running: readonly Back
   const on = status.tools.filter((tool) => tool.allowed).length;
 
   return (
-    <section className="card" aria-label="Agent access">
+    <section className="read-section" aria-label="Agent access">
       <h2>Agent access</h2>
       <label className="md-check-row">
         <Checkbox checked={settings.enabled} disabled={save.isPending} onChange={(event) => change({ enabled: event.target.checked })} />
@@ -325,7 +326,7 @@ export function AgentsScreen({ recent }: { recent: readonly string[] }) {
   const owner = useRoleOn(backend?.path ?? '') === 'owner';
 
   return (
-    <div className="screen agents-screen">
+    <div className="read-page agents-screen">
       <h1>Agents</h1>
       <p>
         Let a coding agent such as Claude Code, Codex or Cursor read a running backend and change it while it writes your app.{' '}

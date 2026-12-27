@@ -8,6 +8,7 @@ import { ShareDialog } from './ShareDialog';
 import { ShareSummary } from './ShareSummary';
 import { canShare, useShare } from './useShare';
 import { Skeleton } from '../ui/Skeleton';
+import '../ui/read-page.css';
 
 function ShareRow({ backend, onShare }: { backend: BackendStatus; onShare: (backend: BackendStatus) => void }) {
   const { share } = useShare(backend);
@@ -49,7 +50,7 @@ export function ShareScreen() {
   const [sharing, setSharing] = useState<string | null>(null);
   const open = list.find((backend) => backend.path === sharing);
   return (
-    <div className="screen share-screen">
+    <div className="read-page share-screen">
       <h1>Share</h1>
       <p>
         Give someone outside your network a link to a running backend, like forwarding a port. Each link stops when
