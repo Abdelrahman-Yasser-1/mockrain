@@ -409,11 +409,6 @@
 }
 
 /* The Agents place: the AI & MCP page (T17.G4). */
-.agents-screen {
-  max-width: 816px;
-  margin: 0 auto;
-  padding: 24px 28px;
-}
 .agents-head {
   display: flex;
   align-items: center;
@@ -423,19 +418,25 @@
 .agents-head h2 {
   margin: 0;
 }
-.agents-tokens {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* The lists take the box of the design, and stretch in a section that starts its parts at the left. */
+.agents-tokens,
+.agents-head,
+.agents-tools,
+.read-section > .agents-snippet {
+  box-sizing: border-box;
+  width: 100%;
 }
 .agents-token {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--md-s4);
-  min-height: 36px;
-  border-bottom: 1px solid var(--md-line);
+  gap: var(--md-s2) var(--md-s4);
+  padding: 10px 15px;
   font-size: var(--md-fs-sm);
+}
+.agents-token + .agents-token,
+.agents-entry + .agents-entry {
+  border-top: 1px solid var(--md-line);
 }
 .agents-token-name {
   font-family: var(--md-mono);
@@ -475,8 +476,7 @@
   grid-template-columns: 84px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
-  padding: 8px 0;
-  border-top: 1px solid var(--md-line);
+  padding: 10px 15px;
 }
 .agents-entry p {
   margin: 2px 0 0;
@@ -527,23 +527,17 @@
   text-underline-offset: 2px;
 }
 /* Share links (T17.I3): the Share place, the dialog and the one-line summary on Home and in Connect. */
-.share-screen {
-  max-width: 816px;
-  margin: 0 auto;
-  padding: 24px 28px;
-}
 .share-rows {
   list-style: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--md-line);
-  border-radius: var(--md-r5);
-  background: var(--md-panel);
+  border-radius: var(--md-r4);
 }
 .share-row {
   display: grid;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 13px 15px;
   border-bottom: 1px solid var(--md-line);
 }
 .share-row:last-child {
@@ -657,7 +651,6 @@
   display: flex;
   align-items: center;
   gap: var(--md-s5);
-  margin: var(--md-s6) 0;
 }
 .agents-backend-row select {
   min-width: 200px;
@@ -675,37 +668,13 @@
   padding: 0;
   text-decoration: underline;
 }
-/*
- * Agents, Share, What's new and About open like the other pages (T17.S6, S8): the Studio 2 page title, then one quiet line on what the
- * place is for.
- */
-.agents-screen > h1,
-.share-screen > h1,
-.info-screen > h1 {
-  margin: 0 0 var(--md-s3);
-  font-size: var(--md-fs-page);
-  font-weight: var(--md-fw-semibold);
-  letter-spacing: -0.02em;
-  line-height: var(--md-lh-tight);
-}
-.agents-screen > h1 + p,
-.share-screen > h1 + p,
-.info-screen > h1 + p {
-  margin: 0 0 var(--md-s8);
+/* Agents, Share, What's new and About are read pages: under the title, one quiet line says what the place is for. */
+:is(.agents-screen, .share-screen, .info-screen) > p {
+  max-width: 68ch;
+  margin: 0;
   color: var(--md-dim);
 }
-
-
 /* What's new and About (T17.S8). */
-.info-screen {
-  max-width: 816px;
-  margin: 0 auto;
-  padding: 24px 28px;
-}
-.info-release {
-  padding: var(--md-s8) 0;
-  border-top: 1px solid var(--md-line);
-}
 .info-release > header {
   display: flex;
   flex-wrap: wrap;
@@ -717,10 +686,6 @@
   font-size: var(--md-fs-title);
 }
 .info-release time {
-  color: var(--md-dim);
-}
-.info-release > p {
-  margin: var(--md-s2) 0 var(--md-s7);
   color: var(--md-dim);
 }
 .info-release .guide-whats-new {
@@ -736,7 +701,6 @@
   display: flex;
   align-items: center;
   gap: var(--md-s8);
-  margin: var(--md-s8) 0;
 }
 .about-head img {
   flex: none;
@@ -749,7 +713,7 @@
 .about-facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  margin: 0 0 var(--md-s8);
+  margin: 0;
   border-top: 1px solid var(--md-line);
 }
 .about-facts > :is(dt, dd) {

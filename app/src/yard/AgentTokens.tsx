@@ -154,7 +154,7 @@ export function AgentTokens({ backend, status }: Readonly<{ backend: BackendStat
     },
   });
   return (
-    <section className="card" aria-label="Agent tokens">
+    <section className="read-section" aria-label="Agent tokens">
       <div className="agents-head">
         <h2>Agents</h2>
         <button type="button" className="primary" onClick={() => { setAdding(true); }}>
@@ -207,7 +207,7 @@ export function ConnectedAgents({ backend }: Readonly<{ backend: BackendStatus }
   const connections = useAdminQuery<McpConnection[]>(backend.path, '/mcp/connections', { refetchInterval: 5000 });
   const list = connections.data ?? [];
   return (
-    <section className="card" aria-label="Connected agents">
+    <section className="read-section" aria-label="Connected agents">
       <h2>Connected</h2>
       {connections.isError ? (
         <p role="alert">{errorMessage(connections.error)}</p>
