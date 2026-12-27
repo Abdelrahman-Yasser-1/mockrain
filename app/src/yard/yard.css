@@ -140,7 +140,7 @@
 .signal-addresses {
   list-style: none;
   padding: 0;
-  margin: 16px 0;
+  margin: 0;
 }
 .signal-addresses li {
   display: flex;
@@ -170,7 +170,6 @@
 .signal-snippets {
   display: grid;
   gap: 12px;
-  margin-top: 20px;
 }
 .signal-snippets .row {
   display: flex;
@@ -488,6 +487,11 @@
 .agents-entry p {
   margin: 2px 0 0;
 }
+.agents-undone {
+  display: flex;
+  align-items: center;
+  gap: var(--md-s4);
+}
 .agents-failed {
   color: var(--md-failed);
 }
@@ -638,10 +642,16 @@
   display: grid;
   gap: var(--md-s7);
 }
+/* The gap alone sets the space between the parts: no margin of a paragraph or a list on top of it, and no part that
+   grows to the height of the QR codes beside it (T17.W9). */
 .signal-connect-main {
   display: grid;
   gap: var(--md-s6);
+  align-content: start;
   min-width: 0;
+}
+.signal-connect-main > * {
+  margin: 0;
 }
 .signal-connect-qr {
   display: grid;
@@ -649,7 +659,7 @@
   align-content: start;
 }
 @media (min-width: 900px) {
-  .signal-connect-app {
+  .signal-connect-app:has(> .signal-connect-qr) {
     grid-template-columns: minmax(0, 1fr) 200px;
   }
 }
