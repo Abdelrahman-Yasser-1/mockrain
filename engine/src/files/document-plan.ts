@@ -2,6 +2,7 @@ import type { Rng } from '../import/generate.ts';
 
 import type { DocumentFormat } from './formats.ts';
 import { DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX } from './limits.ts';
+import { tableOf } from './table-text.ts';
 
 export const PAPERS = ['a4', 'letter'] as const;
 export type Paper = (typeof PAPERS)[number];
@@ -18,6 +19,8 @@ export interface DocumentPlan {
   title: string;
   /** The words of the person. Without them there is only made-up text. */
   text?: string;
+  /** The columns and rows of the person, for a table. */
+  table?: string[][];
   /** The file has an exact length, so a text or a table starts empty and is filled up to it. */
   exact: boolean;
   /** What the made-up text comes from. */
@@ -32,6 +35,8 @@ export interface DocumentWish {
   sideways?: boolean | undefined;
   title?: string | undefined;
   text?: string | undefined;
+  /** For a table whose values are filled one by one. Without it, the table is read from `text`. */
+  table?: string[][] | undefined;
   exact?: boolean | undefined;
 }
 
@@ -46,7 +51,7 @@ export function planDocument(wish: DocumentWish, rng: Rng): DocumentPlan {
     paper: wish.paper ?? 'a4',
     sideways: wish.sideways === true,
     title: (wish.title ?? '').replace(/\s*\n\s*/g, ' ').trim(),
-    ...(wish.text === undefined ? {} : { text: wish.text }),
+    ...(wish.format === 'csv' ? { table: wish.table ?? tableOf(wish.text ?? '') } : wish.text === undefined ? {} : { text: wish.text }),
     exact: wish.exact === true,
     seed: rng.hex(8),
   };

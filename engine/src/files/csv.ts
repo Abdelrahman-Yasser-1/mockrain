@@ -7,7 +7,7 @@ import type { DocumentPlan } from './document-plan.ts';
 import type { Part } from './file-body.ts';
 import { FileProblem } from './file-problem.ts';
 import { CSV_ROWS, CSV_ROWS_BYTES_MAX } from './limits.ts';
-import { tableOf, tableProblem } from './table-text.ts';
+import { tableProblem } from './table-text.ts';
 import { turnTaker } from './turns.ts';
 import { withGap, type Written } from './written.ts';
 
@@ -28,7 +28,7 @@ const lineOf = (cells: readonly string[]): Buffer => Buffer.from(`${cells.join('
 const typeOf = (name: string): Field['type'] => (NUMBERS.test(name) ? 'number' : DATES.test(name) ? 'date' : 'string');
 
 export async function writeCsv(plan: DocumentPlan): Promise<Written> {
-  const table = tableOf(plan.text ?? '');
+  const table = plan.table ?? [];
   const problem = tableProblem(table);
   if (problem !== undefined) throw new FileProblem(422, problem);
   const [names = COLUMNS, ...own] = table;

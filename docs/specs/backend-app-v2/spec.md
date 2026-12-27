@@ -1382,7 +1382,8 @@ place of `body`:
     - Without `pages`, a document is as long as its `text`. With `pages`, made-up text fills the rest, and text that is too
       long ends with "…".
     - The `text` of a table has the columns in its first line and the rows of the person below. They come first, and made-up
-      rows fill up `rows` or `bytes`. A row with too many values, or more than 50 columns, is an error.
+      rows fill up `rows` or `bytes`. A row with too many values, or more than 50 columns, is an error. The table is cut
+      into cells before a request fills them, so a value with a comma or a line break stays one cell.
     - A table with `rows` has at most 32 MB, because its rows are all different and are in memory. More is a 422.
     - A cell of a CSV that a table program would run as a formula starts with an apostrophe.
     - The Mobile app preset did not change here either. The invoice is in the demo shop: `GET /orders/:id/invoice`.
