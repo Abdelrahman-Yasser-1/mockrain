@@ -420,11 +420,23 @@
 }
 /* The lists take the box of the design, and stretch in a section that starts its parts at the left. */
 .agents-tokens,
+.agents-feed {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  list-style: none;
+}
 .agents-head,
 .agents-tools,
 .read-section > .agents-snippet {
   box-sizing: border-box;
   width: 100%;
+}
+.read-section > .agents-snippet {
+  margin: 0;
 }
 .agents-token {
   display: flex;
@@ -465,11 +477,6 @@
   border-radius: var(--md-r1);
   font: var(--md-fs-sm)/1.5 var(--md-mono);
   white-space: pre;
-}
-.agents-feed {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .agents-entry {
   display: grid;

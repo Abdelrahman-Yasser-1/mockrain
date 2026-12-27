@@ -38,11 +38,11 @@ export function ToolChips({ status, profile }: Readonly<{ status: McpStatus; pro
       <span className="agents-label">{`Tools agents get · ${String(tools.length)}`}</span>
       <ul className="agents-chips" aria-label={`Tools of the ${PROFILE_NAMES[profile]} profile`}>
         {shown.map((tool) => (
-          <li key={tool.name} className="content-chip" title={tool.title}>
+          <li key={tool.name} className="yard-chip" title={tool.title}>
             {tool.name}
           </li>
         ))}
-        {tools.length > shown.length ? <li className="content-chip">{`+${String(tools.length - shown.length)} more`}</li> : null}
+        {tools.length > shown.length ? <li className="yard-chip">{`+${String(tools.length - shown.length)} more`}</li> : null}
       </ul>
     </div>
   );
@@ -170,7 +170,7 @@ export function AgentTokens({ backend, status }: Readonly<{ backend: BackendStat
           {agents.data.map((agent) => (
             <li key={agent.id} className="agents-token">
               <span className="agents-token-name">{agent.name}</span>
-              <span className="content-chip">{PROFILE_NAMES[agent.profile]}</span>
+              <span className="yard-chip">{PROFILE_NAMES[agent.profile]}</span>
               <span className="muted">{usedText(agent.lastUsedAt)}</span>
               <span className="signal-grow" />
               <button type="button" className="danger" aria-label={`Revoke ${agent.name}`} onClick={() => { setRevoking(agent); }}>
@@ -218,7 +218,7 @@ export function ConnectedAgents({ backend }: Readonly<{ backend: BackendStatus }
           {list.map((connection) => (
             <li key={`${connection.agentId ?? 'shared'}-${connection.transport}`} className="agents-token">
               <span className="agents-token-name">{connection.name}</span>
-              <span className="content-chip">{connection.transport === 'stdio' ? 'stdio' : 'HTTP'}</span>
+              <span className="yard-chip">{connection.transport === 'stdio' ? 'stdio' : 'HTTP'}</span>
               {connection.live ? <StatusChip tone="ok" icon="●" text="live" /> : <StatusChip tone="neutral" icon="○" text="idle" />}
               <span className="muted">{`seen ${new Date(connection.lastSeenAt).toLocaleTimeString()}`}</span>
             </li>
