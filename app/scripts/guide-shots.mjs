@@ -6,18 +6,16 @@
 //
 // The recipes run on two samples: Shop (the Shop API demo) and Mobile app (the preset with accounts and notifications).
 // A picture that shows something of the computer it was taken on is refused.
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { networkInterfaces, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 
-import { cli, maskLan, openPlace, signIn, startWeb } from './web-session.mjs';
+import { cli, maskLan, openPlace, serveMcp, signIn, startWeb } from './web-session.mjs';
 
 const VIEW = { width: 1280, height: 800 };
 const TONES = ['light', 'dark'];
 const TIMEOUT = 8_000;
-/** The folder of the backend in the setup of an agent, in place of the temporary one. */
-const SHOT_DIR = '/Users/you/backends/shop';
 
 const SAMPLES = { shop: { name: 'Shop', preset: 'shop-demo' }, mobile: { name: 'Mobile app', preset: 'mobile-app' } };
 
@@ -148,29 +146,6 @@ async function webp(blank, png) {
   return Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
 }
 
-/**
- * Agents works in the desktop app, which starts each backend with `serve`. The web dashboard starts it without MCP. So a
- * second engine serves the same sample as the desktop app does, and the page gets the answers about MCP from there.
- */
-async function serveMcp(context, dir, env) {
-  const child = spawn(process.execPath, [cli, 'serve', dir, '--port', '0'], { env, stdio: ['ignore', 'pipe', 'ignore'] });
-  const { admin } = await new Promise((done, fail) => {
-    let text = '';
-    child.stdout.setEncoding('utf8').on('data', (chunk) => {
-      text += chunk;
-      const line = text.split('\n').find((item) => item.startsWith('{"event":"ready"'));
-      if (line !== undefined && text.includes(`${line}\n`)) done(JSON.parse(line));
-    });
-    child.once('exit', () => { fail(new Error('The engine with MCP stopped.')); });
-  });
-  await context.route(/\/__admin\/b\/[^/]+\/mcp(\/\w+)?$/, async (routed) => {
-    const path = /\/mcp(\/\w+)?$/.exec(new URL(routed.request().url()).pathname)?.[0] ?? '';
-    const response = await fetch(`http://${admin.host}:${String(admin.port)}/__admin${path}`, { headers: { Authorization: `Bearer ${admin.token}` } });
-    await routed.fulfill({ status: response.status, contentType: 'application/json', body: (await response.text()).replaceAll(realpathSync(dir), SHOT_DIR).replaceAll(dir, SHOT_DIR) });
-  });
-  return child;
-}
-
 async function open(page, { place, section, connect }) {
   // A place of the bar chooses the backend, and the pages of More then show it.
   await openPlace(page, 'Routes');
@@ -251,7 +226,7 @@ export async function shootRecipes({ browser, out, port, only }) {
       }
     } finally {
       await context.close();
-      desktop?.kill('SIGTERM');
+      desktop?.child.kill('SIGTERM');
       web.child.kill('SIGTERM');
       rmSync(work, { recursive: true, force: true });
     }

@@ -33,9 +33,11 @@
 // Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
 // without scrolling. The run exits 1 when one is not. After the pictures it walks through a route (`route-walk.mjs`,
 // T17.W3c), through Traffic and History (`calls-walk.mjs`, T17.W4) and from an empty Workspace to a first answer
-// (`workspace-walk.mjs`, T17.W7), and exits 1 when a walk fails; `--only walk` runs the walks alone.
+// (`workspace-walk.mjs`, T17.W7), the main flows with the keyboard only (`keyboard-walk.mjs`) and a viewer on a team
+// server (`team-walk.mjs`, both T17.W9), and exits 1 when a walk fails; `--only walk` runs the walks alone.
 import { execFileSync } from 'node:child_process';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -52,10 +54,12 @@ import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
 import { walkCalls } from './calls-walk.mjs';
+import { walkKeyboard } from './keyboard-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
 import { walkSections } from './sections-walk.mjs';
+import { walkTeam } from './team-walk.mjs';
 import { walkWorkspace } from './workspace-walk.mjs';
-import { cli, maskLan, openPlace, signIn, startWeb } from './web-session.mjs';
+import { cli, maskLan, openPlace, serveMcp, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -406,6 +410,28 @@ const VISITS = [
     probe: { role: 'heading', name: 'Agents', level: 1 },
   },
   {
+    id: 'agents-access',
+    screens: 'G1, G2 (T17.M19)',
+    place: 'Agents',
+    // The web dashboard has no MCP, so this one takes its answers from an engine that runs as in the desktop app.
+    mcp: true,
+    probe: { role: 'region', name: 'Agent tokens' },
+  },
+  {
+    id: 'new-backend',
+    screens: 'A3 (T17.M5)',
+    place: 'Home',
+    steps: [{ role: 'button', name: 'New backend', exact: true }],
+    probe: { role: 'dialog', name: 'New backend' },
+  },
+  {
+    id: 'mocks-failed',
+    screens: 'X4 (T17.W9)',
+    place: 'Routes',
+    fails: '/definition',
+    probe: { role: 'button', name: 'Try again', exact: true },
+  },
+  {
     id: 'share-dialog',
     screens: 'I1 (Connect, Share a link)',
     place: 'Routes',
@@ -660,9 +686,16 @@ const visits = new Map(
 const skipped = [];
 let taken = 0;
 
+/** True while a visit wants the answers about MCP from the engine that runs as in the desktop app. */
+let withMcp = false;
+const refuse = (routed) => routed.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"detail":"The file backend.json could not be read."}' });
+
 async function take(page, visit, size, tone) {
   const key = `${size.id}-${tone}`;
+  const failing = visit.fails === undefined ? undefined : `**/__admin/b/*${visit.fails}`;
+  withMcp = visit.mcp === true;
   try {
+    if (failing !== undefined) await page.route(failing, refuse);
     await open(page, visit);
     for (const action of visit.steps ?? []) {
       // An `ifVisible` step is clicked only when it shows, as a folded list's strip does in a narrow window.
@@ -709,6 +742,8 @@ async function take(page, visit, size, tone) {
     console.warn(`skipped ${visit.id} (${key}): ${reason}`);
     // What the page showed when the visit failed, to see why without a rerun.
     await page.screenshot({ path: join(out, `skipped-${visit.id}-${key}.jpg`), type: 'jpeg', quality: 70 }).catch(() => undefined);
+  } finally {
+    if (failing !== undefined) await page.unroute(failing, refuse);
   }
 }
 
@@ -780,11 +815,20 @@ writeFileSync(
   `${JSON.stringify({ variables: [{ name: 'baseUrl', value: 'https://staging.example.com' }, { name: 'apiKey', secret: true }] }, null, 2)}\n`,
 );
 
+// The same sample for the engine with MCP, with a home folder of its own, because the tokens for agents are kept there.
+cpSync(join(backends, 'shop'), join(work, 'agents'), { recursive: true });
+mkdirSync(join(work, 'home'));
+
 const web = await startWeb(backends);
+let agents;
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await maskLan(context);
+  if (only === undefined || only.has('agents-access')) {
+    agents = await serveMcp(context, join(work, 'agents'), { ...process.env, HOME: join(work, 'home'), USERPROFILE: join(work, 'home') }, () => withMcp);
+    for (const agent of [{ name: 'Claude Code', profile: 'standard' }, { name: 'Test runner', profile: 'read-only' }]) await agents.ask('/mcp/agents', agent);
+  }
   const page = await context.newPage();
   await signIn(page, web.origin, web.code);
   await start(page, 'Shop');
@@ -844,13 +888,16 @@ try {
     failedWalks = [
       ...(await walkRoutes(page)),
       ...(await walkCalls(page, base)),
+      ...(await walkKeyboard(page)),
       ...(await walkSections(page, base)),
       ...(await walkWorkspace(browser)),
+      ...(await walkTeam(browser)),
     ];
   }
 } finally {
   await browser.close();
   web.child.kill('SIGTERM');
+  agents?.child.kill('SIGTERM');
   rmSync(work, { recursive: true, force: true });
 }
 
