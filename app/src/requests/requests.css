@@ -226,33 +226,33 @@
   color: var(--md-chalk);
   font-size: var(--md-fs-xl);
 }
-.runner-urlbar-wrap {
+/* The address line of Routes, with a field to type in (T17.W6). */
+.runner-line {
   padding: var(--md-s6) var(--md-s6) var(--md-s4);
   border-bottom: 1px solid var(--md-line);
 }
-.runner-urlbar {
-  display: flex;
-  flex-wrap: wrap;
+.runner-line .md-address {
   align-items: center;
-  gap: var(--md-s4);
 }
-.runner-method-pick {
-  font-family: var(--md-mono);
-  font-weight: var(--md-fw-semibold);
-  width: auto;
+/* The URL never gets narrower than this, at any width (UX-3, M7); the buttons wrap below it instead. */
+.runner-line .md-address-field {
+  min-width: min(360px, 100%);
+  padding-inline-end: 0;
+}
+.runner-line .md-address-field:focus-within {
+  border-color: var(--md-live);
 }
 .runner-url {
   position: relative;
   flex: 1;
-  /* The URL never gets narrower than this, at any width (UX-3, M7); the buttons wrap below it instead. */
-  min-width: min(360px, 100%);
+  min-width: 0;
 }
 .runner-url input,
 .runner-url-mirror {
   font-family: var(--md-mono);
-  font-size: var(--md-fs-md);
+  font-size: var(--md-fs-sm);
   letter-spacing: 0;
-  padding: var(--md-s4) var(--md-s5);
+  padding: var(--md-s3);
   border: 1px solid transparent;
   white-space: pre;
 }
@@ -262,7 +262,6 @@
   caret-color: var(--md-chalk);
   background: transparent;
   position: relative;
-  border-color: var(--md-control-border);
 }
 .runner-url input::selection {
   color: var(--md-chalk);
@@ -276,8 +275,6 @@
   inset: 0;
   overflow: hidden;
   color: var(--md-chalk);
-  background: var(--md-input);
-  border-radius: var(--md-r2);
   pointer-events: none;
 }
 .runner-var {
@@ -289,12 +286,6 @@
   color: var(--md-failed);
   background: var(--md-failed-dim);
   text-decoration: underline wavy;
-}
-.runner-send kbd {
-  margin-left: var(--md-s4);
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-  opacity: 0.75;
 }
 .runner-chips {
   display: flex;
@@ -346,66 +337,17 @@
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
-}
-.runner-stacked > :last-child {
-  flex: 1;
-  min-height: 0;
-}
-.runner-views {
-  display: flex;
-  gap: var(--md-s5);
-  padding: 0 var(--md-s7);
-  border-bottom: 1px solid var(--md-line);
-}
-.runner-views [role='tab'] {
-  min-height: var(--md-control);
-  padding: 0 var(--md-s1);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--md-dim);
-  box-shadow: none;
-}
-.runner-views [role='tab'][aria-selected='true'] {
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-tab);
 }
 .runner-split > * {
   flex: 1;
   min-width: 0;
 }
 
-/* The request's parts: a list of sections beside the one shown. */
-.runner-parts {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
+/* The request's parts, under the tabs of Routes. */
+.runner-split .md-views {
   height: 100%;
-  min-height: 0;
-}
-.runner-section-list {
-  list-style: none;
-  margin: 0;
-  padding: var(--md-s4);
-  border-right: 1px solid var(--md-line);
-}
-.runner-section-list button {
-  display: flex;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--md-dim);
-  padding: var(--md-s4) var(--md-s5);
-  border-radius: var(--md-r2);
-  text-align: left;
-}
-.runner-section-list button[aria-selected='true'] {
-  color: var(--md-chalk);
-  background: var(--md-elev);
-  box-shadow: var(--md-shadow-selected);
 }
 .runner-part {
-  overflow: auto;
   padding: var(--md-s6);
   min-width: 0;
 }
@@ -557,25 +499,9 @@
   min-height: 120px;
 }
 
-/* The response. */
-.runner-response {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  padding: var(--md-s6);
-  border-left: 1px solid var(--md-line);
-  gap: var(--md-s4);
-}
-.runner-response-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--md-s4);
-  font-family: var(--md-mono);
-  color: var(--md-dim);
-}
+/* The response, in the panel of Routes: what its views hold. */
 .runner-status {
-  font-size: var(--md-fs-lg);
+  font-weight: var(--md-fw-semibold);
 }
 .runner-status.ok {
   color: var(--md-healthy);
@@ -586,32 +512,14 @@
 .runner-status.bad {
   color: var(--md-failed);
 }
-.runner-views {
-  display: flex;
-  gap: var(--md-s6);
-  border-bottom: 1px solid var(--md-line);
-}
-.runner-views button {
-  display: flex;
-  gap: var(--md-s3);
-  border: 0;
-  background: transparent;
-  color: var(--md-dim);
-  padding: var(--md-s3) 0;
-  border-radius: 0;
-}
-.runner-views button[aria-selected='true'] {
-  color: var(--md-live);
-  box-shadow: var(--md-shadow-tab);
-}
 .runner-view {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
+  min-width: 0;
+  padding: var(--md-s5) var(--md-s6);
 }
 .runner-view-tools {
   display: flex;
-  gap: var(--md-s6);
+  flex-wrap: wrap;
+  gap: var(--md-s4) var(--md-s6);
   align-items: center;
   margin-bottom: var(--md-s4);
 }

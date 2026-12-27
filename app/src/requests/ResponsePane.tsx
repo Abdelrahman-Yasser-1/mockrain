@@ -7,8 +7,11 @@ import type {
   RunnerSavedScenario,
 } from '../api/admin-api.gen';
 
+import { ResponsePanel } from '../components/ResponsePanel';
+
 import { describeCheck, type TestsOutcome } from './checks';
-import { formatSize, statusTone } from './model';
+import { HeaderTable } from './HeaderTable';
+import { formatSize, panelTone } from './model';
 import { ResponseBody } from './ResponseBody';
 import { ResponseCookies, setCookiesOf, type CookieJarAccess } from './ResponseCookies';
 import { ExamplePicker, ExampleView, SaveExampleDialog } from './ResponseExamples';
@@ -29,6 +32,8 @@ export type ResponsePaneProps = Readonly<{
   layoutToggle?: ReactNode;
   response: RunnerResponse | undefined;
   error: string | null;
+  /** What went wrong, in a few words, above the error. */
+  errorTitle?: string;
   sending: boolean;
   /** The method sent, for saving the response on its route. */
   method?: string;
@@ -282,10 +287,16 @@ const LOCAL_TOKEN_NOTES: Record<NonNullable<RunnerResponse['localToken']>, strin
   failed: 'Signed in, but the token could not be kept in Local: the keychain refused.',
 };
 
-/** The response (R1, R8): status, time and size, then the body, the headers or the timing breakdown. */
+const WORDS = { title: 'Response', empty: 'Send the request to see its response here.', busy: 'Sending…', cancel: 'Cancel' };
+
+/**
+ * The response (R1, R8) in the panel of Routes (T17.W6): status, time and size, then the body, the headers or the
+ * timing breakdown.
+ */
 export function ResponsePane({
   response,
   error,
+  errorTitle = 'No response',
   sending,
   method,
   saveMock,
@@ -316,156 +327,90 @@ export function ResponsePane({
       />
     );
   const picker = <ExamplePicker examples={examples} onOpen={setOpenExample} />;
-  // The layout switch shows in every state, not only once a response has come (UX-15).
-  const emptyHead = layoutToggle === undefined ? null : <div className="runner-response-head">{layoutToggle}</div>;
-  if (sending)
-    return (
-      <section className="runner-response" aria-label="Response">
-        {emptyHead}
-        <p className="runner-muted">Sending…</p>
-      </section>
-    );
-  if (error !== null)
-    return (
-      <section className="runner-response" aria-label="Response">
-        {emptyHead}
-        <p role="alert" className="runner-error">
-          {error}
-        </p>
-      </section>
-    );
-  if (response === undefined)
-    return (
-      <section className="runner-response" aria-label="Response">
-        {emptyHead}
-        <p className="runner-muted">Send the request to see its response here.</p>
-        {picker}
-      </section>
-    );
-  const tone = statusTone(response.status);
+  const answer = sending || error !== null ? undefined : response;
   const views = VIEWS.filter((item) => item !== 'tests' || hasChecks || tests !== undefined);
   const shown: View = views.includes(view) ? view : 'body';
   const results = tests?.outcome?.results ?? [];
-  const passedCount = results.filter((result) => result.passed).length;
+  const passed = results.filter((result) => result.passed).length;
+  const holds = (item: View, from: RunnerResponse): string => {
+    const count = item === 'headers' ? from.headers.length : item === 'cookies' ? setCookiesOf(from.headers).length : 0;
+    if (item === 'tests' && results.length > 0) return `${String(passed)}/${String(results.length)}`;
+    return count === 0 ? '' : String(count);
+  };
   return (
-    <section className="runner-response" aria-label="Response">
-      <div className="runner-response-head">
-        <strong className={`runner-status ${tone}`}>
-          {response.status} {response.statusText}
-        </strong>
-        <span>{response.timing.totalMs} ms</span>
-        <span aria-hidden="true">·</span>
-        <span>{formatSize(response.size)}</span>
-        {saveMock !== undefined && method !== undefined && (
-          <button
-            type="button"
-            className="runner-head-action"
-            onClick={() => {
-              setSavingMock(true);
-            }}
-          >
-            Save as response
-          </button>
-        )}
-        {saveExample !== undefined && response.encoding === 'utf8' && !response.truncated && (
-          <button
-            type="button"
-            className="runner-head-action"
-            onClick={() => {
-              setSavingExample(true);
-            }}
-          >
-            Save as example
-          </button>
-        )}
-        {picker}
-        {layoutToggle}
-      </div>
-      {response.localToken !== undefined && (
-        <p className="runner-muted runner-local-token" role="status">
-          {LOCAL_TOKEN_NOTES[response.localToken]}
-        </p>
-      )}
-      {savingExample && saveExample !== undefined && (
+    <>
+      <ResponsePanel
+        words={WORDS}
+        busy={sending}
+        status={answer === undefined ? undefined : { text: `${String(answer.status)} ${answer.statusText}`.trim(), tone: panelTone(answer.status) }}
+        facts={answer === undefined ? [] : [`${String(answer.timing.totalMs)} ms`, formatSize(answer.size)]}
+        failure={error === null || sending ? undefined : { title: errorTitle, text: error }}
+        // The layout switch shows in every state, not only once a response has come (UX-15).
+        actions={
+          <>
+            {answer !== undefined && saveMock !== undefined && method !== undefined && (
+              <button type="button" onClick={() => { setSavingMock(true); }}>Save as response</button>
+            )}
+            {answer !== undefined && saveExample !== undefined && answer.encoding === 'utf8' && !answer.truncated && (
+              <button type="button" onClick={() => { setSavingExample(true); }}>Save as example</button>
+            )}
+            {sending ? null : picker}
+            {layoutToggle}
+          </>
+        }
+        note={
+          answer?.localToken === undefined ? null : (
+            <p className="runner-muted runner-local-token" role="status">{LOCAL_TOKEN_NOTES[answer.localToken]}</p>
+          )
+        }
+        views={
+          answer === undefined
+            ? undefined
+            : {
+                id: 'runner-response',
+                label: 'Response views',
+                tabs: views.map((item) => {
+                  const held = holds(item, answer);
+                  return { id: item, title: held === '' ? VIEW_NAMES[item] : `${VIEW_NAMES[item]} · ${held}` };
+                }),
+                active: shown,
+                onActivate: (id) => { setView(id as View); },
+                words: { more: 'More response views', unsaved: '' },
+                children: (id) => (
+                  <div className="runner-view">
+                    {id === 'body' ? (
+                      <ResponseBody response={answer} />
+                    ) : id === 'headers' ? (
+                      <HeaderTable label="Response headers" headers={answer.headers} />
+                    ) : id === 'cookies' ? (
+                      <ResponseCookies headers={answer.headers} jar={jar} />
+                    ) : id === 'tests' ? (
+                      <TestsView tests={tests} checking={checking} copyTo={copyTo} />
+                    ) : (
+                      <Timeline response={answer} />
+                    )}
+                  </div>
+                ),
+              }
+        }
+      />
+      {savingExample && answer !== undefined && saveExample !== undefined && (
         <SaveExampleDialog
           requestName={requestName ?? 'The request'}
-          suggested={`${response.status} ${response.statusText}`.trim()}
+          suggested={`${String(answer.status)} ${answer.statusText}`.trim()}
           existing={examples}
           save={saveExample}
-          onClose={() => {
-            setSavingExample(false);
-          }}
+          onClose={() => { setSavingExample(false); }}
         />
       )}
-      {savingMock && saveMock !== undefined && method !== undefined && (
+      {savingMock && answer !== undefined && saveMock !== undefined && method !== undefined && (
         <SaveMockDialog
-          target={`${method} ${response.url}`}
-          suggested={suggestedScenario(response.url, response.status)}
+          target={`${method} ${answer.url}`}
+          suggested={suggestedScenario(answer.url, answer.status)}
           save={saveMock}
-          onClose={() => {
-            setSavingMock(false);
-          }}
+          onClose={() => { setSavingMock(false); }}
         />
       )}
-      <div className="runner-views" role="tablist" aria-label="Response views">
-        {views.map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            id={`runner-view-${item}`}
-            aria-selected={shown === item}
-            aria-controls="runner-view-panel"
-            onClick={() => {
-              setView(item);
-            }}
-          >
-            {VIEW_NAMES[item]}
-            {item === 'headers' && <span className="runner-count">{response.headers.length}</span>}
-            {item === 'cookies' && setCookiesOf(response.headers).length > 0 && (
-              <span className="runner-count">{setCookiesOf(response.headers).length}</span>
-            )}
-            {item === 'tests' && results.length > 0 && (
-              <span className={`runner-count ${passedCount === results.length ? 'ok' : 'bad'}`}>
-                {passedCount}/{results.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div
-        id="runner-view-panel"
-        role="tabpanel"
-        aria-labelledby={`runner-view-${shown}`}
-        className="runner-view"
-      >
-        {shown === 'body' ? (
-          <ResponseBody response={response} />
-        ) : shown === 'headers' ? (
-          <table className="runner-headers" aria-label="Response headers">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              {response.headers.map((header, index) => (
-                <tr key={index}>
-                  <td>{header.name}</td>
-                  <td>{header.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : shown === 'cookies' ? (
-          <ResponseCookies headers={response.headers} jar={jar} />
-        ) : shown === 'tests' ? (
-          <TestsView tests={tests} checking={checking} copyTo={copyTo} />
-        ) : (
-          <Timeline response={response} />
-        )}
-      </div>
-    </section>
+    </>
   );
 }

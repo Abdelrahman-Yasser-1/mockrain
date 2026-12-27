@@ -34,6 +34,7 @@ import { atLeast } from '../api/team';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SplitPane } from '../components/SplitPane';
 import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
+import { ViewTabs } from '../components/ViewTabs';
 import { keys, useAdminQuery } from '../hooks/lb';
 import { tabBeside, useTabCommands } from '../hooks/tabCommands';
 import { useRole } from '../hooks/team';
@@ -123,6 +124,8 @@ type EnvironmentList = {
 type Outcome = {
   response?: RunnerResponse;
   error: string | null;
+  /** The error is about a cURL command that was pasted, not about a send. */
+  curlFailed?: boolean;
   curlWarnings?: string[];
   tests?: TestsOutcome;
 };
@@ -757,13 +760,13 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
       }));
       setOutcomes((previous) => ({
         ...previous,
-        [target.id]: { ...previous[target.id], error: null, curlWarnings: parsed.warnings },
+        [target.id]: { ...previous[target.id], error: null, curlFailed: false, curlWarnings: parsed.warnings },
       }));
     },
     onError: (error, { target }) => {
       setOutcomes((previous) => ({
         ...previous,
-        [target.id]: { ...previous[target.id], error: errorMessage(error) },
+        [target.id]: { ...previous[target.id], error: errorMessage(error), curlFailed: true },
       }));
     },
   });
@@ -917,45 +920,27 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const part = liveHides(method, section) ? 'params' : section;
   const sections =
     tab === undefined ? null : (
-      <div className="runner-parts">
-        <ul
-          className="runner-section-list"
-          role="tablist"
-          aria-label="Request parts"
-          aria-orientation="vertical"
-        >
-          {shownSections.map((item) => (
-            <li key={item} role="presentation">
-              <button
-                type="button"
-                role="tab"
-                id={`runner-part-${item}`}
-                aria-selected={part === item}
-                aria-controls="runner-part-panel"
-                onClick={() => {
-                  setSection(item);
-                }}
-              >
-                {SECTION_NAMES[item]}
-                <span className="runner-count">
-                  {sectionCount(
-                    item,
-                    tab.input.request,
-                    auth,
-                    (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0),
-                    changedSettings(tab.input.settings),
-                  )}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div
-          className="runner-part"
-          id="runner-part-panel"
-          role="tabpanel"
-          aria-labelledby={`runner-part-${part}`}
-        >
+      <ViewTabs
+        id="runner-parts"
+        label="Request parts"
+        tabs={shownSections.map((item) => {
+          const holds = sectionCount(
+            item,
+            tab.input.request,
+            auth,
+            (tab.input.checks?.length ?? 0) + (tab.input.extract?.length ?? 0),
+            changedSettings(tab.input.settings),
+          );
+          return { id: item, title: holds === '' ? SECTION_NAMES[item] : `${SECTION_NAMES[item]} · ${holds}` };
+        })}
+        active={part}
+        onActivate={(id) => {
+          setSection(id as Section);
+        }}
+        words={{ more: 'More request parts', unsaved: TAB_LABELS.unsaved }}
+      >
+        {() => (
+          <div className="runner-part">
           {(() => {
             const props = {
               request: tab.input.request,
@@ -1036,14 +1021,15 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
               />
             );
           })()}
-        </div>
-      </div>
+          </div>
+        )}
+      </ViewTabs>
     );
 
   const layoutToggle = stacked ? null : (
     <button
                   type="button"
-                  className="runner-head-action runner-layout"
+                  className="runner-layout"
                   aria-label="Response below"
                   aria-pressed={layout === 'below'}
                   onClick={() => {
@@ -1076,6 +1062,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
         {...(layoutToggle === null ? {} : { layoutToggle })}
         response={outcome?.response}
         error={outcome?.error ?? null}
+        errorTitle={outcome?.curlFailed === true ? 'The cURL command could not be read' : 'No response'}
         sending={send.isPending && send.variables.id === tab.id}
         method={tab.input.request.method}
         tests={outcome?.tests}
@@ -1354,22 +1341,21 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
               )}
               {stacked ? (
                 <div className="runner-stacked">
-                  <div className="runner-views" role="tablist" aria-label="Request and response">
-                    {(['request', 'response'] as const).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        role="tab"
-                        aria-selected={paneView === value}
-                        onClick={() => {
-                          setPaneView(value);
-                        }}
-                      >
-                        {value === 'request' ? 'Request' : 'Response'}
-                      </button>
-                    ))}
-                  </div>
-                  {paneView === 'request' ? sections : responsePane}
+                  <ViewTabs
+                    id="runner-panes"
+                    label="Request and response"
+                    tabs={[
+                      { id: 'request', title: 'Request' },
+                      { id: 'response', title: 'Response' },
+                    ]}
+                    active={paneView}
+                    onActivate={(id) => {
+                      setPaneView(id === 'response' ? 'response' : 'request');
+                    }}
+                    words={{ more: 'Request and response', unsaved: TAB_LABELS.unsaved }}
+                  >
+                    {(id) => (id === 'request' ? sections : responsePane)}
+                  </ViewTabs>
                 </div>
               ) : (
                 <div className="runner-split">
