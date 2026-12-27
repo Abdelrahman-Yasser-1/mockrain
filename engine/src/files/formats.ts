@@ -8,3 +8,6 @@ export const FORMATS: Readonly<Record<ImageFormat, { mime: string; endings: read
   jpeg: { mime: 'image/jpeg', endings: ['jpg', 'jpeg'] },
   svg: { mime: 'image/svg+xml', endings: ['svg'] },
 };
+
+/** Whether a content type is one of the files that Mockrain makes. */
+export const isMadeFile = (mime: string): boolean => Object.values(FORMATS).some((format) => format.mime === mime);

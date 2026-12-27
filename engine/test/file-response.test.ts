@@ -164,6 +164,24 @@ describe('X1-AC-8: the file over HTTP', () => {
   });
 });
 
+describe('X1-AC-6: many large images at once', () => {
+  it('X1-AC-6: other requests are answered while they are made', async () => {
+    const { url } = await start(pic({ format: 'jpeg', width: 4000, height: 3000, style: 'gradient' }));
+    let making = true;
+    const images = Promise.all(Array.from({ length: 4 }, async (_, index) => (await fetch(`${url}/pic/${String(index)}`)).arrayBuffer())).finally(() => (making = false));
+    const waits: number[] = [];
+    while (making) {
+      const from = performance.now();
+      expect((await fetch(`${url}/__health`)).status).toBe(200);
+      waits.push(performance.now() - from);
+    }
+    for (const image of await images) expect(image.byteLength).toBeGreaterThan(100_000);
+    // One image takes some hundred milliseconds, so without turns there would be time for a few answers only.
+    expect(waits.length).toBeGreaterThan(10);
+    expect(waits.sort((a, b) => a - b)[Math.floor(waits.length / 2)]).toBeLessThan(200);
+  });
+});
+
 describe('X1-AC-8: a header that cannot be sent', () => {
   it.each([['a file', { file: svg }], ['a body', { body: { some: 'text' } }]])('X1-AC-8: gives a 500 for %s, also when the connection should drop', async (_name, what) => {
     const { url } = await start({ id: 'pic', type: 'static', method: 'GET', path: '/pic/:id', headers: { 'x-name': '{{params.id}}' }, ...what } as Endpoint, { faults: { dropRate: 1 } });
