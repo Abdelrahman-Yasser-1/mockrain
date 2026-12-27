@@ -46,7 +46,7 @@ looked at in seven more states. The score of the second design review is in
 | Loading | Grey shapes in the form of the page, no text |
 | Failed | What failed, the reason of the engine, Try again. The focus stays in the page |
 | Read-only | A viewer on a team server has no button that changes something. Send stays: a viewer may call the backend, as an app does |
-| No connection | A bar above the page says it. The page stays, and comes back by itself |
+| No connection | A bar above the page says it. The page stays, and the bar goes when the server answers again |
 | Long names, German | Names are cut with three dots and have the whole name as their title. Nothing scrolls sideways |
 | Arabic | Joined letters, from right to left, in the editor and in the preview |
 
