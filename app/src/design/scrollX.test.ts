@@ -9,6 +9,9 @@ it.each([
   ['content/ContentEntries.tsx', 'content-rows'],
   // The users are a table of rows that open: it leaves columns out instead of scrolling (T17.W6).
   ['content/ContentTypes.tsx', 'content-fields'],
+  ['content/FieldsSheet.tsx', 'content-scroll fields-sheet'],
+  ['requests/FolderView.tsx', 'runner-table-box'],
+  ['requests/RunReport.tsx', 'runner-table-box'],
 ])('AC-M23: UX-13 %s marks its wide table box (%s) as a horizontal scroller', (file, box) => {
   expect(read(file)).toMatch(new RegExp(`className="${box}" data-scroll-x`));
 });
