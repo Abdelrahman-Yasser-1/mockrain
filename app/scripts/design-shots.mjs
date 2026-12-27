@@ -599,7 +599,7 @@ async function open(page, visit) {
  * bars and "peak at" time move with the minute the run happens in.
  */
 const VOLATILE =
-  'time, .ws-answer .md-response-fact, .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+  'time, .md-response-fact, .runner-history-grid td:nth-child(4), .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
 /**
  * A masked time still takes the width of its text, and "1:05 PM" is narrower than "12:05 PM", so a table column or a

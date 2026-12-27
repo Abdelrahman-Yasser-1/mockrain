@@ -185,7 +185,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
           </>
         ),
       },
-      { id: 'added', label: 'Added', cell: (user) => day(user.createdAt) },
+      { id: 'added', label: 'Added', cell: (user) => <time dateTime={user.createdAt}>{day(user.createdAt)}</time> },
     ],
     [issuedTo],
   );
@@ -198,7 +198,7 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
         <dt>Name</dt>
         <dd>{fullName(user) === '' ? 'None' : fullName(user)}</dd>
         <dt>Added</dt>
-        <dd>{day(user.createdAt)}</dd>
+        <dd><time dateTime={user.createdAt}>{day(user.createdAt)}</time></dd>
       </dl>
       <Write>
         <div className="call-actions" role="group" aria-label={`Actions for ${user.username}`}>

@@ -522,6 +522,8 @@ describe('Requests', () => {
       'POST /runner/code': () => ({ target: 'curl', label: 'cURL', code: 'curl checkout' }),
     });
     await userEvent.click(await screen.findByRole('button', { name: 'History' }));
+    // A time is a time for a reader and for the picture check too (T17.W9).
+    await waitFor(() => { expect(screen.getByRole('region', { name: 'History' }).querySelectorAll('td > time[datetime], dd > time[datetime]').length).toBeGreaterThan(1); });
     const view = screen.getByRole('region', { name: 'History' });
     expect(within(view).getByText('2 of 200 kept · newest first')).toBeInTheDocument();
     const card = within(view).getByRole('complementary', { name: 'Send' });
