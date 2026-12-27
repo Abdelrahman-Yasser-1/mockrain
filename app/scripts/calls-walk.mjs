@@ -38,9 +38,14 @@ async function threeSources(page) {
   await test.click({ timeout: TIMEOUT });
   await last.getByText(/draft/i).first().waitFor({ timeout: TIMEOUT });
   await openPlace(page, 'History');
-  await rowsOf(page, 'Sent requests').first().waitFor({ timeout: TIMEOUT });
-  const sources = (await texts(page, 'Sent requests', 'source')).slice(0, 3);
-  if (sources.join() !== 'Draft test,Route,Requests') throw new Error(`the sources are ${sources.join(', ')}.`);
+  // History opens with the rows that the route's page read before the last send, until its own reading is there. So wait
+  // for these three, and not for the first row.
+  let sources = [];
+  for (const end = Date.now() + TIMEOUT; Date.now() < end; await page.waitForTimeout(100)) {
+    sources = (await texts(page, 'Sent requests', 'source')).slice(0, 3);
+    if (sources.join() === 'Draft test,Route,Requests') return;
+  }
+  throw new Error(`the sources are ${sources.join(', ')}.`);
 }
 
 /** Clear traffic takes every row of Traffic, also after another place was open, and none of History. */
