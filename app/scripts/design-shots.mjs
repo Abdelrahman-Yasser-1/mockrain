@@ -604,7 +604,8 @@ const VOLATILE =
 /**
  * A masked time still takes the width of its text, and "1:05 PM" is narrower than "12:05 PM", so a table column or a
  * line of text moved with the hour the run happened in. Before each shot every time element gets one fixed width for
- * its kind (a date and time, or a clock time) so the layout no longer depends on when the shots are taken.
+ * its kind (a date and time, or a clock time), and so does the time a call took. So the layout no longer depends on
+ * when the shots are taken.
  */
 function steadyTimes() {
   for (const time of document.querySelectorAll('time')) {
@@ -614,6 +615,12 @@ function steadyTimes() {
     time.style.overflow = 'hidden';
     time.style.whiteSpace = 'nowrap';
     time.style.verticalAlign = 'bottom';
+  }
+  // How long a call took: "12 ms" is wider than "3 ms", and what stands after it moved.
+  for (const took of document.querySelectorAll('.md-response-fact, .runner-history-grid td:nth-child(4)')) {
+    if (!/\d ms$/.test(took.textContent ?? '')) continue;
+    if (took.matches('td')) took.style.minWidth = '12ch';
+    else took.style.cssText += '; display: inline-block; width: 9ch; overflow: hidden; white-space: nowrap';
   }
 }
 
