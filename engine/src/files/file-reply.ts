@@ -4,12 +4,13 @@ import { Rng } from '../import/generate.ts';
 import { contentDisposition, NOSNIFF, notModified, rangeOf, sanitizeName } from '../media.ts';
 import { fill, type PlaceholderContext } from '../placeholders.ts';
 
+import { planDocument } from './document-plan.ts';
 import type { ResponseFile } from './file-schema.ts';
-import { FORMATS, type ImageFormat } from './formats.ts';
+import { contentTypeOf, FORMATS, isImage, type DocumentFormat, type FileFormat, type ImageFormat } from './formats.ts';
 import { planImage } from './image-plan.ts';
-import { FILE_BYTES_MAX, IMAGE_TEXT_MAX } from './limits.ts';
+import { DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, IMAGE_TEXT_MAX } from './limits.ts';
 import { plainText } from './plain-text.ts';
-import { fileMaker, FileProblem, fingerprintOf, type FileOrder } from './made-file.ts';
+import { fileMaker, FileProblem, fingerprintOf, formatOf, type FileOrder } from './made-file.ts';
 
 /** An order with its name and how it is sent. */
 export interface FileOffer {
@@ -35,7 +36,7 @@ function textFrom(text: string, values: PlaceholderContext, max: number): string
 }
 
 /** The name with the ending of the format, whatever the request put in it. */
-function fileName(name: string, format: ImageFormat): string {
+function fileName(name: string, format: FileFormat): string {
   const safe = sanitizeName(name.slice(0, 200));
   const { endings } = FORMATS[format];
   return endings.some((ending) => safe.toLowerCase().endsWith(`.${ending}`)) ? safe : `${safe}.${endings[0] ?? format}`;
@@ -55,28 +56,35 @@ export function offerOf(file: ResponseFile, values: PlaceholderContext, address:
   const look = new Rng(fresh ? values.rng.hex(16) : `file:${address}`);
   const rng = new Rng(`${look.hex(16)}:words`);
   const inner: PlaceholderContext = { ...values, rng, uuid: () => new Fake(rng).uuid() };
-  const bytes = numberFrom(file.bytes, inner);
-  const image = planImage(
-    {
-      ...file,
-      width: numberFrom(file.width, inner),
-      height: numberFrom(file.height, inner),
-      text: file.text === undefined ? undefined : textFrom(file.text, inner, IMAGE_TEXT_MAX),
-    },
-    look,
-  );
-  return {
-    order: { image, ...(bytes === undefined ? {} : { bytes: Math.min(Math.max(Math.trunc(bytes), 1), FILE_BYTES_MAX) }) },
-    name: fileName(file.name === undefined ? 'image' : textFrom(file.name, inner, 200), file.format),
-    download: file.download === true,
-    fresh,
-  };
+  const asked = numberFrom(file.bytes, inner);
+  const bytes = asked === undefined ? {} : { bytes: Math.min(Math.max(Math.trunc(asked), 1), FILE_BYTES_MAX) };
+  const words = (text: string | undefined, max: number): string | undefined => (text === undefined ? undefined : textFrom(text, inner, max));
+  const { format } = file;
+  const order: FileOrder = isImage(format)
+    ? { image: planImage({ ...file, format, width: numberFrom(file.width, inner), height: numberFrom(file.height, inner), text: words(file.text, IMAGE_TEXT_MAX) }, look), ...bytes }
+    : {
+        document: planDocument(
+          { ...file, format, pages: numberFrom(file.pages, inner), rows: numberFrom(file.rows, inner), title: words(file.title, DOCUMENT_TITLE_MAX), text: words(file.text, DOCUMENT_TEXT_MAX), exact: asked !== undefined },
+          look,
+        ),
+        ...bytes,
+      };
+  return { order, name: fileName(words(file.name, 200) ?? usualName(format), format), download: file.download === true, fresh };
 }
+
+const usualName = (format: FileFormat): string => (isImage(format) ? 'image' : 'document');
 
 /** The image behind an address of `{{fake.image}}`. Everything comes from the address, and nothing in it is filled in. */
 export function linkedImage(format: ImageFormat, width: number, height: number, colour: string, text: string | null): FileOffer {
   const image = planImage({ format, width, height, text: text === null ? undefined : plainText(text, IMAGE_TEXT_MAX) }, new Rng(`link:${colour}`));
-  return { order: { image }, name: fileName('image', format), download: false, fresh: false };
+  return { order: { image }, name: fileName(usualName(format), format), download: false, fresh: false };
+}
+
+/** The document behind an address of `{{fake.document}}`: its words are the title, or the columns of a table. */
+export function linkedDocument(format: DocumentFormat, count: number, seed: string, words: string | null): FileOffer {
+  const text = words === null ? undefined : plainText(words, DOCUMENT_TITLE_MAX);
+  const wish = format === 'csv' ? { rows: count, text } : { pages: count, title: text };
+  return { order: { document: planDocument({ format, ...wish }, new Rng(`link:${seed}`)) }, name: fileName(usualName(format), format), download: false, fresh: false };
 }
 
 export interface FileSend {
@@ -103,11 +111,12 @@ export async function fileReply(offer: FileOffer, send: FileSend): Promise<Reply
   }
   if (send.signal?.aborted === true) return { status: 499, headers: {}, abandoned: true };
   const ranges = plain && !offer.fresh;
-  const mime = FORMATS[offer.order.image.format].mime;
+  const format = formatOf(offer.order);
+  const { mime } = FORMATS[format];
   const headers: Record<string, string> = {
     'cache-control': offer.fresh ? 'no-store' : 'private, max-age=0, must-revalidate',
     ...send.headers,
-    'content-type': mime,
+    'content-type': contentTypeOf(format),
     'accept-ranges': ranges ? 'bytes' : 'none',
     etag,
     'content-disposition': contentDisposition(offer.name, mime, offer.download),

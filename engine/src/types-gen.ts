@@ -1,5 +1,5 @@
 import { BRAND } from './brand.ts';
-import { isMadeFile } from './files/formats.ts';
+import { FORMATS, madeFormat } from './files/formats.ts';
 import { buildOpenApi } from './openapi.ts';
 import type { Backend } from './schema.ts';
 
@@ -192,7 +192,10 @@ export function generateTypes(definition: Backend): string {
         .sort(([a], [b]) => a.localeCompare(b))[0];
       const answer = jsonSchemaOf(success?.[1].content);
       if (success !== undefined && answer !== undefined) declare(claim(`${base}Response`, taken), answer, `${success[0]} response of ${about}`);
-      else if (success !== undefined && Object.keys(success[1].content ?? {}).some(isMadeFile)) out.push(`${doc(`${success[0]} response of ${about}`, '')}export type ${claim(`${base}Response`, taken)} = Blob;`, '');
+      else if (success !== undefined) {
+        const format = Object.keys(success[1].content ?? {}).map(madeFormat).find((found) => found !== undefined);
+        if (format !== undefined) out.push(`${doc(`${success[0]} response of ${about}`, '')}export type ${claim(`${base}Response`, taken)} = ${FORMATS[format].text === true ? 'string' : 'Blob'};`, '');
+      }
     }
   }
   return `${out.join('\n').trimEnd()}\n`;

@@ -1024,9 +1024,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -1081,10 +1085,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -1115,7 +1164,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -1712,9 +1761,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -1769,10 +1822,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -1803,7 +1901,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -2030,9 +2128,13 @@
                     "enum": [
                       "png",
                       "jpeg",
-                      "svg"
+                      "svg",
+                      "pdf",
+                      "docx",
+                      "csv",
+                      "txt"
                     ],
-                    "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                    "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                   },
                   "width": {
                     "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -2087,10 +2189,55 @@
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}$"
                   },
-                  "text": {
-                    "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                  "pages": {
+                    "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                      }
+                    ]
+                  },
+                  "rows": {
+                    "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                      }
+                    ]
+                  },
+                  "paper": {
+                    "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                     "type": "string",
-                    "maxLength": 500
+                    "enum": [
+                      "a4",
+                      "letter"
+                    ]
+                  },
+                  "sideways": {
+                    "description": "True: the paper of a pdf or docx is wider than it is high.",
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "text": {
+                    "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   "bytes": {
                     "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -2121,7 +2268,7 @@
                     "maxLength": 200
                   },
                   "download": {
-                    "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                    "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                     "type": "boolean"
                   }
                 },
@@ -2470,9 +2617,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -2527,10 +2678,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -2561,7 +2757,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -3046,9 +3242,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -3103,10 +3303,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -3137,7 +3382,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -3614,9 +3859,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -3671,10 +3920,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -3705,7 +3999,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -4171,9 +4465,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -4228,10 +4526,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -4262,7 +4605,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -4741,9 +5084,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -4798,10 +5145,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -4832,7 +5224,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -5308,9 +5700,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -5365,10 +5761,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -5399,7 +5840,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -5953,9 +6394,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -6010,10 +6455,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -6044,7 +6534,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -6638,9 +7128,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -6695,10 +7189,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -6729,7 +7268,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },
@@ -7356,9 +7895,13 @@
                           "enum": [
                             "png",
                             "jpeg",
-                            "svg"
+                            "svg",
+                            "pdf",
+                            "docx",
+                            "csv",
+                            "txt"
                           ],
-                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image."
+                          "description": "What the engine makes: a `png`, `jpeg` or `svg` image, or a `pdf`, `docx`, `csv` or `txt` document."
                         },
                         "width": {
                           "description": "Pixels: a number, or one placeholder such as `{{query.w}}`. 800 when left out (256 for initials).",
@@ -7413,10 +7956,55 @@
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
                         },
-                        "text": {
-                          "description": "Words drawn in the image, with line breaks and placeholders. Left out: the size of the image. An empty text draws nothing.",
+                        "pages": {
+                          "description": "Pages of a pdf, docx or txt: a number, or one placeholder. Left out: as many as `text` needs, or 1.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 500
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "rows": {
+                          "description": "Rows of a csv below its header: a number, or one placeholder. 100 when left out.",
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^\\{\\{[^{}]+\\}\\}$"
+                            }
+                          ]
+                        },
+                        "paper": {
+                          "description": "The paper of a pdf or docx: `a4` (the default) or `letter`.",
                           "type": "string",
-                          "maxLength": 500
+                          "enum": [
+                            "a4",
+                            "letter"
+                          ]
+                        },
+                        "sideways": {
+                          "description": "True: the paper of a pdf or docx is wider than it is high.",
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "description": "The title of a pdf, docx or txt, in large letters at the top, with placeholders.",
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "text": {
+                          "description": "The words of the file, with line breaks and placeholders. In an image, at most 500 characters; left out: its size; empty: nothing. In a pdf, docx or txt, left out: made-up text, which also fills the rest of `pages`. In a csv, the names of the columns with commas between them.",
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         "bytes": {
                           "description": "Make the file exactly this long, in bytes. It still opens. For testing downloads and size limits.",
@@ -7447,7 +8035,7 @@
                           "maxLength": 200
                         },
                         "download": {
-                          "description": "True: a browser saves the file in place of showing it. An SVG is always saved, because it can hold a script.",
+                          "description": "True: a browser saves the file in place of showing it. A browser always saves documents and SVG images.",
                           "type": "boolean"
                         }
                       },

@@ -12,7 +12,7 @@ function slowMaker() {
   const started: string[] = [];
   const doors: (() => void)[] = [];
   const maker = new FileMaker(async (wanted) => {
-    started.push(wanted.image.text);
+    started.push(('image' in wanted ? wanted.image.text : ''));
     await new Promise<void>((open) => doors.push(open));
     return { size: 1, held: 1 } as never;
   });

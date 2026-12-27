@@ -142,7 +142,7 @@ function fileResponses(endpoint: Endpoint, responses: JsonObject): void {
   if (endpoint.type === 'static' && endpoint.file !== undefined) files.unshift({ status: endpoint.status, file: endpoint.file });
   for (const { status, file } of files) {
     const response = (responses[String(status)] ??= { description: STATUS_TEXT[status] ?? 'Response' }) as JsonObject;
-    response.content = { ...(response.content as JsonObject | undefined), [FORMATS[file.format].mime]: BINARY };
+    response.content = { ...(response.content as JsonObject | undefined), [FORMATS[file.format].mime]: FORMATS[file.format].text === true ? { schema: str } : BINARY };
   }
 }
 

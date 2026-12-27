@@ -3,7 +3,7 @@ import { STATUS_CODES } from 'node:http';
 import { BRAND } from '../brand.ts';
 import { generateFromSchema } from '../import/generate.ts';
 import { buildOpenApi } from '../openapi.ts';
-import { FORMATS, isMadeFile } from '../files/formats.ts';
+import { FORMATS, madeFormat } from '../files/formats.ts';
 import { wrapperOf } from '../responses.ts';
 import type { Backend, Endpoint } from '../schema.ts';
 
@@ -136,7 +136,7 @@ function buildResponses(op: Obj, request: Obj, endpoint: Endpoint | undefined, d
         body = exampleOf(json, schemas, `${seed}|${status}`);
       }
     }
-    const made = success ? Object.keys(response.content).find(isMadeFile) : undefined;
+    const made = success ? Object.keys(response.content).find((type) => madeFormat(type) !== undefined) : undefined;
     if (body === undefined && made !== undefined) responses.push({ name: 'Normal answer', originalRequest: original(request), status: statusText(code), code, header: [{ key: 'Content-Type', value: made }], body: '' });
     if (found === undefined || body === undefined) continue;
     responses.push({

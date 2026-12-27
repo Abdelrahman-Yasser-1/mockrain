@@ -1,23 +1,20 @@
 import { createHash } from 'node:crypto';
 
-import { FileBody, type Part } from './file-body.ts';
-import { cannotDraw } from './file-schema.ts';
+import { writeCsv } from './csv.ts';
+import type { DocumentPlan } from './document-plan.ts';
+import { writeDocx } from './docx.ts';
+import { FileBody } from './file-body.ts';
+import { cannotDraw, missingFrom } from './file-schema.ts';
+import type { FileFormat } from './formats.ts';
 import type { ImagePlan } from './image-plan.ts';
 import { writeJpeg } from './jpeg.ts';
-import { missingLetter } from './letters.ts';
 import { FILE_CACHE_BYTES, FILES_AT_ONCE, FILES_WAITING_MAX } from './limits.ts';
+import { writePdf } from './pdf.ts';
 import { paint } from './picture.ts';
 import { writePng } from './png.ts';
 import { writeSvg } from './svg.ts';
-
-/** What a writer gives: the file in two halves, with a place between them where it can be made longer. */
-export interface Written {
-  before: Buffer;
-  after: Buffer;
-  /** The fewest bytes that can be added, and the parts for a number of bytes from there up. */
-  padMin: number;
-  pad: (total: number) => Part[];
-}
+import { writeTxt } from './txt.ts';
+import type { Written } from './written.ts';
 
 /** A file that cannot be made as asked, with the reason in words. */
 export class FileProblem extends Error {
@@ -30,10 +27,9 @@ export class FileProblem extends Error {
 }
 
 /** One file to make: a plan, and its exact length when somebody asked for one. */
-export interface FileOrder {
-  image: ImagePlan;
-  bytes?: number | undefined;
-}
+export type FileOrder = ({ image: ImagePlan } | { document: DocumentPlan }) & { bytes?: number | undefined };
+
+export const formatOf = (order: FileOrder): FileFormat => ('image' in order ? order.image.format : order.document.format);
 
 /** Goes up when a writer changes what it writes, so a client does not keep the old file under the same ETag. */
 const WRITERS = 1;
@@ -43,23 +39,33 @@ export const fingerprintOf = (order: FileOrder): string => createHash('sha256').
 const count = (value: number): string => value.toLocaleString('en-US');
 
 async function makeFile(order: FileOrder): Promise<FileBody> {
-  const { image, bytes } = order;
-  const missing = image.format === 'svg' ? undefined : missingLetter(image.text);
-  if (missing !== undefined) throw new FileProblem(422, cannotDraw(image.format, missing));
-  const { before, after, padMin, pad } = await write(image);
-  const extra = (bytes ?? before.length + after.length) - before.length - after.length;
-  if (extra === 0) return new FileBody([before, after]);
-  if (extra < padMin) {
-    const smallest = before.length + after.length + (extra < 0 ? 0 : padMin);
-    throw new FileProblem(422, `This ${image.format} file needs ${count(smallest)} bytes or more, and the route asks for ${count(bytes ?? 0)}. Ask for more bytes, or make the image smaller.`);
+  const format = formatOf(order);
+  const missing = missingFrom(format, 'image' in order ? order.image.text : `${order.document.title}\n${order.document.text ?? ''}`);
+  if (missing !== undefined) throw new FileProblem(422, cannotDraw(format, missing));
+  const { size, padMin, parts } = await write(order);
+  const extra = (order.bytes ?? size) - size;
+  if (extra !== 0 && extra < padMin) {
+    throw new FileProblem(422, `This ${format} file needs ${count(size + (extra < 0 ? 0 : padMin))} bytes or more, and the route asks for ${count(order.bytes ?? 0)}. Ask for more bytes, or make the ${'image' in order ? 'image' : 'document'} smaller.`);
   }
-  return new FileBody([before, ...pad(extra), after]);
+  return new FileBody(await parts(extra));
 }
 
-function write(image: ImagePlan): Written | Promise<Written> {
-  if (image.format === 'png') return writePng(paint(image));
-  if (image.format === 'jpeg') return writeJpeg(paint(image));
-  return writeSvg(image);
+function write(order: FileOrder): Written | Promise<Written> {
+  if ('image' in order) {
+    const { image } = order;
+    return image.format === 'png' ? writePng(paint(image)) : image.format === 'jpeg' ? writeJpeg(paint(image)) : writeSvg(image);
+  }
+  const { document } = order;
+  switch (document.format) {
+    case 'pdf':
+      return writePdf(document);
+    case 'docx':
+      return writeDocx(document);
+    case 'csv':
+      return writeCsv(document);
+    case 'txt':
+      return writeTxt(document);
+  }
 }
 
 /**

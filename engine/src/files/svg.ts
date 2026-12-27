@@ -1,18 +1,9 @@
 import type { ImagePlan } from './image-plan.ts';
-import type { Written } from './made-file.ts';
 import { CIRCLE, patternOf } from './pattern.ts';
+import { xmlText } from './plain-text.ts';
 import { layoutText } from './text-layout.ts';
+import { repeatedToEnd, withGap, type Written } from './written.ts';
 import { CAPITAL } from './letters.ts';
-
-/** Text for XML: characters that XML has no place for are dropped, and the ones with a meaning are escaped. */
-export const xmlText = (text: string): string =>
-  text
-    .replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 
 const number = (value: number): string => String(Math.round(value * 100) / 100);
 
@@ -50,8 +41,7 @@ export function writeSvg(plan: ImagePlan): Written {
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${String(width)} ${String(height)}">${gradient}<rect ${size} fill="${fill}"/>${plan.fill === 'pattern' ? shapes(plan) : ''}${words}</svg>\n`;
   // White space may follow the end of an XML document, so it makes the file longer and changes nothing.
-  const blank = Buffer.from(`${' '.repeat(1023)}\n`);
-  return { before: Buffer.from(svg), after: Buffer.alloc(0), padMin: 1, pad: (total) => [{ block: blank, times: Math.floor(total / blank.length) }, blank.subarray(blank.length - (total % blank.length))] };
+  return withGap(Buffer.from(svg), Buffer.alloc(0), 1, (extra) => repeatedToEnd(Buffer.from(`${' '.repeat(1023)}\n`), extra));
 }
 
 function plate(plan: ImagePlan, unit: number, lines: readonly { x: number; y: number; width: number }[]): string {
