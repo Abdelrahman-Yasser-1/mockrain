@@ -1,6 +1,7 @@
 import type { Definition, EndpointDef } from '../api/types';
 import { errorMessage } from '../lib/errors';
 import { ErrorNote } from '../ui/bits';
+import { isImageFormat } from './responseFile';
 import { useNormalExample } from './useExample';
 
 /** What the app gets from the route as the form describes it now, before it is saved (T17.N7). */
@@ -24,7 +25,9 @@ export function RoutePreview({ backend, definition, route }: { backend: string; 
               ? 'Your code decides. Save the route, then send a request to see it.'
               : route.type === 'download'
                 ? 'The bytes of the stored file.'
-                : 'No body.'}
+                : route.type === 'static' && route.file !== undefined
+                  ? `${isImageFormat(route.file.format) ? 'An image' : 'A document'} that the backend makes. Mock response shows it.`
+                  : 'No body.'}
         </p>
       )}
     </section>

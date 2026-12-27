@@ -34,6 +34,7 @@ export const FAKE_HELPERS: { token: string; meaning: string }[] = [
   { token: '{{fake.city}}', meaning: 'A city.' },
   { token: '{{fake.address}}', meaning: 'A full address.' },
   { token: '{{fake.image 640 480}}', meaning: 'An image address; width and height are optional.' },
+  { token: '{{fake.document 3 pdf}}', meaning: 'The address of a document; the pages and the format (pdf, docx, csv or txt) are optional.' },
   { token: '{{fake.avatar}}', meaning: 'A profile picture address.' },
   { token: '{{fake.word}}', meaning: 'One word.' },
   { token: '{{fake.words 3}}', meaning: 'Several words; the count is optional.' },

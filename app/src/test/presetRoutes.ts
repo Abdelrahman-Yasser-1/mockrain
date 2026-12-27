@@ -28,6 +28,9 @@ const scenarios = {
   late: { then: { after: 2, scenario: 'gone' }, delayMs: 20, status: 503, description: 'From the file', headers: { 'retry-after': '3' }, body: { b: 1, a: [2] } },
   gone: { when: [{ test: 'present', part: 'query', name: 'gone' }], status: 410 },
 };
+/** Files with every field, in an order of their own, and with the values that the engine uses anyway. */
+const image = { name: 'p {{params.id}}', text: '', style: 'initials', height: '{{query.h}}', width: 300, format: 'svg', download: false, random: 'same', textColor: '#FFFFFF', colors: ['#112233', '#AABBCC'], bytes: 90_000 };
+const paper = { title: 'Order', format: 'pdf', paper: 'a4', sideways: false, pages: '{{query.n}}', text: 'One\nTwo', random: 'each-request', download: true };
 const common = {
   aliases: ['/old'],
   tags: ['Extra', 'second'],
@@ -58,6 +61,7 @@ export const FULL_ROUTES = [
       body: { type: 'object', required: ['z'], properties: { z: { type: 'number' } } }, query: { type: 'object' }, params: { type: 'object' },
     },
   },
+  { file: image, id: 'photo', type: 'static', path: '/photo/:id', method: 'GET', scenarios: { paper: { delayMs: 5, file: paper }, table: { file: { rows: 9, format: 'csv', text: 'id' }, status: 201 } } },
   { ...common, id: 'code', method: 'POST', path: '/auth/reset', type: 'auth', action: 'resetPassword' },
   { id: 'person', method: 'GET', path: '/users/:id', type: 'users', action: 'get', auth: 'bearer' },
   { id: 'up', maxBytes: 200_000, type: 'upload', method: 'POST', path: '/up' },

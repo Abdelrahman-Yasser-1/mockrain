@@ -180,6 +180,7 @@ export function RouteDetail(props: RouteDetailProps) {
             entries={log.entries}
             canWrite={canWrite}
             onSaved={onSaved}
+            call={{ method: call.built.request.method, path: call.built.request.path }}
             onTest={(name, scenario) => {
               call.test(name, scenario);
               showResponse();

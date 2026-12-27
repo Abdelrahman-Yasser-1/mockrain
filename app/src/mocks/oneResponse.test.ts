@@ -4,6 +4,7 @@ import type { EndpointDef, Scenario } from '../api/types';
 import { NORMAL } from './choices';
 import type { ResponsesKept } from './drafts';
 import { afterSave, builtInItem, deleteOne, dropOne, moveOne, renamesOf, saveOne, takeBack } from './oneResponse';
+import { NEW_FILE } from './responseFile';
 import { draftOf, mergeResponses, type ResponsesDraft, type ScenarioItem } from './responses';
 
 const route = (scenarios?: Record<string, Scenario>, extra: object = {}): EndpointDef => ({ id: 'a', method: 'GET', type: 'static', path: '/a', status: 200, body: { b: 1 }, ...(scenarios === undefined ? {} : { scenarios }), ...extra });
@@ -63,7 +64,7 @@ describe('W3c: saving one response', () => {
   });
 
   it('saves Normal of a fixed route and nothing else', () => {
-    const kept = edit(start, (draft) => ({ ...patch('saved:gone', { status: 'x' })(draft), fixed: { status: '201', bodyText: '', headers: [] } }));
+    const kept = edit(start, (draft) => ({ ...patch('saved:gone', { status: 'x' })(draft), fixed: { status: '201', sends: 'written', bodyText: '', file: NEW_FILE, headers: [] } }));
     const saved = saveOne(start, kept, NORMAL);
     expect(saved.route).toEqual({ id: 'a', method: 'GET', type: 'static', path: '/a', status: 201, scenarios: start.scenarios });
     expect(saved.kept?.edited.items[1]?.status).toBe('x');

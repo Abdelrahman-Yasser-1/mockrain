@@ -543,7 +543,7 @@ export const ROUTE_SETTINGS: Readonly<Record<'all' | EndpointType, Readonly<Reco
   static: {
     status: { view: 'mock' },
     body: { view: 'mock' },
-    file: { none: 'No screen changes it yet: that comes with T17.X2. Until then it is written in backend.json.' },
+    file: { view: 'mock' },
     headers: { view: 'mock' },
     request: { view: 'rules' },
   },

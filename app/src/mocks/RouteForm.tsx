@@ -20,7 +20,7 @@ import { Radio } from '../ui/controls';
 /** The kinds a route can be, as Add shows them (E6): what each does, in a line. */
 export const ROUTE_KINDS: readonly { value: EndpointType; label: string; help: string }[] = [
   { value: 'crud', label: 'Serve a table', help: 'List, get, create, update and delete records.' },
-  { value: 'static', label: 'Fixed response', help: 'Always the JSON you write.' },
+  { value: 'static', label: 'Fixed response', help: 'The JSON you write, an image or a document.' },
   { value: 'auth', label: 'Sign in users', help: 'Login, refresh, profile and the other sign-in steps.' },
   { value: 'users', label: 'Manage users', help: 'Add, update or read an app user.' },
   { value: 'upload', label: 'Accept uploads', help: 'Files go to Media.' },

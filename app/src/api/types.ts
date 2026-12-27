@@ -1,6 +1,6 @@
 // The shapes the Rust side and the engine's admin API return. Rust serializes with camelCase.
 
-import type { RequestEntry } from './admin-api.gen';
+import type { RequestEntry, TryFile } from './admin-api.gen';
 
 export type RunState = 'stopped' | 'starting' | 'running' | 'error';
 
@@ -109,6 +109,8 @@ export interface HttpReply {
   body: string;
   ms: number;
   contentType: string | null;
+  /** Only from `tryIt`: the response is a file. */
+  file?: TryFile;
 }
 
 export interface ImportFile {
@@ -174,11 +176,34 @@ export interface ScenarioThen {
   when?: ScenarioCondition[];
 }
 
+export type FileFormat = 'png' | 'jpeg' | 'svg' | 'pdf' | 'docx' | 'csv' | 'txt';
+/** A file that the engine makes and sends in place of a body (`FileSchema` in `engine/src/files/file-schema.ts`). A number can be one dynamic value. */
+export interface ResponseFile {
+  format: FileFormat;
+  width?: number | string;
+  height?: number | string;
+  style?: 'plain' | 'gradient' | 'pattern' | 'initials';
+  colors?: string[];
+  textColor?: string;
+  pages?: number | string;
+  rows?: number | string;
+  paper?: 'a4' | 'letter';
+  sideways?: boolean;
+  title?: string;
+  text?: string;
+  bytes?: number | string;
+  random?: 'same' | 'each-request';
+  name?: string;
+  download?: boolean;
+}
+
 export interface Scenario {
   when?: ScenarioCondition[];
   status?: number;
   delayMs?: number;
   body?: unknown;
+  /** In place of a body. */
+  file?: ResponseFile;
   headers?: Record<string, string>;
   /** From an imported API file: what the response is, and the schema of its body. */
   description?: string;
@@ -314,7 +339,7 @@ export type EndpointDef = EndpointBase &
         /** What a write responds with: the row, or `{ "success": true }`. */
         reply?: 'row' | 'success';
       }
-    | { type: 'static'; status?: number; body?: unknown; request?: RequestSchemas }
+    | { type: 'static'; status?: number; body?: unknown; file?: ResponseFile; request?: RequestSchemas }
     | { type: 'auth'; action: string }
     | { type: 'users'; action: 'add' | 'update' | 'get' }
     | { type: 'upload'; maxBytes?: number; multiple?: boolean }

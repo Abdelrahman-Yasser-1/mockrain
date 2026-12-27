@@ -12,6 +12,8 @@ import { SchemaView } from '../ui/SchemaView';
 import { focusView } from './focusView';
 import { labelOf, NORMAL, ROTATING } from './choices';
 import { errorExample, wrapperOf } from './example';
+import { FilePart } from './FilePart';
+import { fileDraftOf, fileOf, isImageFormat, NEW_FILE, withFormat } from './responseFile';
 import { useNormalExample } from './useExample';
 import { captureReply } from './kinds';
 import { afterText, AfterThis, ConditionsTable, HeadersTable } from './ResponseParts';
@@ -62,16 +64,20 @@ export interface MockResponseProps {
   entries: readonly RequestEntry[];
   canWrite: boolean;
   onSaved: () => Promise<void>;
+  /** The call that Send makes, for the preview of a file. */
+  call: Readonly<{ method: string; path: string }>;
   /** Sends the call of the route and asks for this response, saved or not (T17.S3b). Its result shows as the last response. */
   onTest: (name: string, scenario: Scenario) => void;
   /** Opens where Normal comes from. */
   onOpen: (place: Place) => void;
 }
 
+/** What a person chooses to send. An image and a document are both a file. */
+type Kind = Exclude<BodyKind, 'file'> | 'image' | 'document';
 type Part = 'name' | 'headers' | 'when' | 'then';
 
 /** The editor of one response of a route (T17.W3c): its status, delay, headers, conditions and what follows in a line, then its body. */
-export function MockResponse({ backend, endpoint, definition, responses, active, entries, canWrite, onSaved, onTest, onOpen }: MockResponseProps) {
+export function MockResponse({ backend, endpoint, definition, responses, active, entries, canWrite, onSaved, call, onTest, onOpen }: MockResponseProps) {
   const ids = useId();
   const [part, setPart] = useState<Part | null>(null);
   const actions = useResponseActions(backend, endpoint, responses, onSaved);
@@ -103,7 +109,8 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
 
   const errorBody = item?.body === 'none' && Number(item.status) >= 400;
   const text = item === null ? (fixed?.bodyText ?? pretty(normal.example)) : item.body === 'written' ? item.bodyText : item.body === 'normal' ? pretty(normal.example) : errorBody ? pretty(errorExample(definition, Number(item.status))) : '';
-  const written = item === null ? fixed !== null && text.trim() !== '' : item.body === 'written';
+  const sendsFile = item === null ? fixed?.sends === 'file' : item.body === 'file';
+  const written = item === null ? fixed !== null && !sendsFile && text.trim() !== '' : item.body === 'written';
   const broken = useMemo(() => (written ? jsonProblem(text) : null), [written, text]);
   const problem = item === null ? (fixed === null ? null : fixedProblem(fixed)) : itemProblem(item, names);
   const source = item === null ? sourceOf(endpoint) : null;
@@ -130,7 +137,20 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
     // Writing over an example, or into an empty body, makes a body of its own.
     else set({ body: 'written', bodyText: value });
   };
-  const kinds: Record<BodyKind, string> = { written: 'The JSON below', normal: 'The body of Normal', none: Number(item?.status) >= 400 ? 'The error text of the backend' : 'No body' };
+  // The file of Normal shows too when this response sends the body of Normal.
+  const normalFile = endpoint.type === 'static' ? endpoint.file : undefined;
+  const file = sendsFile ? (item?.file ?? fixed?.file ?? null) : item?.body === 'normal' && normalFile !== undefined ? fileDraftOf(normalFile) : null;
+  const kinds: Record<Kind, string> = { written: 'The JSON below', image: 'An image', document: 'A document', normal: 'The body of Normal', none: Number(item?.status) >= 400 ? 'The error text of the backend' : 'No body' };
+  const kind: Kind = file !== null && sendsFile ? (isImageFormat(file.format) ? 'image' : 'document') : item === null || item.body === 'file' ? 'written' : item.body;
+  const choose = (next: Kind) => {
+    if (next === 'image' || next === 'document') {
+      const kept = item?.file ?? fixed?.file ?? NEW_FILE;
+      const made = isImageFormat(kept.format) === (next === 'image') ? kept : withFormat(kept, next === 'image' ? 'png' : 'pdf');
+      if (item === null) setFixed({ sends: 'file', file: made });
+      else set({ body: 'file', file: made });
+    } else if (item === null) setFixed({ sends: 'written', ...(fixed?.bodyText.trim() === '' ? { bodyText: '{}' } : {}) });
+    else set({ body: next, ...(next === 'written' && item.bodyText.trim() === '' ? { bodyText: text === '' ? '{}' : text } : {}), ...(next === 'none' && item.status.trim() === '' ? { status: '200' } : {}) });
+  };
   const toggle = (id: Part, title: string, value: string): ReactNode => (
     <button type="button" className="mocks-part" aria-expanded={part === id} aria-controls={`${ids}-part`} aria-label={`${title}: ${value}`} onClick={() => { setPart(part === id ? null : id); }}>
       {title} <span className="mocks-part-value">{value}</span>
@@ -138,7 +158,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
   );
   const test = () => {
     if (item !== null) onTest(item.name.trim(), scenarioOf(item));
-    else if (fixed !== null) onTest('Normal', { status: Number(fixed.status), ...(text.trim() === '' ? {} : { body: JSON.parse(text) as unknown }), ...(fixed.headers.length === 0 ? {} : { headers: Object.fromEntries(fixed.headers.filter((row) => row.key.trim() !== '').map((row) => [row.key.trim(), row.value])) }) });
+    else if (fixed !== null) onTest('Normal', { status: Number(fixed.status), ...(sendsFile ? { file: fileOf(fixed.file) } : text.trim() === '' ? {} : { body: JSON.parse(text) as unknown }), ...(fixed.headers.length === 0 ? {} : { headers: Object.fromEntries(fixed.headers.filter((row) => row.key.trim() !== '').map((row) => [row.key.trim(), row.value])) }) });
   };
   const place = own.indexOf(saved?.name ?? '');
   const menu = [
@@ -164,6 +184,13 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
     <option key={value} value={value}>{name}{responses.changed(value) && !(value.startsWith('built:') && !draft.items.some((entry) => entry.key === value)) ? ', not saved' : ''}</option>
   );
 
+  const helpAndReset = (
+    <>
+      {readOnly ? null : <DynamicValuesHelp />}
+      {canWrite && source === null ? <button type="button" className="ghost" disabled={!dirty || actions.busy} onClick={(event) => { focusView(event.currentTarget); actions.reset(item); }}>Reset</button> : null}
+    </>
+  );
+
   return (
     <div className="mocks-mock" role="group" aria-label="Mock response">
       <div className="mocks-mock-line">
@@ -175,9 +202,17 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
             {builtIns.map((name) => option(`built:${name}`, labelOf(name)))}
           </select>
         </label>
+        {item === null && endpoint.type !== 'static' ? null : (
+          <label className="mocks-mock-field">
+            What it sends
+            <select value={kind} disabled={!canWrite} onChange={(event) => { choose(event.target.value as Kind); }}>
+              {(item === null ? (['written', 'image', 'document'] as const) : (['written', 'image', 'document', 'normal', 'none'] as const)).map((id) => <option key={id} value={id}>{kinds[id]}</option>)}
+            </select>
+          </label>
+        )}
         <label className="mocks-mock-field">
           Status
-          <input className="mocks-number" aria-label="Status" inputMode="numeric" value={status} placeholder={written ? '200' : ''} readOnly={!canWrite || source !== null || item?.body === 'normal'} aria-invalid={problem !== null && problem.includes('status')} onChange={(event) => { if (item === null) setFixed({ status: event.target.value }); else set({ status: event.target.value }); }} />
+          <input className="mocks-number" aria-label="Status" inputMode="numeric" value={status} placeholder={written || sendsFile ? '200' : ''} readOnly={!canWrite || source !== null || item?.body === 'normal'} aria-invalid={problem !== null && problem.includes('status')} onChange={(event) => { if (item === null) setFixed({ status: event.target.value }); else set({ status: event.target.value }); }} />
         </label>
         {item === null ? (
           <button type="button" className="mocks-part" title="The delay of Normal is a setting of the route." onClick={() => { onOpen('settings'); }}>
@@ -227,7 +262,7 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
               const taken = new Set(draft.items.map((entry) => entry.name));
               let name = 'response';
               for (let index = 2; taken.has(name); index += 1) name = `response${String(index)}`;
-              responses.add({ key: newKey('new'), name, status: status === '' ? '200' : status, delay: '', body: 'written', bodyText: text, headers: [], when: [], then: null, extra: {} });
+              responses.add({ key: newKey('new'), name, status: status === '' ? '200' : status, delay: '', body: 'written', bodyText: text, file: NEW_FILE, headers: [], when: [], then: null, extra: {} });
             }}>Use as a new response</button>
           ) : null}
         </div>
@@ -238,36 +273,39 @@ export function MockResponse({ backend, endpoint, definition, responses, active,
 
       {source !== null && text === '' ? null : (
         <div className="mocks-body">
-          <ResponseEditor
-            // The code editor takes "read only" when it opens.
-            key={`${key}:${String(readOnly)}`}
-            label="Response body"
-            value={text}
-            onChange={editText}
-            schema={schema}
-            saved={item === null ? responses.saved.fixed?.bodyText : saved?.body === 'written' ? saved.bodyText : undefined}
-            height={200}
-            invalid={broken !== null}
-            readOnly={readOnly}
-            title={`${label} · ${source !== null || item?.body === 'normal' ? 'example' : errorBody ? 'error text' : 'JSON'}`}
-            actions={
-              <>
-                {item === null ? null : (
-                  <select aria-label="What it sends" value={item.body} disabled={!canWrite} onChange={(event) => {
-                    const body = event.target.value as BodyKind;
-                    set({ body, ...(body === 'written' && item.bodyText.trim() === '' ? { bodyText: text === '' ? '{}' : text } : {}), ...(body === 'none' && item.status.trim() === '' ? { status: '200' } : {}) });
-                  }}>
-                    {(['written', 'normal', 'none'] as const).map((kind) => <option key={kind} value={kind}>{kinds[kind]}</option>)}
-                  </select>
-                )}
-                {readOnly || templates.length === 0 ? null : (
-                  <MenuButton label="Use template" className="ghost" items={templates.map((name) => ({ id: name, label: name }))} onSelect={(name) => { editText(pretty({ template: name, with: {} })); }}>Use template</MenuButton>
-                )}
-                {readOnly ? null : <DynamicValuesHelp />}
-                {canWrite && source === null ? <button type="button" className="ghost" disabled={!dirty || actions.busy} onClick={(event) => { focusView(event.currentTarget); actions.reset(item); }}>Reset</button> : null}
-              </>
-            }
-          />
+          {file !== null ? (
+            <FilePart
+              key={key}
+              file={file}
+              onChange={sendsFile ? (patch) => { if (item === null) setFixed({ file: { ...file, ...patch } }); else set({ file: { ...file, ...patch } }); } : null}
+              canWrite={canWrite}
+              call={{ backend, endpointId: endpoint.id, ...call }}
+              title={`${label} · ${isImageFormat(file.format) ? 'image' : 'document'}`}
+              actions={helpAndReset}
+            />
+          ) : (
+            <ResponseEditor
+              // The code editor takes "read only" when it opens.
+              key={`${key}:${String(readOnly)}`}
+              label="Response body"
+              value={text}
+              onChange={editText}
+              schema={schema}
+              saved={item === null ? responses.saved.fixed?.bodyText : saved?.body === 'written' ? saved.bodyText : undefined}
+              height={200}
+              invalid={broken !== null}
+              readOnly={readOnly}
+              title={`${label} · ${source !== null || item?.body === 'normal' ? 'example' : errorBody ? 'error text' : 'JSON'}`}
+              actions={
+                <>
+                  {readOnly || templates.length === 0 ? null : (
+                    <MenuButton label="Use template" className="ghost" items={templates.map((name) => ({ id: name, label: name }))} onSelect={(name) => { editText(pretty({ template: name, with: {} })); }}>Use template</MenuButton>
+                  )}
+                  {helpAndReset}
+                </>
+              }
+            />
+          )}
           {source !== null || !canWrite ? null : (
             <div className="mocks-body-foot">
               <p role="status" aria-label="State of this response" className={broken === null ? 'mocks-body-state' : 'mocks-body-state bad'}>{state}</p>
