@@ -32,7 +32,8 @@
 //
 // Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
 // without scrolling. The run exits 1 when one is not. After the pictures it walks through a route (`route-walk.mjs`,
-// T17.W3c) and through Traffic and History (`calls-walk.mjs`, T17.W4), and exits 1 when a walk fails; `--only walk` runs the walks alone.
+// T17.W3c), through Traffic and History (`calls-walk.mjs`, T17.W4) and from an empty Workspace to a first answer
+// (`workspace-walk.mjs`, T17.W7), and exits 1 when a walk fails; `--only walk` runs the walks alone.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -52,6 +53,7 @@ import { chromium } from 'playwright';
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
 import { walkCalls } from './calls-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
+import { walkWorkspace } from './workspace-walk.mjs';
 import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
@@ -130,6 +132,13 @@ const manyTabs = [
 ];
 const VISITS = [
   { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
+  {
+    id: 'home-answer',
+    screens: 'A1',
+    place: 'Home',
+    steps: [{ role: 'button', name: 'Send a sample request', exact: true, within: { role: 'listitem', name: 'Shop', exact: true } }],
+    probe: { role: 'region', name: 'Answer of Shop' },
+  },
   {
     id: 'requests',
     screens: 'R1',
@@ -488,6 +497,11 @@ async function open(page, visit) {
     await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v5'); });
     await page.reload();
   }
+  if (visit.place === 'Home') {
+    // A backend keeps that it answered a sample request, and then the next step is another one (T17.W7).
+    await page.evaluate(() => { localStorage.removeItem('mockrain.sampled'); });
+    await page.reload();
+  }
   await goHome(page);
   if (visit.place === 'Home') return;
   if (['Agents', 'Share', "What's new", 'About', 'Help'].includes(visit.place)) {
@@ -505,7 +519,7 @@ async function open(page, visit) {
  * bars and "peak at" time move with the minute the run happens in.
  */
 const VOLATILE =
-  'time, .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
+  'time, .ws-answer .md-response-fact, .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
 /**
  * The LAN address shown in Settings and on the backend cards is the machine's own, so every runner draws a different
@@ -775,7 +789,7 @@ try {
   if (!layoutMode && (only === undefined || only.has('walk'))) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, { place: 'Routes' });
-    failedWalks = [...(await walkRoutes(page)), ...(await walkCalls(page, base))];
+    failedWalks = [...(await walkRoutes(page)), ...(await walkCalls(page, base)), ...(await walkWorkspace(browser))];
   }
 } finally {
   await browser.close();
