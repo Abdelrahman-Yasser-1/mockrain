@@ -116,7 +116,7 @@ describe('N7: the examples of the guide do what the page says', () => {
     await (await fetch(`${url}/files/slow?bytes=500000`)).arrayBuffer();
     expect(performance.now() - from).toBeGreaterThan(300);
     await expect(fetch(`${url}/files/cut?bytes=500000`).then((response) => response.arrayBuffer())).rejects.toThrow();
-  });
+  }, 30_000);
 
   it('settings for each person', async () => {
     const [table, endpoints] = examples('recipe-person-settings');

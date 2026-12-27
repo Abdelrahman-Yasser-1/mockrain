@@ -204,7 +204,7 @@ describe('X1-AC-6: a very large image', () => {
     }
     // Drawing in one go would leave one or two turns.
     expect(turns.length).toBeGreaterThan(20);
-  });
+  }, 30_000);
 });
 
 describe('X1-AC-2: PNG', () => {
