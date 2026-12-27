@@ -55,7 +55,7 @@ import { walkCalls } from './calls-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
 import { walkSections } from './sections-walk.mjs';
 import { walkWorkspace } from './workspace-walk.mjs';
-import { cli, openPlace, signIn, startWeb } from './web-session.mjs';
+import { cli, maskLan, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -576,12 +576,6 @@ const VOLATILE =
   'time, .ws-answer .md-response-fact, .call-row .call-duration, .call-facts, [aria-label="Recent from your app"] td:nth-child(4), [aria-label="Last hour"] .traffic-hour-head .traffic-mono, .traffic-bars';
 
 /**
- * The LAN address shown in Settings and on the backend cards is the machine's own, so every runner draws a different
- * one, and a longer address wraps the text below it. The shots use this one instead.
- */
-const SHOT_LAN = '192.168.1.20';
-
-/**
  * A masked time still takes the width of its text, and "1:05 PM" is narrower than "12:05 PM", so a table column or a
  * line of text moved with the hour the run happened in. Before each shot every time element gets one fixed width for
  * its kind (a date and time, or a clock time) so the layout no longer depends on when the shots are taken.
@@ -790,16 +784,7 @@ const web = await startWeb(backends);
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await context.route('**/__hub/backends/*/cert-info', async (route) => {
-    const response = await route.fetch();
-    const info = await response.json();
-    const real = info.lan;
-    if (real) {
-      info.lan = SHOT_LAN;
-      info.missingAddresses = info.missingAddresses.map((address) => (address === real ? SHOT_LAN : address));
-    }
-    await route.fulfill({ response, json: info });
-  });
+  await maskLan(context);
   const page = await context.newPage();
   await signIn(page, web.origin, web.code);
   await start(page, 'Shop');

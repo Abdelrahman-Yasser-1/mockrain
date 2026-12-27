@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 export const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../../engine/src/cli.ts');
 
 /** Runs `web` and resolves once the engine has printed its address and the one-time login code. */
-export function startWeb(backendsDir) {
+export function startWeb(backendsDir, env = process.env) {
   const child = spawn(
     process.execPath,
     [cli, 'web', '--backends-dir', backendsDir, '--admin-port', '0', '--no-open'],
     {
+      env,
       stdio: ['ignore', 'pipe', 'inherit'],
     },
   );
@@ -57,4 +58,21 @@ export async function openPlace(page, name, timeout = 15_000) {
   }
   await bar.getByRole('button', { name: 'More', exact: true }).click({ timeout });
   await page.getByRole('menu', { name: 'More' }).getByRole('menuitem', { name, exact: true }).click({ timeout });
+}
+
+/** The address of this computer in every picture, so runs on two computers draw the same and none shows a real one. */
+export const SHOT_LAN = '192.168.1.20';
+
+/** Puts `SHOT_LAN` in place of the real address of this computer, wherever the app shows it. */
+export async function maskLan(context) {
+  await context.route('**/__hub/backends/*/cert-info', async (route) => {
+    const response = await route.fetch();
+    const info = await response.json();
+    const real = info.lan;
+    if (real) {
+      info.lan = SHOT_LAN;
+      info.missingAddresses = info.missingAddresses.map((address) => (address === real ? SHOT_LAN : address));
+    }
+    await route.fulfill({ response, json: info });
+  });
 }

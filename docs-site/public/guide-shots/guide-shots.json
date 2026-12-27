@@ -1,0 +1,114 @@
+[
+  {
+    "id": "recipe-test-user",
+    "light": "recipe-test-user-light.webp",
+    "dark": "recipe-test-user-dark.webp",
+    "shows": "A sign-in request in Requests with its username and password, and the tokens in its response",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-chain-requests",
+    "light": "recipe-chain-requests-light.webp",
+    "dark": "recipe-chain-requests-dark.webp",
+    "shows": "The Tests of a sign-in request, which keep its token in a variable",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-collection-ci",
+    "light": "recipe-collection-ci-light.webp",
+    "dark": "recipe-collection-ci-dark.webp",
+    "shows": "The report of a run in Requests, with each request and Copy CLI command",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-mock-and-proxy",
+    "light": "recipe-mock-and-proxy-light.webp",
+    "dark": "recipe-mock-and-proxy-dark.webp",
+    "shows": "Add routes, with the kinds of route to choose from",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-ai-agents",
+    "light": "recipe-ai-agents-light.webp",
+    "dark": "recipe-ai-agents-dark.webp",
+    "shows": "Agents, where you choose what agents may do: Read only, Standard or Full",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-share-with-qa",
+    "light": "recipe-share-with-qa-light.webp",
+    "dark": "recipe-share-with-qa-dark.webp",
+    "shows": "Connect, with the base URL and the address of a phone on Wi-Fi",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-https-device",
+    "light": "recipe-https-device-light.webp",
+    "dark": "recipe-https-device-dark.webp",
+    "shows": "Server and HTTPS in Settings, with the port, the certificate and the network",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-error-states",
+    "light": "recipe-error-states-light.webp",
+    "dark": "recipe-error-states-dark.webp",
+    "shows": "A route in Routes with Server error as its active response, and the error that it now sends",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-offline-slow",
+    "light": "recipe-offline-slow-light.webp",
+    "dark": "recipe-offline-slow-dark.webp",
+    "shows": "Simulate, with Slow 3G as the network and what it does",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-notifications",
+    "light": "recipe-notifications-light.webp",
+    "dark": "recipe-notifications-dark.webp",
+    "shows": "The route in Routes that lists the notifications of the person who signed in",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-person-settings",
+    "light": "recipe-person-settings-light.webp",
+    "dark": "recipe-person-settings-dark.webp",
+    "shows": "The route in Routes that reads the settings of the person who signed in",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-profile-photo",
+    "light": "recipe-profile-photo-light.webp",
+    "dark": "recipe-profile-photo-dark.webp",
+    "shows": "The route in Routes that sets the profile photo, with its request body",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-reset-password",
+    "light": "recipe-reset-password-light.webp",
+    "dark": "recipe-reset-password-dark.webp",
+    "shows": "The route in Routes that sets a new password, with the email, the code and the password in its body",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "id": "recipe-delete-account",
+    "light": "recipe-delete-account-light.webp",
+    "dark": "recipe-delete-account-dark.webp",
+    "shows": "The route in Routes that closes an account, with the password in its body",
+    "width": 1280,
+    "height": 800
+  }
+]
