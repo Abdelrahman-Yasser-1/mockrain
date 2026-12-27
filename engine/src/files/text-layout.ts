@@ -26,24 +26,50 @@ const UNKNOWN = 8;
 const advance = (letter: string): number => (letterOf(letter)?.width ?? UNKNOWN) + 1;
 const widthOf = (letters: readonly string[]): number => letters.reduce((sum, letter) => sum + advance(letter), -1);
 
-/** Breaks a line at its spaces. A word that is wider than the line is broken too, unless `whole` asks to give up. */
-function wrap(words: readonly string[][], max: number, whole: boolean): string[][] | undefined {
+/** A word with its width, which is needed again for every size that is tried. */
+interface Word {
+  letters: string[];
+  width: number;
+}
+const wordOf = (text: string): Word => {
+  const letters = lettersOf(text);
+  return { letters, width: widthOf(letters) };
+};
+/** A space and the gaps beside it. */
+const SPACE = advance(' ') + 1;
+
+/**
+ * Breaks a line at its spaces. A word that is wider than the line is broken too, unless `whole` asks to give up. Gives
+ * up as well when the line has no room for a single letter.
+ */
+function wrap(words: readonly Word[], max: number, whole: boolean): string[][] | undefined {
   const lines: string[][] = [];
   let line: string[] = [];
+  let width = 0;
   for (const word of words) {
-    const joined = line.length === 0 ? word : [...line, ' ', ...word];
-    if (widthOf(joined) <= max) {
-      line = joined;
+    if (line.length > 0 && width + SPACE + word.width <= max) {
+      line.push(' ', ...word.letters);
+      width += SPACE + word.width;
       continue;
     }
     if (line.length > 0) lines.push(line);
-    line = word;
-    while (widthOf(line) > max) {
-      if (whole || line.length < 2) return whole ? undefined : lines;
-      let fits = line.length - 1;
-      while (fits > 1 && widthOf(line.slice(0, fits)) > max) fits -= 1;
-      lines.push(line.slice(0, fits));
-      line = line.slice(fits);
+    line = [];
+    width = 0;
+    if (word.width <= max) {
+      line.push(...word.letters);
+      width = word.width;
+      continue;
+    }
+    if (whole) return undefined;
+    for (const letter of word.letters) {
+      const wide = advance(letter);
+      if (wide - 1 > max) return undefined;
+      if (line.length > 0 && width + wide > max) {
+        lines.push(line);
+        line = [];
+      }
+      width = line.length === 0 ? wide - 1 : width + wide;
+      line.push(letter);
     }
   }
   return [...lines, line];
@@ -53,11 +79,11 @@ function wrap(words: readonly string[][], max: number, whole: boolean): string[]
 export function layoutText(text: string, width: number, height: number, share: number): TextLayout | undefined {
   const boxWidth = width * 0.88;
   const boxHeight = height * 0.86;
-  const paragraphs = text.split('\n').map((line) => line.trim().split(/\s+/).map(lettersOf));
+  const paragraphs = text.split('\n').map((line) => line.trim().split(/\s+/).map(wordOf));
   if (text.trim() === '') return undefined;
   const largest = Math.max((Math.min(width, height) * share) / CAPITAL, 1);
   // Up to a third smaller is better than a line that breaks.
-  const longest = Math.max(...paragraphs.map((words) => widthOf(words.flatMap((word, index) => (index === 0 ? word : [' ', ...word])))));
+  const longest = Math.max(...paragraphs.map((words) => words.reduce((sum, word) => sum + SPACE + word.width, -SPACE)));
   const unbroken = Math.min(boxWidth / longest, boxHeight / (((paragraphs.length - 1) * LINE + CAPITAL)));
   let wished = unbroken >= largest * 0.66 && unbroken >= 1 ? Math.min(largest, unbroken * 0.999) : largest;
   for (;;) {

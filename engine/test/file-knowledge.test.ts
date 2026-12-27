@@ -89,6 +89,10 @@ describe('X1-AC-1: the MCP tools', () => {
     expect(await call('create_endpoint', { endpoint: { ...endpoint, body: { a: 1 } }, dry_run: true })).toContain('not valid');
     await call('create_endpoint', { endpoint });
     expect((await fetch(`${url}/pic`)).headers.get('content-type')).toBe('image/png');
+    await call('update_endpoint', { id: 'pic', changes: { file: null, body: { a: 1 } } });
+    expect(await json(await fetch(`${url}/pic`))).toEqual({ a: 1 });
+    await call('update_endpoint', { id: 'pic', changes: { file: { format: 'jpeg' }, body: null } });
+    expect((await fetch(`${url}/pic`)).headers.get('content-type')).toBe('image/jpeg');
     const docs = await call('get_docs', { topic: 'endpoints', endpoint_type: 'static' });
     for (const word of ['file', 'each-request', 'initials']) expect(docs).toContain(word);
   });
