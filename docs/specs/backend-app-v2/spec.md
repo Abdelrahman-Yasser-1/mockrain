@@ -1277,3 +1277,96 @@ starts after W3c. N8 is last.
 - [x] **T17.A5** Round 4, Signal (`designs/4-signal.html`, 2026-12-01). After an unslop review of the built Studio shell, the owner asked for a simpler, distinct design that feels like a native Mac app. Signal draws all features on 84 screens with stable IDs and a Coverage table. The owner approved it with the Harbor palette (amendment 63).
 - [x] **T17.A4** (owner 2026-11-24) Add a detailed in-app guide and discoverability plan: phase J and the guide-kit product rule.
 
+
+## Phase X: generated images and documents (`ws17/x-<slug>`, 2026-12-27)
+
+The owner asked: "add option to generate random images and back it in response if response need to return image with
+configurations for image and if need specific info in it, also same for documents with different sizes."
+
+A response can be a **file that Mockrain makes**: an image or a document, with the format, the size, the look and the
+words that the person chooses, also with values from the request. No file is stored, no other site is called and there is
+no new dependency. This phase may change the engine and regenerate `app/src/api/admin-api.gen.ts`, as phase N may.
+
+**The field.** The success response of a fixed route (`static`) and every scenario, of any kind of route, take `file` in
+place of `body`:
+
+```json
+{ "id": "avatar", "type": "static", "method": "GET", "path": "/people/:id/photo",
+  "file": { "format": "png", "width": 256, "height": 256, "style": "initials", "text": "{{query.name}}" } }
+```
+
+| Field | For | What it is |
+| --- | --- | --- |
+| `format` | all | `png`, `jpeg`, `svg`, or `pdf`, `docx`, `csv`, `txt`. Never a placeholder. |
+| `width`, `height` | images | Pixels. 800 × 600, or 256 × 256 for initials. |
+| `style` | images | `plain`, `gradient`, `pattern` or `initials`. Left out: one of the first three. |
+| `colors`, `textColor` | images | One or two colours for the picture, and one for the words, as `#rrggbb`. |
+| `text` | all | What is written in it, with line breaks and placeholders. In an image, left out: its size. Empty: nothing. |
+| `pages`, `rows` | documents | The number of pages (`pdf`, `docx`, `txt`) or of rows (`csv`). |
+| `paper`, `sideways`, `title` | documents | `a4` or `letter`, upright or sideways, and the title. The rest is made-up text. |
+| `bytes` | all | The exact length of the file. |
+| `random` | all | `same` (default) or `each-request`. |
+| `name`, `download` | all | The file name, and whether a browser saves it in place of showing it. |
+
+**Decisions**
+- `file` and `body` together are an error in the schema, on the scenario and on the route themselves, so a draft and the
+  MCP tools get the same message. So is `file` with a status that has no content (1xx, 204, 205, 304).
+- The wrapper never wraps a file. `responseTemplates` and the answer of a capture route (`inbox`) stay JSON; a scenario of
+  a capture route may be a file.
+- **The same address gives the same file.** What is left out (style, colours, made-up words, `{{fake.*}}`, `{{uuid}}`,
+  `{{random.int}}`) comes from a seed made of the route, the path and the query. `each-request` takes the random values of
+  the request, which test mode repeats as it does everywhere else.
+- **Values from a request are not trusted.** Only `width`, `height`, `pages`, `rows` and `bytes` may be a placeholder, and
+  only a whole one. What is not a number counts as left out; a number is moved into the limits. A number written in the
+  definition that is outside them is an error in the schema. A name always ends in the ending of its format.
+- **Limits** are constants in `engine/src/files/limits.ts` and are in the guide: 8,000 pixels a side, 12 million pixels,
+  500 characters of text in an image, 500 pages, 100,000 rows, 500 MB. A picture that has too many pixels because of the
+  request gets smaller and keeps its shape.
+- **An exact size** is reached with parts that readers skip: a private chunk in PNG, comments in JPEG, white space after an
+  SVG, an unused object in PDF, an extra file in DOCX. A large file is a list of small blocks that are sent again and
+  again, so 500 MB need no more memory than 1 MB. A size below the smallest real file is a 422 that names the smallest.
+- **Load:** pictures are drawn a few rows at a time and other requests get their turn between them. Two are made at once,
+  up to 100 wait, and the next one gets a 503 with `Retry-After`. A picture that was made stays in a cache of 32 MB.
+- **Letters:** the PNG and JPEG writer has a bitmap font of our own: Latin letters with the accents of German, French and
+  Spanish, digits and the usual signs. It cannot draw Arabic, and neither can the built-in fonts of PDF. Nothing wrong or
+  empty is printed: fixed text with such a letter is an error in the schema, and text from a request gives a 422 that
+  names the letter. Both say to use `svg` or `docx`, where the reader's own fonts draw it.
+- WebP is left out: it needs a real encoder.
+- **Opening or saving:** PNG and JPEG open in the page, SVG is always saved, by the rules of `isInlineType`. `download`
+  true saves the others too. An `<img>` shows an SVG in both cases. `Content-Type`, `Content-Length`, `ETag` and
+  `Content-Disposition` come from the file and win over the headers of the route. The other headers stay.
+- One byte range is answered, as for stored files, on a 200. A file that is new for each request has no ranges, because
+  its parts would not fit together.
+- **A link inside JSON:** `{{fake.image 400 300 png 'Red shoes'}}`: the size, then the format, then the words, in quotes
+  or as a path such as `params.id`. `{{fake.image}}` and `{{fake.image 400 300}}` stay exactly as they were.
+  `{{fake.document}}` does the same for documents. Both give an address beside `/__placeholder/`.
+
+- [ ] **T17.X1** The engine, in two pull requests: the shared parts with images, then documents.
+  - Guide: one page about files in a response, one reference page with every field and limit, and the recipe "Test a
+    download with a large file". Pictures of the screens come with X2.
+  - **Done when**
+    - X1-AC-1: a fixed route and a scenario answer with a file. `file` with `body` is refused with a clear message in
+      `backend.json`, the admin API, a draft and the MCP tools. The wrapper leaves a file alone.
+    - X1-AC-2: PNG, JPEG and SVG have the size, style, colours and words that were asked, and other programs open them.
+    - X1-AC-3: PDF, DOCX, CSV and TXT have the pages or rows, paper, title and words that were asked, and other programs
+      open them.
+    - X1-AC-4: `bytes` gives a file of exactly that length that still opens, in every format, and memory does not grow
+      with it. A size that is too small says what the smallest is.
+    - X1-AC-5: the same address gives the same bytes, also after a restart. `each-request` gives new ones, and test mode
+      repeats them.
+    - X1-AC-6: values from a request cannot leave the limits, choose a format, or break out of the text of an SVG, a PDF,
+      a DOCX or a header. Other requests are answered while many large pictures are made.
+    - X1-AC-7: letters that the format cannot draw are an error that names them. Arabic works in SVG and DOCX.
+    - X1-AC-8: `Content-Type`, `Content-Length`, `ETag`, `Content-Disposition`, 304, one range, `HEAD`, slow download,
+      delay and faults work. A dropped connection stops in the middle of the file.
+    - X1-AC-9: the old address of `{{fake.image}}` and what it shows are the same. The new forms open.
+    - X1-AC-10: the log, OpenAPI, `/__docs`, types, the Postman export, snapshots and a copied backend know files.
+    - X1-AC-11: the examples of the guide run in a test.
+- [ ] **T17.X2** The screens (after W9).
+  - Mock response gets a choice for what is sent: JSON, an image or a document, with the fields of the reference page, a
+    preview, and the size of the file. Test draft and Send show the picture, and a document with its name, type and size.
+  - Everything can be set without opening `backend.json`, and what a person wrote there is kept.
+  - The guide pages get the steps in the app. The recipe gets its picture, and its name leaves the list of pictures that
+    are still to come in `docs-site/src/lib/guide-shots.test.ts`.
+  - **Done when** X2-AC-1: an image and a document can be made, changed and sent from the app. X2-AC-2: a wrong value says
+    what is wrong beside its field. X2-AC-3: everything works with the keyboard, in both tones, at 800 × 600.
