@@ -122,9 +122,13 @@
 - A route or a scenario can answer with an image that Mockrain makes: `file` in place of `body`. It is a PNG, JPEG or
   SVG with the size, style, colours and words that you choose, also with values from the request, or with the initials of
   a person. The same address gives the same image, or each request gets a new one. `bytes` makes a file of an exact
-  length, up to 500 MB, to test a large download. Documents come next.
-- `{{fake.image 400 300 png 'Red shoes'}}` gives the address of such an image. The old forms did not change.
-- The demo shop has a picture for each product: `GET /products/:id/image`.
+  length, up to 500 MB, to test a large download.
+- The file can also be a document: a PDF, DOCX, CSV or text file with the pages or rows, paper, title and words that you
+  choose. Made-up text fills the rest.
+- `{{fake.image 400 300 png 'Red shoes'}}` and `{{fake.document 3 pdf 'Invoice 7'}}` give the address of such a file. The
+  old forms did not change.
+- The demo shop has a picture for each product, `GET /products/:id/image`, and an invoice for each order,
+  `GET /orders/:id/invoice`.
 - A reply with a header that cannot be sent no longer stops the backend when the connection should drop, and neither does
   a request for `//`.
 - An address that nothing answers says "No route for GET /path." The app and the guide say route too.
@@ -182,7 +186,7 @@
 
 ### Guide and docs site
 
-- New pages: [Images in a response](guide/response-files.md), [Fields of a file](guide/reference-response-files.md) and
+- New pages: [Images and documents in a response](guide/response-files.md), [Fields of a file](guide/reference-response-files.md) and
   [Test a download with a large file](guide/recipe-large-download.md).
 - Every page of the guide uses the names that are on the screen now, with numbered steps for each task. Pages link to
   each other, in the app and on the site.

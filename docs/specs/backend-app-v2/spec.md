@@ -1334,7 +1334,7 @@ place of `body`:
   500 characters of text in an image, 500 pages, 100,000 rows, 500 MB. A picture that has too many pixels because of the
   request gets smaller and keeps its shape.
 - **An exact size** is reached with parts that readers skip: a private chunk in PNG, comments in JPEG, white space after an
-  SVG, an unused object in PDF, an extra file in DOCX. A large file is a list of small blocks that are sent again and
+  SVG, comments in PDF, an extra file in DOCX, more text in TXT and more rows in CSV. A large file is a list of small blocks that are sent again and
   again, so 500 MB need no more memory than 1 MB. A size below the smallest real file is a 422 that names the smallest.
 - **Load:** pictures are drawn a few rows at a time and other requests get their turn between them. Two are made at once,
   up to 100 wait, and the next one gets a 503 with `Retry-After`. A picture that was made stays in a cache of 32 MB.
@@ -1352,7 +1352,7 @@ place of `body`:
   or as a path such as `params.id`. `{{fake.image}}` and `{{fake.image 400 300}}` stay exactly as they were.
   `{{fake.document}}` does the same for documents. Both give an address beside `/__placeholder/`.
 
-- [ ] **T17.X1** The engine, in two pull requests: the shared parts with images, then documents.
+- [x] **T17.X1** The engine, in two pull requests: the shared parts with images, then documents.
   - Guide: one page about files in a response, one reference page with every field and limit, and the recipe "Test a
     download with a large file". Pictures of the screens come with X2.
   - **Done when**
@@ -1385,6 +1385,16 @@ place of `body`:
     - `fake.image` with Arabic words and `png` gives an address that responds 422, because the words are only known then.
     - Two errors that could stop a backend were found and mended: a header that cannot be sent on a connection that should
       drop, and a request for `//`.
+  - **Done as (2026-12-27).** The second pull request has the documents, on top of the first. What differs from the plan:
+    - An exact length of a PDF is reached with comments between its table and its end, not with an unused object: the table
+      then stays the same for every length.
+    - `rows` and `bytes` together are refused, and so is a field that the format does not have.
+    - A browser always saves a document, by the rules of `isInlineType`. `download` changes only PNG and JPEG.
+    - Without `pages`, a document is as long as its `text`. With `pages`, made-up text fills the rest, and text that is too
+      long ends with "…".
+    - A table with `rows` has at most 32 MB, because its rows are all different and are in memory. More is a 422.
+    - A cell of a CSV that a table program would run as a formula starts with an apostrophe.
+    - The Mobile app preset did not change here either. The invoice is in the demo shop: `GET /orders/:id/invoice`.
 - [ ] **T17.X2** The screens (after W9).
   - Mock response gets a choice for what is sent: JSON, an image or a document, with the fields of the reference page, a
     preview, and the size of the file. Test draft and Send show the picture, and a document with its name, type and size.
