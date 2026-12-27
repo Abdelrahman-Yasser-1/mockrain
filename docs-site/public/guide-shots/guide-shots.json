@@ -56,6 +56,14 @@
     "height": 800
   },
   {
+    "id": "recipe-large-download",
+    "light": "recipe-large-download-light.webp",
+    "dark": "recipe-large-download-dark.webp",
+    "shows": "A document in Mock response, with its preview, and Exact size in bytes under More options",
+    "width": 1280,
+    "height": 800
+  },
+  {
     "id": "recipe-error-states",
     "light": "recipe-error-states-light.webp",
     "dark": "recipe-error-states-dark.webp",

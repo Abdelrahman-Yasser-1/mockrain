@@ -7,8 +7,8 @@ import { guidePages } from './pages';
 
 const folder = join('public', shotsFolder);
 
-/** Recipes of things that the app has no screen for yet. T17.X2 brings the screen and the picture, and empties this. */
-const PENDING = ['recipe-large-download'];
+/** Recipes of things that the app has no screen for yet. */
+const PENDING: string[] = [];
 
 describe('W8-AC-2: the pictures of the guide', () => {
   it('there is one for each recipe, and none for a page that is gone', () => {
