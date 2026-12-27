@@ -183,6 +183,20 @@ describe('Tabs', () => {
         render(strips({ activeId: 'post' }));
         expect(place()).toBe(60);
       });
+      it('W9: keeps the close button in view when the open tab gets wider, as the mark of an edit does', () => {
+        let edited = false;
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+          if (this.classList.contains('md-tab-scroll')) return new DOMRect(0, 0, 200, 30);
+          if (this.classList.contains('md-tab-wrap')) return new DOMRect(100, 0, edited ? 120 : 100, 30);
+          return new DOMRect();
+        });
+        const clean = open.map((tab) => ({ ...tab, dirty: false }));
+        const { rerender } = render(strips({ activeId: 'post', tabs: clean }));
+        expect(place()).toBe(0);
+        edited = true;
+        rerender(strips({ activeId: 'post', tabs: open }));
+        expect(place()).toBe(20);
+      });
       it('never scrolls the page around it', () => {
         boxes();
         const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');

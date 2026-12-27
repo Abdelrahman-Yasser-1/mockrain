@@ -42,7 +42,8 @@
   }
   .settings-nav ul {
     display: flex;
-    gap: var(--md-s2);
+    flex-wrap: wrap;
+    gap: 0 var(--md-s2);
   }
   .settings-nav button {
     width: auto;
@@ -195,7 +196,6 @@ label.settings-inline,
 }
 .settings-unit {
   color: var(--md-faint);
-  font-family: var(--md-mono);
   font-size: var(--md-fs-xs);
 }
 .settings-problem {

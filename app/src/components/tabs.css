@@ -12,6 +12,8 @@
 .md-tab-scroll { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .md-tab-wrap { display: flex; align-items: stretch; flex: none; min-width: 0; border-inline-end: 1px solid var(--md-line); }
 .md-tab-wrap[data-active='true'] { background: var(--md-panel); }
+/* The views of one page have no lines between them, as in the design. Only open items do. */
+.md-tabs[data-fixed] .md-tab-wrap { border-inline-end: 0; }
 .md-tab, .md-tab-close, .md-tabs-more {
   display: flex;
   align-items: center;
