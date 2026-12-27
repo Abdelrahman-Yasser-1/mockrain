@@ -39,8 +39,8 @@
   makes one request fail in two clicks. Beside it you choose Matching, In turn or Random.
 - Mock response is an editor for one response, with Format, Reset, Test draft and Save. Its state is in words: Saved,
   Unsaved draft, or Invalid JSON with the line, the column and what to change. JSON that is not valid cannot be saved.
-- Params, Headers and Body of a route have Open in Requests, which takes the call there so you can save it. A typed
-  password or token stays behind, and Act as goes along as the name of the user.
+- Params, Headers and Body of a route have Open in Requests, which takes the call there so you can save it. A
+  header with a token or key stays behind, and Act as goes along as the name of the user.
 - Fixed: a Send right after choosing another response could still get the one before. Send now waits for the choice.
 - Rules shows what was missing or wrong in the last request of the route.
 - Settings of a route has every setting that the engine knows, for every kind of route, with an example of the response:
