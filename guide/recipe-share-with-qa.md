@@ -8,23 +8,29 @@ questions: [How do I let a tester use my backend?, How do I give QA a copy of my
 ---
 # Share my backend with QA
 
-**With a link**
+## With a link
 
-Open Share from More and choose Share a link… beside the backend. The tester can use it from any network, until the time you pick runs out. The Share a backend page explains how links work.
+The tester can use it from any network.
 
-**On the same Wi-Fi**
+1. Start the backend and open **Share** from **More**.
+2. Choose **Share a link…** beside the backend, pick how long it lives and choose **Share**.
+3. Choose **Copy link** and send it. See [Share a backend](./share-a-backend.md).
 
-1. Start the backend and open Connect in the header.
-2. Copy the Phone on Wi-Fi address and send it to the tester, or let them scan the QR code in Connect.
-3. They set that address as the API address in the app build they test. Their requests show in Traffic, so you can see what they hit.
-4. Keep the backend running while they test. If their device can't reach it, see the Phone can't reach the computer on Wi-Fi page.
+## On the same Wi-Fi
 
-**A copy they run themselves**
+1. Start the backend and choose **Connect** in the header.
+2. Copy the address of **Phone on Wi-Fi** and send it to the tester, or let them scan the QR code.
+3. They use it as the API address in the app build they test. Their requests show in **Traffic**.
+4. Keep the backend running while they test. If their device gets no answer, see [Phone can't reach the computer on Wi-Fi](./troubleshoot-lan-firewall.md).
 
-1. Open the backend's Settings and choose Export backup… under Backup. The file holds the definitions, the data and the media.
-2. Send them the file. In the app, they choose Restore into new folder… and start the copy.
-3. Secrets and certificates are not in the file. Old sign-in tokens stop working in the copy, so testers sign in again.
+## A copy they run themselves
 
-The backend folder is plain files, so you can also commit it to git and let the tester open it with Open folder… in the File menu.
+1. Open **Settings > Backup** and choose **Export backup…**. The file holds the definitions, the data and the media.
+2. Send them the file. In their app, they choose **Restore into new folder…** in the same section, and start the copy.
+3. The file has no secrets and no certificates. Old sign-in tokens stop working in the copy, so testers sign in again.
 
-**On a team server**, people with an account there can call the backend at its base URL, which Connect shows.
+The folder of a backend has plain files, so you can also commit it to git. The tester opens it with **Open folder** in the **Workspace**.
+
+## On a team server
+
+People with an account there can call the backend at its base URL, which **Connect** shows.

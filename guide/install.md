@@ -8,30 +8,39 @@ questions: [How do I open the app when macOS blocks it?, Why does Windows say it
 ---
 # Install the app
 
-Download the file for your system from Releases on the project's GitHub page.
+Download the file for your system from the releases on the project's GitHub page.
 
 Your system will warn you. A signature costs money every year, so there is none before version 1.0 is out.
 
 ## Check the file first
 
-Open a terminal in the download folder and type the command with your file's name:
+Open a terminal in the download folder and type the command with the name of your file:
 
 - macOS: `shasum -a 256 FILE`
-- Windows PowerShell: `Get-FileHash FILE`
+- Windows, in PowerShell: `Get-FileHash FILE`
 - Linux: `sha256sum FILE`
 
-The result must match the file's line in `SHA256SUMS.txt`, on the same page. Capital letters do not matter. If it differs, delete the file.
+The result must match the line of the file in `SHA256SUMS.txt`, on the same page. Capital letters do not matter. If it differs, delete the file.
 
 ## macOS
 
-Choose `aarch64` for Apple silicon, `x64` for Intel. Drag the app to Applications and open it. When macOS says it was not opened, press Done. Open System Settings, then Privacy & Security, scroll down and press Open Anyway. Confirm once more.
+1. Take `aarch64` for Apple silicon, `x64` for Intel.
+2. Drag the app to your applications and open it. When macOS says it was not opened, press "Done".
+3. Open "System Settings", then "Privacy & Security". Scroll down, press "Open Anyway" and confirm.
 
 ## Windows
 
-Open the setup file. At "Windows protected your PC", press More info, then Run anyway. If there is no such button, Smart App Control or your company blocks unsigned apps. Use `npx mockrain` there.
+1. Open the setup file.
+2. At "Windows protected your PC", press "More info", then "Run anyway".
+
+Without that button, Smart App Control or your company blocks unsigned apps. Use `npx mockrain` there.
 
 ## Linux
 
 On Ubuntu and Debian, type `sudo apt install ./FILE.deb`.
 
 Elsewhere use the AppImage: type `chmod +x FILE.AppImage`, then `./FILE.AppImage`. If it asks for FUSE, install `libfuse2` (`libfuse2t64` from Ubuntu 24.04) and try again.
+
+## Then
+
+Open the app and make your first backend in the [Workspace](./home.md).

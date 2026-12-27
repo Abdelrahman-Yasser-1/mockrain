@@ -8,16 +8,22 @@ questions: [How do I send a request?]
 ---
 # Send requests to any API
 
-Requests sends HTTP from the engine, so CORS does not apply. Pick a method, type the URL and press Send, or Command (Control off a Mac) Enter.
+1. Open **Requests** and choose **New request**.
+2. Pick a method, type a URL and choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The engine sends it, so CORS does not apply.
+3. Read the status, the time and the body. **Tree** copies the path of a value when you choose it. **Save as response** keeps the answer on a route.
+4. Choose **Save**. The request is a file under `requests/`, ready for git.
 
-Write `{{name}}` to use a variable. Chips under the URL show each value; a missing one is red. Local sets `baseUrl` to this backend's address. Environments, at the top of the list, edits the others. A folder can set variables and auth for its requests.
+Paste a cURL command into the URL to import it. **Code** writes the request as cURL or in your language.
 
-Authorization adds a Bearer, Basic or API key header (or query parameter), shown under Headers. A `{{variable}}` keeps tokens out of saved files.
+The parts of a request:
 
-Under Body, pick JSON, URL-encoded, Multipart, Raw or GraphQL, where Load schema lists operations and Ctrl+Space suggests fields.
+- **Authorization** adds a bearer token, a basic sign-in or an API key.
+- **Body** can be JSON, a form, files, text or GraphQL, where **Load schema** lists the operations.
+- **Tests** checks the response and copies values into variables. They run after each send.
+- **Settings** has redirects, the timeout and certificates.
 
-Under Tests, add checks on the response and copy values into variables. They run after each send; Put in keeps copied values in the active environment. Settings covers redirects, timeouts and self-signed certs.
+Write `{{name}}` to use a variable. A chip under the URL shows its value, or is red when it is missing. `{{baseUrl}}` is the address of this backend. **Environment: …** (⌘E) changes the environment, and **Manage environments** edits its variables. See [Chain requests with variables](./recipe-chain-requests.md).
 
-The response shows its status, time, size and body as Pretty, Raw, Tree or Preview. In Tree, a click copies a value's path. Save as response keeps it on a route.
+Choose a folder to rename, order, move or run its requests. **History** has what you sent before. In a narrow window, **Saved requests** opens the list.
 
-Paste a cURL command into the URL to import it. Code writes it as cURL or in your language. Save keeps it as a file under `requests/` for git. Each saved request opens in a tab. Choose a folder to run, rename, reorder or move its requests. History has earlier sends; ⌘E opens the environment menu. In a narrow window, Saved requests opens the list.
+For a WebSocket or an event stream, see [Live requests](./requests-live.md).

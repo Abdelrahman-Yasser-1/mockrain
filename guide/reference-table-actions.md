@@ -8,7 +8,7 @@ questions: [How do I count unread rows?, How do I mark every row as read?, How d
 ---
 # Actions of a table route
 
-In Routes, choose New route (+) and Serve a table: every action and setting here is in the form, with an example of the response. In `backend.json` it is a route of type `crud` with a `collection` and an `action`:
+To make one, open **Routes**, choose **New route** (+) and **Serve a table**. The form has every action and setting here, with an example of the response. In `backend.json` it is a route of type `crud` with a `collection` and an `action`:
 
 - `list` GET `/notes`. For endless lists add `"listShape":"cursor"`. It responds `{"notes":[…],"next":42}`, newest first. Send `next` as `before` to get the following page. It is `null` on the last one.
 - `get` GET `/notes/:id`, `create` POST `/notes`
@@ -26,4 +26,4 @@ More settings:
 - `ownerField` with `"auth":"bearer"` keeps every action to the rows of the signed-in person. Other rows respond 404.
 - `"single":true` on `get` and `update` keeps one row per person, for settings. The path has no `:id`. Until something is saved it shows the defaults of the fields.
 
-A setting that cannot work stops the backend from loading, and the message says what to change.
+A setting that cannot work stops the backend from loading, and the message says what to change. For an example, see [Build a notifications screen](./recipe-notifications.md).

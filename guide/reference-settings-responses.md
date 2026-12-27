@@ -6,24 +6,19 @@ keywords: [response, wrapper, envelope, error format, problem details, headers, 
 level: advanced
 questions: [How do I wrap every response?]
 ---
-# Responses
+# Response settings
 
-The Responses section in Settings sets the defaults for every endpoint, so each endpoint does not repeat them. An endpoint can set its own.
+**Settings > Responses** sets what every route shares, so no route repeats it.
 
-**Wrap every success response** puts each success body inside a wrapper you write in Success wrapper. The string `"{{body}}"` is replaced by the endpoint's body, so `{"data": "{{body}}"}` keeps arrays and objects as they are. Errors are not wrapped.
+1. Change what you need, as below.
+2. Choose **Save**. It counts from the next request.
 
-**Error format** sets the shape of errors the engine makes, such as wrong input (400, see "Status for wrong input"), sign-in (401), not found (404), wrong method (405) and rate limits (429):
+- **Wrap every success response** puts each success body inside the JSON that you write. The string `"{{body}}"` is replaced by the body of the route, so `{"data": "{{body}}"}` keeps arrays and objects as they are. Errors are not wrapped.
+- **Error format** is the shape of the errors that the engine makes: wrong input (400), sign-in (401), not found (404), wrong method (405) and rate limits (429). It is "problem details" at first. The other two are a body with a `message`, and your own template, where `{{status}}`, `{{message}}` and `{{errors}}` are filled in.
+- **Status for a wrong request** and **Status for a wrong password** set those two. See [Status for wrong input](./reference-validation-status.md).
+- **Common headers** are added to every response. A header that a route sets wins.
+- **Response templates** are bodies that you use again. Type a name, such as `notFound`, and choose **Add template**. Then write its status, body and headers.
 
-- Problem details (application/problem+json), the default.
-- dummyjson style, with a `message` field.
-- Custom template, where `{{status}}`, `{{message}}` and `{{errors}}` are filled in.
+To use a template, write `{ "template": "notFound", "with": { "message": "Gone" } }` as the body of a response. `{{with.message}}` in the template is filled in.
 
-**Common headers** are added to every endpoint's responses. Headers set on an endpoint win.
-
-**Response templates** are responses you reuse. Type a name in New template name and choose Add template. Delete removes one from the draft. A name starts with a letter and holds letters, digits, `-` and `_`. Each template has a Status, a body and headers. Use one as the body of a response with `{ "template": "notFound", "with": { "message": "Gone" } }`, and `{{with.message}}` is filled in.
-
-**Status for a wrong request** and **Status for a wrong password** set those two statuses.
-
-Save writes the changes, and they apply to the next request.
-
-In a route's Settings, Success wrapper under Around the response can be Same as the backend, No wrapper, or a template.
+A route can have its own wrapper: open it in **Routes**, choose **Settings**, and see **Success wrapper** under **Around the response**.

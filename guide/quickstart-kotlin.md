@@ -8,15 +8,16 @@ questions: [How do I call my backend from Android?, How do I allow cleartext HTT
 ---
 # Connect a Kotlin app
 
-Start the backend and choose Connect in the header. On the Your app tab, find Snippet and set Framework to Kotlin. Runs on starts at Android emulator, which uses `10.0.2.2`. That is how the emulator reaches this computer; `localhost` there means the emulator itself. For a real phone, pick Phone on Wi-Fi and keep the phone on the same Wi-Fi.
+1. Start the backend and choose **Connect** in the header.
+2. On **Your app**, set **Framework** to **Kotlin**.
+3. Keep **Runs on** at **Android emulator**. It uses `10.0.2.2`, which is this computer. There, `localhost` is the emulator itself. For a real phone, pick **Phone on Wi-Fi** and keep the phone on the same Wi-Fi.
+4. Copy the code into your app. It reads one route with `java.net.URL`, off the main thread. With OkHttp or Retrofit, use the same address. Retrofit needs a base URL that ends in `/`.
+5. Add the `INTERNET` permission to your manifest.
+6. Run your app and open **Traffic**. The request is at the top, with its status.
 
-The snippet reads an example route with `java.net.URL`, off the main thread. With OkHttp or Retrofit, use the same address. Retrofit needs a base URL that ends in `/`.
+A `NetworkOnMainThreadException` or a cleartext error in Logcat means that the request never left the device. Check these:
 
-Two Android gotchas:
+- Android blocks plain HTTP by default. With an `http://` address, allow cleartext traffic for that host in your network security config, as the note under the code says.
+- With HTTPS, the app trusts a certificate that you installed only if its network security config allows user certificates. A debug build is enough. **Copy CA to device**, on **Devices**, puts the certificate in the Download folder for you to install.
 
-- **Cleartext.** Android blocks plain HTTP by default. With an `http://` address, allow cleartext traffic for that host in your network security config, as the snippet notes.
-- **HTTPS.** An app trusts a CA you installed only if its network security config allows user certificates. Debug builds are enough. Copy CA to device on the Devices tab puts the CA in its Download folder for you to install.
-
-Your manifest also needs the `INTERNET` permission. For device trust steps, see the Trust HTTPS on a device page.
-
-To check it worked, run the app and open Traffic. The request shows at the top with its status. A `NetworkOnMainThreadException` or a cleartext error in Logcat means it never left the device.
+For each step of HTTPS, see [Trust HTTPS on a device](./troubleshoot-https-trust.md). For the emulator, see [Android emulator can't reach the backend](./troubleshoot-android-emulator.md).

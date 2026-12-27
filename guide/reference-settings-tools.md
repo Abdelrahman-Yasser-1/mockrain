@@ -6,18 +6,22 @@ keywords: [backup, restore, zip, openapi, contract, check, typescript, types, fo
 level: advanced
 questions: [How do I restore a backup?]
 ---
-# Backend tools
+# Backup, OpenAPI check and types
 
-The Backup section of Settings holds the tools for the whole backend.
+Open **Settings > Backup**. It has the tools for the whole backend.
 
-**Export and restore.** Export backup… saves one zip with the definitions, the data and the media. It holds no passwords for the server and no certificates. Restore into new folder… asks for a backup and, in the desktop app, an empty folder, then opens the restored backend. Restoring never overwrites the current backend. The restored backend gets a new signing secret, so old tokens stop working.
+To make a copy and open it again:
 
-**Check against an OpenAPI file.** Check against OpenAPI file… compares this backend with a contract you choose, such as an `openapi.json` from your real API. The result lists each endpoint that is missing from this backend, has a different method, or has responses that differ. Endpoints that exist only here are fine. Responses made by custom code can't be compared.
+1. Choose **Export backup…**. It saves one zip with the definitions, the data and the media, without passwords for the server or certificates.
+2. Choose **Restore into new folder…** and pick the file. In the desktop app, also pick an empty folder. The copy opens as a new backend.
 
-**TypeScript types.** Save TypeScript types… writes one file with a type for each collection, content type, request and response, for the app that calls this backend. Save it again after the backend changes.
+A restore never changes the backend that you have. The copy gets a new signing secret, so old tokens stop working.
 
-**Folder.** Shows the backend's folder. In the desktop app, Open folder shows it in your file manager. In a browser, use Export backup to get its files.
+The other tools:
 
-**Remove this backend.** Remove… asks for the backend's name, then stops it and takes it off the list. Its folder and data stay, so you can open it again.
+- **Check against OpenAPI file…** compares this backend with a contract, such as the `openapi.json` of your real API. The result lists each route that is missing here, has another method, or has other responses. Routes that exist only here are fine. Responses made by code can't be compared.
+- **Save TypeScript types…** writes one file with a type for each table, content type, request and response. Save it again after the backend changes.
+- **Open folder** shows the folder in your file manager. In a browser, use **Export backup…** to get the files.
+- **Remove…** asks for the name of the backend, then stops it and takes it off the list. Its folder and data stay, so you can open it again.
 
-From a terminal, the same tools are the `snapshot`, `check` and `types` commands. See the Command line page.
+From a terminal, use the `snapshot`, `check` and `types` commands. See [Command line](./reference-cli.md).

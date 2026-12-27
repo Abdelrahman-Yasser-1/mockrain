@@ -8,12 +8,20 @@ questions: [How do I share my backend with QA?]
 ---
 # Share a backend with a link
 
-A share link lets a tester, a designer or a phone on mobile data reach a running backend, like port forwarding in a code editor. It opens a Cloudflare quick tunnel, so `cloudflared` has to be installed (`brew install cloudflared` on a Mac). You don't need a Cloudflare account.
+A share link lets a tester, a designer or a phone on mobile data reach a backend on this computer. It uses a Cloudflare quick tunnel, so install `cloudflared` first (`brew install cloudflared` on a Mac). You need no Cloudflare account.
 
-Choose **Share a link…** from a backend's menu, the Backend menu or Connect, or open **Share** from More. An open link shows on its row in the Workspace, with **Stop sharing**.
+1. Start the backend and open **Share** from **More**.
+2. Choose **Share a link…** beside the backend.
+3. Under **Who can open it**, keep **Anyone with the link**. The link then carries a key. **Anyone** makes a link without a key, for data that everyone may see.
+4. Pick how long it lives under **Stop the link after**. Tick **Read only** if the tester must not change anything.
+5. Choose **Share**, then **Copy link**, and send it.
 
-A private link is the default. Its address carries a key the first time someone opens it, and their browser keeps it after that. An app or a script can send the key in the `x-mockrain-share-key` header. Team members appears once you choose Share through a team server; those links skip `cloudflared`, and only people with an account there can open them, with their own team token. A public link needs no key, so anyone with the address can use it.
+A browser keeps the key after the first visit. An app can send it in the `x-mockrain-share-key` header.
 
-Pick how long it lives: 1, 8 or 24 hours, or until you stop it. Read-only mode lets through only requests that read. The link has its own limit of requests a minute.
+**Share through a team server…** makes a link for people with an account there, who open it with their own team token. It needs no `cloudflared`.
 
-The link reaches your endpoints and the API docs, never the admin API or the AI agent connection. In Traffic, the source of their requests is Share link. Revoke the link or stop the backend and it stops at once. Event streams don't go through quick tunnels.
+The link reaches your routes and the API documentation, never the admin API or the AI agent connection. In **Traffic**, the source of these calls is **Share link**. Event streams do not go through quick tunnels.
+
+An open link shows in the row of the backend in the **Workspace**. **Stop sharing** ends it at once, and so does stopping the backend.
+
+For other ways to give someone your backend, see [Share my backend with QA](./recipe-share-with-qa.md).

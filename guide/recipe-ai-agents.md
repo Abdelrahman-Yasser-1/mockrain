@@ -8,11 +8,16 @@ questions: [How do I let an AI agent edit my mocks safely?, How do I undo what a
 ---
 # Let an AI agent edit my mocks safely
 
-1. Start the backend and open Agents from More. If several backends are running, pick one under Backend.
-2. Under Agent access, tick Let coding agents connect over MCP. Read only is the default on a new installation. Keep Read only while the agent only needs to look, or Standard to let it make changes. Full also lets it delete, write handler code and call other hosts.
-3. Under Connect an agent, pick Claude Code, Codex or Cursor and choose its Copy button. Paste the setup where the line under the tabs says. The copy holds a token, so keep it out of files you commit. AGENTS.md copies a note for your project.
-4. Ask the agent for the change, such as a new endpoint or an error scenario.
-5. Watch Agent activity. Every tool call shows there as it happens.
-6. With Standard or Full, a snapshot is saved before each batch of changes. If a batch is wrong, choose its Undo button and confirm. The backend goes back to how it was before that batch, including anything you changed since.
+1. In the desktop app, start the backend and open **Agents** from **More**. If several backends run, pick one under **Backend**.
+2. If MCP is off, choose **Turn on MCP for …**.
+3. Under **What agents may do**, keep **Read only** while the agent only has to look. Pick **Standard** to let it make changes. **Full** also lets it delete, write handler code and call other hosts.
+4. Under **Connect an agent**, pick **Claude Code**, **Codex** or **Cursor** and choose **Copy for …**. Paste the setup where the line above it says. With **HTTP** the copy holds a token, so keep it out of the files you commit.
+5. Ask the agent for the change, such as a new route or an error response.
+6. Look at **Agent activity**. Every call of the agent shows there as it happens.
+7. If a batch of changes is wrong, choose **Undo this change** or **Undo these … changes**, and confirm.
 
-Before undoing, the backend saves its current state as another snapshot. The app has no Snapshots list yet, but the agent can list and restore snapshots with its tools. A scenario the agent switches on is not part of a snapshot. For the `mcp` command and the profiles in detail, see the Connect an AI agent page.
+The backend goes back to how it was before that batch, also for what you changed since then. The app has no list of snapshots yet, but the agent can list and restore them.
+
+One thing is not part of a snapshot: the response that the agent chose as the active one. Choose **Normal** in **Active response** to go back.
+
+For the `mcp` command and more about each setting, see [Connect an AI agent](./ai-agents.md).

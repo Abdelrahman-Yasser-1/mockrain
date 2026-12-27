@@ -8,7 +8,12 @@ questions: [How does a person set a profile photo?, Why is my photo refused?]
 ---
 # Profile photo
 
-Two routes are needed. In Routes, choose New route (+): Serve files, then Sign in users and Set or remove the profile photo. The first route that serves files must be public, so a phone can open the picture. In `backend.json`:
+It needs two routes:
+
+1. In **Routes**, choose **New route** (+) and **Serve files**. This first route must be public, so a phone can open the picture.
+2. Choose **New route** again and **Sign in users**, then **Set or remove the profile photo** under **What it does**.
+
+In `backend.json` they are:
 
 ```json
 [
@@ -23,3 +28,5 @@ Send the picture as text in `data`: base64, or a data URL such as `data:image/pn
 - A new picture replaces the old one, and the old file is deleted.
 - Mockrain looks at the first bytes. It takes PNG, JPEG and WebP and refuses everything else.
 - A picture larger than `media.maxBytes` gets 413. The limit for JSON bodies counts too, and base64 is a third larger than the file.
+
+To use it in your app, see [Add a profile photo](./recipe-profile-photo.md).

@@ -10,6 +10,11 @@ questions: [How do I put a made-up name in a response?, How do I get the same fa
 
 Write `{{value}}` in a response body or header. A string that is only one value keeps its type, so `"{{params.id | number}}"` is a number.
 
+To try one:
+
+1. Open a route in **Routes** and choose **Mock response**.
+2. Write `{ "id": "{{uuid}}" }` in the body and choose **Test draft**. The result shows a new id each time.
+
 ## Request and clock
 
 - `{{params.id}}`, `{{query.q}}`, `{{body.name}}`, `{{headers.x_request_id}}`, `{{user.id}}`
@@ -24,4 +29,6 @@ Write `{{value}}` in a response body or header. A string that is only one value 
 - Dates: `{{fake.pastDate}}`, `{{fake.futureDate}}`
 - Other: `{{fake.uuid}}`, `{{fake.boolean}}`, `{{fake.number 1 50}}`
 
-Turn on test mode to get the same fake values on every run. In Data, **Generate rows** fills a table by field type and name, and a seed makes the same rows again.
+Turn on test mode to get the same fake values on every run. See [Delay, network and test mode](./reference-settings-network.md).
+
+To fill a table, open it in **Data** and choose **Generate rows…** in the ••• menu. It makes values by the type and the name of each field, and the same seed makes the same rows again.

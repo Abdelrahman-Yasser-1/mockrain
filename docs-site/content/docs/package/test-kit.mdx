@@ -20,7 +20,7 @@ test('lists products', async () => {
 
 ## Jest and Vitest
 
-Under **Jest**, the kit wires `beforeAll`/`afterAll` itself, so the example above just works. Under **Vitest**,
+With Jest, the kit wires `beforeAll`/`afterAll` itself, so the example above just works. With Vitest,
 start and stop it yourself:
 
 ```ts
@@ -50,8 +50,8 @@ backend.expectRequest({ method: 'GET', path: '/products/:id' }); // throws if it
 backend.reset(); // back to the starting data, clock and requests
 ```
 
-- `scenario(endpointId, name)` / `clearScenarios()` — switch an endpoint to a scenario you saved on it, by the
-  endpoint's id and the scenario's name, for example `scenario('products.get', 'notFound')`.
+- `scenario(endpointId, name)` / `clearScenarios()` — switch a route to one of its responses, by the id of the
+  route and the name of the response, for example `scenario('products.get', 'notFound')`.
 - `data.insert|list|get|remove(collection, …)` — read and write rows directly.
 - `time.set|reset` — control the clock in test mode.
 - `requests()` — the requests the backend answered, redacted. `expectRequest(…)` and `checkRequests([…])` assert

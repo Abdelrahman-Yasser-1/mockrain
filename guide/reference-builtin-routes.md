@@ -20,6 +20,9 @@ Routes of type `auth` and `users` check their own request body. Each one publish
 
 Without seed users the example is a made-up `username` and `password`. A wrong body answers 400 and names the field.
 
-The pages Account actions and Profile photo in this Help explain what those routes do.
+To see them in the app:
 
-In Routes, Rules lists these rules and the example. The Body of a new call starts with the example, so Send works at once.
+1. Open the route in **Routes** and choose **Rules**. It lists the rules and the example.
+2. Choose **Body**. A new call starts with the example, so **Send** works at once.
+
+For what these routes do, see [Account actions](./reference-account-actions.md) and [Profile photo](./reference-account-photo.md).

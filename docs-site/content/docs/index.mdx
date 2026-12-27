@@ -1,23 +1,52 @@
 ---
 title: Mockrain
-description: Fake backends with saved responses, for any app or framework — as a desktop app and as a package you add to a project.
+description: A fake backend on your computer, for any app or framework. Start one and send it a request.
 ---
 
-Mockrain runs a local backend that answers your app's requests with saved responses, so you can build and test
-against data you control. It comes two ways, over the same backend folder:
+You need Node 24.3 or newer. Begin in an empty folder.
 
-- **The app** — a desktop app to create backends, edit endpoints and responses, watch the
-  traffic your app sends, and switch scenarios to show an error or an empty state. Its built-in guide is the
-  [App guide](/docs/guide) section here.
-- **The package** — [`mockrain`](/docs/package/install), a command and a library you add to a project to start the
-  same backend from a script, a CLI, or a Jest or Vitest test.
+1. Make a backend in a new folder named `shop`.
 
-A backend is a folder with a `backend.json` (and its data). The app and the package read the same folder, so a
-backend you build in the app runs unchanged from the package in CI, and back again.
+```bash
+npx mockrain create shop --preset products
+```
 
-## Start here
+2. Start it. It runs until you press Ctrl+C.
 
-- Add the package to a project and run a backend: [Install](/docs/package/install).
-- Test against a backend from Jest or Vitest: [Test kit](/docs/package/test-kit).
-- Use one folder with both the app and the package: [One folder, both tools](/docs/package/app-and-package).
-- Learn the app, screen by screen: [App guide](/docs/guide).
+```bash
+npx mockrain serve shop --port 4010
+```
+
+3. In a second terminal, ask it for a product.
+
+```bash
+curl http://localhost:4010/products/1
+```
+
+The answer is exactly this:
+
+```json
+{"id":1,"title":"Essence Mascara","description":"A popular mascara.","price":9.99,"category":"beauty","stock":99}
+```
+
+You have a backend. Your app can call the same address. To change what it sends, edit `shop/backend.json`, or open
+the folder in the Mockrain app.
+
+## The app and the package
+
+Both use the same folder, so what you make in one works in the other.
+
+- The app shows your routes, changes their responses and lists the calls that your app makes. Get it in
+  [Install Mockrain](/docs/guide/install).
+- The package is the `mockrain` command that you just used, and a library for your scripts and tests. See
+  [Install](/docs/package/install).
+
+## What to do next
+
+1. [Connect an app](/docs/guide/connect): find the address to paste, for a browser, a simulator or a phone.
+2. [Show an error](/docs/guide/recipe-error-states): see what your app does when a call fails.
+3. [Save a response](/docs/guide/endpoints): change what a route sends.
+4. [Inspect calls](/docs/guide/traffic): see what your app asked for, and why it got that answer.
+5. [Send requests](/docs/guide/requests): call this backend or any other API.
+
+For tests, see the [test kit](/docs/package/test-kit) for Jest and Vitest.
