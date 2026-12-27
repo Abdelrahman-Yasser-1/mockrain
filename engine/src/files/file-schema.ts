@@ -2,12 +2,10 @@ import { z } from 'zod';
 
 import { tokenize } from '../placeholders.ts';
 
+import { IMAGE_FORMATS } from './formats.ts';
 import { missingLetter } from './letters.ts';
 import { FILE_BYTES_MAX, IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_TEXT_MAX } from './limits.ts';
 
-/** The formats of a made image. They come from the definition only, never from a request. */
-export const IMAGE_FORMATS = ['png', 'jpeg', 'svg'] as const;
-export type ImageFormat = (typeof IMAGE_FORMATS)[number];
 export const IMAGE_STYLES = ['plain', 'gradient', 'pattern', 'initials'] as const;
 export type ImageStyle = (typeof IMAGE_STYLES)[number];
 const RANDOM = ['same', 'each-request'] as const;

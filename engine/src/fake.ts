@@ -1,3 +1,6 @@
+import type { ImageFormat } from './files/formats.ts';
+import { IMAGE_TEXT_MAX } from './files/limits.ts';
+import { plainText } from './files/plain-text.ts';
 import { Rng } from './import/generate.ts';
 
 /**
@@ -268,11 +271,11 @@ export class Fake {
     return `${this.street()}, ${this.city()}`;
   }
 
-  /** An address of the engine's own placeholder route (`/__placeholder/<w>x<h>.svg`): a picture needs no outside host. */
-  image(width = 400, height = 300): string {
+  /** An address of the engine's own placeholder route (`/__placeholder/<w>x<h>.<format>`): a picture needs no outside host. */
+  image(width = 400, height = 300, look: { format: ImageFormat; text?: string | undefined } = { format: 'svg' }): string {
     const w = Math.min(Math.max(Math.trunc(width), 16), 2000);
     const h = Math.min(Math.max(Math.trunc(height), 16), 2000);
-    return `${this.origin}${this.prefix}/__placeholder/${String(w)}x${String(h)}.svg?c=${this.rng.hex(6)}`;
+    return `${this.origin}${this.prefix}/__placeholder/${String(w)}x${String(h)}.${look.format}?c=${this.rng.hex(6)}${look.text === undefined ? '' : `&t=${encodeURIComponent(plainText(look.text, IMAGE_TEXT_MAX))}`}`;
   }
 
   avatar(): string {

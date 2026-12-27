@@ -2,7 +2,8 @@ import { Fake } from '../fake.ts';
 import type { Rng } from '../import/generate.ts';
 
 import { pickColours, readableOn, shadeOf } from './colours.ts';
-import type { ImageFormat, ImageStyle } from './file-schema.ts';
+import type { ImageStyle } from './file-schema.ts';
+import type { ImageFormat } from './formats.ts';
 import { lettersOf } from './letters.ts';
 import { IMAGE_PIXELS_MAX, IMAGE_SIDE_MAX, IMAGE_SIZE, INITIALS_SIZE } from './limits.ts';
 
