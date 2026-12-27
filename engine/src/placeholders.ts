@@ -3,7 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { isSensitiveKey } from './shared/redact.ts';
 
 import { Fake } from './fake.ts';
-import { IMAGE_FORMATS, type ImageFormat } from './files/formats.ts';
+import { DOCUMENT_FORMATS, IMAGE_FORMATS, isImage, type FileFormat } from './files/formats.ts';
 import type { Rng } from './import/generate.ts';
 
 /**
@@ -50,7 +50,7 @@ export interface PlaceholderContext {
   /** The value of `{{seq}}` for this request (the same for every use in one response). */
   seq: () => number;
   rng: Rng;
-  /** Where this server is reached (`http://host:port`), so `{{fake.image}}` gives an address a phone can open. */
+  /** Where this server is reached (`http://host:port`), so `{{fake.image}}` and `{{fake.document}}` give an address a phone can open. */
   origin?: string | undefined;
   /** The public prefix of a team-server mount. */
   prefix?: string | undefined;
@@ -66,26 +66,28 @@ interface Token {
   args: number[];
   filter: Filter;
   /** The rest of `{{fake.image 400 300 png 'Red shoes'}}`: a format, and words as text or as the path of a value. */
-  image?: { format: ImageFormat; text?: string | Token };
+  link?: { format: FileFormat; text?: string | Token };
 }
 type Piece = string | Token | null;
 
-const IMAGE_TOKEN = new RegExp(`^\\s*fake\\.image((?:\\s+-?\\d{1,15}){0,2})\\s+(${IMAGE_FORMATS.join('|')})(?:\\s+(?:'([^']*)'|([A-Za-z0-9_.]+)))?\\s*$`);
+const linkToken = (name: string, numbers: number, formats: readonly string[]): RegExp =>
+  new RegExp(`^\\s*fake\\.(${name})((?:\\s+-?\\d{1,15}){0,${String(numbers)}})\\s+(${formats.join('|')})(?:\\s+(?:'([^']*)'|([A-Za-z0-9_.]+)))?\\s*$`);
+const LINK_TOKENS = [linkToken('image', 2, IMAGE_FORMATS), linkToken('document', 1, DOCUMENT_FORMATS)];
 
-/** `{{fake.image}}` with a format. The words may hold spaces and `|`, so this is read before the general form. */
-function parseImage(inner: string): Token | null | undefined {
-  const found = IMAGE_TOKEN.exec(inner);
-  if (found === null) return undefined;
-  const [, numbers = '', format, words, path] = found;
+/** `{{fake.image}}` or `{{fake.document}}` with a format. The words may hold spaces and `|`, so this is read before the general form. */
+function parseLink(inner: string): Token | null | undefined {
+  const found = LINK_TOKENS.map((token) => token.exec(inner)).find((match) => match !== null);
+  if (found === undefined) return undefined;
+  const [, name = '', numbers = '', format, words, path] = found;
   const text = path === undefined ? words : parseToken(path);
   if (text === null) return null;
-  return { path: ['fake', 'image'], args: numbers.trim().split(/\s+/).filter((part) => part !== '').map(Number), filter: undefined, image: { format: format as ImageFormat, ...(text === undefined ? {} : { text }) } };
+  return { path: ['fake', name], args: numbers.trim().split(/\s+/).filter((part) => part !== '').map(Number), filter: undefined, link: { format: format as FileFormat, ...(text === undefined ? {} : { text }) } };
 }
 
 /** `null` marks a token that is not valid (it answers as a missing value). */
 function parseToken(inner: string): Token | null {
-  const image = parseImage(inner);
-  if (image !== undefined) return image;
+  const link = parseLink(inner);
+  if (link !== undefined) return link;
   const [main = '', filter, ...rest] = inner.split('|');
   if (rest.length > 0 || (filter !== undefined && filter.trim() !== 'number')) return null;
   const [path = '', ...args] = main.trim().split(/\s+/);
@@ -175,9 +177,10 @@ function lookup(token: Token, ctx: PlaceholderContext): unknown {
     case 'fake': {
       if (rest.length !== 1) return undefined;
       const fake = new Fake(ctx.rng, { now: ctx.now, ...(ctx.origin === undefined ? {} : { origin: ctx.origin }), ...(ctx.prefix === undefined ? {} : { prefix: ctx.prefix }) });
-      if (token.image === undefined) return fake.helper(rest[0] ?? '', token.args);
-      const { format, text } = token.image;
-      return fake.image(token.args[0], token.args[1], { format, text: typeof text === 'object' ? textOf(valueOf(text, ctx)) : text });
+      if (token.link === undefined) return fake.helper(rest[0] ?? '', token.args);
+      const { format, text: words } = token.link;
+      const text = typeof words === 'object' ? textOf(valueOf(words, ctx)) : words;
+      return isImage(format) ? fake.image(token.args[0], token.args[1], { format, text }) : fake.document(token.args[0], { format, text });
     }
     default:
       return root !== undefined && ctx.vars !== undefined && Object.hasOwn(ctx.vars, root) ? walk(ctx.vars[root], rest) : undefined;

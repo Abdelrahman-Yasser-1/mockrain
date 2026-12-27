@@ -103,7 +103,7 @@ export const DEFINITION_TOOLS: readonly McpTool[] = [
       'Adds one endpoint to backend.json. Call get_docs with topic "endpoints" and the endpoint type first for the fields. ' +
       'An endpoint for a table (type "crud") lists, gets, creates, updates and deletes rows. It can also page with next and before (listShape "cursor"), list the different values of a field (values), count rows, such as the unread ones (count), change every matching row (updateAll), change only the fields it gets (partial), use fixed filters and values (where, set), keep one row for each signed-in person (single) and reply with only success (reply). ' +
       'An endpoint for accounts (type "auth") signs in and out, sends and checks codes, sets a new password with a code (resetPassword), edits the profile or changes the password (updateMe), closes the account (deleteMe) and sets a photo (photo). ' +
-      'A static endpoint and every scenario can answer with a made image: give file in place of body. ' +
+      'A static endpoint and every scenario can answer with a made image or document: give file in place of body. ' +
       'With dry_run it is only checked and nothing is saved.',
     scope: 'write',
     input: {

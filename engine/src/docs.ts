@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { BRAND } from './brand.ts';
 import { readSwaggerAsset } from './assets.ts';
 import type { Engine } from './engine.ts';
-import { fileReply, linkedImage } from './files/file-reply.ts';
-import { IMAGE_FORMATS, type ImageFormat } from './files/formats.ts';
+import { fileReply, linkedDocument, linkedImage, type FileOffer } from './files/file-reply.ts';
+import { DOCUMENT_FORMATS, IMAGE_FORMATS, type DocumentFormat, type ImageFormat } from './files/formats.ts';
 import { problemReply, type RequestCtx } from './http.ts';
 import { buildOpenApi } from './openapi.ts';
 import { placeholderSvg } from './fake.ts';
@@ -34,6 +34,9 @@ const initializer = (prefix: string): string => `window.ui = SwaggerUIBundle({ u
 /** The address of an image from `{{fake.image}}`: its size and format. The query has the colour and the words. */
 const LINKED = new RegExp(`^/__placeholder/(\\d{2,4})x(\\d{2,4})\\.(${IMAGE_FORMATS.join('|')})$`);
 
+/** The same from `{{fake.document}}`: its pages or rows, and its format. */
+const LINKED_DOCUMENT = new RegExp(`^/__placeholder/document-(\\d{1,6})\\.(${DOCUMENT_FORMATS.join('|')})$`);
+
 /** The only Swagger UI files that are served, by fixed name; nothing is read from a path in the request. */
 const ASSETS: Readonly<Record<string, string>> = {
   'swagger-ui.css': 'text/css',
@@ -54,6 +57,12 @@ export function docsHandler(engine: Engine): (ctx: RequestCtx, res: ServerRespon
     res.end(head ? undefined : body);
     return true;
   };
+  const sendFile = (offer: FileOffer, ctx: RequestCtx, res: ServerResponse, head: boolean): boolean => {
+    void fileReply(offer, { status: 200, headers: {}, request: ctx.headers, signal: ctx.signal })
+      .catch(() => problemReply(500, { detail: 'The file could not be made.' }))
+      .then((reply) => sendReply(res, reply, head));
+    return true;
+  };
   return (ctx, res) => {
     if (ctx.method !== 'GET' && ctx.method !== 'HEAD') return false;
     const head = ctx.method === 'HEAD';
@@ -69,11 +78,10 @@ export function docsHandler(engine: Engine): (ctx: RequestCtx, res: ServerRespon
       const format = picture[3] as ImageFormat;
       const text = ctx.query.get('t');
       if (format === 'svg' && text === null) return send(res, 'image/svg+xml', placeholderSvg(width, height, colour), head);
-      void fileReply(linkedImage(format, width, height, colour, text), { status: 200, headers: {}, request: ctx.headers, signal: ctx.signal })
-        .catch(() => problemReply(500, { detail: 'The image could not be made.' }))
-        .then((reply) => sendReply(res, reply, head));
-      return true;
+      return sendFile(linkedImage(format, width, height, colour, text), ctx, res, head);
     }
+    const document = LINKED_DOCUMENT.exec(path);
+    if (document !== null) return sendFile(linkedDocument(document[2] as DocumentFormat, Number(document[1]), ctx.query.get('c') ?? '', ctx.query.get('t')), ctx, res, head);
     if (path === '/__ca.pem') {
       // The PUBLIC half of the local CA, so a phone can install it. The file is read by fixed name and must be a plain file.
       try {

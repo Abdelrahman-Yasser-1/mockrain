@@ -1,5 +1,5 @@
-import type { ImageFormat } from './files/formats.ts';
-import { IMAGE_TEXT_MAX } from './files/limits.ts';
+import type { DocumentFormat, ImageFormat } from './files/formats.ts';
+import { CSV_ROWS, DOCUMENT_PAGES_MAX, DOCUMENT_ROWS_MAX, DOCUMENT_TITLE_MAX, IMAGE_TEXT_MAX } from './files/limits.ts';
 import { plainText } from './files/plain-text.ts';
 import { Rng } from './import/generate.ts';
 
@@ -193,6 +193,7 @@ export const FAKE_HELPERS = [
   'city',
   'address',
   'image',
+  'document',
   'avatar',
   'word',
   'words',
@@ -278,6 +279,13 @@ export class Fake {
     return `${this.origin}${this.prefix}/__placeholder/${String(w)}x${String(h)}.${look.format}?c=${this.rng.hex(6)}${look.text === undefined ? '' : `&t=${encodeURIComponent(plainText(look.text, IMAGE_TEXT_MAX))}`}`;
   }
 
+  /** The same for a document (`/__placeholder/document-<pages>.<format>`). A table has rows in place of pages. */
+  document(count?: number, look: { format: DocumentFormat; text?: string | undefined } = { format: 'pdf' }): string {
+    const [usual, most] = look.format === 'csv' ? [CSV_ROWS, DOCUMENT_ROWS_MAX] : [1, DOCUMENT_PAGES_MAX];
+    const size = Math.min(Math.max(Math.trunc(count ?? usual), 1), most);
+    return `${this.origin}${this.prefix}/__placeholder/document-${String(size)}.${look.format}?c=${this.rng.hex(6)}${look.text === undefined ? '' : `&t=${encodeURIComponent(plainText(look.text, DOCUMENT_TITLE_MAX))}`}`;
+  }
+
   avatar(): string {
     return this.image(128, 128);
   }
@@ -353,6 +361,8 @@ export class Fake {
         return this.address();
       case 'image':
         return this.image(args[0], args[1]);
+      case 'document':
+        return this.document(args[0]);
       case 'avatar':
         return this.avatar();
       case 'word':
