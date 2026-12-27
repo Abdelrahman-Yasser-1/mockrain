@@ -73,6 +73,35 @@ describe('W3c: the active response', () => {
     expect(await screen.findByText('Your app gets Server error for every request.')).toBeInTheDocument();
   });
 
+  it('W9: says that a choice is being saved until it is, and does not say that the app gets it', async () => {
+    const engine = setup({}, 'owner', true);
+    fireEvent.click(await button('500 Server error'));
+    expect(await button('500 Server error')).toBeChecked();
+    expect(screen.getByText('Saving Server error…')).toBeInTheDocument();
+    expect(engine.active).toEqual({});
+    expect(await screen.findByText('Your app gets Server error for every request.')).toBeInTheDocument();
+    expect(engine.active).toEqual({ checkout: 'serverError' });
+  });
+
+  it('W9: a Send right after a choice waits for it, so it gets the chosen response', async () => {
+    const engine = setup({}, 'owner', true);
+    fireEvent.click(await button('500 Server error'));
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('500 Internal Server Error')).toBeInTheDocument();
+    expect(engine.log.map(({ status }) => status)).toEqual([500]);
+  });
+
+  it('W9: a Send right after a choice that cannot be saved sends nothing, and says why', async () => {
+    const engine = setup({}, 'owner', true);
+    const { admin } = engine.api;
+    engine.api.admin = (...request) => (request[1].method === 'PUT' ? Promise.reject(new Error('The disk is full.')) : admin(...request));
+    fireEvent.click(await button('500 Server error'));
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findAllByText(/Nothing was sent, because the response you chose could not be saved\./)).not.toHaveLength(0);
+    expect(await button('201 Normal')).toBeChecked();
+    expect(engine.log).toEqual([]);
+  });
+
   it('keeps the keyboard where it is after Fail once and after another way to choose', async () => {
     const engine = setup({}, 'owner', true);
     const menu = await screen.findByRole('button', { name: 'New response' });

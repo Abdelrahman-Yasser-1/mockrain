@@ -7,6 +7,7 @@ import type { EndpointDef, Rotation, Scenarios } from '../api/types';
 import { useToast } from '../components/Toast';
 import { errorMessage } from '../lib/errors';
 import { MenuButton, RadioGroup } from '../ui/controls';
+import { activeChanges } from './activeChange';
 import { CHOICES, choicesOf, labelOf, NORMAL, ROTATING, sentenceOf, withFailOnce, withoutFailOnce } from './choices';
 import { presetsFor } from './responses';
 import { statusTone } from './routes';
@@ -68,7 +69,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
   };
   const failed = (error: Error) => { addToast({ message: errorMessage(error), tone: 'error' }); };
   // One after the other, in the order of the clicks. Nothing is disabled meanwhile: that would take the keyboard away.
-  const scope = { id: `active:${backend}:${endpoint.id}` };
+  const scope = { id: activeChanges(backend, endpoint.id) };
   const undo = useMutation({ scope, mutationFn: (work: () => Promise<unknown>) => work(), onError: failed, onSettled: onSaved });
   const say = (words: string, back: () => Promise<unknown>) => {
     if (said.current !== null) dismissToast(said.current);
@@ -145,10 +146,11 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
     onShow(key);
     change.mutate({ picked: key === NORMAL || key === ROTATING ? null : key, rotation: key === NORMAL ? 'matching' : rotation });
   };
-  const sentence = sentenceOf(endpoint, now);
+  /** The marked button is a promise until the backend has it, and these words say so. */
+  const sentence = asked === null ? sentenceOf(endpoint, now) : `Saving ${choices.find(({ key }) => key === shown)?.label ?? labelOf(shown)}…`;
   const presets = presetsFor(endpoint);
   return (
-    <div className="mocks-active">
+    <div className="mocks-active" data-saving={asked !== null}>
       <div className="mocks-active-line">
         <span className="mocks-active-label" aria-hidden="true">Active response</span>
         <RadioGroup

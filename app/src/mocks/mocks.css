@@ -372,6 +372,10 @@
   background: var(--md-live-dim);
   color: var(--md-live);
 }
+/* Marked, but the backend does not have it yet. */
+.mocks-active[data-saving='true'] .md-seg-item.on {
+  border-style: dashed;
+}
 .mocks-active-set .md-radio-label {
   overflow: hidden;
   text-overflow: ellipsis;

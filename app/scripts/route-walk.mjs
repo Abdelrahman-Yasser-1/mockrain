@@ -10,7 +10,7 @@ async function send(page, status) {
   await page.getByRole('group', { name: 'Request' }).getByRole('button', { name: 'Send', exact: true }).click({ timeout: TIMEOUT });
   await response(page).getByText(status).first().waitFor({ timeout: TIMEOUT });
 }
-/** Chooses the active response and waits until the app says it is saved. The button is selected before that. */
+/** Chooses the active response and waits until the app says it is saved. */
 async function choose(page, name) {
   await page.getByRole('radiogroup', { name: 'Active response' }).getByRole('radio', { name: new RegExp(name) }).click({ timeout: TIMEOUT });
   await page.getByText(new RegExp(`: your app gets ${name}\\.$`)).first().waitFor({ timeout: TIMEOUT });
@@ -23,6 +23,25 @@ async function serverError(page) {
   await choose(page, 'Server error');
   await send(page, /^500 Internal Server Error/);
   if (!(await page.getByRole('radio', { name: /Server error/ }).isVisible())) throw new Error('Active response left the screen.');
+  await choose(page, 'Normal');
+  await send(page, /^200 OK/);
+}
+
+/** Send right after a choice, while the backend is slow to save it: the call waits and gets the chosen response. */
+async function quickSend(page) {
+  await openRoute(page, /^GET \/products\b(?!\/)/);
+  const slow = async (route) => {
+    await new Promise((done) => { setTimeout(done, 400); });
+    await route.continue();
+  };
+  const changes = (url) => /\/scenarios\/|\/definition$/.test(url.pathname);
+  await page.route(changes, slow);
+  try {
+    await page.getByRole('radiogroup', { name: 'Active response' }).getByRole('radio', { name: /Server error/ }).click({ timeout: TIMEOUT });
+    await send(page, /^500 Internal Server Error/);
+  } finally {
+    await page.unroute(changes, slow);
+  }
   await choose(page, 'Normal');
   await send(page, /^200 OK/);
 }
@@ -97,6 +116,7 @@ async function delayed(page) {
 
 const WALKS = [
   ['W3c-AC-1', 'send, Server error, send again shows 500 on the same screen', serverError],
+  ['W9', 'a Send right after a choice gets the chosen response', quickSend],
   ['W3c', 'a route fails once after two clicks', failOnce],
   ['W3c-AC-2', 'broken JSON says where it breaks and cannot be saved', brokenJson],
   ['W5-AC-1', 'a delay of 1500 ms shows in the status bar and in the time of the next call', delayed],
