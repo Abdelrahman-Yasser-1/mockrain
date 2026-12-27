@@ -72,6 +72,19 @@ describe('Shop API demo preset', () => {
     expect(ar.items[0]?.fields.title).toBe('تخفيضات الصيف');
   });
 
+  it('X1-AC-1: gives each product a picture of its own', async () => {
+    const { api } = await demo();
+    const image = async (path: string): Promise<Buffer> => {
+      const response = await fetch(`${api}/products/${path}`);
+      expect(response.headers.get('content-type')).toBe('image/png');
+      return Buffer.from(await response.arrayBuffer());
+    };
+    const first = await image('1/image');
+    expect(await image('1/image')).toEqual(first);
+    expect(await image('2/image')).not.toEqual(first);
+    expect(await image('1/image?text=Sale')).not.toEqual(first);
+  });
+
   it('AC-11: its saved collection runs green against the backend itself', async () => {
     const { admin } = await demo();
     const report = await admin('POST', '/runner/run', { collection: 'Shop API', environment: 'Local' });
