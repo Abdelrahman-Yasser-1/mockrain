@@ -19,18 +19,19 @@ is its page id. Keep ids unique and stable. Start with this front matter:
 
 ```md
 ---
-title: Endpoints
+title: Routes
 summary: The addresses your app calls, and what each one sends back.
 screen: [endpoints]
-keywords: [route, api, path, scenario, response]
+keywords: [route, api, path, response]
 level: basics
-questions: [How do I add an endpoint?]
+questions: [How do I add a route?]
 ---
 ```
 
 - `title`: sentence case, also shown in search results.
 - `summary`: one plain sentence that makes sense without opening the page.
-- `screen`: one or more of `home`, `endpoints`, `data`, `traffic`, `settings`, `connect`.
+- `screen`: one or more of `home`, `endpoints` (Routes), `data`, `content`, `requests`, `traffic`, `simulate`,
+  `settings`, `connect`.
 - `keywords`: related terms used by search and the Related list.
 - `level`: `basics`, `testing`, `observe` or `advanced`.
 - `questions` (optional): "How do I…" questions this page answers. Search and the
@@ -44,6 +45,20 @@ including simple quoted values and trailing comments. It is deliberately not a
 full YAML parser. Missing fields, repeated fields, invalid screens and invalid
 levels fail loading. Write 80–250 words about working UI; use the Markdown subset
 supported by `ui/Markdown.tsx`. Never describe planned controls as available.
+
+### How a page is written
+
+- A task is in numbered steps, and each step starts with what to do. A reference page may be a list.
+- Bold means one thing: a name that is on the screen, written as it is there. `**Settings > Backup**` is a way to go,
+  and `…` stands for a value: `**Copy for …**`. Names of other programs are in "quotes", keys of the keyboard are
+  plain, and what a person types is `code`.
+- A link to another page is `[Requests](./requests.md)`. The app opens it in the same panel, and the docs site makes it
+  `/docs/guide/requests`. There are no links to a heading and none to other sites.
+
+`names.test.ts` checks this for the guide and for the pages of the docs site (T17.W8). It reads the names from the
+source of the app (`test/appNames.ts`), so nobody keeps a list: rename a button, and the pages that name it fail.
+The docs site has a list of tasks, `guideTasks` in `docs-site/src/lib/guide-source.ts`. Give a new page its place
+there.
 
 `guidePages()` returns the index, `pageFor(screen)` the page named after the
 screen (else the first matching page in filename order), and `searchGuide(query)`
@@ -108,7 +123,6 @@ first paint. Steps point at the screens' own labels (for example
 part is not on screen shows its card in the middle. Tours start only from Show
 me on Get started or in the Guide panel, never by themselves (J2's first run
 will offer one once). Finished or left tours go into `mockrain.tours.seen`.
-The Share tour waits for the Share screen.
 
 ## Did you know and What's new
 
@@ -160,11 +174,17 @@ coverage, ids, word counts and literal HelpLink/HelpIcon references throughout
 `src/**/*.tsx`. Component and shell tests cover popover, persistence, focus,
 the Guide panel following the screen, Help search and palette navigation. T17.C6, T17.J1, T17.J4, T17.J5 and T17.J6 are complete.
 
-## Recipe screenshots
+## Recipe pictures
 
-Each `recipe-*.md` page has a screenshot taken from the web build by
-`scripts/guide-shots.mjs` (run as `yarn screenshots --guide <dir>`), so it stays
-current. Add an entry to `RECIPE_SHOTS` when you add a recipe. The Mockrain
-screenshots workflow takes them on each pull request that changes a recipe, and
-keeps them in its artifact under `guide/`. The app itself does not show them; the
-docs site built from `guide/` does.
+Each `recipe-*.md` page has a light and a dark picture on the docs site. `scripts/guide-shots.mjs` takes them from the
+web build of the app, with two sample backends. Add an entry to `RECIPE_SHOTS` when you add a recipe, then run this
+in `app/` after `yarn workspace mockrain build:dashboard`, and look at what it made:
+
+```sh
+yarn screenshots --guide ../docs-site/public/guide-shots
+yarn screenshots --guide ../docs-site/public/guide-shots --only recipe-error-states
+```
+
+A test of the docs site fails when a recipe has no picture. The script refuses a picture that shows the name, the
+folders or the address of the computer it runs on. The screenshots workflow takes them too on each pull request that
+changes a recipe, and keeps them in its artifact under `guide/`. The app itself does not show them.

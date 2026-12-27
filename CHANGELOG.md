@@ -157,6 +157,12 @@
 
 ### Guide and docs site
 
+- Every page of the guide uses the names that are on the screen now, with numbered steps for each task. Pages link to
+  each other, in the app and on the site.
+- The site opens with three commands that start a backend and ask it for a product, and the answer to expect. The pages
+  of the guide are in the order you need them: start, connect an app, show an error, save a response, inspect calls,
+  send requests, then the reference.
+- Every recipe on the site has a picture of the new app, light and dark. A click shows it large.
 - New documentation site (`docs-site/`, Fumadocs): the app's guide and a package reference, with search and
   per-framework quick starts. Built and tested in CI on `docs-site/**` and `guide/**` changes.
 
