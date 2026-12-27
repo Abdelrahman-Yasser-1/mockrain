@@ -2,7 +2,7 @@ import { docs, appGuide } from 'collections/server';
 import { loader, type MetaData, type StaticSource } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsContentRoute, docsImageRoute, docsRoute, gitConfig } from './shared';
-import { guideLinksInText, guidePageId, guideSection, guideSectionPages } from './guide-source';
+import { guideBodyInText, guideLinksInText, guidePageId, guideSection, guideSectionPages } from './guide-source';
 
 type GuideFiles = ReturnType<typeof appGuide.toFumadocsSource>['files'];
 type GuidePageData = Extract<GuideFiles[number], { type: 'page' }>['data'];
@@ -66,7 +66,7 @@ export function getPageGithubUrl(page: DocsPage) {
 
 export async function getLLMText(page: DocsPage) {
   const text = await page.data.getText('processed');
-  const processed = page.type === 'guide' ? guideLinksInText(text) : text;
+  const processed = page.type === 'guide' ? guideLinksInText(guideBodyInText(page.data.title, text)) : text;
 
   return `# ${page.data.title} (${page.url})
 

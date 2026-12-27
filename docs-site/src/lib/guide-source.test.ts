@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { guideLinksInText,
+import {
+  guideBodyInText,
+  guideLinksInText,
   guidePageId,
   guideSectionPages,
   guideTasks,
@@ -89,6 +91,28 @@ describe('remarkGuideHeadings', () => {
     };
     remarkGuideHeadings()(tree);
     expect(tree.children.map((node) => node.depth)).toEqual([2, undefined, 2]);
+  });
+});
+
+describe('W9: a page says its title once', () => {
+  const heading = (depth: number, ...children: { type: string; value?: string; children?: { type: string; value: string }[] }[]) => ({ type: 'heading', depth, children });
+  const file = { data: { frontmatter: { title: 'Show an error' } } };
+
+  it('W9: drops a first heading that only repeats the page title, also with code in it', () => {
+    const tree = { children: [heading(1, { type: 'text', value: 'Show an ' }, { type: 'emphasis', children: [{ type: 'text', value: 'error' }] }), { type: 'paragraph' }] };
+    remarkGuideHeadings()(tree, file);
+    expect(tree.children.map(({ type }) => type)).toEqual(['paragraph']);
+  });
+
+  it('W9: keeps a first heading that says something else, and a later heading with the same words', () => {
+    const tree = { children: [heading(1, { type: 'text', value: 'When your app shows nothing' }), heading(2, { type: 'text', value: 'Show an error' })] };
+    remarkGuideHeadings()(tree, file);
+    expect(tree.children.map(({ depth }) => depth)).toEqual([2, 2]);
+  });
+
+  it('W9: does the same in the text for language models', () => {
+    expect(guideBodyInText('Show an error', '# Show an error\n\nChoose it.')).toBe('Choose it.');
+    expect(guideBodyInText('Show an error', '# Something else\n\nChoose it.')).toBe('# Something else\n\nChoose it.');
   });
 });
 

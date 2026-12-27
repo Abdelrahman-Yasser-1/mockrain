@@ -186,16 +186,33 @@ export function guidePageId(path: string): string {
   return name.replace(/\.mdx?$/, '');
 }
 
-/** The guide's `# Heading` sits under the page title on the site, so it becomes a section heading there. */
+type MarkdownNode = { type: string; depth?: number; url?: string; value?: string; children?: MarkdownNode[] };
+/** Fumadocs puts the front matter of the page in the data of its file. */
+type GuideFile = { data: Record<string, unknown> };
+const titleOf = (file?: GuideFile) => (file?.data.frontmatter as { title?: unknown } | undefined)?.title;
+
+const wordsOf = (node: MarkdownNode): string => node.value ?? (node.children ?? []).map(wordsOf).join('');
+
+/**
+ * The guide's `# Heading` sits under the page title on the site, so it becomes a section heading there. A first one
+ * that only repeats the title goes, so a page says its title once, as in the app (T17.W9).
+ */
 export function remarkGuideHeadings() {
-  return (tree: { children?: { type: string; depth?: number }[] }) => {
+  return (tree: { children?: MarkdownNode[] }, file?: GuideFile) => {
+    const first = tree.children?.findIndex((node) => node.type === 'heading') ?? -1;
+    const heading = tree.children?.[first];
+    if (heading?.depth === 1 && wordsOf(heading) === titleOf(file)) tree.children?.splice(first, 1);
     for (const node of tree.children ?? []) {
       if (node.type === 'heading' && node.depth === 1) node.depth = 2;
     }
   };
 }
 
-type MarkdownNode = { type: string; url?: string; children?: MarkdownNode[] };
+/** The same in the text for language models, which puts the title above the page itself. */
+export function guideBodyInText(title: string, text: string): string {
+  const [first = '', ...rest] = text.trimStart().split('\n');
+  return first.trim() === `# ${title}` ? rest.join('\n').trimStart() : text;
+}
 
 /** A guide page links to another as `./connect.md`, which the app reads too. Here that is `/docs/guide/connect`. */
 export function remarkGuideLinks() {
