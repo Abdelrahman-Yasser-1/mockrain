@@ -16,6 +16,13 @@ it('AC-M22: suggests basePath only when the prefixed route matches', async () =>
   } finally { backend.engine.close(); }
 });
 
+it('W9: an address that nothing answers is called a route, as in the app and the guide', async () => {
+  const backend = fixture({ name: 'words', endpoints: [{ id: 'list', type: 'static', method: 'GET', path: '/items', body: [] }] });
+  try {
+    expect((await backend.engine.handle(context('/unknown'))).body).toMatchObject({ detail: 'No route for GET /unknown.' });
+  } finally { backend.engine.close(); }
+});
+
 it('AC-M22: new MCP settings cannot write; saved profiles keep their permissions', () => {
   const home = tempDir();
   expect(allows(permissionsFromSettings(readMcpSettings(home)), { name: 'create_record', scope: 'write' })).toBe(false);

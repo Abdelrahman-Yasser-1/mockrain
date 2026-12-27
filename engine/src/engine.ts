@@ -918,7 +918,7 @@ export class Engine {
       } else if (match?.kind === 'none') {
         const prefixed = mountPath(this.state.definition.basePath, ctx.path);
         const hint = prefixed !== ctx.path && this.state.router.match(ctx.method, prefixed).kind === 'found' ? `Did you mean ${prefixed}?` : undefined;
-        reply = this.finalize(problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.${hint === undefined ? '' : ` ${hint}`}`, ...(hint === undefined ? {} : { extra: { hint } }) }), undefined, this.placeholders(ctx, undefined, {}));
+        reply = this.finalize(problemReply(404, { detail: `No route for ${ctx.method} ${ctx.path}.${hint === undefined ? '' : ` ${hint}`}`, ...(hint === undefined ? {} : { extra: { hint } }) }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'method') {
         reply = this.finalize(problemReply(405, { detail: `${ctx.method} is not allowed here.`, headers: { allow: match.allowed.join(', ') } }), undefined, this.placeholders(ctx, undefined, {}));
       } else if (match?.kind === 'found') {
@@ -1002,7 +1002,7 @@ export class Engine {
   /** Sends a request no endpoint answers to the proxy target. Only a local engine accepts an untrusted certificate. */
   private async proxyRequest(ctx: RequestCtx): Promise<Reply> {
     const proxy = this.state.definition.proxy;
-    if (proxy === undefined) return problemReply(404, { detail: `No endpoint for ${ctx.method} ${ctx.path}.` });
+    if (proxy === undefined) return problemReply(404, { detail: `No route for ${ctx.method} ${ctx.path}.` });
     const { reply, response } = await forwardToTarget(ctx, proxy, this.outbound, this.outbound.allowPrivate);
     if (proxy.record && response !== undefined) this.recordings.add(ctx.method, ctx.path, response, this.options.now());
     return reply;

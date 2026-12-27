@@ -103,6 +103,11 @@
   without secrets, headers, bodies, your home folder and your name, and can change it. Nothing is sent by itself.
 - On Windows and Linux: a second start shows the window that is already open, folders open in the system's file manager,
   the engine and what it started end with the app, and shortcuts are shown with Ctrl.
+- The app says route, response and table everywhere. The import, Settings, New backend, Agents and the backup check
+  still had the old names endpoint, scenario and collection.
+- Agents: an undone batch has Bring it back on the same line. In a browser the page says where an agent can be connected.
+- The example of a route with one row for each person leaves out whose row it is, as the response does.
+- Connect shows its addresses and the snippet without the empty space between them.
 
 ### Engine and package
 
@@ -114,6 +119,7 @@
 - The demo shop has a picture for each product: `GET /products/:id/image`.
 - A reply with a header that cannot be sent no longer stops the backend when the connection should drop, and neither does
   a request for `//`.
+- An address that nothing answers says "No route for GET /path." The app and the guide say route too.
 - The OpenAPI export and the TypeScript types describe what every route really sends and takes: without hidden fields and
   the owner, with `sortBy` and `order`, the marks of a deleted row, `dir` of content, all profile fields of a user, and
   the replies 400, 403 and 429. A PATCH asks for no field. The responses themselves did not change.
