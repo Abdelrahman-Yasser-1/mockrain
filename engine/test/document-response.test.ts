@@ -120,10 +120,20 @@ describe('X1-AC-6: values from a request', () => {
     expect(await table('Mona')).toBe('id,name,"Note, Mona"\r\n7,Mona,"a, Mona"\r\n2,Omar,\r\n');
     expect(await table('Haddad, "M"\n9,x,y')).toBe('id,name,"Note, Haddad, ""M""\n9,x,y"\r\n7,"Haddad, ""M""\n9,x,y","a, Haddad, ""M""\n9,x,y"\r\n2,Omar,\r\n');
     expect(await table('=1+A1')).toContain("\r\n7,'=1+A1,");
+    for (const name of [' =1+A1', '\n=1+A1', '\t@x']) expect(await table(name), JSON.stringify(name)).toMatch(/\r\n7,"?'/);
     // Many long values stay inside the limit of the text.
     const many = await start({ format: 'csv', text: `id\n${Array.from({ length: 1000 }, () => '{{query.name}}').join('\n')}` });
     expect((await text(`${many}/doc/1?name=${'x'.repeat(5000)}`)).length).toBeLessThan(DOCUMENT_TEXT_MAX + 3000);
     expect(Array.from(Buffer.from(await text(`${many}/doc/1?name=${encodeURIComponent('😀'.repeat(1500))}`), 'latin1').toString()).length).toBeLessThan(DOCUMENT_TEXT_MAX + 3000);
+  });
+
+  it('X1-AC-6: a long value without letters is not read again for each cell', async () => {
+    const rows = Array.from({ length: 1000 }, () => '{{body.name}}').join('\n');
+    const url = await start({ format: 'csv', text: `id\n${rows}` }, { method: 'POST' });
+    const from = performance.now();
+    const response = await fetch(`${url}/doc/1`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: '\u007f'.repeat(900_000) }) });
+    expect(response.status).toBe(200);
+    expect(performance.now() - from).toBeLessThan(1000);
   });
 
   it('X1-AC-7: letters that a PDF cannot show are a 422, and DOCX and TXT take them', async () => {
