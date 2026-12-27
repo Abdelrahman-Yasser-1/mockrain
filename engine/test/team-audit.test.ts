@@ -33,7 +33,9 @@ describe('AC-LP-2 audit log', () => {
     expect(Date.parse(entry?.at ?? '')).toBeGreaterThan(0);
     expect(entry?.summary?.after).toEqual({ title: 'Renamed by the editor' });
     expect((entry?.summary?.before as { title?: string }).title).toBe((before as { title?: string }).title);
-    // Reads are not audited.
+    // Reads are not audited, and the preview of a file only reads.
+    expect((await site.owner.admin('demo', 'POST', '/files/preview', { endpointId: 'gone', path: '/x', file: { format: 'png' } })).status).toBe(404);
+    expect(entries((await site.owner.hub('GET', '/backends/demo/audit?action=preview')).json())).toHaveLength(0);
     expect(entries((await site.owner.hub('GET', '/backends/demo/audit?action=GET')).json())).toHaveLength(0);
   });
 

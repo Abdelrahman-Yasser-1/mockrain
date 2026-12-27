@@ -18,13 +18,13 @@ const RANDOM = ['same', 'each-request'] as const;
 const hasNoContent = (status: number): boolean => status < 200 || status === 204 || status === 205 || status === 304;
 
 /** A number, or one whole placeholder that a request fills. The engine keeps what comes out of it inside the same limits. */
-const numberOrPlaceholder = (max: number, description: string) =>
-  z
-    .union([z.number().int().min(1).max(max), z.string().regex(/^\{\{[^{}]+\}\}$/, 'Use a number, or one placeholder such as "{{query.size}}".')], {
-      error: `Use a whole number from 1 to ${max.toLocaleString('en-US')}, or one placeholder such as "{{query.size}}".`,
-    })
+const numberOrPlaceholder = (max: number, description: string) => {
+  const error = `Use a whole number from 1 to ${max.toLocaleString('en-US')}, or one placeholder such as "{{query.size}}".`;
+  return z
+    .union([z.number({ error }).int({ error }).min(1, { error }).max(max, { error }), z.string({ error }).regex(/^\{\{[^{}]+\}\}$/, { error })], { error })
     .optional()
     .meta({ description });
+};
 
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A colour looks like "#336699".');
 

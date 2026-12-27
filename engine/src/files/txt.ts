@@ -20,5 +20,6 @@ export async function writeTxt(plan: DocumentPlan): Promise<Written> {
   const fake = new Fake(new Rng(`${plan.seed}:filling`));
   const words = Array.from({ length: 200 }, () => `${breakLine(fake.paragraph(), WIDTH, one).map((line) => line.trimEnd()).join('\n')}\n\n`).join('');
   const filling = Buffer.from(free ? words : `${' '.repeat(WIDTH - 1)}\n`);
-  return withGap(Buffer.from(text), Buffer.alloc(0), 1, (extra) => (free ? repeated : repeatedToEnd)(filling, extra));
+  const file = withGap(Buffer.from(text), Buffer.alloc(0), 1, (extra) => (free ? repeated : repeatedToEnd)(filling, extra));
+  return free ? file : { ...file, length: { pages: pages.length } };
 }

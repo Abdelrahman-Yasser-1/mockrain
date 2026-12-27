@@ -23,6 +23,7 @@ import { adminImportRoutes } from './import/admin-import.ts';
 import { adminMcpRoutes } from './admin-mcp.ts';
 import { adminSnapshotRoutes } from './admin-snapshots.ts';
 import { adminExpectationRoutes } from './admin-expectations.ts';
+import { adminFileRoutes } from './admin-files.ts';
 import { adminRunnerRoutes } from './admin-runner.ts';
 import { LiveClients } from './runner/live.ts';
 import { SnapshotShelf } from './snapshots.ts';
@@ -215,6 +216,7 @@ export async function startBackend(dir: string, options: StartOptions = {}): Pro
       },
       ...adminSnapshotRoutes(new SnapshotShelf(manager), errorReply),
       ...adminExpectationRoutes(engine),
+      ...adminFileRoutes(engine),
       ...adminRunnerRoutes(engine, { baseUrl: () => localBaseUrl, manager, errorReply, live }),
       ...adminRealtimeRoutes(engine),
       ...adminWebhookRoutes(engine, manager, errorReply),

@@ -23,7 +23,8 @@ import { crudHandler } from './crud.ts';
 import { EventBus } from './events.ts';
 import { GraphqlRuntime, type GqlContext } from './graphql.ts';
 import { addressOf, fileReply, offerOf } from './files/file-reply.ts';
-import type { ResponseFile } from './files/file-schema.ts';
+import { FileSchema, type ResponseFile } from './files/file-schema.ts';
+import { previewOf } from './files/preview.ts';
 import { buildGraphqlModel } from './graphql-schema.ts';
 import { GRAPHQL_WS_PROTOCOL, runGraphqlSocket } from './graphql-ws.ts';
 import { hiddenFieldsByCollection, Realtime } from './realtime.ts';
@@ -59,7 +60,7 @@ import { httpTransport } from './outbound.ts';
 import { forwardToTarget } from './proxy.ts';
 import { ProxyRecorder } from './proxy-record.ts';
 import { NETWORK_WINDOW_MINUTES, NetworkClients } from './network-clients.ts';
-import type { NetworkDeviceList } from './shared/admin-api.ts';
+import type { FilePreview, NetworkDeviceList } from './shared/admin-api.ts';
 import { INBOX_MAX_BODY_BYTES } from './schema.ts';
 
 export interface EngineOptions {
@@ -1088,6 +1089,20 @@ export class Engine {
   private sendFile(ctx: RequestCtx, endpoint: Endpoint, file: ResponseFile, status: number, extra: Record<string, string>, values: PlaceholderContext): Promise<Reply> {
     const headers = { ...cleanHeaders(this.state.definition.responses?.headers, values), ...cleanHeaders(endpoint.headers, values), ...extra };
     return fileReply(offerOf(file, values, addressOf(endpoint.id, ctx.path, ctx.query)), { status, headers, request: ctx.headers, signal: ctx.signal });
+  }
+
+  /** What this endpoint would send for a file that is not saved, for a call to `path`. Nothing of it is logged or counted. */
+  async previewFile(endpointId: string, call: { method: string; path: string }, value: unknown): Promise<FilePreview | undefined> {
+    const endpoint = this.state.definition.endpoints.find((candidate) => candidate.id === endpointId);
+    if (endpoint === undefined) return undefined;
+    const checked = FileSchema.safeParse(value);
+    if (!checked.success) return { problems: checked.error.issues.map(({ path, message }) => ({ field: path.length === 0 ? null : String(path[0]), message })) };
+    const url = new URL(call.path, 'http://local');
+    const ctx: RequestCtx = { method: call.method, path: url.pathname, url: call.path, query: url.searchParams, headers: {}, bodyText: '' };
+    const found = this.state.router.match(ctx.method, ctx.path);
+    // Without the endpoint the counter of `{{seq}}` stands still, and the preview shows the number that comes next.
+    const values = { ...this.placeholders(ctx, undefined, found.kind === 'found' ? found.params : {}), seq: () => (this.sequences.get(endpointId) ?? 0) + 1 };
+    return previewOf(offerOf(checked.data, values, addressOf(endpointId, ctx.path, ctx.query)));
   }
 
   /** The static endpoint's answer: its body (a template reference is expanded first), status and headers. */

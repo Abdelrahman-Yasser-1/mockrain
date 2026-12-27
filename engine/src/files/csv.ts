@@ -30,7 +30,7 @@ const typeOf = (name: string): Field['type'] => (NUMBERS.test(name) ? 'number' :
 export async function writeCsv(plan: DocumentPlan): Promise<Written> {
   const table = plan.table ?? [];
   const problem = tableProblem(table);
-  if (problem !== undefined) throw new FileProblem(422, problem);
+  if (problem !== undefined) throw new FileProblem(422, problem, 'text');
   const [names = COLUMNS, ...own] = table;
   const fields = names.map((name) => ({ name: name.replace(/\s+/g, '_'), type: typeOf(name) }) as Field);
   const fake = new Fake(new Rng(`${plan.seed}:rows`), { now: () => TODAY });
@@ -48,12 +48,12 @@ export async function writeCsv(plan: DocumentPlan): Promise<Written> {
   for (let id = 1; id <= count; id += 1) {
     const next = row(id);
     size += next.length;
-    if (size > CSV_ROWS_BYTES_MAX) throw new FileProblem(422, `This table is longer than ${CSV_ROWS_BYTES_MAX.toLocaleString('en-US')} bytes. Ask for fewer rows or columns.`);
+    if (size > CSV_ROWS_BYTES_MAX) throw new FileProblem(422, `This table is longer than ${CSV_ROWS_BYTES_MAX.toLocaleString('en-US')} bytes. Ask for fewer rows or columns.`, 'rows');
     rows.push(next);
     await turn();
   }
   const head = lineOf(names.map(safeCell));
-  if (!plan.exact) return withGap(Buffer.concat([head, ...rows]), Buffer.alloc(0), Number.POSITIVE_INFINITY, () => []);
+  if (!plan.exact) return { ...withGap(Buffer.concat([head, ...rows]), Buffer.alloc(0), Number.POSITIVE_INFINITY, () => []), length: { rows: count } };
   // A row of empty cells is the shortest one.
   const shortest = names.length + 1;
   const filling = rows.splice(own.length);
