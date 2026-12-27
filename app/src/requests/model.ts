@@ -7,6 +7,7 @@ import type {
   SavedRequestInput,
 } from '../api/admin-api.gen';
 
+import { TREE_WIDTH } from '../mocks/folders';
 import type { AuthState } from './auth';
 
 /** The methods the picker offers, in the design's order (R2). */
@@ -388,6 +389,26 @@ export function loadLayout(port?: StoragePort): PaneLayout {
 export function saveLayout(layout: PaneLayout, port?: StoragePort): void {
   try {
     storage(port)?.setItem(LAYOUT_KEY, layout);
+  } catch {
+    /* As above. */
+  }
+}
+
+const LIST_KEY = 'mockrain.requests.list.v1';
+
+/** How wide the list is, in pixels. Kept for every backend. */
+export function loadListWidth(port?: StoragePort): number {
+  try {
+    const width = Number(storage(port)?.getItem(LIST_KEY));
+    return Number.isFinite(width) && width > 0 ? width : TREE_WIDTH.usual;
+  } catch {
+    return TREE_WIDTH.usual;
+  }
+}
+
+export function saveListWidth(width: number, port?: StoragePort): void {
+  try {
+    storage(port)?.setItem(LIST_KEY, String(width));
   } catch {
     /* As above. */
   }

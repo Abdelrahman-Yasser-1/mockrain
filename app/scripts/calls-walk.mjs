@@ -10,7 +10,7 @@ const texts = (page, name, column) => rowsOf(page, name).locator(`.call-${column
 /** A send from Requests, one from a route and a draft test are the three newest rows of History, with their sources. */
 async function threeSources(page) {
   await openPlace(page, 'Requests');
-  await page.getByRole('button', { name: /List products/ }).first().click({ timeout: TIMEOUT });
+  await page.getByRole('tree', { name: 'Saved requests' }).getByRole('treeitem', { name: /List products/ }).first().click({ timeout: TIMEOUT });
   await page.getByRole('button', { name: 'Send', exact: true }).first().click({ timeout: TIMEOUT });
   await page.getByRole('region', { name: 'Response' }).getByText(/^200/).first().waitFor({ timeout: TIMEOUT });
   await openPlace(page, 'Routes');

@@ -81,7 +81,7 @@ function setup(routes: Record<string, RouteHandler>, role: 'viewer' | 'owner' = 
 
 async function openLive(method: 'WS' | 'SSE', url: string) {
   await userEvent.click(
-    within(screen.getByRole('navigation', { name: 'Collections' })).getByRole('button', {
+    within(screen.getByRole('complementary', { name: 'Saved requests' })).getByRole('button', {
       name: 'New request',
     }),
   );

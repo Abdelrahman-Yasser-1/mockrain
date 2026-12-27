@@ -11,10 +11,11 @@ export const TOUR_STEPS: Readonly<Record<string, readonly TourStep[]>> = {
     HELP,
   ],
   runner: [
-    { target: '[aria-label="Collections"]', title: 'Collections', text: 'Saved requests, one file each in your project, so they go into git with it.' },
-    { target: '[aria-label="URL"]', title: 'URL', text: 'Type a URL or paste a curl command. ⌘↵ sends it (Ctrl+Enter on Windows and Linux).' },
-    { target: '[aria-label="Request parts"]', title: 'Request parts', text: 'Params, headers, body, auth, tests and settings for this request.' },
-    { target: '[aria-label="Response"]', title: 'Response', text: 'Status, time and body. Save as response keeps it on a route, which then sends it.' },
+    { target: '#runner-list, .runner-list-button', title: 'Saved requests', text: 'Saved requests in their folders, one file each in your project, so they go into git with it. Environments are at the top.' },
+    { target: '.runner .md-address', title: 'Address and Send', text: 'Type a URL or paste a cURL command. Send, or ⌘↵ (Ctrl+Enter on Windows and Linux), calls it.' },
+    { target: '[role="tablist"][aria-label="Request parts"]', title: 'Request parts', text: 'Params, sign-in, headers, body, tests and settings for this request.' },
+    { target: '.runner .md-response', title: 'Response', text: 'Status, time and body. Save as response keeps it on a route, which then sends it.' },
+    HELP,
   ],
   traffic: [
     { target: '[role="table"][aria-label="Requests"], .calls-empty', title: 'Traffic', text: 'Every call that reached this backend, newest first, with its status, where it came from and the response it got.' },

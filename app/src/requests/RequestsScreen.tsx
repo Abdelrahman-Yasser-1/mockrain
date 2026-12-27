@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import type {
   CurlParse,
@@ -36,8 +36,10 @@ import { SplitPane } from '../components/SplitPane';
 import { TabPanel, Tabs, type TabLabels } from '../components/Tabs';
 import { ViewTabs } from '../components/ViewTabs';
 import { keys, useAdminQuery } from '../hooks/lb';
+import { useSendCommand } from '../hooks/sendCommand';
 import { tabBeside, useTabCommands } from '../hooks/tabCommands';
 import { useRole } from '../hooks/team';
+import { NARROW, useMedia } from '../hooks/useMedia';
 import { SIDE_BY_SIDE, useWidth } from '../ui/useWidth';
 import { errorMessage } from '../lib/errors';
 import type { OauthView } from '../settings/SignInSection';
@@ -55,20 +57,21 @@ import { HistoryView } from './HistoryView';
 import { HISTORY_ROUTE, useHistory } from './useHistory';
 import { RunReport } from './RunReport';
 import { checksInput, readyChecks, type TestsOutcome } from './checks';
-import { CollectionsPane } from './CollectionsPane';
 import { EnvironmentMenu } from './EnvironmentMenu';
 import { usageOf, withCopied } from './environments';
-import { EnvironmentsEditor } from './EnvironmentsEditor';
+import { EnvironmentsEditor, type EnvironmentsHandle } from './EnvironmentsEditor';
 import { liveHides, liveKind, liveOpenBody } from './live';
 import {
   fingerprint,
   isDirty,
   loadLayout,
+  loadListWidth,
   newTab,
   opening,
   saveDrafts,
   saveEnvironment,
   saveLayout,
+  saveListWidth,
   suggestedName,
   warningsFor,
   type Drafts,
@@ -86,6 +89,7 @@ import {
   sectionCount,
   type Section,
 } from './RequestSections';
+import { LIST_START, RequestTree, type ListState } from './RequestTree';
 import { ResponsePane, type CopyTarget } from './ResponsePane';
 import { SaveDialog } from './SaveDialog';
 import { changedSettings, SettingsSection } from './SettingsSection';
@@ -204,8 +208,11 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   /** Below the side-by-side width the response is a tab beside the request (UX-3). */
   const stacked = workWidth !== null && workWidth < SIDE_BY_SIDE;
   const [paneView, setPaneView] = useState<'request' | 'response'>('request');
-  /** Below 960 px the list is folded; Show collections opens it over the work area (UX-15). */
+  /** In a narrow window the list opens over the page, with the button that has its name (T17.W6). */
+  const narrow = useMedia(NARROW);
   const [listOpen, setListOpen] = useState(false);
+  const [listState, setListState] = useState<ListState>(LIST_START);
+  const [listWidth, setListWidth] = useState(() => loadListWidth());
   const changeLayout = (next: PaneLayout) => {
     setLayout(next);
     saveLayout(next);
@@ -214,7 +221,12 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const [saving, setSaving] = useState<string | null>(start.saving);
   const [closing, setClosing] = useState<readonly string[] | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
-  const [managing, setManaging] = useState(false);
+  /** The environment that is open in place of the editor, and whether it opened to make a new one. */
+  const [managing, setManaging] = useState<Readonly<{ name: string; naming: boolean }> | null>(null);
+  const environmentsEditor = useRef<EnvironmentsHandle>(null);
+  /** The address takes the focus when the request that Enter asked for is there. */
+  const address = useRef<HTMLInputElement>(null);
+  const goToAddress = useRef(false);
   /** History (R11) is on show in place of the editor. */
   const [viewing, setViewing] = useState(false);
   /** The collection or folder on show (R10) in place of the editor. */
@@ -390,14 +402,29 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const openTab = (next: RequestTab) => {
     setDrafts((previous) => ({ tabs: [...previous.tabs, next], active: next.id }));
   };
-  const newRequest = () => {
-    openTab(newTab());
-  };
-
-  const open = async (summaryPath: string) => {
+  /** Closes what is open in place of the tabs. */
+  const showTabs = () => {
     setRun(null);
     setViewing(false);
     setFolderOn(null);
+    setManaging(null);
+  };
+  /** Runs a step that closes the environment that is open. It asks first when that has unsaved edits. */
+  const leaveEnvironment = (then: () => void) => {
+    setListOpen(false);
+    if (environmentsEditor.current === null) then();
+    else environmentsEditor.current.leave(then);
+  };
+  const newRequest = (folder?: string) => {
+    const next = newTab();
+    if (folder !== undefined) setSaveFolder({ tab: next.id, folder });
+    showTabs();
+    openTab(next);
+    goToAddress.current = true;
+  };
+
+  const open = async (summaryPath: string) => {
+    showTabs();
     const existing = drafts.tabs.find((item) => item.path === summaryPath);
     if (existing) {
       setDrafts((previous) => ({ ...previous, active: existing.id }));
@@ -476,7 +503,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   });
   const startRun = (collection: string) => {
     if (!canWrite) return;
-    setManaging(false);
+    setManaging(null);
     setViewing(false);
     setFolderOn(null);
     runner.mutate({ collection });
@@ -494,22 +521,19 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const restore = (entry: RunnerHistoryEntry): string => {
     const next = newTab({ request: entry.request }, suggestedName(entry.request));
     openTab(next);
-    setViewing(false);
-    setFolderOn(null);
-    setRun(null);
-    setManaging(false);
+    showTabs();
     if (entry.environment !== undefined && list.some((item) => item.name === entry.environment))
       pickEnvironment(entry.environment);
     return next.id;
   };
   const showHistory = () => {
-    setManaging(false);
+    setManaging(null);
     setRun(null);
     setFolderOn(null);
     setViewing(true);
   };
   const showFolder = (path: string) => {
-    setManaging(false);
+    setManaging(null);
     setRun(null);
     setViewing(false);
     setFolderOn(path);
@@ -851,7 +875,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   };
 
   /** The tabs show, and nothing asks about them, so ⌘W and ⌃Tab can act on them. */
-  const tabsShow = !managing && run === null && folderOn === null && !viewing && closing === null;
+  const tabsShow = managing === null && run === null && folderOn === null && !viewing && closing === null;
   useTabCommands(tabsShow ? drafts.tabs.length : 0, {
     close: () => {
       if (tab !== undefined && tab.pinned !== true) askClose([tab.id]);
@@ -885,23 +909,21 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
       }
       return;
     }
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && kind === 'websocket') {
       event.preventDefault();
       sendNow();
     } else if (event.key.toLowerCase() === 'y') {
       event.preventDefault();
-      showHistory();
+      leaveEnvironment(showHistory);
     } else if (event.key.toLowerCase() === 's') {
       event.preventDefault();
       save();
     }
   };
 
-  const edited = new Set(
-    drafts.tabs
-      .filter((item) => item.path !== undefined && isDirty(item))
-      .map((item) => item.path ?? ''),
-  );
+  // As text, so that the tree draws again only when it changed and not with every letter in a request.
+  const editedPaths = drafts.tabs.flatMap((item) => (item.path !== undefined && isDirty(item) ? [item.path] : [])).join('\n');
+  const edited = useMemo(() => new Set(editedPaths.split('\n')), [editedPaths]);
   const warnings =
     tab === undefined ? [] : warningsFor(tab.input.request, chipEnvironment, shownEnvironment);
   const savingTab = drafts.tabs.find((item) => item.id === saving);
@@ -916,6 +938,14 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const method = tab?.input.request.method ?? '';
   const kind = liveKind(method);
   const liveState = tab === undefined ? undefined : live.state(tab.id);
+  // The keys of Routes. The message box of a WebSocket has them too, so there they stay with the page (`keyDown`).
+  useSendCommand(tabsShow && tab !== undefined && kind !== 'websocket' ? sendNow : null);
+  const openId = tabsShow ? tab?.id : undefined;
+  useEffect(() => {
+    if (!goToAddress.current || openId === undefined) return;
+    goToAddress.current = false;
+    address.current?.focus();
+  }, [openId]);
   const shownSections = SECTIONS.filter((item) => !liveHides(method, item));
   const part = liveHides(method, section) ? 'params' : section;
   const sections =
@@ -941,86 +971,86 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
       >
         {() => (
           <div className="runner-part">
-          {(() => {
-            const props = {
-              request: tab.input.request,
-              rows: tab.rows ?? {},
-              onChange: setRequest,
-            };
-            return part === 'params' ? (
-              <ParamsSection {...props} />
-            ) : part === 'auth' ? (
-              <>
-                {auth.kind === 'none' &&
-                  inherited.data?.auth !== undefined &&
-                  inherited.data.authFrom !== undefined && (
-                    <p className="runner-muted" role="note">
-                      With no auth of its own, this request uses {inherited.data.authFrom}&apos;s:{' '}
-                      {authSummary(inherited.data.auth)}
-                    </p>
-                  )}
-                {auth.kind === 'none' &&
-                  inherited.data?.auth === undefined &&
-                  environment?.auth !== undefined && (
-                    <p className="runner-muted" role="note">
-                      With no auth of its own or from its folders, this request uses the{' '}
-                      {environment.name} environment&apos;s: {authSummary(environment.auth)}
-                    </p>
-                  )}
-                <AuthSection
-                  key={`${tab.id}-auth`}
-                  request={tab.input.request}
-                  auth={auth}
-                  onChange={setAuth}
-                  oauth={{
-                    clients:
-                      oauthView.data === undefined
-                        ? undefined
-                        : oauthView.data.enabled
-                          ? oauthView.data.clients
-                          : [],
-                    canWrite,
-                    signIn: signInOauth,
-                  }}
+            {(() => {
+              const props = {
+                request: tab.input.request,
+                rows: tab.rows ?? {},
+                onChange: setRequest,
+              };
+              return part === 'params' ? (
+                <ParamsSection {...props} />
+              ) : part === 'auth' ? (
+                <>
+                  {auth.kind === 'none' &&
+                    inherited.data?.auth !== undefined &&
+                    inherited.data.authFrom !== undefined && (
+                      <p className="runner-muted" role="note">
+                        With no auth of its own, this request uses {inherited.data.authFrom}&apos;s:{' '}
+                        {authSummary(inherited.data.auth)}
+                      </p>
+                    )}
+                  {auth.kind === 'none' &&
+                    inherited.data?.auth === undefined &&
+                    environment?.auth !== undefined && (
+                      <p className="runner-muted" role="note">
+                        With no auth of its own or from its folders, this request uses the{' '}
+                        {environment.name} environment&apos;s: {authSummary(environment.auth)}
+                      </p>
+                    )}
+                  <AuthSection
+                    key={`${tab.id}-auth`}
+                    request={tab.input.request}
+                    auth={auth}
+                    onChange={setAuth}
+                    oauth={{
+                      clients:
+                        oauthView.data === undefined
+                          ? undefined
+                          : oauthView.data.enabled
+                            ? oauthView.data.clients
+                            : [],
+                      canWrite,
+                      signIn: signInOauth,
+                    }}
+                  />
+                </>
+              ) : part === 'headers' ? (
+                <>
+                  <FolderHeadersNote
+                    headers={inherited.data?.headers}
+                    own={tab.input.request.headers}
+                    {...(environment === undefined ? {} : { environment })}
+                  />
+                  <HeadersSection {...props} />
+                </>
+              ) : part === 'settings' ? (
+                <SettingsSection
+                  key={`${tab.id}-settings`}
+                  settings={tab.input.settings}
+                  onChange={setSettings}
                 />
-              </>
-            ) : part === 'headers' ? (
-              <>
-                <FolderHeadersNote
-                  headers={inherited.data?.headers}
-                  own={tab.input.request.headers}
-                  {...(environment === undefined ? {} : { environment })}
+              ) : part === 'tests' ? (
+                <TestsSection
+                  checks={tab.input.checks ?? []}
+                  extract={tab.input.extract ?? []}
+                  onChange={setTests}
+                  running={checkingTab}
+                  {...(outcome?.response === undefined ? {} : { onRun: rerunChecks })}
                 />
-                <HeadersSection {...props} />
-              </>
-            ) : part === 'settings' ? (
-              <SettingsSection
-                key={`${tab.id}-settings`}
-                settings={tab.input.settings}
-                onChange={setSettings}
-              />
-            ) : part === 'tests' ? (
-              <TestsSection
-                checks={tab.input.checks ?? []}
-                extract={tab.input.extract ?? []}
-                onChange={setTests}
-                running={checkingTab}
-                {...(outcome?.response === undefined ? {} : { onRun: rerunChecks })}
-              />
-            ) : (
-              <BodyEditor
-                key={tab.id}
-                {...props}
-                {...(bodyHint.data === undefined ? {} : { bodyHint: bodyHint.data })}
-                introspect={(request) =>
-                  adminSend<RunnerGraphqlSchema>(api, backend, 'POST', '/runner/graphql-schema', {
-                    request,
-                    ...(environment === undefined ? {} : { environment: environment.name }),
-                  })
-                }
-              />
-            );
-          })()}
+              ) : (
+                <BodyEditor
+                  key={tab.id}
+                  {...props}
+                  {...(bodyHint.data === undefined ? {} : { bodyHint: bodyHint.data })}
+                  introspect={(request) =>
+                    adminSend<RunnerGraphqlSchema>(api, backend, 'POST', '/runner/graphql-schema', {
+                      request,
+                      ...(environment === undefined ? {} : { environment: environment.name }),
+                    })
+                  }
+                />
+              );
+            })()}
           </div>
         )}
       </ViewTabs>
@@ -1028,17 +1058,17 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
 
   const layoutToggle = stacked ? null : (
     <button
-                  type="button"
-                  className="runner-layout"
-                  aria-label="Response below"
-                  aria-pressed={layout === 'below'}
-                  onClick={() => {
-                    changeLayout(layout === 'below' ? 'beside' : 'below');
-                  }}
-                  title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
-                >
-                  Below
-                </button>
+      type="button"
+      className="runner-layout"
+      aria-label="Response below"
+      aria-pressed={layout === 'below'}
+      onClick={() => {
+        changeLayout(layout === 'below' ? 'beside' : 'below');
+      }}
+      title={`Response ${layout === 'below' ? 'beside' : 'below'} the request (${shortcutLabel({ key: 'L', alt: true })})`}
+    >
+      Below
+    </button>
   );
   const responsePane =
     tab === undefined ? null : kind !== undefined && liveState !== undefined ? (
@@ -1080,302 +1110,376 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
             })}
       />
     );
-  return (
-    <div
-      className="runner"
-      onKeyDown={keyDown}
-      {...(listOpen ? { 'data-list': 'open' } : {})}
-      onClickCapture={(event) => {
-        // Choosing a request or folder in the open narrow list folds it away again.
-        if (!listOpen) return;
-        const target = event.target as HTMLElement;
-        if (target.closest('.runner-collections :is(.runner-saved button:not(.runner-chevron-button), button[aria-label="New request"])') !== null) setListOpen(false);
-      }}
-    >
-      <button
-        type="button"
-        className="runner-list-strip"
-        aria-label="Show collections"
-        aria-expanded={listOpen}
-        title="Collections, environments and history"
-        onClick={() => {
-          setListOpen(!listOpen);
-        }}
-      >
-        <span aria-hidden="true">{listOpen ? '‹' : '›'}</span>
-      </button>
-      <CollectionsPane
-        tree={tree.data}
-        history={history.entries ?? []}
-        {...(tab?.path === undefined ? {} : { current: tab.path })}
-        edited={edited}
-        canWrite={canWrite}
-        error={openError ?? (tree.error === null ? null : errorMessage(tree.error))}
-        onOpen={(summary) => {
-          void open(summary.path);
-        }}
-        {...(canWrite ? { onRun: startRun } : {})}
-        onNew={newRequest}
-        onRestore={restore}
-        onHistory={showHistory}
-        onFolder={showFolder}
-        {...(folderOn === null ? {} : { currentFolder: folderOn })}
-        {...(canWrite
-          ? {
-              onDropRequest: (from: string, toFolder: string) => {
-                setOpenError(null);
-                moveRequest(from, toFolder).catch((failure: unknown) => {
-                  setOpenError(`Could not move ${lastName(from)}: ${errorMessage(failure)}`);
-                });
-              },
-            }
-          : {})}
-      />
-      {managing ? (
-        <EnvironmentsEditor
-          environments={list}
-          active={shownEnvironment}
-          initial={shownEnvironment}
-          canWrite={canWrite}
-          {...(environments.data?.secretsIn !== undefined
-            ? { secretsIn: environments.data.secretsIn }
-            : {})}
-          usage={usageOf(drafts.tabs.map((item) => item.input.request))}
-          save={saveEnvironmentFile}
-          remove={removeEnvironmentFile}
-          onSetActive={pickEnvironment}
-          forgetToken={forgetLocalToken}
-          saveOverrides={saveOverrides}
-          saveDefaults={saveDefaults}
-          onClose={() => {
-            setManaging(false);
-          }}
-        />
-      ) : run !== null ? (
-        <RunReport
-          dir={backend}
-          report={run.report}
-          {...(runner.isPending ? { running: run.collection } : {})}
-          {...(run.error === undefined ? {} : { error: run.error })}
-          canWrite={canWrite}
-          onRerun={(only) => {
-            runner.mutate({ collection: run.collection, only });
-          }}
-          onExport={exportRun}
-          onOpen={(path) => {
-            void open(path);
-          }}
-          onClose={() => {
-            setRun(null);
-          }}
-        />
-      ) : folderOn !== null && shownFolder !== undefined ? (
-        <FolderView
-          key={shownFolder.path}
-          folder={shownFolder}
-          runs={runs}
-          folders={folderPaths(tree.data)}
-          siblings={(parentOf(shownFolder.path) === ''
-            ? (tree.data?.collections ?? [])
-            : (findFolder(tree.data, parentOf(shownFolder.path))?.folders ?? [])
-          )
-            .map((item) => item.name)
-            .filter((name) => name !== shownFolder.name)}
-          canWrite={canWrite}
-          onOpenRequest={(path) => {
-            void open(path);
-          }}
-          onOpenFolder={showFolder}
-          onNewRequest={() => {
-            const next = newTab();
-            setSaveFolder({ tab: next.id, folder: shownFolder.path });
-            setFolderOn(null);
-            openTab(next);
-          }}
-          onRun={() => {
-            startRun(shownFolder.path);
-          }}
-          onNewFolder={(name) => createFolder(`${shownFolder.path}/${name}`)}
-          onRename={(name) => renameFolder(shownFolder.path, name)}
-          onMove={moveRequest}
-          onDelete={() => deleteFolder(shownFolder.path)}
-          onDuplicate={duplicateEntry}
-          onReorder={(order) => reorderFolder(shownFolder.path, order)}
-          settings={folderSettings.data}
-          onSaveSettings={saveFolderSettings}
-          {...(capabilities.reveal ? { onReveal: revealEntry } : {})}
-          onClose={() => {
-            setFolderOn(null);
-          }}
-        />
-      ) : viewing ? (
-        <HistoryView
-          entries={history.entries ?? []}
-          canWrite={canWrite}
-          onRestore={restore}
-          onSave={(entry) => {
-            write.reset();
-            setSaving(restore(entry));
-          }}
-          copyCurl={history.copyCurl}
-          onClear={history.clear}
-          onClose={() => {
-            setViewing(false);
-          }}
-        />
-      ) : (
-        <div className="runner-work" ref={work}>
-          <div className="runner-toolbar">
+  const environmentShown = (name: string, naming = false) => {
+    setListOpen(false);
+    if (environmentsEditor.current !== null) {
+      if (naming) environmentsEditor.current.create();
+      else environmentsEditor.current.show(name);
+      return;
+    }
+    showTabs();
+    setManaging({ name, naming });
+  };
+  const working = managing === null && run === null && (folderOn === null || shownFolder === undefined) && !viewing;
+  const bar =
+    !narrow && !working ? null : (
+      <div className="runner-top">
+        {narrow ? (
+          <button
+            type="button"
+            className="ghost runner-list-button"
+            aria-expanded={listOpen}
+            aria-controls={listOpen ? 'runner-list' : undefined}
+            onClick={() => {
+              setListOpen(!listOpen);
+            }}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" /></svg>
+            Saved requests
+          </button>
+        ) : null}
+        {working ? (
+          <>
+            {drafts.tabs.length > 0 && (
+              <Tabs
+                id={TAB_GROUP}
+                variant="underline"
+                tabs={drafts.tabs.map((item) => ({
+                  id: item.id,
+                  title: item.name,
+                  icon: (
+                    <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
+                      {item.input.request.method}
+                    </span>
+                  ),
+                  dirty: item.path !== undefined && isDirty(item),
+                  running: send.isPending && send.variables.id === item.id,
+                  ...(item.pinned === true ? { pinned: true } : {}),
+                }))}
+                activeId={drafts.active}
+                labels={TAB_LABELS}
+                onActivate={(id) => {
+                  setDrafts((previous) => ({ ...previous, active: id }));
+                }}
+                onClose={askClose}
+                onPin={(id, pinned) => {
+                  update(id, (item) => ({ ...item, pinned }));
+                }}
+                onReorder={(ids) => {
+                  setDrafts((previous) => ({
+                    ...previous,
+                    tabs: ids.flatMap((id) => previous.tabs.filter((item) => item.id === id)),
+                  }));
+                }}
+              />
+            )}
             <EnvironmentMenu
               environments={list}
               active={shownEnvironment}
               problems={environments.data?.problems ?? []}
               onPick={pickEnvironment}
               onManage={() => {
-                setViewing(false);
-                setFolderOn(null);
-                setManaging(true);
+                setListState((previous) => ({ ...previous, mode: 'environments' }));
+                environmentShown(shownEnvironment);
               }}
             />
-          </div>
-          {drafts.tabs.length > 0 && (
-            <Tabs
-              id={TAB_GROUP}
-              variant="underline"
-              tabs={drafts.tabs.map((item) => ({
-                id: item.id,
-                title: item.name,
-                icon: (
-                  <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
-                    {item.input.request.method}
-                  </span>
-                ),
-                dirty: item.path !== undefined && isDirty(item),
-                running: send.isPending && send.variables.id === item.id,
-                ...(item.pinned === true ? { pinned: true } : {}),
-              }))}
-              activeId={drafts.active}
-              labels={TAB_LABELS}
-              onActivate={(id) => {
-                setDrafts((previous) => ({ ...previous, active: id }));
-              }}
-              onClose={askClose}
-              onPin={(id, pinned) => {
-                update(id, (item) => ({ ...item, pinned }));
-              }}
-              onReorder={(ids) => {
-                setDrafts((previous) => ({
-                  ...previous,
-                  tabs: ids.flatMap((id) => previous.tabs.filter((item) => item.id === id)),
-                }));
-              }}
-            />
-          )}
-          {tab === undefined ? (
-            <div className="runner-empty">
-              <h2>No request open</h2>
-              <p>
-                Open a saved request from the list, or start a new one. Requests are sent by this
-                backend's engine, so CORS does not apply.
-              </p>
-              {canWrite && (
-                <button type="button" className="primary" onClick={newRequest}>
-                  New request
-                </button>
-              )}
-            </div>
-          ) : (
-            <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
-              <UrlBar
-                method={tab.input.request.method}
-                url={tab.input.request.url}
-                environment={chipEnvironment}
-                environmentName={shownEnvironment}
-                sending={send.isPending && send.variables.id === tab.id}
-                canSend={canWrite}
-                canSave={canWrite}
-                dirty={isDirty(tab)}
-                onMethod={(method) => {
-                  setRequest({ ...tab.input.request, method });
-                }}
-                onUrl={(url) => {
-                  setRequest({ ...tab.input.request, url });
-                }}
-                onCurl={(command) => {
-                  curl.mutate({ target: tab, command });
-                }}
-                onSend={sendNow}
-                onSave={save}
-                onCopyCurl={copyCurl}
-                copied={copied?.id === tab.id ? copied.state : undefined}
-                onCode={openCode}
-                live={
-                  kind === undefined
-                    ? undefined
-                    : liveState?.opening === true
-                      ? 'opening'
-                      : liveState?.session?.state === 'open'
-                        ? 'open'
-                        : 'idle'
-                }
-              />
-              {warnings.length > 0 && (
-                <ul className="runner-warnings" aria-label="Before you send">
-                  {warnings.map((text) => (
-                    <li key={text}>{text}</li>
-                  ))}
-                </ul>
-              )}
-              {outcome?.curlWarnings !== undefined && outcome.curlWarnings.length > 0 && (
-                <div className="runner-note" role="status">
-                  <p>Read from the pasted cURL command, leaving out:</p>
-                  <ul>
-                    {outcome.curlWarnings.map((text) => (
+          </>
+        ) : null}
+      </div>
+    );
+  const moveInList = (from: string, toFolder: string) => {
+    setOpenError(null);
+    moveRequest(from, toFolder).catch((failure: unknown) => {
+      setOpenError(`Could not move ${lastName(from)}: ${errorMessage(failure)}`);
+    });
+  };
+  const duplicateInList = (path: string) => {
+    setOpenError(null);
+    duplicateEntry(path).catch((failure: unknown) => {
+      setOpenError(`Could not duplicate ${lastName(path)}: ${errorMessage(failure)}`);
+    });
+  };
+  const revealInList = (path: string, what: 'request' | 'folder') => {
+    setOpenError(null);
+    revealEntry(path, what).catch((failure: unknown) => {
+      setOpenError(`Could not show ${lastName(path)}: ${errorMessage(failure)}`);
+    });
+  };
+  return (
+    <div className="runner" onKeyDown={keyDown}>
+      <RequestTree
+        tree={tree.data}
+        environments={list}
+        activeEnvironment={shownEnvironment}
+        shownEnvironment={managing?.name ?? null}
+        current={tabsShow ? (tab?.path ?? null) : null}
+        currentFolder={folderOn}
+        edited={edited}
+        canWrite={canWrite}
+        error={tree.error === null ? null : errorMessage(tree.error)}
+        state={listState}
+        onState={(change) => {
+          setListState((previous) => ({ ...previous, ...change }));
+        }}
+        width={listWidth}
+        onWidth={(width) => {
+          setListWidth(width);
+          saveListWidth(width);
+        }}
+        {...(narrow
+          ? {
+              over: {
+                open: listOpen,
+                onClose: () => {
+                  setListOpen(false);
+                },
+              },
+            }
+          : {})}
+        onOpen={(path, focus) => {
+          leaveEnvironment(() => {
+            // The request that is already on show has the address to go to.
+            if (focus && tabsShow && tab?.path === path) address.current?.focus();
+            else goToAddress.current = focus;
+            void open(path);
+          });
+        }}
+        onFolder={(path) => {
+          leaveEnvironment(() => {
+            showFolder(path);
+          });
+        }}
+        onNew={(folder) => {
+          leaveEnvironment(() => {
+            newRequest(folder);
+          });
+        }}
+        onHistory={() => {
+          leaveEnvironment(showHistory);
+        }}
+        onEnvironment={environmentShown}
+        onNewEnvironment={() => {
+          environmentShown(shownEnvironment, true);
+        }}
+        onRun={(path) => {
+          leaveEnvironment(() => {
+            startRun(path);
+          });
+        }}
+        onMove={moveInList}
+        onDuplicate={duplicateInList}
+        onReveal={capabilities.reveal ? revealInList : undefined}
+      />
+      <div className="runner-main">
+        {openError === null ? null : (
+          <p role="alert" className="runner-error runner-open-error">
+            {openError}
+          </p>
+        )}
+        {bar}
+        {managing !== null ? (
+          <EnvironmentsEditor
+            ref={environmentsEditor}
+            naming={managing.naming}
+            onShown={(name) => {
+              setManaging({ name, naming: false });
+            }}
+            environments={list}
+            active={shownEnvironment}
+            initial={managing.name}
+            canWrite={canWrite}
+            {...(environments.data?.secretsIn !== undefined
+              ? { secretsIn: environments.data.secretsIn }
+              : {})}
+            usage={usageOf(drafts.tabs.map((item) => item.input.request))}
+            save={saveEnvironmentFile}
+            remove={removeEnvironmentFile}
+            onSetActive={pickEnvironment}
+            forgetToken={forgetLocalToken}
+            saveOverrides={saveOverrides}
+            saveDefaults={saveDefaults}
+            onClose={() => {
+              setManaging(null);
+            }}
+          />
+        ) : run !== null ? (
+          <RunReport
+            dir={backend}
+            report={run.report}
+            {...(runner.isPending ? { running: run.collection } : {})}
+            {...(run.error === undefined ? {} : { error: run.error })}
+            canWrite={canWrite}
+            onRerun={(only) => {
+              runner.mutate({ collection: run.collection, only });
+            }}
+            onExport={exportRun}
+            onOpen={(path) => {
+              void open(path);
+            }}
+            onClose={() => {
+              setRun(null);
+            }}
+          />
+        ) : folderOn !== null && shownFolder !== undefined ? (
+          <FolderView
+            key={shownFolder.path}
+            folder={shownFolder}
+            runs={runs}
+            folders={folderPaths(tree.data)}
+            siblings={(parentOf(shownFolder.path) === ''
+              ? (tree.data?.collections ?? [])
+              : (findFolder(tree.data, parentOf(shownFolder.path))?.folders ?? [])
+            )
+              .map((item) => item.name)
+              .filter((name) => name !== shownFolder.name)}
+            canWrite={canWrite}
+            onOpenRequest={(path) => {
+              void open(path);
+            }}
+            onOpenFolder={showFolder}
+            onNewRequest={() => {
+              newRequest(shownFolder.path);
+            }}
+            onRun={() => {
+              startRun(shownFolder.path);
+            }}
+            onNewFolder={(name) => createFolder(`${shownFolder.path}/${name}`)}
+            onRename={(name) => renameFolder(shownFolder.path, name)}
+            onMove={moveRequest}
+            onDelete={() => deleteFolder(shownFolder.path)}
+            onDuplicate={duplicateEntry}
+            onReorder={(order) => reorderFolder(shownFolder.path, order)}
+            settings={folderSettings.data}
+            onSaveSettings={saveFolderSettings}
+            {...(capabilities.reveal ? { onReveal: revealEntry } : {})}
+            onClose={() => {
+              setFolderOn(null);
+            }}
+          />
+        ) : viewing ? (
+          <HistoryView
+            entries={history.entries ?? []}
+            canWrite={canWrite}
+            onRestore={restore}
+            onSave={(entry) => {
+              write.reset();
+              setSaving(restore(entry));
+            }}
+            copyCurl={history.copyCurl}
+            onClear={history.clear}
+            onClose={() => {
+              setViewing(false);
+            }}
+          />
+        ) : (
+          <div className="runner-work" ref={work}>
+            {tab === undefined ? (
+              <div className="runner-empty">
+                <h2>No request open</h2>
+                <p>
+                  Open a saved request from the list, or start a new one. Requests are sent by this
+                  backend's engine, so CORS does not apply.
+                </p>
+                {canWrite && (
+                  <button type="button" className="primary" onClick={() => { newRequest(); }}>
+                    New request
+                  </button>
+                )}
+              </div>
+            ) : (
+              <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
+                <UrlBar
+                  method={tab.input.request.method}
+                  url={tab.input.request.url}
+                  urlRef={address}
+                  environment={chipEnvironment}
+                  environmentName={shownEnvironment}
+                  sending={send.isPending && send.variables.id === tab.id}
+                  canSend={canWrite}
+                  canSave={canWrite}
+                  dirty={isDirty(tab)}
+                  onMethod={(method) => {
+                    setRequest({ ...tab.input.request, method });
+                  }}
+                  onUrl={(url) => {
+                    setRequest({ ...tab.input.request, url });
+                  }}
+                  onCurl={(command) => {
+                    curl.mutate({ target: tab, command });
+                  }}
+                  onSend={sendNow}
+                  onSave={save}
+                  onCopyCurl={copyCurl}
+                  copied={copied?.id === tab.id ? copied.state : undefined}
+                  onCode={openCode}
+                  live={
+                    kind === undefined
+                      ? undefined
+                      : liveState?.opening === true
+                        ? 'opening'
+                        : liveState?.session?.state === 'open'
+                          ? 'open'
+                          : 'idle'
+                  }
+                />
+                {warnings.length > 0 && (
+                  <ul className="runner-warnings" aria-label="Before you send">
+                    {warnings.map((text) => (
                       <li key={text}>{text}</li>
                     ))}
                   </ul>
-                </div>
-              )}
-              {write.error !== null && saving === null && (
-                <p role="alert">{errorMessage(write.error)}</p>
-              )}
-              {stacked ? (
-                <div className="runner-stacked">
-                  <ViewTabs
-                    id="runner-panes"
-                    label="Request and response"
-                    tabs={[
-                      { id: 'request', title: 'Request' },
-                      { id: 'response', title: 'Response' },
-                    ]}
-                    active={paneView}
-                    onActivate={(id) => {
-                      setPaneView(id === 'response' ? 'response' : 'request');
-                    }}
-                    words={{ more: 'Request and response', unsaved: TAB_LABELS.unsaved }}
-                  >
-                    {(id) => (id === 'request' ? sections : responsePane)}
-                  </ViewTabs>
-                </div>
-              ) : (
-                <div className="runner-split">
-                  <SplitPane
-                    label="Request and response"
-                    orientation={layout === 'below' ? 'vertical' : 'horizontal'}
-                    first={sections}
-                    second={responsePane}
-                    size={split}
-                    minSize={30}
-                    maxSize={75}
-                    defaultSize={55}
-                    onChange={setSplit}
-                  />
-                </div>
-              )}
-            </TabPanel>
-          )}
-        </div>
-      )}
+                )}
+                {outcome?.curlWarnings !== undefined && outcome.curlWarnings.length > 0 && (
+                  <div className="runner-note" role="status">
+                    <p>Read from the pasted cURL command, leaving out:</p>
+                    <ul>
+                      {outcome.curlWarnings.map((text) => (
+                        <li key={text}>{text}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {write.error !== null && saving === null && (
+                  <p role="alert">{errorMessage(write.error)}</p>
+                )}
+                {stacked ? (
+                  <div className="runner-stacked">
+                    <ViewTabs
+                      id="runner-panes"
+                      label="Request and response"
+                      tabs={[
+                        { id: 'request', title: 'Request' },
+                        { id: 'response', title: 'Response' },
+                      ]}
+                      active={paneView}
+                      onActivate={(id) => {
+                        setPaneView(id === 'response' ? 'response' : 'request');
+                      }}
+                      words={{ more: 'Request and response', unsaved: TAB_LABELS.unsaved }}
+                    >
+                      {(id) => (id === 'request' ? sections : responsePane)}
+                    </ViewTabs>
+                  </div>
+                ) : (
+                  <div className="runner-split">
+                    <SplitPane
+                      label="Request and response"
+                      orientation={layout === 'below' ? 'vertical' : 'horizontal'}
+                      first={sections}
+                      second={responsePane}
+                      size={split}
+                      minSize={30}
+                      maxSize={75}
+                      defaultSize={55}
+                      onChange={setSplit}
+                    />
+                  </div>
+                )}
+              </TabPanel>
+            )}
+          </div>
+        )}
+      </div>
       {savingTab !== undefined && (
         <SaveDialog
           tree={tree.data}

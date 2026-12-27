@@ -8,7 +8,7 @@ const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file
 describe('rules shared by accident', () => {
   it('keeps the response tree rows off the list of saved requests', () => {
     expect(read('requests/requests.css')).toMatch(/\.runner-tree li \{\s*display: flex/);
-    expect(read('requests/CollectionsPane.tsx')).not.toContain('runner-tree');
+    expect(read('requests/RequestTree.tsx')).not.toContain('runner-tree');
   });
 
   it('leaves checkboxes out of the text field look in key and value rows', () => {
