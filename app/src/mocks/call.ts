@@ -1,3 +1,4 @@
+import type { RunnerRequest } from '../api/admin-api.gen';
 import type { EndpointDef, HttpMethodName, HttpRequest } from '../api/types';
 import type { KeyValueRow } from '../components/KeyValueTable';
 import { mergeDraft } from '../hooks/draftMerge';
@@ -95,7 +96,32 @@ export function buildCall(call: Call): BuiltRequest {
 /** The whole address that Send calls. */
 export const addressOf = (call: Call, origin: string): string => `${origin.replace(/\/+$/, '')}${buildCall(call).request.path}`;
 
-const listed = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`);
+/** The headers that hold a secret when a person types them. */
+const SECRET = /^(authorization|proxy-authorization|cookie|x-(api|auth|access|mockrain-access|mockrain-share)-?(key|token))$/i;
+
+/**
+ * The call as a request of Requests (T17.W9). Requests keeps its open tabs on this computer, and Routes writes nothing
+ * of a call down. So a typed secret stays here and is named in `left`, and Act as goes along as the name of the user.
+ */
+export function runnerCall(call: Call): { request: RunnerRequest; left: string[] } {
+  const { request, allHeaders } = buildCall({ ...call, actAs: null });
+  const secret = ([name]: [string, string]) => SECRET.test(name);
+  const typed = allHeaders.filter((header) => !secret(header)).map(([name, value]) => ({ name, value }));
+  const headers = call.actAs === null ? typed : [...typed, { name: 'Authorization', value: `Bearer {{$appUser:${call.actAs.username}}}` }];
+  const type = allHeaders.find(([name]) => name.toLowerCase() === 'content-type')?.[1] ?? '';
+  return {
+    request: {
+      method: request.method,
+      url: `{{baseUrl}}${request.path}`,
+      headers,
+      ...(typeof request.body === 'string' ? { body: { kind: isJson(type) ? 'json' : 'text', text: request.body } } : {}),
+    },
+    left: allHeaders.filter(secret).map(([name]) => name).filter((name) => call.actAs === null || name.toLowerCase() !== 'authorization'),
+  };
+}
+
+/** The names as a person reads them: "a, b and c". */
+export const listed = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`);
 
 /** What is wrong with the call, before it is sent. It can be sent all the same: a mock has to see wrong calls too. */
 export function noticeOf(call: Call): string | null {

@@ -3,15 +3,17 @@ import { useEffect, useEffectEvent, useRef, useState, type Ref } from 'react';
 import type { Definition, EndpointDef, HttpMethodName, Scenarios } from '../api/types';
 import { AddressLine } from '../components/AddressLine';
 import { SplitPane } from '../components/SplitPane';
+import { useToast } from '../components/Toast';
 import { ViewTabs, type ViewTab } from '../components/ViewTabs';
 import { Tip } from '../guide/Tip';
 import { SEND_KEYS, useSendCommand } from '../hooks/sendCommand';
 import { useChangedDrafts } from '../hooks/useKeptDraft';
 import { NARROW, useMedia } from '../hooks/useMedia';
 import { METHODS } from '../lib/endpointForm';
+import { openInRequests } from '../traffic/openInRequests';
 import { SPLIT } from '../yard/signalStore';
 import { ActiveResponse } from './ActiveResponse';
-import { addressOf, paramNames } from './call';
+import { addressOf, listed, paramNames, runnerCall } from './call';
 import { CallBody, CallHeaders, CallParams } from './CallViews';
 import { CaptureView } from './CaptureView';
 import { ChecksTab } from './ChecksTab';
@@ -89,6 +91,8 @@ export interface RouteDetailProps {
   onOpenUsers?: () => void;
   /** Opens a request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
+  /** Opens Requests, after the call was put there. */
+  onOpenRequests?: () => void;
   /** Opens Import a file, from Checks when no OpenAPI file is linked. */
   onImport?: () => void;
 }
@@ -112,6 +116,7 @@ export function RouteDetail(props: RouteDetailProps) {
   const now = useNow(backend, endpoint, scenarios, log);
   const call = useRouteCall(backend, endpoint, basePath, log);
   const responses = useResponses(backend, endpoint);
+  const { addToast } = useToast();
   const oneColumn = useMedia(ONE_COLUMN);
   const response = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<number | null>(null);
@@ -145,14 +150,25 @@ export function RouteDetail(props: RouteDetailProps) {
     if (sendPending && !rulesPending) sendAsked();
   }, [sendPending, rulesPending]);
 
+  const { onOpenRequests } = props;
+  const openRequests =
+    onOpenRequests === undefined
+      ? undefined
+      : () => {
+          const { request: sent, left } = runnerCall(call.call);
+          openInRequests(backend, sent);
+          if (left.length > 0) addToast({ message: `${listed(left)} did not go along, because Requests keeps its open tabs on this computer. Fill ${left.length === 1 ? 'it' : 'them'} in there.` });
+          onOpenRequests();
+        };
+
   const view = (id: string) => {
     switch (id as DetailTab) {
       case 'params':
-        return <CallParams endpoint={endpoint} call={call} />;
+        return <CallParams endpoint={endpoint} call={call} onOpenRequests={openRequests} />;
       case 'headers':
-        return <CallHeaders backend={backend} endpoint={endpoint} call={call} canWrite={canWrite} />;
+        return <CallHeaders backend={backend} endpoint={endpoint} call={call} canWrite={canWrite} onOpenRequests={openRequests} />;
       case 'body':
-        return <CallBody endpoint={endpoint} call={call} />;
+        return <CallBody endpoint={endpoint} call={call} onOpenRequests={openRequests} />;
       case 'mock':
         return (
           <MockResponse

@@ -67,7 +67,7 @@ async function everySection(page) {
 
 const url = (page) => page.getByRole('textbox', { name: 'URL' });
 
-/** "Open in Requests" from Traffic and from History, "Save as request" and "Save as response" each arrive. */
+/** "Open in Requests" from Traffic, from History and from a route, "Save as request" and "Save as response" each arrive. */
 async function waysIn(page, base) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openPlace(page, 'Traffic');
@@ -97,6 +97,15 @@ async function waysIn(page, base) {
     if (!(await url(page).inputValue()).endsWith('/products?limit=3')) throw new Error(`History opened ${await url(page).inputValue()}.`);
   };
   await openSent('Open in Requests');
+  // And from a route, with what was typed into its call (T17.W9).
+  await openPlace(page, 'Routes');
+  await page.getByRole('tree', { name: 'Routes' }).getByRole('treeitem', { name: /^GET \/products\b(?!\/)/ }).click({ timeout: TIMEOUT });
+  await page.getByRole('tab', { name: /^Params/ }).click({ timeout: TIMEOUT });
+  await page.getByRole('button', { name: 'Change the path of this call', exact: true }).click({ timeout: TIMEOUT });
+  await page.getByRole('textbox', { name: 'Path', exact: true }).fill('/products/7');
+  await page.getByRole('button', { name: 'Open in Requests', exact: true }).click({ timeout: TIMEOUT });
+  await url(page).waitFor({ timeout: TIMEOUT });
+  if (!(await url(page).inputValue()).endsWith('/products/7')) throw new Error(`Routes opened ${await url(page).inputValue()}.`);
   await openSent('Save as request');
   await page.getByRole('dialog', { name: 'Save request' }).waitFor({ timeout: TIMEOUT });
   await page.keyboard.press('Escape');

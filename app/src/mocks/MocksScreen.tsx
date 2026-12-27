@@ -64,6 +64,7 @@ export function MocksScreen({
   onOpenTable,
   onOpenUsers,
   onOpenTraffic,
+  onOpenRequests,
   asked,
   onAskedTaken,
   pane = { hidden: false },
@@ -75,6 +76,8 @@ export function MocksScreen({
   onOpenUsers?: () => void;
   /** Opens a request in Traffic, by its key. */
   onOpenTraffic?: (entry: string) => void;
+  /** Opens Requests. */
+  onOpenRequests?: () => void;
   /** What Quick open asks for: a route to open or to send, or a new one. It is done once, and `onAskedTaken` says so. */
   asked?: RouteAsk;
   onAskedTaken?: () => void;
@@ -416,6 +419,7 @@ export function MocksScreen({
               {...(onOpenTable === undefined ? {} : { onOpenTable })}
               {...(onOpenUsers === undefined ? {} : { onOpenUsers })}
               {...(onOpenTraffic === undefined ? {} : { onOpenTraffic })}
+              {...(onOpenRequests === undefined ? {} : { onOpenRequests })}
             />
           </TabPanel>
         )}
