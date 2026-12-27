@@ -1,7 +1,5 @@
 # Design baselines
 
-T17.W1 removes the old pictures while the workspace changes. CI still takes pictures on every pull request. T17.W9 reviews them and takes new baselines to restart comparisons.
-
 The PNG files are what the design check compares each screen with (`scripts/design-shots.mjs --compare`, run by `.github/workflows/design-check.yml` on every pull request that changes the app or the engine source). A shot fails the check when more than 0.1% of its pixels differ.
 
 Each file is named `<visit>-<size>-<tone>.png`, for example `agents-1180-dark.png`.
@@ -23,4 +21,4 @@ With no PNG file here, the compare step is skipped with a notice, and the check 
 
 The `design-check` artifact of the run has `diff-<name>.png` for every shot that moved (the baseline faded, with the changed pixels in red) and `compare.json` with the share of pixels that moved in each shot. If the change is intended, refresh the baselines as above.
 
-Times, request durations and the last-hour chart in the Traffic and Agents screens are painted grey in the PNG files, because they change on every run.
+Times, request durations and the last-hour chart are painted grey in the PNG files, because they change on every run. A new visit can change the numbers in the ones after it, such as the calls in the status bar, so refresh all the files after you add one. The grey also covers a dialog that lies over such a value, so the check does not see that part of the dialog.
