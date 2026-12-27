@@ -64,11 +64,8 @@
 .settings-nav-group {
   margin: 0 0 var(--md-s3);
   padding: 0 var(--md-s4);
-  color: var(--md-faint);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--md-dim);
+  font-size: var(--md-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -83,7 +80,7 @@
   width: 100%;
   min-height: var(--md-row);
   border: 0;
-  border-radius: var(--md-r2);
+  border-radius: var(--md-r1);
   background: transparent;
   color: var(--md-dim);
   text-align: left;
@@ -96,7 +93,7 @@
 .settings-nav button[aria-current='page'] {
   background: var(--md-live-dim);
   color: var(--md-live);
-  box-shadow: var(--md-shadow-selected);
+  font-weight: var(--md-fw-semibold);
 }
 
 /* One section. */
