@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BRAND } from '../brand';
 import { Tip, useTips } from '../guide/Tip';
-import { builtChecklist } from '../guide/checklist';
+import { basicTasks } from '../guide/checklist';
 import { pickSuggestion } from '../guide/discovery';
 import { HelpLink } from '../guide/HelpLink';
 import { GetStarted } from '../guide/GetStarted';
@@ -12,18 +12,17 @@ import type { ShowTarget } from '../guide/checklist';
 import { useUsage, type UsageFlag } from '../guide/usage';
 import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
-import { ContextMenu, menuPosition, type MenuPosition } from '../components/ContextMenu';
+import { ContextMenu, type MenuPosition } from '../components/ContextMenu';
 import { useBackends } from '../hooks/lb';
 import { useEngineActions } from '../hooks/useEngineActions';
 import { StatusChip } from '../components/StatusChip';
 import { DEVICES_KEY, KIND, TRUST, trustSummary } from '../lib/devices';
-import { BackendState, backendPort } from './BackendState';
-import { NetworkLine } from './NetworkLine';
-import { UsePort } from './UsePort';
-import { ShareSummary } from '../share/ShareSummary';
+import { BackendRow } from './BackendRow';
+import { useSampled } from './nextStep';
 import type { Place } from './signalStore';
 import { useBackendMenu } from './useBackendMenu';
 import { Skeleton } from '../ui/Skeleton';
+import './workspace.css';
 /** Loaded on its own, like every guide extra that the first paint does not need. */
 const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ default: module.DidYouKnow })));
 const Onboarding = lazy(() => import('../guide/Onboarding').then((module) => ({ default: module.Onboarding })));
@@ -43,10 +42,13 @@ export type HomeProps = Readonly<{
   onGuide: (page: string) => void;
   canCreate: boolean;
   canManage: (path: string) => boolean;
+  /** Where the focus goes after a backend was made or removed: its next step, or the title when there is none. */
+  focus?: Readonly<{ path: string | null }> | null;
+  onFocused?: () => void;
 }>;
 /**
  * Home shows one nudge at a time (T17.M16): setup on a first run, the demo's card for a demo backend, Get started until
- * its Basics are done, then one Did you know while a feature is untried, then the rest of Get started, and last the tip.
+ * its tasks are done, then one Did you know while a feature is untried, and last the tip. Help has the other tasks.
  */
 export function homeNudge({
   setup,
@@ -64,17 +66,8 @@ export function homeNudge({
   if (setup) return 'setup';
   if (backends === 0) return null;
   if (demo) return 'demo';
-  const levels = builtChecklist();
-  const done = (items: readonly { flag: UsageFlag }[]) => items.every((item) => used.has(item.flag));
-  if (!done(levels[0]?.items ?? [])) return 'get-started';
-  if (suggestion) return 'did-you-know';
-  return levels.every((level) => done(level.items)) ? 'tip' : 'get-started';
-}
-
-/** A folder line that only says the name again, like `shop` under Shop, is left off the card (UX-16). */
-function repeatsName(backend: BackendStatus): boolean {
-  const folder = backend.path.split(/[\\/]/).filter(Boolean).at(-1) ?? backend.path;
-  return folder.toLowerCase() === backend.name.toLowerCase();
+  if (!basicTasks().every((item) => used.has(item.flag))) return 'get-started';
+  return suggestion ? 'did-you-know' : 'tip';
 }
 
 export function Home({
@@ -89,11 +82,17 @@ export function Home({
   onGuide,
   canCreate,
   canManage,
+  focus = null,
+  onFocused,
 }: HomeProps) {
   const api = useApi();
   const backends = useBackends();
   const list = backends.data ?? [];
+  const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+  /** What came of the last action from a menu. */
+  const [note, setNote] = useState<string | null>(null);
+  const sampled = useSampled();
   /** A start the engine refused outright (an HTTP error), by backend path, for the card to show. */
   const [startErrors, setStartErrors] = useState<Readonly<Record<string, string>>>({});
   const [menu, setMenu] = useState<{
@@ -110,9 +109,10 @@ export function Home({
     refetchInterval: 10000,
   });
   const report = (error: unknown) => {
+    setNote(null);
     setError(error instanceof Error ? error.message : String(error));
   };
-  const menuOf = useBackendMenu({ canManage, onOpen, onForget, onError: report, ...(onShare ? { onShare } : {}) });
+  const menuOf = useBackendMenu({ canManage, onOpen, onForget, onDone: (message) => { setError(null); setNote(message); }, onError: report, ...(onShare ? { onShare } : {}), ...(onConnect ? { onConnect } : {}) });
   const demo = useMutation({
     mutationFn: () => createDemo(api),
     onSuccess: (created) => {
@@ -125,24 +125,22 @@ export function Home({
   const demos = demoPaths();
   const demoBackend = list.find((backend) => demos.has(backend.path));
   const running = list.filter((backend) => backend.state === 'running');
-  const run = (backend: BackendStatus) => {
-    const kind = backend.state === 'running' ? 'stop' : 'start';
-    if (kind === 'stop') {
-      engine.mutate({ kind, paths: [backend.path] }, { onError: report });
-      return;
-    }
-    setStartErrors((existing) => Object.fromEntries(Object.entries(existing).filter(([path]) => path !== backend.path)));
-    // A failed start shows on its card, once: the engine's backend.error when it set one, else the refusal (UX-4).
+  const start = (path: string) => {
+    setStartErrors((existing) => Object.fromEntries(Object.entries(existing).filter(([item]) => item !== path)));
+    // A failed start shows on its row, once: the engine's backend.error when it set one, else the refusal (UX-4).
     engine.mutate(
-      { kind, paths: [backend.path] },
+      { kind: 'start', paths: [path] },
       {
         onError: (failure) => {
           const message = failure instanceof Error ? failure.message : String(failure);
-          setStartErrors((existing) => ({ ...existing, [backend.path]: message }));
+          setStartErrors((existing) => ({ ...existing, [path]: message }));
         },
       },
     );
   };
+  const stop = (path: string) => { engine.mutate({ kind: 'stop', paths: [path] }, { onError: report }); };
+  const doing = (path: string) => (engine.isPending && engine.variables.paths.includes(path) ? engine.variables.kind : null);
+  const names = list.map((backend) => backend.name);
   const trusted = devices.data?.devices.some((device) => device.trust === 'trusted') === true;
   const used = new Set<UsageFlag>([...usage, ...(list.length > 0 ? ['project' as const] : []), ...(trusted ? ['trust-https' as const] : [])]);
   const tips = useTips();
@@ -153,12 +151,24 @@ export function Home({
     used,
     suggestion: tips.enabled && pickSuggestion(used, tips.dismissed) !== null,
   });
+  const focused = useRef<HomeProps['focus']>(null);
+  // The row can come a moment after the backend was made, so this looks again until it is there.
+  useEffect(() => {
+    if (focus === null || focused.current === focus) return;
+    const target = focus.path === null
+      ? root.current?.querySelector<HTMLElement>('h1')
+      : [...(root.current?.querySelectorAll<HTMLElement>('[data-next]') ?? [])].find((button) => button.dataset.next === focus.path);
+    if (!target) return;
+    focused.current = focus;
+    target.focus();
+    onFocused?.();
+  });
   return (
-    <div className="signal-home">
+    <div ref={root} className="signal-home">
       <section aria-labelledby="signal-backends-title">
         <div className="yard-page-head">
           <div>
-            <h1 id="signal-backends-title">Workspace</h1>
+            <h1 id="signal-backends-title" tabIndex={-1}>Workspace</h1>
             <p className="signal-muted">
               {list.length === 1 ? '1 backend' : `${list.length} backends`} · {running.length} running ·{' '}
               {list.length - running.length} stopped
@@ -213,7 +223,7 @@ export function Home({
             <h2>No backends yet</h2>
             <p>
               A backend is a folder with a backend.json file. {BRAND.product.name} serves it on this{' '}
-              {api.capabilities.mode === 'desktop' ? 'Mac' : 'server'}.
+              {api.capabilities.mode === 'desktop' ? 'computer' : 'server'}.
             </p>
             <HelpLink page="home">Learn more</HelpLink>
             {canCreate && (
@@ -233,105 +243,26 @@ export function Home({
           </div>
         ) : (
           <>
-            <ul className="yard-cards" aria-label="Backends">
-              {list.map((backend) => {
-                const port = backendPort(backend);
-                const manage = canManage(backend.path);
-                return (
-                  <li key={backend.path} className="yard-card" aria-label={backend.name}>
-                    <div className="yard-card-head">
-                      {/* The name is the card's one Open action: it covers the card, and Enter on it opens (UX-16). */}
-                      <h2>
-                        <button
-                          type="button"
-                          className="yard-card-open"
-                          aria-label={`Open ${backend.name}`}
-                          onClick={() => {
-                            onOpen(backend.path);
-                          }}
-                        >
-                          {backend.name}
-                        </button>
-                      </h2>
-                      <button
-                        type="button"
-                        className="signal-quiet yard-more"
-                        aria-label={`More actions for ${backend.name}`}
-                        aria-haspopup="menu"
-                        onClick={(e) => {
-                          setMenu({ backend, position: menuPosition(e.currentTarget), returnFocus: e.currentTarget });
-                        }}
-                      >
-                        ⋮
-                      </button>
-                    </div>
-                    <div className="yard-chips">
-                      <code className={backend.state === 'running' ? 'yard-chip live' : 'yard-chip'}>
-                        {port === null ? 'no port' : `:${port}`}
-                      </code>
-                      <span className="yard-chip">
-                        <BackendState state={backend.state} word />
-                      </span>
-                    </div>
-                    {!repeatsName(backend) && (
-                      <div className="signal-folder" title={backend.path}>
-                        {backend.path}
-                      </div>
-                    )}
-                    {backend.error ? (
-                      <div className="yard-card-error">
-                        <p className="signal-row-error">{backend.error}</p>
-                        <UsePort backend={backend} disabled={!manage} />
-                      </div>
-                    ) : startErrors[backend.path] !== undefined && backend.state !== 'running' ? (
-                      <div className="yard-card-error">
-                        <p className="signal-row-error" role="alert">{startErrors[backend.path]}</p>
-                      </div>
-                    ) : null}
-                    <NetworkLine
-                      backend={backend}
-                      onSettings={() => {
-                        onOpen(backend.path, 'settings');
-                      }}
-                    />
-                    {api.team === null && (
-                      <ShareSummary
-                        backend={backend}
-                        {...(onShare
-                          ? {
-                              onDetails: () => {
-                                onShare(backend);
-                              },
-                            }
-                          : {})}
-                      />
-                    )}
-                    <div className="yard-card-foot">
-                      {onConnect && (
-                        <button
-                          type="button"
-                          aria-label={`Connect ${backend.name}`}
-                          onClick={() => {
-                            onConnect(backend);
-                          }}
-                        >
-                          Connect
-                        </button>
-                      )}
-                      <span className="signal-grow" />
-                      <button
-                        type="button"
-                        disabled={engine.isPending || backend.state === 'starting' || !manage}
-                        onClick={() => {
-                          run(backend);
-                        }}
-                      >
-                        {backend.state === 'running' ? 'Stop' : 'Start'}
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
+            <ul className="ws-rows" aria-label="Backends">
+              {list.map((backend) => (
+                <BackendRow
+                  key={backend.path}
+                  backend={backend}
+                  showFolder={names.filter((name) => name === backend.name).length > 1}
+                  sampled={sampled.has(backend.path)}
+                  startError={startErrors[backend.path]}
+                  manage={canManage(backend.path)}
+                  busy={engine.isPending}
+                  doing={doing(backend.path)}
+                  onOpen={() => { onOpen(backend.path); }}
+                  onStart={() => { start(backend.path); }}
+                  onStop={() => { stop(backend.path); }}
+                  onSettings={() => { onOpen(backend.path, 'settings'); }}
+                  onConnect={onConnect && (() => { onConnect(backend); })}
+                  onShare={onShare && (() => { onShare(backend); })}
+                  onMenu={(position, returnFocus) => { setMenu({ backend, position, returnFocus }); }}
+                />
+              ))}
             </ul>
             <ContextMenu
               label={menu?.backend.name ?? 'Backend actions'}
@@ -346,6 +277,7 @@ export function Home({
           </>
         )}
         {error && <p role="alert">{error}</p>}
+        {note && <p role="status">{note}</p>}
       </section>
       {nudge === 'get-started' && <GetStarted used={used} onShowMe={onShowMe} />}
       <section aria-labelledby="signal-devices">

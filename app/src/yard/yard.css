@@ -83,13 +83,6 @@
 .signal-muted {
   color: var(--md-dim);
 }
-.signal-folder {
-  font: var(--md-fs-sm)/1.6 var(--md-mono);
-  color: var(--md-dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .signal-actions {
   display: flex;
   flex-wrap: wrap;
@@ -353,73 +346,6 @@
 .yard-page-head p {
   margin: 0;
 }
-.yard-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 12px;
-}
-.yard-card {
-  position: relative;
-  /* A column, so cards of one row keep their names level and their buttons at the foot. */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r4);
-  background: var(--md-panel);
-  min-width: 0;
-}
-.yard-card:hover {
-  border-color: var(--md-control-border);
-}
-/* The name is the Open action; its ::after covers the card so a click anywhere opens it (UX-16). */
-.yard-card-open {
-  all: unset;
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-  color: var(--md-chalk);
-}
-.yard-card-open::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-.yard-card-open:focus-visible::after {
-  box-shadow: var(--md-focus);
-}
-/* Everything else on the card stays clickable above the Open layer. */
-.yard-card :is(button, a, input, [role='group']):not(.yard-card-open) {
-  position: relative;
-  z-index: 1;
-}
-.yard-card-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.signal-home .yard-card-head h2 {
-  font-size: var(--md-fs-lg);
-  margin: 0;
-  margin-right: auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.yard-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 .yard-chip {
   display: inline-flex;
   align-items: center;
@@ -434,22 +360,6 @@
 .yard-chip.live {
   background: var(--md-healthy-dim);
   color: var(--md-healthy);
-}
-.yard-card-foot {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.yard-card-foot > button {
-  min-height: 26px;
-  padding: 0 10px;
-}
-@media (max-width: 650px) {
-  .yard-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* Connect sheet, Devices tab (C2, C3) */
 .signal-devices-panel {
@@ -691,18 +601,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-/* A start failure on a card, with its one fix beside it (UX-4). */
-.yard-card-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--md-s4);
-}
-.yard-card-error .signal-row-error {
-  flex: 1 1 180px;
-  margin: 0;
 }
 
 /* Connect's Your app: addresses and the snippet first, the QR codes beside them when the window is 900 px or wider (UX-18). */

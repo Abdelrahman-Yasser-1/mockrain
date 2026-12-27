@@ -23,8 +23,16 @@ export function BackendNotice({ backend, canManage, busy, onStart, onChangePort 
         </>
       ) : backend.state === 'error' ? (
         <>
-          <p>{backend.error ?? `${backend.name} could not start.`}</p>
+          <p>
+            {backend.crashed === true ? <strong>{backend.name} ran, and then stopped by itself. </strong> : null}
+            {backend.error ?? (backend.crashed === true ? null : `${backend.name} could not start.`)}
+          </p>
           <UsePort backend={backend} disabled={!canManage} />
+          {backend.crashed === true ? (
+            <button type="button" disabled={!canManage || busy} onClick={onStart}>
+              Start again
+            </button>
+          ) : null}
           {canManage ? (
             <button type="button" onClick={onChangePort}>
               Change port
