@@ -85,6 +85,19 @@ describe('Shop API demo preset', () => {
     expect(await image('1/image?text=Sale')).not.toEqual(first);
   });
 
+  it('X1-AC-3: gives each order an invoice as a PDF, to a person who is signed in', async () => {
+    const { api } = await demo();
+    expect((await fetch(`${api}/orders/7/invoice`)).status).toBe(401);
+    const { accessToken } = (await (await post(`${api}/auth/login`, { username: 'sam', password: 'sampass' })).json()) as { accessToken: string };
+    const invoice = async (id: number): Promise<Response> => fetch(`${api}/orders/${String(id)}/invoice`, { headers: { authorization: `Bearer ${accessToken}` } });
+    const response = await invoice(7);
+    expect([response.status, response.headers.get('content-type')]).toEqual([200, 'application/pdf']);
+    expect(response.headers.get('content-disposition')).toContain('filename="invoice-7.pdf"');
+    const file = Buffer.from(await response.arrayBuffer()).toString('latin1');
+    expect(file).toContain(Buffer.from('Invoice 7').toString('hex').toUpperCase());
+    expect(await (await invoice(7)).text()).toBe(await (await invoice(7)).text());
+  });
+
   it('AC-11: its saved collection runs green against the backend itself', async () => {
     const { admin } = await demo();
     const report = await admin('POST', '/runner/run', { collection: 'Shop API', environment: 'Local' });
