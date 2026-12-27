@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { keys } from '../hooks/lb';
@@ -666,4 +666,6 @@ it('W9: says above the page that the connection is lost, and keeps the page', as
   expect(notice).toHaveTextContent('No connection to Mockrain.');
   expect(notice).toHaveClass('signal-notice', 'error');
   expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
+  lost = false;
+  await waitFor(() => { expect(screen.queryByRole('alert', { name: 'Connection' })).not.toBeInTheDocument(); }, { timeout: 4000 });
 });
