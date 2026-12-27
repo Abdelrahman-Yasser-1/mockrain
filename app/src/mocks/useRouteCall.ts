@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { adminSend } from '../api/client';
@@ -5,6 +6,7 @@ import { useApi } from '../api/context';
 import type { EndpointDef, Scenario } from '../api/types';
 import { same } from '../hooks/draftMerge';
 import { errorMessage } from '../lib/errors';
+import { changesInPlace } from './activeChange';
 import { buildCall, callOf, defaultCall, editCall, noticeOf, type ActAs, type Call } from './call';
 import { sentEntry } from './tryIt';
 import { useCalls, useKeptCall, useLastCall } from './useCalls';
@@ -17,6 +19,7 @@ const FRESH = 5 * 60_000;
 /** The call of one route as the person edits it, and Send (T17.W3b). */
 export function useRouteCall(backend: string, endpoint: EndpointDef, basePath: string | undefined, log: RouteLog) {
   const api = useApi();
+  const client = useQueryClient();
   const rules = useRequestRules(backend, endpoint);
   const example = rules?.example;
   const now = useMemo(() => defaultCall(endpoint, basePath, example), [endpoint, basePath, example]);
@@ -39,6 +42,8 @@ export function useRouteCall(backend: string, endpoint: EndpointDef, basePath: s
       source: test === null ? 'try' : 'draft',
       ...(test === null ? {} : { name: test.name }),
       make: async () => {
+        // A draft names its own response, so only Send depends on the active one.
+        if (test === null) await changesInPlace(client, backend, endpoint.id);
         after = await log.mark();
         let current = call;
         if (call.actAs !== null && Date.now() - call.actAs.at > FRESH) {
