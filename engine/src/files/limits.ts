@@ -16,6 +16,8 @@ export const DOCUMENT_ROWS_MAX = 100_000;
 /** The rows of a table that does not say how many. */
 export const CSV_ROWS = 100;
 export const CSV_COLUMNS_MAX = 50;
+/** The rows of a table are all different, so they are in memory. Together they have at most this many bytes. */
+export const CSV_ROWS_BYTES_MAX = 32_000_000;
 /** The most characters of a document that a person writes, and of its title. */
 export const DOCUMENT_TEXT_MAX = 20_000;
 export const DOCUMENT_TITLE_MAX = 200;

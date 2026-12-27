@@ -167,6 +167,14 @@ describe('X1-AC-3: TXT and CSV', () => {
     for (const row of own.slice(1)) expect([row.length, Number.isFinite(Number(row[3]))]).toEqual([4, true]);
   });
 
+  it('X1-AC-6: a table with many long cells stops at its limit in place of filling the memory', async () => {
+    const wide = Array.from({ length: 50 }, () => 'bio').join(',');
+    const before = process.memoryUsage().rss;
+    await expect(make({ format: 'csv', rows: 20_000, text: wide })).rejects.toThrow('This table is longer than 32,000,000 bytes. Ask for fewer rows or columns.');
+    expect(process.memoryUsage().rss - before).toBeLessThan(150_000_000);
+    expect(readCsv(await make({ format: 'csv', rows: 20, text: wide }))).toHaveLength(21);
+  }, 30_000);
+
   it('X1-AC-6: a column name from a request cannot be a formula', async () => {
     expect(readCsv(await make({ format: 'csv', rows: 1, text: 'id,=1+1,@x' }))[0]).toEqual(['id', "'=1+1", "'@x"]);
   });

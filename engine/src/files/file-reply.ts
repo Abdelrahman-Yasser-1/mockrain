@@ -5,12 +5,13 @@ import { contentDisposition, NOSNIFF, notModified, rangeOf, sanitizeName } from 
 import { fill, type PlaceholderContext } from '../placeholders.ts';
 
 import { planDocument } from './document-plan.ts';
+import { FileProblem } from './file-problem.ts';
 import type { ResponseFile } from './file-schema.ts';
 import { contentTypeOf, FORMATS, isImage, type DocumentFormat, type FileFormat, type ImageFormat } from './formats.ts';
 import { planImage } from './image-plan.ts';
 import { DOCUMENT_TEXT_MAX, DOCUMENT_TITLE_MAX, FILE_BYTES_MAX, IMAGE_TEXT_MAX } from './limits.ts';
 import { plainText } from './plain-text.ts';
-import { fileMaker, FileProblem, fingerprintOf, formatOf, type FileOrder } from './made-file.ts';
+import { fileMaker, fingerprintOf, formatOf, type FileOrder } from './made-file.ts';
 
 /** An order with its name and how it is sent. */
 export interface FileOffer {
