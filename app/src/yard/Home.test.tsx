@@ -27,7 +27,7 @@ it('W2-AC-4: a card\'s menu holds what the Backends list had, and says why an en
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   const menu = await openMenu();
   expect(within(menu).getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual([
-    'Connect your app', 'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy base URL', revealTitle(), 'Copy folder path', 'Export backend archive (.zip)', 'Remove from list',
+    'Connect your app', 'Traffic', 'Settings', 'Restart', 'Share a link…', 'Copy base URL', revealTitle(), 'Copy folder path, /work/shop', 'Export backend archive (.zip)', 'Remove from list',
   ]);
   for (const name of ['Restart', 'Share a link…', 'Copy base URL']) {
     expect(within(menu).getByRole('menuitem', { name })).toHaveAccessibleDescription('Start the backend first');
@@ -394,10 +394,14 @@ it('W7: the menu exports the backend, copies its folder and connects the app', a
   fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Export backend archive (.zip)' }));
   expect(await screen.findByText('Saved to /tmp/shop.zip.')).toHaveAttribute('role', 'status');
   expect(api.exportSnapshot).toHaveBeenCalledWith(STOPPED.path);
-  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy folder path' }));
+  fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy folder path, /work/shop' }));
   await waitFor(() => { expect(writeText).toHaveBeenCalledWith(STOPPED.path); });
   fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Connect your app' }));
   expect(callbacks.onConnect).toHaveBeenCalledWith(STOPPED);
+});
+it('W7: the menu shows the end of a long folder path', async () => {
+  renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([{ ...STOPPED, path: '/Users/someone/code/a-very-long-project-name-here/backends/shop' }]) }));
+  expect(within(await openMenu()).getByRole('menuitem', { name: 'Copy folder path, …/backends/shop' })).toBeInTheDocument();
 });
 it('W7: in the browser a stopped backend is exported after it starts', async () => {
   renderWithApi(<Home {...props()} />, makeApi({ capabilities: WEB_CAPABILITIES, listBackends: () => Promise.resolve([STOPPED]) }));

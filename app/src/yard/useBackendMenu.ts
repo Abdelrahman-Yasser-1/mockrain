@@ -30,6 +30,9 @@ export function useBackendAddress(): (backend: BackendStatus) => string | null {
   };
 }
 
+/** A folder as the menu has room for it: whole when it is short, else its last two names. */
+const folderEnd = (path: string): string => (path.length <= 32 ? path : `…/${path.split(/[\\/]/).filter(Boolean).slice(-2).join('/')}`);
+
 /**
  * What a person can do with one backend besides opening and starting it and its next step, which its row in the
  * Workspace has buttons for. An entry that has to wait stays in the menu and says why.
@@ -81,7 +84,7 @@ export function useBackendMenu({ canManage, onOpen, onShare, onConnect, onForget
       ...(desktop
         ? [{ id: 'reveal', label: revealTitle(), onSelect: () => { api.reveal(backend.path, 'folder').catch(onError); } }]
         : []),
-      { id: 'copy-folder', label: desktop ? 'Copy folder path' : 'Copy folder name', onSelect: () => { navigator.clipboard.writeText(backend.path).catch(onError); } },
+      { id: 'copy-folder', label: desktop ? 'Copy folder path' : 'Copy folder name', detail: folderEnd(backend.path), onSelect: () => { navigator.clipboard.writeText(backend.path).catch(onError); } },
       {
         id: 'export',
         label: 'Export backend archive (.zip)',
