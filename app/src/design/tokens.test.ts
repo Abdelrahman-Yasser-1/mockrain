@@ -88,6 +88,17 @@ describe('T17.W1 design tokens', () => {
     }
   });
 
+  it('W9: what lies behind a dialog gets darker in both tones, and stays in sight', () => {
+    for (const [theme, tokens] of [['dark', darkTokens], ['light', lightTokens]] as const) {
+      const behind = composite(tokens.scrim, tokens.panel);
+      expect(relativeLuminance(behind), theme).toBeLessThan(relativeLuminance(tokens.panel));
+      expect(behind, theme).not.toBe(composite(tokens.scrim, tokens.elev2));
+    }
+    for (const [file, name] of [['styles.css', 'overlay'], ['components/feedback.css', 'md-confirm-backdrop'], ['components/side-pane.css', 'md-side-backdrop'], ['commands/commands.css', 'commands-backdrop'], ['guide/guide.css', 'guide-tour-scrim']] as const) {
+      expect(readFileSync(`src/${file}`, 'utf8'), name).toMatch(new RegExp(`\\.${name} \\{[^}]*background: var\\(--md-scrim\\)`));
+    }
+  });
+
   it('AC-3: deletes the Harbor-only tokens', () => {
     for (const tokens of [darkTokens, lightTokens]) {
       for (const name of harborOnly) expect(tokens).not.toHaveProperty(name);

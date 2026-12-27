@@ -41,6 +41,7 @@ export interface DesignTokens {
   readonly 'shadow-selected': string;
   readonly 'shadow-focus': string;
   readonly 'shadow-tour': string;
+  readonly scrim: string;
   readonly ui: string;
   readonly mono: string;
   readonly ar: string;
@@ -190,7 +191,8 @@ export const darkTokens = {
   'shadow-tab': 'inset 0 -2px 0 var(--md-live)',
   'shadow-selected': 'inset 2px 0 0 var(--md-live)',
   'shadow-focus': 'inset 0 0 0 2px var(--md-live)',
-  'shadow-tour': '0 0 0 100vmax color-mix(in srgb, var(--md-chalk) 45%, transparent)',
+  'shadow-tour': '0 0 0 100vmax var(--md-scrim)',
+  scrim: 'rgba(0, 0, 0, 0.55)',
 } as const satisfies DesignTokens;
 
 export const lightTokens = {
@@ -287,5 +289,6 @@ export const lightTokens = {
   'shadow-tab': 'inset 0 -2px 0 var(--md-live)',
   'shadow-selected': 'inset 2px 0 0 var(--md-live)',
   'shadow-focus': 'inset 0 0 0 2px var(--md-live)',
-  'shadow-tour': '0 0 0 100vmax color-mix(in srgb, var(--md-chalk) 45%, transparent)',
+  'shadow-tour': '0 0 0 100vmax var(--md-scrim)',
+  scrim: 'rgba(11, 19, 37, 0.33)',
 } as const satisfies DesignTokens;

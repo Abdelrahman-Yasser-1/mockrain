@@ -26,6 +26,15 @@ h3 {
   color: var(--md-dim);
 }
 
+/* The colour of every link that no other rule colours. A browser's own blue cannot be read in dark (T17.W9). */
+:where(a) {
+  color: var(--md-live);
+}
+/* A column with a gap sets the space between its parts, so a paragraph in it has no margin of its own (T17.W9). */
+:where(.stack, .mocks-view, .mocks-live-send) > p {
+  margin: 0;
+}
+
 code,
 pre {
   font-family: var(--md-mono);
@@ -518,7 +527,7 @@ button.big {
 .overlay {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--md-chalk) 30%, transparent);
+  background: var(--md-scrim);
   display: flex;
   align-items: center;
   justify-content: center;

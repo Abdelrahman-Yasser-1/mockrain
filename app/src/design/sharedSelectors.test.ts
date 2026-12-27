@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -32,6 +32,16 @@ it('W1-AC-1: selected routes and list rows use the accent tint', () => {
   for (const file of ['components/tree.css', 'components/selection.css']) {
     expect(read(file)).toMatch(/selected='true'\] \{\s*background: var\(--md-live-dim\)/);
   }
+});
+
+it('W9: headings and column names are written as in the design, not in capitals', () => {
+  for (const name of readdirSync(join(import.meta.dirname, '..'), { recursive: true, encoding: 'utf8' })) {
+    if (name.endsWith('.css')) expect(read(name), name).not.toContain('text-transform: uppercase');
+  }
+});
+
+it('W9: a link has the colour of the app, also where no rule names it', () => {
+  expect(read('styles.css')).toMatch(/:where\(a\) \{\s*color: var\(--md-live\)/);
 });
 
 it('W1-AC-1: the route column keeps its soft background below a short list', () => {
