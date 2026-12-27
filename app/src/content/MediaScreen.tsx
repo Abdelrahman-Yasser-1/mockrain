@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { useBackendAddress } from '../hooks/useBackendAddress';
 import { adminSend } from '../api/client';
 import { useApi, useCapabilities } from '../api/context';
 import { atLeast } from '../api/team';
@@ -109,6 +110,7 @@ function FileInspector({ backend, item, usedBy, onOpen, onDelete, onClose }: Rea
   backend: BackendStatus; item: MediaItem; usedBy: { data?: MediaUsedBy | undefined; error: unknown; isError: boolean }; onOpen: (use: MediaUse) => void; onDelete: () => void; onClose: () => void;
 }>) {
   const api = useApi();
+  const addressOf = useBackendAddress();
   const [saved, setSaved] = useState<string | null>(null);
   const download = useMutation({ mutationFn: () => api.downloadMedia(backend.path, item.id), onSuccess: (path) => { if (path !== null) setSaved(path); } });
   return (
@@ -128,7 +130,7 @@ function FileInspector({ backend, item, usedBy, onOpen, onDelete, onClose }: Rea
         </dl>
         <UsedBy query={usedBy} onOpen={onOpen} />
         <div className="media-actions">
-          <CopyButton text={fileAddress(backend, item)} label="Copy URL" />
+          <CopyButton text={fileAddress(addressOf(backend), item)} label="Copy URL" />
           <button type="button" className="ghost" onClick={() => { setSaved(null); download.mutate(); }}>Download</button>
           <Write><button type="button" className="ghost bad" onClick={onDelete}>Delete…</button></Write>
         </div>

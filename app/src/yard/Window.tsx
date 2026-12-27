@@ -46,7 +46,7 @@ import { PlaceView } from './PlaceView';
 import { forgetSample } from './nextStep';
 import { canEditSettings, PLACE_GUIDE } from './places';
 import type { Destination } from './signalStore';
-import { useBackendAddress } from './useBackendMenu';
+import { useBackendAddress } from '../hooks/useBackendAddress';
 import { useNavigation } from './useNavigation';
 import { useRouteResults } from './useRouteResults';
 import { Skeleton } from '../ui/Skeleton';

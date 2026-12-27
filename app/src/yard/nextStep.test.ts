@@ -63,3 +63,7 @@ it('W7: which backends had a sample is kept for each one', () => {
   localStorage.setItem('mockrain.sampled', '{broken');
   expect(readSampled().size).toBe(0);
 });
+
+it('W9: a backend on a team server has no port of its own, so none shows', () => {
+  expect(stateLine({ ...RUNNING, port: 0 })).toBe('Running');
+});

@@ -2,7 +2,7 @@ import { useApi } from '../api/context';
 import type { BackendStatus } from '../api/types';
 import { revealTitle } from '../commands/registry';
 import type { MenuItem } from '../components/ContextMenu';
-import { useMe } from '../hooks/team';
+import { useBackendAddress } from '../hooks/useBackendAddress';
 import { useEngineActions } from '../hooks/useEngineActions';
 import type { Place } from './signalStore';
 
@@ -18,17 +18,6 @@ export type BackendMenuOptions = Readonly<{
   onDone: (message: string) => void;
   onError: (error: unknown) => void;
 }>;
-
-/** Where an app reaches a running backend: its address on this computer, or its path on the team server. */
-export function useBackendAddress(): (backend: BackendStatus) => string | null {
-  const api = useApi();
-  const me = useMe();
-  return (backend) => {
-    if (backend.state !== 'running') return null;
-    if (api.team !== null) return `${me.data?.publicOrigin ?? window.location.origin}/b/${backend.path}`;
-    return backend.scheme === null || backend.port === null ? null : `${backend.scheme}://localhost:${String(backend.port)}`;
-  };
-}
 
 /** A folder as the menu has room for it: whole when it is short, else its last two names. */
 const folderEnd = (path: string): string => (path.length <= 32 ? path : `…/${path.split(/[\\/]/).filter(Boolean).slice(-2).join('/')}`);

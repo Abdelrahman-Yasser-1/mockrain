@@ -50,6 +50,14 @@ it('W1-AC-1: the route column keeps its soft background below a short list', () 
   expect(read('components/side-pane.css')).toMatch(/\.md-side-pane \{[^}]*background: var\(--md-ink\)/);
 });
 
+it('W9: the column names of key and value tables stand over their values', () => {
+  expect(read('components/key-value.css')).toMatch(/\.md-key-value th \{[^}]*text-align: start/);
+});
+
+it('W9: a radio that is off stays unseen over its label, so a chosen response keeps its look', () => {
+  expect(read('ui/controls.css')).toMatch(/\.md-radio:disabled:not\(\.md-seg-input\)/);
+});
+
 it('W9: a rule for a narrow window comes after the rule it changes, or the wide one wins', () => {
   for (const name of readdirSync(join(import.meta.dirname, '..'), { recursive: true, encoding: 'utf8' })) {
     if (!name.endsWith('.css')) continue;

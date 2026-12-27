@@ -341,6 +341,19 @@ describe('Team in the Settings page (T17.D4, S1 and S7)', () => {
     expect(puts[0]).toMatchObject({ publicAccess: 'key' });
   });
 
+  it('W9: Server and HTTPS has the address on the team server, and says nothing about a port that is not there', async () => {
+    renderWithApi(
+      <RoleProvider role="admin">
+        <SettingsPage backend={{ ...RUNNING, port: 0 }} onOpen={vi.fn()} onSimulate={vi.fn()} />
+      </RoleProvider>,
+      makeApi({ capabilities: WEB_CAPABILITIES, team: makeTeam(), admin: adminRoutes({ 'GET /definition': () => ({ name: 'shop', port: 8556, https: false, endpoints: [], collections: [] }), 'GET /stats': () => ({}) }) }),
+    );
+    expect(await screen.findByLabelText('Port')).toHaveValue('8556');
+    expect(screen.getByText(`${window.location.origin}/b/${RUNNING.path}`)).toBeInTheDocument();
+    expect(screen.queryByText(/port 0/)).toBeNull();
+    expect(screen.queryByText('Listening')).toBeNull();
+  });
+
   it('AC-D4-67: leaves Team out for an editor, who sees Settings view-only, and outside a team server', () => {
     const first = settings(makeTeam(), 'editor');
     const nav = screen.getByRole('navigation', { name: 'Settings sections' });

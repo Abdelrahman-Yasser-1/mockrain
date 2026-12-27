@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '../api/types';
+import type { Api } from '../api/client';
 import { makeApi } from '../test/fakeApi';
 import { flagForAdmin, markUsed, OWN_REQUEST_MS, readUsage, withUsage } from './usage';
 
@@ -53,4 +54,12 @@ it('AC-8: J4 counts a request as "connect your app" only when the app did not se
   expect(seen).toHaveBeenCalledTimes(4);
   markUsed('connect-app');
   expect(JSON.parse(localStorage.getItem('mockrain.usage') ?? '[]')).toEqual(['send-request', 'connect-app']);
+});
+
+it('W9: still knows the team server after the sign-in, which comes later than this copy of the API', () => {
+  let team: Api['team'] = null;
+  const api = withUsage({ ...makeApi(), get team() { return team; } });
+  expect(api.team).toBeNull();
+  team = {} as NonNullable<Api['team']>;
+  expect(api.team).toBe(team);
 });
