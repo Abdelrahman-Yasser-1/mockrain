@@ -8,7 +8,7 @@ description: Add mockrain to a project as a dev or a normal dependency, or run i
 
 ## Add it to a project
 
-Most projects want it as a dev dependency — it builds and tests the app, it does not ship in it:
+Most projects need it only for development and tests, so add it as a dev dependency:
 
 <CommandTabs yarn="add -D mockrain" npm="npm install -D mockrain" />
 
@@ -30,9 +30,9 @@ import { setupMockrainBackend } from 'mockrain/test';
 import logo from 'mockrain/logo.svg'; // the Mockrain mark, the same file the app uses
 ```
 
-- `mockrain` — the [programmatic API](/docs/package/api): start a backend, create or open a folder, drive the engine.
-- `mockrain/test` — the [Jest and Vitest test kit](/docs/package/test-kit).
-- `mockrain/logo.svg` — the brand mark as an SVG, so a project that depends on the package can show the same logo.
+- `mockrain` is the [programmatic API](/docs/package/api): start a backend, create or open a folder, drive the engine.
+- `mockrain/test` is the [Jest and Vitest test kit](/docs/package/test-kit).
+- `mockrain/logo.svg` is the brand mark as an SVG, so a project that depends on the package can show the same logo.
   Importing it needs a bundler that handles SVG files, such as Vite or Next.js. The file itself is
   `node_modules/mockrain/assets/mockrain-mark.svg`.
 
