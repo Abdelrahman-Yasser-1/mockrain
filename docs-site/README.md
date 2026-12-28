@@ -37,4 +37,14 @@ the types resolve.
 ## CI and deployment
 
 `.github/workflows/docs-site.yml` typechecks, lints, tests and builds the site whenever `docs-site/**` or `guide/**`
-change. The site is not deployed yet.
+change.
+
+The site is at <https://mockrain-docs.vercel.app>. The Vercel project `mockrain-docs` follows this repository: every
+merge to `main` updates the site after a few minutes. Branches get no preview, which saves the limits of the free plan.
+
+- Root directory: `docs-site`, with the source files outside of it included, because the guide is in `guide/`.
+- Install command: `yarn install --immutable`. Build command: `yarn build`. Node 24.
+- `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel uses the Yarn version of `package.json`.
+
+To change the address, add the domain to the Vercel project and deploy again. The site takes its address from there
+(`src/lib/site-url.ts`). Set `NEXT_PUBLIC_SITE_URL` only when it runs somewhere else.

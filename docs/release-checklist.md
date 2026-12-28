@@ -179,5 +179,6 @@ These are not part of 1.0. Each one needs a decision, and some cost money every 
 - **Signing.** An Apple Developer account with notarization, and a certificate for Windows. See
   [ADR-025](adr/025-unsigned-releases.md). Then correct the guide page "Install the app" and the notes.
 - **Updates in the app** (T17.K1).
-- **The docs site.** It is built and tested, and not online. It needs a host, and `NEXT_PUBLIC_SITE_URL` with its address.
+- **The address of the docs site.** It is online at <https://mockrain-docs.vercel.app> and follows `main`. For a domain of its
+  own, see [its README](../docs-site/README.md).
 - **The image of the team server.** CI builds and tests it, and does not publish it.
