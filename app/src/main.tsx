@@ -13,12 +13,20 @@ import { browserSource, type ReportSource } from './report/source';
 import { App } from './shell/App';
 import { applyChrome, detectChrome } from './shell/chrome';
 import { WebGate } from './shell/WebGate';
+import { loadPlace } from './yard/PlaceView';
+import { loadSignalState, PLACES } from './yard/signalStore';
 import './design/tokens.css';
 import './ui/base.css';
 import './styles.css';
 import './yard/yard.css';
 
 moveRenamedSettings();
+
+// The place that opens is loaded while the session and the backends are read, and the others once the window is quiet.
+const LATER_MS = 1500;
+const { route } = loadSignalState();
+if (route.kind === 'place') void loadPlace(route.place);
+setTimeout(() => { for (const place of PLACES) void loadPlace(place); }, LATER_MS);
 
 // Pick the window chrome before the first render, following the transport selection's build mode.
 applyChrome(
