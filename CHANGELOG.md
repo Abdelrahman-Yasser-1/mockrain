@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-The first release. Mockrain gives your app a backend that runs on your computer, so you can build and test the app
-before the real backend is ready, or without it. Use the desktop app, the dashboard in a browser, or the `mockrain`
-command.
+## 1.0.0-beta.1 - 2026-12-28
+
+The first beta, to try before 1.0.0. Things can still change. Mockrain gives your app a backend that runs on your
+computer, so you can build and test the app before the real backend is ready, or without it. Use the desktop app, the
+dashboard in a browser, or the `mockrain` command.
 
 ### Start a backend
 
@@ -93,7 +95,7 @@ command.
 
 - The installers for macOS, Windows and Linux are not signed, so your system warns you the first time. The guide page
   [Install the app](guide/install.md) says what to press, and how to check the file.
-- The app does not update itself. Download the next version from the same page.
+- The app does not update itself. Download the next version from the same page, or update it with Homebrew.
 - When a backend stops, each route goes back to its Normal response, and Traffic starts empty.
 - The page for AI agents is in the desktop app only. In a terminal, use `mockrain mcp`.
 - PNG, JPEG and PDF files have no Arabic letters. Use SVG or Word for them.

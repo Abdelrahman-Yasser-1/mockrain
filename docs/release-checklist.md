@@ -3,6 +3,11 @@
 What the owner does by hand to release Mockrain, in order. The commands are for version `1.0.0`. For another version,
 change the number in each one. Run them from the folder of the repository, on a Mac or Linux, with Node 26.
 
+A beta, such as `1.0.0-beta.1`, goes the same way with four differences: What's new keeps no date, `npm publish` gets
+`--tag beta`, the release on GitHub gets `--prerelease` and not `--latest`, and the checks "Before the day" can wait.
+npm gives its first version the tag `latest` too, so `npx mockrain` works from the first beta. A later beta moves it only
+with `npm dist-tag add mockrain@1.0.0-beta.2 latest`.
+
 Nothing here runs by itself, except that a version tag builds the installers and makes a draft release.
 
 ## Before the day
