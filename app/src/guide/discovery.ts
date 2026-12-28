@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import { CHECKLIST, type ShowTarget } from './checklist';
 import type { PictureId } from './releasePictures';
 import type { UsageFlag } from './usage';
@@ -29,7 +30,7 @@ export type Release = Readonly<{ version: string; date?: string; summary?: strin
 export const RELEASES: readonly Release[] = [
   {
     version: '1.0',
-    summary: 'The first release. Mockrain runs a backend on your computer, so you can build and test your app before the real one is ready.',
+    summary: `The first release. ${BRAND.product.name} runs a backend on your computer, so you can build and test your app before the real one is ready.`,
     items: [
       {
         title: 'Show an error in one click',
@@ -39,7 +40,7 @@ export const RELEASES: readonly Release[] = [
       },
       {
         title: 'Answer with an image or a document',
-        text: 'In Mock response, choose An image or A document. Mockrain makes the picture, PDF, Word, CSV or text file, with your size and words.',
+        text: `In Mock response, choose An image or A document. ${BRAND.product.name} makes the picture, PDF, Word, CSV or text file, with your size and words.`,
         page: 'response-files',
         picture: { id: 'file', shows: 'Mock response with An image chosen, its format and size, and a preview' },
       },
