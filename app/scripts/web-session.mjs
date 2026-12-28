@@ -70,7 +70,8 @@ export const SHOT_LAN = '192.168.1.20';
 /** Puts `SHOT_LAN` in place of the real address of this computer, wherever the app shows it. */
 export async function maskLan(context) {
   await context.route('**/__hub/backends/*/cert-info', async (route) => {
-    const response = await route.fetch();
+    // The hub closes a connection that was idle. A browser asks again by itself when that crosses its call; this does not.
+    const response = await route.fetch({ maxRetries: 2 });
     const info = await response.json();
     const real = info.lan;
     if (real) {
