@@ -8,7 +8,7 @@ command.
 
 ### Start a backend
 
-- Begin with a sample: a shop, a mobile app with accounts and notifications, products, tasks, or a blank backend. Or
+- Begin with a sample: a shop, a mobile app with accounts and notifications, a table of tasks, or a blank backend. Or
   import what you have: OpenAPI, Postman, Insomnia, Bruno, Mockoon, a HAR file or cURL commands. You see what an import
   changes before it is written.
 - The Workspace has one row for each backend, with its state and one next step: Start, Send a sample request, then
@@ -25,8 +25,8 @@ command.
 - A route can answer with an image or a document that Mockrain makes: PNG, JPEG, SVG, PDF, Word, CSV or text, with the
   size, the look and the words you choose. A file of an exact size, up to 500 MB, tests a large download.
 - Responses can hold values of the call and made-up names, dates, addresses, images and documents.
-- Rules say what a call needs. A wrong call is noted in Traffic, or refused with the list of wrong fields if you choose
-  that.
+- Tables and accounts refuse a wrong field and name it. Any other route can have rules for its calls: a wrong call is
+  noted in Traffic, or refused if you choose that.
 
 ### Send calls yourself
 
@@ -42,7 +42,8 @@ command.
   response. It keeps up to 10,000 calls while it is open.
 - From a call you can open its route, send it again, copy it as cURL, or save its answer as a response of the route.
 - Checks lists the calls that broke your OpenAPI file.
-- A route can pass calls on to the real API, and record its answers.
+- Calls without a route can go on to the real API, so you can mock one route and use the real ones for the rest. Its
+  answers can be recorded and made into routes.
 
 ### Test a bad network
 
@@ -63,7 +64,8 @@ command.
 
 - Connect has the address for this computer, a simulator, an emulator and a phone on your Wi-Fi, with a QR code and code
   to copy for your framework. It helps devices to trust HTTPS.
-- A share link lets a person outside your network reach a backend for a limited time.
+- A share link lets a person outside your network reach a backend, for the hours you choose or until you stop it. It
+  needs the free tool `cloudflared`.
 - The team server is one place for the backends of a team, with roles.
 - Export the routes as OpenAPI or Postman, or the whole backend as one archive.
 
@@ -95,7 +97,8 @@ command.
 - When a backend stops, each route goes back to its Normal response, and Traffic starts empty.
 - The page for AI agents is in the desktop app only. In a terminal, use `mockrain mcp`.
 - PNG, JPEG and PDF files have no Arabic letters. Use SVG or Word for them.
-- Recording the answers of the real API has no page in the app yet. See [Record real
+- Using the real API for the rest, and recording its answers, have no page in the app yet. The guide says what to write
+  in `backend.json`: [Mock some routes and proxy the rest](guide/settings-proxy.md) and [Record real
   responses](guide/settings-proxy-record.md).
 
 ### If you used a build from before the first release
