@@ -40,7 +40,7 @@ import { downloadReply, MediaService, uploadFailure, uploadJson } from './media.
 import { Rng } from './import/generate.ts';
 import { noteOf, paceRequest, planNetwork, requestSeed, sleepFor, testModeOf, withScenarioDelay, type NetworkPlan, type RequestPlan } from './network.ts';
 import { TEST_MODE_NOW, TEST_MODE_SEED } from './constants.ts';
-import { fill, PlaceholderError, type PlaceholderContext } from './placeholders.ts';
+import { fill, hasPlaceholders, PlaceholderError, type PlaceholderContext } from './placeholders.ts';
 import { cleanHeaders, errorBody, expandTemplate, isTemplateRef, wrapBody, wrapperOf } from './responses.ts';
 import { mountPath, Router, type Handler, type Params } from './router.ts';
 import { toCtx } from './server.ts';
@@ -1117,9 +1117,10 @@ export class Engine {
     };
   }
 
-  /** A body from the definition: a template reference is expanded, anything else has its placeholders filled. */
+  /** A body from the definition: a template reference is expanded, and placeholders are filled. One without any goes out as it is, however long. */
   private bodyOf(body: unknown, values: PlaceholderContext): { body: unknown; status?: number; headers?: Record<string, string> } {
-    return isTemplateRef(body) ? expandTemplate(body, this.state.definition.responseTemplates, values) : { body: fill(body, values) };
+    if (isTemplateRef(body)) return expandTemplate(body, this.state.definition.responseTemplates, values);
+    return { body: hasPlaceholders(body) ? fill(body, values) : body };
   }
 
   /** What the placeholders of one request can see. `user` is set after the token check. */

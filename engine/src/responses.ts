@@ -90,7 +90,8 @@ export function wrapperOf(definition: Pick<Backend, 'responses' | 'responseTempl
 
 /** The wrapper with `{{body}}` replaced by the endpoint's body (kept as it is: its own `{{...}}` text is not filled again). */
 export function wrapBody(wrapper: unknown, body: unknown, ctx: PlaceholderContext): unknown {
-  return fill(wrapper, { ...ctx, responseBody: { value: body } });
+  // The body itself may be of any length. Only what the wrapper adds, such as the body a second time, has the cap.
+  return fill(wrapper, { ...ctx, responseBody: { value: body } }, JSON.stringify(body).length);
 }
 
 /** What the engine's own error answers look like under each format. */

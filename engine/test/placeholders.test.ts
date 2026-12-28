@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { TEST_MODE_HEADER, TEST_MODE_NOW } from '../src/constants.ts';
 import { Rng } from '../src/import/generate.ts';
-import { fill, fillText, MAX_OUTPUT_CHARS, PlaceholderError, tokenize, type PlaceholderContext } from '../src/placeholders.ts';
+import { fill, fillText, hasPlaceholders, MAX_OUTPUT_CHARS, PlaceholderError, tokenize, type PlaceholderContext } from '../src/placeholders.ts';
 import type { BackendInput } from '../src/schema.ts';
 
 import { json, serve, stopAll } from './helpers.ts';
@@ -257,6 +257,40 @@ describe('AC-LP-6 {{params.id}} and the rest take effect live', () => {
     const response = await fetch(`${url}/amp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who: 'x'.repeat(500_000) }) });
     expect(response.status).toBe(500);
     expect(String((await json(response)).detail)).toContain('larger than');
+  });
+
+  it('K3-AC-3: a body without a placeholder is sent as it is, however long it is', async () => {
+    // Longer than the cap for filled bodies, and full of numbers, which count for more there than their length.
+    const rows = Array.from({ length: 20_000 }, (_, id) => ({ id, price: id / 4, note: 'x'.repeat(50) }));
+    const { url } = await serve(live({ endpoints: [{ id: 'plain', type: 'static', method: 'GET', path: '/plain', body: { rows } }] }));
+    const response = await fetch(`${url}/plain`);
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    expect(text.length).toBeGreaterThan(MAX_OUTPUT_CHARS);
+    expect(JSON.parse(text)).toEqual({ rows });
+  });
+
+  it('K3-AC-3: a long body without a placeholder is sent in the wrapper of the backend too', async () => {
+    const rows = Array.from({ length: 20_000 }, (_, id) => ({ id, note: 'x'.repeat(50) }));
+    const { url } = await serve(live({ responses: { success: { ok: true, data: '{{body}}' } }, endpoints: [{ id: 'plain', type: 'static', method: 'GET', path: '/plain', body: { rows } }] }));
+    const response = await fetch(`${url}/plain`);
+    expect(response.status).toBe(200);
+    expect(await json(response)).toEqual({ ok: true, data: { rows } });
+  });
+
+  it('K3-AC-3: a wrapper that repeats a long body is still refused', async () => {
+    const { url } = await serve(live({ responses: { success: { a: '{{body}}', b: '{{body}}', c: '{{body}}' } }, endpoints: [{ id: 'plain', type: 'static', method: 'GET', path: '/plain', body: { text: 'x'.repeat(700_000) } }] }));
+    const response = await fetch(`${url}/plain`);
+    expect(response.status).toBe(500);
+    expect(String((await json(response)).detail)).toContain('larger than');
+  });
+
+  it('K3-AC-3: a body nested too deeply to look through counts as one with placeholders', () => {
+    let deep: unknown = '{{params.id}}';
+    for (let i = 0; i < 200; i += 1) deep = { a: deep };
+    expect(hasPlaceholders(deep)).toBe(true);
+    expect(hasPlaceholders({ a: [1, 'plain', { b: null }] })).toBe(false);
+    expect(hasPlaceholders({ a: [{ b: 'Hi {{params.id}}' }] })).toBe(true);
   });
 
   it('AC-LP-6 keeps prototype-pollution attempts in the request body out of the process', async () => {

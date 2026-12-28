@@ -208,7 +208,10 @@ function asText(value: unknown, budget: Budget): string {
 }
 
 class Budget {
-  private left = MAX_OUTPUT_CHARS;
+  private left: number;
+  constructor(chars: number) {
+    this.left = chars;
+  }
   spend(chars: number): void {
     this.left -= chars + 4;
     if (this.left < 0) throw new PlaceholderError(`The response is larger than ${String(MAX_OUTPUT_CHARS)} characters once its placeholders are filled.`);
@@ -261,14 +264,17 @@ function fillValue(value: unknown, ctx: PlaceholderContext, budget: Budget, dept
   return value;
 }
 
-/** Fills every placeholder in a JSON value (keys are left alone). Throws `PlaceholderError` when the result would be too large. */
-export function fill(value: unknown, ctx: PlaceholderContext): unknown {
-  return fillValue(value, ctx, new Budget(), 0);
+/**
+ * Fills every placeholder in a JSON value (keys are left alone). Throws `PlaceholderError` when the result would be too
+ * large. `more` is room above the cap, for a value that is large before anything is filled.
+ */
+export function fill(value: unknown, ctx: PlaceholderContext, more = 0): unknown {
+  return fillValue(value, ctx, new Budget(MAX_OUTPUT_CHARS + more), 0);
 }
 
 /** Fills the placeholders in one piece of text as text (for header values). Control characters are removed. */
 export function fillText(text: string, ctx: PlaceholderContext): string {
-  const budget = new Budget();
+  const budget = new Budget(MAX_OUTPUT_CHARS);
   let out = '';
   for (const piece of tokenize(text)) out += typeof piece === 'string' ? piece : asText(valueOf(piece, ctx), budget);
   budget.spend(out.length);
@@ -276,9 +282,9 @@ export function fillText(text: string, ctx: PlaceholderContext): string {
   return out.replace(/[\u0000-\u001f\u007f]/g, '');
 }
 
-/** Whether a value holds any placeholder at all (so plain bodies skip the work). */
+/** Whether a value holds any placeholder at all (so plain bodies skip the work). One nested too deeply counts as yes: `fill` refuses it. */
 export function hasPlaceholders(value: unknown, depth = 0): boolean {
-  if (depth > MAX_DEPTH) return false;
+  if (depth > MAX_DEPTH) return true;
   if (typeof value === 'string') return value.includes('{{') || value.includes('\\{{');
   if (Array.isArray(value)) return value.some((item) => hasPlaceholders(item, depth + 1));
   if (isRecord(value)) return Object.values(value).some((item) => hasPlaceholders(item, depth + 1));
