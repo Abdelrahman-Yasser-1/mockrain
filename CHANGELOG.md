@@ -126,6 +126,9 @@
   stayed for a third of a second.
 - Fixed: a long table in Data ran out of the window, and its last records could not be reached, until Content was opened
   once.
+- Easier to use with a keyboard, a screen reader or high contrast. The focus shows in high contrast too, and on the open
+  language of an entry. Fields have a clearer edge, the brackets of JSON are easier to read in light, and the headings are
+  in order. A failed export, a folder that is not empty and a wrong value or header are read out.
 
 ### Engine and package
 

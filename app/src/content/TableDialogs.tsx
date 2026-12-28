@@ -80,7 +80,7 @@ export function SetFieldDialog({ fields, count, busy, error, onClose, onApply }:
             <ValueInput field={field} value={value} onChange={(text) => { setValue(text); setProblem(null); }} />
           </label>
         )}
-        {problem === null ? null : <span className="error">{problem}</span>}
+        {problem === null ? null : <span className="error" role="alert">{problem}</span>}
         <ErrorNote error={error === null ? null : errorMessage(error)} />
         <div className="row end">
           <button type="button" onClick={onClose}>Cancel</button>

@@ -46,7 +46,7 @@
   background: var(--md-panel);
   color: var(--md-chalk);
   border: 0;
-  border-bottom: 1px solid var(--md-line);
+  border-bottom: 1px solid var(--md-control-border);
   border-radius: 0;
   font: inherit;
 }

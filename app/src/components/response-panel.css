@@ -2,7 +2,7 @@
 .md-views > .md-tab-panel { flex: 1; min-height: 0; overflow: auto; }
 .md-response { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; color: var(--md-chalk); background: var(--md-panel); font: var(--md-fs-sm)/var(--md-lh-ui) var(--md-ui); }
 .md-response-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2) var(--md-s4); padding: var(--md-s3) var(--md-s6); border-bottom: 1px solid var(--md-line); }
-.md-response-head h3 { margin: 0; font-size: var(--md-fs-sm); font-weight: var(--md-fw-semibold); }
+.md-response-head h2 { margin: 0; font-size: var(--md-fs-sm); font-weight: var(--md-fw-semibold); }
 .md-response-status { padding: var(--md-s1) var(--md-s3); border-radius: var(--md-r1); font-weight: var(--md-fw-semibold); }
 .md-response-status[data-tone='ok'] { color: var(--md-healthy); background: var(--md-healthy-dim); }
 .md-response-status[data-tone='warn'] { color: var(--md-warn); background: var(--md-warn-dim); }

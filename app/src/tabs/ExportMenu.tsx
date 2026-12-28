@@ -78,7 +78,7 @@ export function ExportMenu({
           {note}
         </span>
       )}
-      {run.error === null ? null : <span className="error">{errorMessage(run.error)}</span>}
+      {run.error === null ? null : <span className="error" role="alert">{errorMessage(run.error)}</span>}
     </>
   );
 }

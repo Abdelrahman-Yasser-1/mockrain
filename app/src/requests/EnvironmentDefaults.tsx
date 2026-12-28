@@ -116,7 +116,7 @@ export function EnvironmentDefaults({ environment, canWrite, save }: Environment
           changed();
         }}
       />
-      {problem !== null && <p className="runner-error">{problem}</p>}
+      {problem !== null && <p role="status" className="runner-error">{problem}</p>}
       {state.error !== undefined && (
         <p role="alert" className="runner-error">
           Could not save: {state.error}

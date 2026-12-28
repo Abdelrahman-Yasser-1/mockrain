@@ -1,5 +1,5 @@
 .md-empty-state { padding: var(--md-s9); text-align: center; color: var(--md-chalk); font: var(--md-fs-md)/var(--md-lh-ui) var(--md-ui); }
-.md-empty-state h3 { margin: var(--md-s2) 0; font-size: var(--md-fs-md); }
+.md-empty-state h2 { margin: var(--md-s2) 0; font-size: var(--md-fs-md); }
 .md-empty-state p { color: var(--md-dim); margin-block: var(--md-s2) var(--md-s5); }
 .md-empty-state > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--md-s4); }
 .md-empty-state button { font: inherit; padding: var(--md-s2) var(--md-s7); border: 1px solid var(--md-control-border); border-radius: var(--md-r1); background: var(--md-panel); color: var(--md-live); cursor: pointer; }

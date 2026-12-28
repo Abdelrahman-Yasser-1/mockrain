@@ -317,7 +317,7 @@ function NewDesktopBackendDialog({ startWith = 'mobile-app', onClose, onCreated 
             {folder === null ? null : <code className="path-chip">{folder.path}</code>}
           </div>
           {folder !== null && !folder.empty ? (
-            <p className="error">That folder is not empty. Choose an empty or new folder.</p>
+            <p className="error" role="alert">That folder is not empty. Choose an empty or new folder.</p>
           ) : null}
           <ErrorNote error={pick.error === null ? null : errorMessage(pick.error)} />
         </fieldset>

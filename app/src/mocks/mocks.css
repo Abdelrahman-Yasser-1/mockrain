@@ -779,6 +779,10 @@
   line-height: 1.5;
   resize: vertical;
 }
+/* A field needs an edge that can be seen (WCAG 1.4.11). A block of code to read does not. */
+textarea.mocks-code {
+  border-color: var(--md-control-border);
+}
 .mocks-code:focus-visible {
   outline: none;
   box-shadow: var(--md-focus);

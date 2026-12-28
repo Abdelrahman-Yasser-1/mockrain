@@ -343,7 +343,7 @@
   gap: var(--md-s4);
   min-width: 0;
 }
-.call-side h4 {
+.call-side h2 {
   margin: 0;
   color: var(--md-chalk);
   font-size: var(--md-fs-base);
