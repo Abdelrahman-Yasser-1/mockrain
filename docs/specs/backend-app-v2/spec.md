@@ -1243,9 +1243,14 @@ starts after W3c. N8 is last.
     field, a count, updating every matching record, one row for each person, filters, fixed values, "success" in place of
     the record, a new password with a code, closing the account and the photo. `RouteForm.test.tsx` makes each one and
     checks the example and what is saved. The table itself is made in Data.
-- [ ] **T17.N8** Proof with the template (made in the template's repository).
+- [x] **T17.N8** Proof with the template (made in the template's repository).
   - Its backend uses these abilities in place of the answers written by hand, with the package from N6, and its test
     suites pass. What had to be worked around there comes back here as a fix.
+  - Done as (2026-12-28): the new password, closing the account and the message to support are no answers written by hand
+    any more, and all its tests and its flows on two phones pass. It uses `loginFailureStatus` 401 and no `invalidStatus`,
+    because its server has 400 for a wrong field and 422 for a taken value, and one setting cannot be both. Two things came
+    back: two commands on one new folder could stop with "database is locked" (fixed), and a `pattern` in the rules of a
+    request was dropped without a word. It stays unchecked for safety, and the schema and the guide say so now.
 
 ### Phase K: production readiness (`ws17/k-release`)
 - [x] **T17.K0** **Final-name gate (owner decision).** Before the first public release the owner picks the real name and confirms the domain and the trademark check. Then the frozen layer is renamed once, with migration: the bundle identifier (copy the old registry), the data folder, the `MOCKRAIN_*` variables (read both prefixes, warn on the old one), the headers (accept both), the cookies and `mkr_` keys (keep old keys valid), the preset id and test-kit exports (keep aliases). The HKDF label and snapshot kind stay as they are.
