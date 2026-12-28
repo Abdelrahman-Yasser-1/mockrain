@@ -11,8 +11,11 @@ description: "The Mac app opens like any other app, once the owner has an Apple 
 [ADR-025](025-unsigned-releases.md) left signing for after 1.0. The first beta showed what that costs: the owner
 downloaded the app, and macOS offered "Move to Trash". A person must be able to open Mockrain like any other app.
 
-macOS opens a download without this warning only when Apple knows who made it and has checked it (notarization). There is no
-free way. A checksum, Homebrew or another kind of package does not change it.
+macOS opens a download from a browser without this warning only when Apple knows who made it and has checked it (notarization).
+There is no free way for that file. A checksum, Homebrew or another kind of package does not change it.
+
+The free way around it is the command in [ADR-025](025-unsigned-releases.md), and it is the one in use: the owner wants a free
+solution. This decision prepares the paid one for later. Nothing waits for it.
 
 ## Decision
 
