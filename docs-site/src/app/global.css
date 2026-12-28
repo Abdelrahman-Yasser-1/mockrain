@@ -2,7 +2,7 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* The colours of the app. */
+/* The colours of the app (app/src/design/tokens.css), so the docs and the pictures in them look like one product. */
 :root {
   --color-fd-primary: #514ad8;
   --color-fd-primary-foreground: #ffffff;
@@ -11,6 +11,35 @@
 
 :root:not(.dark) {
   --color-fd-background: #ffffff;
+  --color-fd-foreground: #212635;
+  --color-fd-muted: #f7f8fb;
+  --color-fd-muted-foreground: #60697e;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #212635;
+  --color-fd-card: #f7f8fb;
+  --color-fd-card-foreground: #212635;
+  --color-fd-border: #e3e6ee;
+  --color-fd-secondary: #eef0f6;
+  --color-fd-secondary-foreground: #212635;
+  --color-fd-accent: #eeedff;
+  --color-fd-accent-foreground: #514ad8;
+}
+
+.dark,
+.dark #nd-sidebar {
+  --color-fd-background: #15171d;
+  --color-fd-foreground: #e4e8f1;
+  --color-fd-muted: #1b1e26;
+  --color-fd-muted-foreground: #a0a9bc;
+  --color-fd-popover: #1b1e26;
+  --color-fd-popover-foreground: #e4e8f1;
+  --color-fd-card: #1b1e26;
+  --color-fd-card-foreground: #e4e8f1;
+  --color-fd-border: #303541;
+  --color-fd-secondary: #262a36;
+  --color-fd-secondary-foreground: #e4e8f1;
+  --color-fd-accent: #302e50;
+  --color-fd-accent-foreground: #b2adff;
 }
 
 .dark {
