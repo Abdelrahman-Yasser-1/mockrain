@@ -41,6 +41,19 @@ The answer is exactly this:
 You have a backend. Your app can call the same address. To change what it sends, edit `shop/backend.json`, or open
 the folder in the Mockrain app.
 
+## What happens to a call
+
+<Flow
+  label="What happens to a call"
+  steps={[
+    { title: 'Your app calls', text: 'It uses the address of the backend, as it will use the real one.' },
+    { title: 'A route takes it', text: 'Mockrain finds the route for the method and the path.' },
+    { title: 'A response is chosen', text: 'The active one. With Normal, the first whose conditions fit.' },
+    { title: 'Your app gets it', text: 'At once, or after the delay that you set.' },
+    { title: 'Traffic shows it', text: 'With the request, the response and why it was chosen.' },
+  ]}
+/>
+
 ## The app and the package
 
 Both use the same folder, so what you make in one works in the other.
