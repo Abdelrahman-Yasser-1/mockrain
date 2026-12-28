@@ -163,8 +163,8 @@ From here you cannot go back: npm never lets anybody use a number twice.
   ```
 
 - [ ] Open the page of the release without signing in. Download one file and compare its sum.
-- [ ] Offer the new files on the docs site: change `version` in `docs-site/src/lib/release.ts`, not before the release is
-      public. Then press each download on the first page.
+- [ ] Offer the new files on the docs site: change `version` in `docs-site/src/lib/release.ts` and `VERSION` in
+      `docs-site/public/install.sh`, not before the release is public. Then press each download on the first page, and run the command for the Mac.
 - [ ] Take new pictures for the first page when the app looks different: in `app/`, run
       `yarn screenshots --home ../docs-site/src/assets/home` after `yarn workspace mockrain build:dashboard`.
 
