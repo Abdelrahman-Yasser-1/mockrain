@@ -25,7 +25,7 @@ Or add one line at the top level of `backend.json`:
 
 A taken username now gets 422, and the list of errors names the field: `body.username`. Use 400 if your app expects 400 for both. Remove the line to go back to 400 and 409.
 
-This changes the status for wrong fields in accounts, tables and content, for a taken value, and for requests that a route rejects.
+This changes the status for wrong fields in accounts, tables and content, for a taken value, and for [requests that a route rejects](./reference-request-rules.md).
 
 It does not change a body that is not valid JSON, a wrong password at sign-in, or a status that you wrote yourself.
 
