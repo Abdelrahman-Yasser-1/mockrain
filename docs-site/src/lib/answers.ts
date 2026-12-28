@@ -33,3 +33,17 @@ export const answers: readonly [Answer, ...Answer[]] = [
   { id: 'server-error', label: 'Server error', scenario: 'serverError', ...problem(500, 'Internal Server Error') },
   { id: 'slow', label: 'Slow', scenario: 'slow', ...product, waitMs: 3000 },
 ];
+
+/** What an app that calls the route shows its user. The words of the errors are its own. */
+export type PhoneView = Readonly<{ kind: 'product'; title: string; text: string; price: number } | { kind: 'problem'; title: string; text: string }>;
+
+const problems: Readonly<Record<number, Readonly<{ title: string; text: string }>>> = {
+  404: { title: 'This product is gone', text: 'Look for another one in the shop.' },
+  429: { title: 'Too many tries', text: 'Wait a minute, then try again.' },
+};
+
+export function phoneShows({ status, body }: Answer): PhoneView {
+  if (status >= 400) return { kind: 'problem', ...(problems[status] ?? { title: 'Something went wrong', text: 'It is not your fault. Try again soon.' }) };
+  const { title, description, price } = JSON.parse(body) as { title: string; description: string; price: number };
+  return { kind: 'product', title, text: description, price };
+}
