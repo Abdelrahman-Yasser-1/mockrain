@@ -10,7 +10,7 @@ questions: [How do I open the app when macOS blocks it?, Why does Windows say it
 
 Download the file for your system from the releases on the project's GitHub page.
 
-Your system will warn you. A signature costs money every year, so there is none before version 1.0 is out.
+Your system will warn you. A signature costs money every year, so there is none yet.
 
 ## Check the file first
 
