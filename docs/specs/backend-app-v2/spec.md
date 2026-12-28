@@ -1088,6 +1088,9 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - Reference pages are lists, with steps only where there is something to do.
     - The first page makes a backend from the `products` preset and calls `GET /products/1`. A test runs the commands
       with the engine of the repository. `npx mockrain` works for a reader only after the first release (T17.K4).
+    - Since 2026-12-28 the page opens with a route whose answer the reader chooses, then three places of the app. The
+      three commands are at its end, and it says how to run them before the first release. `answers.test.ts` asks the
+      engine for each answer.
     - A page that says what the app cannot do yet says so: the proxy, its recordings and the list of snapshots have no
       screen, and Agents works in the desktop app only.
     - The picture of Agents takes its answers about MCP from a second engine that runs `serve`, as the desktop app does.
