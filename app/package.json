@@ -12,9 +12,10 @@
     "build:web": "tsc --noEmit && vite build --mode web --outDir dist-web",
     "tauri": "tauri",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests && node --test scripts/image-diff.test.mjs scripts/installer.test.mjs",
+    "test": "vitest run --passWithNoTests && node --test scripts/budget-rules.test.mjs scripts/image-diff.test.mjs scripts/installer.test.mjs",
     "typecheck": "tsc --noEmit",
     "screenshots": "node scripts/screenshots.mjs",
+    "budgets": "node scripts/budgets.mjs",
     "design-shots": "node scripts/design-shots.mjs"
   },
   "dependencies": {

@@ -8,11 +8,14 @@ import { fileURLToPath } from 'node:url';
 /** The engine's command line, run from its TypeScript source. */
 export const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../../engine/src/cli.ts');
 
+/** The command line as the npm package ships it (`yarn workspace mockrain build`), for the scripts that measure time. */
+export const packedCli = resolve(dirname(fileURLToPath(import.meta.url)), '../../engine/dist/cli.mjs');
+
 /** Runs `web` and resolves once the engine has printed its address and the one-time login code. */
-export function startWeb(backendsDir, env = process.env) {
+export function startWeb(backendsDir, env = process.env, program = cli) {
   const child = spawn(
     process.execPath,
-    [cli, 'web', '--backends-dir', backendsDir, '--admin-port', '0', '--no-open'],
+    [program, 'web', '--backends-dir', backendsDir, '--admin-port', '0', '--no-open'],
     {
       env,
       stdio: ['ignore', 'pipe', 'inherit'],
