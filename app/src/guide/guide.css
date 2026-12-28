@@ -1,4 +1,4 @@
-.guide-help-icon { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 16px; height: 16px; vertical-align: -3px; font-size: var(--md-fs-xs); line-height: 1; border: 1px solid var(--md-line3); cursor: pointer; border-radius: var(--md-full); color: var(--md-dim); background: transparent; }
+.guide-help-icon { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 16px; height: 16px; vertical-align: baseline; font-size: var(--md-fs-xs); line-height: 1; border: 1px solid var(--md-line3); cursor: pointer; border-radius: var(--md-full); color: var(--md-dim); background: transparent; }
 /* The sign is small, so that it stays quiet beside a label. The place to press is 24 by 24. */
 .guide-help-icon::after { position: absolute; inset: -5px; content: ''; border-radius: inherit; }
 .guide-help-icon:hover, .guide-help-icon[aria-expanded='true'] { border-color: var(--md-live); color: var(--md-live); }
