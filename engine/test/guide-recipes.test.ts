@@ -69,6 +69,18 @@ describe('N7: the examples of the guide do what the page says', () => {
     expect((await call('GET /notifications/unread-count', undefined, token)).body).toEqual({ unread: 0 });
   });
 
+  it('T17.N8: a fixed route that refuses a wrong body, and does not check a pattern', async () => {
+    const route = examples('reference-request-rules')[0] as { request: { body: { properties: { message: Record<string, unknown> } } } };
+    const { call } = await backendWith(routes(route));
+    expect(await call('POST /messages', { topic: 'bug', message: 'Hi' })).toEqual({ status: 200, body: { success: true } });
+    const refused = await call('POST /messages', { topic: 'order', message: '' });
+    expect(refused.status).toBe(400);
+    expect((refused.body.errors as { path: string }[]).map((problem) => problem.path)).toEqual(['body.topic', 'body.message']);
+    route.request.body.properties.message.pattern = '^never$';
+    const lenient = await backendWith(routes(route));
+    expect((await lenient.call('POST /messages', { topic: 'bug', message: 'Hi' })).status).toBe(200);
+  });
+
   it('X1-AC-11: images and documents in a response', async () => {
     const [photo] = examples('response-files');
     const text = readFileSync(new URL('../../guide/response-files.md', import.meta.url), 'utf8');
