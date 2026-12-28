@@ -8,6 +8,9 @@ on:
       - 'guide/**'
       # A test follows the first page with this engine and compares the answer.
       - 'engine/src/**'
+      # The first page has the pictures of What's new and the mark.
+      - 'docs/brand/familiar/**'
+      - 'app/src/assets/whats-new/**'
       - '.github/workflows/docs-site.yml'
       - '.github/actions/setup-yarn/**'
   push:

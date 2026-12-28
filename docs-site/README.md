@@ -12,6 +12,9 @@ The documentation site for Mockrain: the desktop app's guide and the npm package
   (`src/lib/guide-source.ts`), so the app and the site always show the same text. They render under `/docs/guide/*`.
   Their order is the list of tasks in `guideTasks`: start, connect an app, show an error, save a response, inspect
   calls, send requests, then the reference. A test names a page that is not in it.
+- `src/app/(home)/page.tsx` — the first page. Its pictures are those of What's new (`app/src/assets/whats-new`), so they
+  change with the app.
+- `src/lib/answers.ts` — the answers that a reader can choose on the first page. A test asks the engine for each one.
 - `src/lib/first-steps.ts` — the three commands and the answer on the first page. The docs open with the same ones, and
   `first-steps.test.ts` runs them with the engine of this repository.
 - `public/guide-shots/**` — the light and dark pictures of the guide's recipes, taken from the app. How to take them

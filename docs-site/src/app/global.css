@@ -2,6 +2,23 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* The colours of the app. */
+:root {
+  --color-fd-primary: #514ad8;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #514ad8;
+}
+
+:root:not(.dark) {
+  --color-fd-background: #ffffff;
+}
+
+.dark {
+  --color-fd-primary: #b2adff;
+  --color-fd-primary-foreground: #15171d;
+  --color-fd-ring: #b2adff;
+}
+
 /* An answer to compare word for word: all of it is on the screen, and beside the copy button. */
 .wrap-lines pre {
   width: 100%;

@@ -37,6 +37,8 @@ export function deadLinks({ file, text }: SitePage, known: ReadonlySet<string>):
     .filter((to) => {
       const guide = /^\.\/([\w-]+)\.md$/.exec(to)?.[1];
       if (inGuide) return guide === undefined || !known.has(`/docs/guide/${guide}`);
+      // A link inside one page needs its target in that page.
+      if (to.startsWith('#')) return !text.includes(`id="${to.slice(1)}"`);
       return !known.has(to);
     });
 }
