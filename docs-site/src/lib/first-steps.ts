@@ -15,6 +15,6 @@ export const firstAnswer =
 
 /** Take this out of the first page and of the docs when the package is on npm (docs/release-checklist.md). */
 export const beforeRelease = {
-  text: 'Mockrain is not on npm yet, and the desktop app has no download yet.',
+  text: 'The package is not on npm yet, and the desktop app has no download yet.',
   command: 'node engine/src/cli.ts',
 };
