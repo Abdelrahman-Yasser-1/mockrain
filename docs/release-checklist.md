@@ -193,15 +193,15 @@ of an employer: macOS shows its name.
 - [ ] In Keychain Access, export that certificate as `mockrain.p12` with a password.
 - [ ] On [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api), make a team key with the access
       "Developer". Download the `.p8` file: that works only once. Note the key ID and the issuer ID.
-- [ ] Give the repository the five secrets. Each command asks for the value or reads the file, so nothing stays in the
-      history of the terminal:
+- [ ] Put the five secrets in the environment `release` of the repository. GitHub gives them to `main` and to a tag `v*` only.
+      Each command asks for the value or reads the file, so nothing stays in the history of the terminal:
 
   ```sh
-  openssl base64 -A -in mockrain.p12 | gh secret set APPLE_CERTIFICATE
-  gh secret set APPLE_CERTIFICATE_PASSWORD
-  gh secret set APPLE_API_KEY
-  gh secret set APPLE_API_ISSUER
-  gh secret set APPLE_API_KEY_FILE < AuthKey_KEYID.p8
+  openssl base64 -A -in mockrain.p12 | gh secret set APPLE_CERTIFICATE --env release
+  gh secret set APPLE_CERTIFICATE_PASSWORD --env release
+  gh secret set APPLE_API_KEY --env release
+  gh secret set APPLE_API_ISSUER --env release
+  gh secret set APPLE_API_KEY_FILE --env release < AuthKey_KEYID.p8
   ```
 
 - [ ] Keep both files in a password manager, and delete them from the disk.
