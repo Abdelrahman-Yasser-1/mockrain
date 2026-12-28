@@ -15,7 +15,7 @@ For an error:
 1. Start the backend and open the route in **Routes**.
 2. In **Active response**, choose **Not found**, **Rate limited** or **Server error**.
 3. Reload the screen in your app and look at what it shows.
-4. Choose **Normal** to go back, or **Undo** on the notice.
+4. Choose **Normal** to go back, or **Undo** on the notice. When the backend stops, each route goes back to Normal too.
 
 For an empty state, or your own error:
 

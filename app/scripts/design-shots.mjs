@@ -53,6 +53,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
+import { walkFlow } from './flow-walk.mjs';
 import { walkCalls } from './calls-walk.mjs';
 import { walkKeyboard } from './keyboard-walk.mjs';
 import { walkRoutes } from './route-walk.mjs';
@@ -919,6 +920,7 @@ try {
       ...(await walkSections(page, base)),
       ...(await walkWorkspace(browser)),
       ...(await walkTeam(browser)),
+      ...(await walkFlow(browser)),
     ];
   }
 } finally {
