@@ -18,6 +18,7 @@ import { cli, maskLan, openPlace, serveMcp, signIn, startWeb } from './web-sessi
 
 const VIEW = { width: 1280, height: 800 };
 const RELEASE_VIEW = { width: 1100, height: 720 };
+const HOME_VIEW = { width: 1440, height: 900 };
 const TONES = ['light', 'dark'];
 const TIMEOUT = 8_000;
 
@@ -149,6 +150,49 @@ export const RELEASE_SHOTS = [
   },
 ];
 
+const call = (name) => [route(name), send];
+/** The first page of the docs site has these, across the whole page. */
+export const HOME_SHOTS = [
+  {
+    id: 'error',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [route(/^GET \/products\b/), { role: 'radio', name: /Server error$/ }, send],
+  },
+  {
+    id: 'traffic',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [
+      ...call(/^GET \/categories/),
+      ...call(/^GET \/orders/),
+      route(/^GET \/products\b/),
+      { role: 'radio', name: /Server error$/ },
+      send,
+      button('Traffic'),
+      { role: 'button', name: /^GET \/api\/v1\/products$/, settle: 600 },
+    ],
+  },
+  {
+    id: 'file',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [
+      route(/^GET \/products\/:id\/image/),
+      { role: 'textbox', name: 'id', exact: true, fill: '1' },
+      tab('Mock response'),
+      { role: 'textbox', name: 'Words', exact: true, fill: '', settle: 300 },
+      { role: 'textbox', name: 'Words', exact: true, fill: 'Essence Mascara', settle: 1500 },
+      { ...button('Test draft'), settle: 1200 },
+    ],
+  },
+  { id: 'data', open: { sample: 'shop', place: 'Data' }, steps: [{ role: 'button', name: /^products/, settle: 600 }] },
+  { id: 'agents', open: { sample: 'shop', place: 'Agents' } },
+  // The last one, because the others would show the slow network too.
+  {
+    id: 'network',
+    open: { sample: 'shop', place: 'Simulate' },
+    steps: [{ fold: 'Network' }, { role: 'radio', name: 'Slow 3G', exact: true }],
+  },
+];
+
 /** What must not be in a picture: the name of the person, their folders and the address of their computer. */
 function privateWords(work) {
   const own = Object.values(networkInterfaces()).flat().filter((net) => net && !net.internal).map((net) => net.address);
@@ -275,6 +319,9 @@ async function shoot({ browser, out, port, only }, { shots, view, scale, quality
 
 /** The pictures of What's new. */
 export const shootRelease = (options) => shoot(options, { shots: RELEASE_SHOTS, view: RELEASE_VIEW, scale: 1.25, quality: 0.8 });
+
+/** The pictures of the first page of the docs site. */
+export const shootHome = (options) => shoot(options, { shots: HOME_SHOTS, view: HOME_VIEW, scale: 2, quality: 0.86 });
 
 /** The pictures of every recipe, and the list of them. */
 export async function shootRecipes(options) {
