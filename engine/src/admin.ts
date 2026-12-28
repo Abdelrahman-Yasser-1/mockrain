@@ -399,19 +399,27 @@ export function createAdminServer(manager: Manager, extras: AdminExtras = {}, to
       'x-accel-buffering': 'no',
     });
     const last = Number(req.headers['last-event-id']);
+    const stop = (): void => {
+      clearInterval(timer);
+      unsubscribe();
+    };
     const send = (entry: { id: number }): void => {
-      if (res.writableLength > MAX_BUFFERED_BYTES) return void res.end();
+      if (res.writableEnded) return;
+      if (res.writableLength > MAX_BUFFERED_BYTES) {
+        // The reader is too slow. What waits is still sent, and nothing may be written after the end: that error would
+        // stop the backend. The reader connects again and asks for the entries after the last one it got.
+        stop();
+        res.end();
+        return;
+      }
       res.write(`id: ${entry.id}\nevent: request\ndata: ${JSON.stringify(entry)}\n\n`);
     };
+    const timer = setInterval(() => res.write(': keep-alive\n\n'), keepAliveMs);
+    res.on('close', stop);
     res.write('retry: 2000\n\n');
     // Subscribing and reading the snapshot happen in one tick, so no entry is missed or sent twice.
     const unsubscribe = engine.requests.subscribe(send);
     for (const entry of engine.requests.snapshot(Number.isInteger(last) && last > 0 ? last : 0)) send(entry);
-    const timer = setInterval(() => res.write(': keep-alive\n\n'), keepAliveMs);
-    res.on('close', () => {
-      clearInterval(timer);
-      unsubscribe();
-    });
   }
 
   /**
