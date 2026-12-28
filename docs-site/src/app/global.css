@@ -35,3 +35,154 @@ html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
 }
+
+/*
+ * Motion. Each one answers something: a page that opens, a call that travels, a choice. None runs without an end, and all
+ * of them are off for a person who asked the system for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  #nd-page {
+    animation: arrive 260ms ease-out both;
+  }
+
+  .shimmer {
+    animation: shimmer 1.1s linear infinite;
+  }
+
+  .falling > span {
+    animation: fall 1.7s cubic-bezier(0.45, 0.05, 0.9, 0.7) both;
+  }
+
+  /* The files fall into the backend in turn, and its routes appear. */
+  .stream .stream-route {
+    opacity: 0;
+  }
+
+  .stream.falling .stream-drop {
+    animation: into-backend 700ms cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--turn) * 170ms) both;
+  }
+
+  .stream.falling .stream-route {
+    animation: arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(650ms + var(--turn) * 200ms) both;
+  }
+
+  .travel-there {
+    animation: travel 620ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  .travel-back {
+    animation: travel 620ms cubic-bezier(0.5, 0, 0.3, 1) reverse both;
+  }
+
+  .ripple {
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--color-fd-primary);
+    border-radius: 9999px;
+    animation: ripple 900ms ease-out both;
+  }
+
+  /* The app stands up as it comes into view. Without support for this it is simply there. */
+  @supports (animation-timeline: view()) {
+    .settle {
+      transform-origin: 50% 0;
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+
+.shimmer {
+  background: linear-gradient(100deg, #eceef4 35%, #f8f9fc 50%, #eceef4 65%) 0 0 / 250% 100%;
+}
+
+.rain > span {
+  position: absolute;
+  top: -8rem;
+  border-radius: 9999px;
+  opacity: 0;
+}
+
+.stream-drop {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 34px;
+  border-radius: 9999px;
+  background: linear-gradient(#5951df00, #7237ff 50%, #2dc2ff);
+  opacity: 0;
+}
+
+/* It travels down between the two on a phone, and to the right on a large screen. */
+.drop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--drop);
+  box-shadow: 0 0 22px 4px color-mix(in srgb, var(--drop) 55%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes travel {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@media (width >= 64rem) {
+  .drop {
+    top: 50%;
+    left: 0;
+  }
+
+  .travel-there,
+  .travel-back {
+    animation-name: travel-wide;
+  }
+}
+
+@keyframes travel-wide {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -25% 0; }
+}
+
+/* The drops of the mark lean, and fall the way they lean. */
+@keyframes fall {
+  0% { opacity: 0; transform: rotate(24deg) translateY(0); }
+  15% { opacity: 0.85; }
+  80% { opacity: 0.7; }
+  100% { opacity: 0; transform: rotate(24deg) translateY(62rem); }
+}
+
+@keyframes into-backend {
+  0% { opacity: 0; transform: translateY(-10px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(110px); }
+}
+
+@keyframes ripple {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+@keyframes settle {
+  from { transform: perspective(1800px) rotateX(16deg) scale(0.93); }
+  to { transform: none; }
+}

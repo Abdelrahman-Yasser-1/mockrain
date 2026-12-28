@@ -18,6 +18,16 @@ test('lists products', async () => {
 });
 ```
 
+<Flow
+  label="What the test kit does in one run"
+  steps={[
+    { title: 'Copy the data', text: 'A clean copy, for this run only.' },
+    { title: 'Start', text: 'On this computer, on a free port.' },
+    { title: 'Your tests call it', text: 'Real requests and real responses.' },
+    { title: 'Stop', text: 'Your folder is as it was.' },
+  ]}
+/>
+
 ## Jest and Vitest
 
 With Jest, the kit wires `beforeAll`/`afterAll` itself, so the example above just works. With Vitest,
