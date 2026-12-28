@@ -4,6 +4,7 @@ description: "Installers are not signed until after 1.0, checksums say what they
 ---
 
 - **Status:** accepted · 2026-12-26. [ADR-026](026-signed-mac-app.md) replaces it for macOS
+  once there is an Apple Developer account
 - **Task:** T17.K2
 
 ## Context

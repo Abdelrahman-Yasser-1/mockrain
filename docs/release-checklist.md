@@ -185,7 +185,8 @@ From here you cannot go back: npm never lets anybody use a number twice.
 
 ## Once: sign the Mac app
 
-After this, macOS opens a download without a warning ([ADR-026](adr/026-signed-mac-app.md)). Use your own account, not the one
+This is optional: the install command already works without a warning, for free. After this, macOS opens a download from a
+browser without one too ([ADR-026](adr/026-signed-mac-app.md)). Use your own account, not the one
 of an employer: macOS shows its name.
 
 - [ ] Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/) as a person. It costs money every year.
