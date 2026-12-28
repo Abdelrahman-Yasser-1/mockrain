@@ -122,6 +122,8 @@
 - What is behind a dialog gets darker in both tones. In dark it got lighter, and a confirm dialog hid the whole page.
 - An open tab keeps its close button in view at 800 px, Settings shows all its sections there, and every clock time has
   the same form.
+- The dashboard opens on the last place without a wait, and the other places open at once too. Before, a grey stand-in
+  stayed for a third of a second.
 
 ### Engine and package
 

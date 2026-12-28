@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 
 import type { Role } from '../api/team';
 import type { BackendStatus } from '../api/types';
 import { RoleProvider } from '../hooks/team';
 import { APP_USERS } from '../content/appUsers';
+import { readyLazy } from '../ui/readyLazy';
 import { Skeleton } from '../ui/Skeleton';
 import '../ui/read-page.css';
 import { BackendOnly } from './BackendOnly';
@@ -12,15 +13,22 @@ import { canEditSettings, NAMES } from './places';
 import type { Place } from './signalStore';
 import type { Navigation } from './useNavigation';
 
-// Each place loads when it first opens, so the first download stays small (AC-LP-6).
-const MocksScreen = lazy(() => import('../mocks/MocksScreen').then((module) => ({ default: module.MocksScreen })));
-const HistoryPlace = lazy(() => import('../requests/HistoryPlace').then((module) => ({ default: module.HistoryPlace })));
-const TrafficScreen = lazy(() => import('../traffic/TrafficScreen').then((module) => ({ default: module.TrafficScreen })));
-const DataPlace = lazy(() => import('../content/DataPlace').then((module) => ({ default: module.DataPlace })));
-const ContentPlace = lazy(() => import('../content/ContentPlace').then((module) => ({ default: module.ContentPlace })));
-const RequestsScreen = lazy(() => import('../requests/RequestsScreen').then((module) => ({ default: module.RequestsScreen })));
-const SimulateScreen = lazy(() => import('../simulate/SimulateScreen').then((module) => ({ default: module.SimulateScreen })));
-const SettingsPage = lazy(() => import('../settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+// Each place has a file of its own, so the first download stays small (AC-LP-6).
+const MocksScreen = readyLazy(() => import('../mocks/MocksScreen').then((module) => module.MocksScreen));
+const HistoryPlace = readyLazy(() => import('../requests/HistoryPlace').then((module) => module.HistoryPlace));
+const TrafficScreen = readyLazy(() => import('../traffic/TrafficScreen').then((module) => module.TrafficScreen));
+const DataPlace = readyLazy(() => import('../content/DataPlace').then((module) => module.DataPlace));
+const ContentPlace = readyLazy(() => import('../content/ContentPlace').then((module) => module.ContentPlace));
+const RequestsScreen = readyLazy(() => import('../requests/RequestsScreen').then((module) => module.RequestsScreen));
+const SimulateScreen = readyLazy(() => import('../simulate/SimulateScreen').then((module) => module.SimulateScreen));
+const SettingsPage = readyLazy(() => import('../settings/SettingsPage').then((module) => module.SettingsPage));
+
+const PARTS: Readonly<Record<Place, Readonly<{ load: () => Promise<void> }>>> = {
+  mocks: MocksScreen, history: HistoryPlace, traffic: TrafficScreen, simulate: SimulateScreen,
+  data: DataPlace, content: ContentPlace, runner: RequestsScreen, settings: SettingsPage,
+};
+/** Loads the file of a place before it opens, so that it opens at once (T17.K3). */
+export const loadPlace = (place: Place): Promise<void> => PARTS[place].load();
 
 /** The class of each place's page, and what stands in while it loads. */
 const LOOK: Readonly<Record<Place, Readonly<{ page: string; skeleton: 'list' | 'table' | 'settings' }>>> = {

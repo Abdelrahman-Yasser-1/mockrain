@@ -8,6 +8,7 @@ import type { MenuEntry, MenuModel } from '../commands/menu';
 import { loadDrafts, newTab, saveDrafts } from '../requests/model';
 import { adminRoutes, makeApi, renderWithApi, RUNNING, STOPPED, type RouteHandler } from '../test/fakeApi';
 import { bar, barButton, openPlace } from '../test/window';
+import { loadPlace } from './PlaceView';
 import { initialSignalState, loadSignalState, saveSignalState, signalReducer, type Place } from './signalStore';
 import { Window } from './Window';
 
@@ -71,6 +72,17 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete document.documentElement.dataset.os;
+});
+
+describe('T17.K3 a place that was loaded ahead', () => {
+  it('K3-AC-1: opens without a stand-in, which would stay for 300 ms', async () => {
+    await loadPlace('simulate');
+    openWindow([RUNNING]);
+    await screen.findByRole('listitem', { name: 'shop' });
+    fireEvent.click(barButton('Simulate'));
+    expect(screen.queryByRole('status', { name: 'Reading Simulate' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
+  });
 });
 
 describe('W2-AC-1: every place opens in every way, and all of them open the same page', () => {
