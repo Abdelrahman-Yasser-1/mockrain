@@ -143,6 +143,8 @@ From here you cannot go back: npm never lets anybody use a number twice.
   npm publish ../mockrain.tgz
   ```
 
+- [ ] Say on the docs site that it is there: take out `beforeRelease` (`docs-site/src/lib/first-steps.ts`), its paragraph on
+      the first page, and "Not on npm yet" in `docs-site/content/docs/index.mdx`.
 - [ ] Use it as a new person would, in an empty folder:
 
   ```sh
