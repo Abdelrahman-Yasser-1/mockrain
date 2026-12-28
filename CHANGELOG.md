@@ -25,7 +25,8 @@ command.
 - A route can answer with an image or a document that Mockrain makes: PNG, JPEG, SVG, PDF, Word, CSV or text, with the
   size, the look and the words you choose. A file of an exact size, up to 500 MB, tests a large download.
 - Responses can hold values of the call and made-up names, dates, addresses, images and documents.
-- Rules say what a call needs, and a wrong call gets an answer that says what to change.
+- Rules say what a call needs. A wrong call is noted in Traffic, or refused with the list of wrong fields if you choose
+  that.
 
 ### Send calls yourself
 
