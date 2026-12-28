@@ -29,25 +29,8 @@
 .entries-types .content-count {
   margin-left: 0;
 }
-.content-table > .md-tab-panel:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
 
 /* The list of entries. */
-/* The box has the border, so its edge shows while the table scrolls sideways in it. */
-.content-rows[data-scroll-x] {
-  margin: 0 var(--content-x) 28px;
-  padding: 0;
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r4);
-}
-/* With an entry open beside it, the list has no room for the date. The entry shows it under Versions (T17.W9). */
-.content-rows[data-scroll-x] {
-  container-type: inline-size;
-}
 @container (max-width: 520px) {
   .entries-table :is(th, td):last-child {
     display: none;
