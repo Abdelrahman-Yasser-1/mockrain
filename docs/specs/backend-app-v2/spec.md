@@ -1126,6 +1126,10 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     - The design check has three new places (New backend, Agents with MCP on, and a place that could not be read), the
       main flows by keyboard only, and every stop of Tab at 800 × 600.
     - The names of the wire stay: `scenario` in the header, in `backend.json` and in the tools for agents.
+- [x] **T17.W10** A second look after the first beta, at the app and at the docs site (owner, 2026-12-28).
+  - The look stays the one of the design file. [`reviews/2026-12-28-ui-review.md`](reviews/2026-12-28-ui-review.md) lists
+    what changed, why, and what stays open.
+  - Signs in buttons come from `ui/Glyph.tsx`. A test refuses a typed character such as × or ⋮ as a sign.
 
 ### Phase N: everything a mobile app asks for (`ws17/n-<slug>`, 2026-12-25)
 

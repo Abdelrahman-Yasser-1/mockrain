@@ -103,6 +103,8 @@ app uses (`:has()`, container queries, `color-mix()`).
 
 ## Left open
 
+The third and the fourth are done since [`2026-12-28-ui-review.md`](2026-12-28-ui-review.md).
+
 - The engine reads the schema of its own GraphQL route when that view opens, and Traffic shows the call as "Your app".
 - The refusal of a WebSocket still says "No endpoint for this path."
 - The state of a backend stays Running while the dashboard has no connection to its server.

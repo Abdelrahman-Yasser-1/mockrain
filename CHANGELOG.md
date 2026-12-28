@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The JSON of a response has colours in Traffic, History and Requests too, not only in Routes.
+- When the dashboard loses its connection, a backend shows State unknown, and no longer Running.
+- A route that has its own server-error response no longer shows a second Server error beside it.
+- Before the first Send, the request has more of the window. After it, the response has half, or the part you chose.
+- Folders of routes read as names: App config, GraphQL. The calls below a route are Recent calls, with their number.
+- Quieter buttons and signs: the same icons everywhere, a search sign in the filters, and done steps step back.
+- Docs: the guide's pages are in groups that open, and the site has the colours of the app.
+
 ## 1.0.0-beta.1 - 2026-12-28
 
 The first beta, to try before 1.0.0. Things can still change. Mockrain gives your app a backend that runs on your
