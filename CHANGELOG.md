@@ -139,6 +139,7 @@
   a request for `//`.
 - Fixed: a route could not answer with 1 MB of JSON. It got a 500 about placeholders, also when the body had none. A body
   without placeholders has no limit now, with or without a success wrapper.
+- Fixed: a backend stopped when many large calls came faster than an open window could read them.
 - An address that nothing answers says "No route for GET /path." The app and the guide say route too.
 - The OpenAPI export and the TypeScript types describe what every route really sends and takes: without hidden fields and
   the owner, with `sortBy` and `order`, the marks of a deleted row, `dir` of content, all profile fields of a user, and
