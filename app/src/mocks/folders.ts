@@ -1,5 +1,6 @@
 import type { EndpointDef, EndpointStat } from '../api/types';
 import { delayText, normalStatus } from './responses';
+import { labelOf } from './choices';
 import { BUILT_IN_RESPONSES, statFor, statusTone } from './routes';
 
 /** The width of the tree in pixels: the design's, and how far it goes (T17.W3a). */
@@ -11,9 +12,9 @@ export type RouteFolder = Readonly<{ id: string; name: string; routes: readonly 
 const OTHER = 'Other';
 const isName = (part: string) => /[\p{L}\p{N}]/u.test(part) && !/^[:*{]/.test(part);
 /** Names that people write in one way only. */
-const WRITTEN: Readonly<Record<string, string>> = { graphql: 'GraphQL', api: 'API', oauth: 'OAuth' };
+const WRITTEN: ReadonlyMap<string, string> = new Map([['graphql', 'GraphQL'], ['api', 'API'], ['oauth', 'OAuth']]);
 /** "products" reads as a title. A name that already has a capital letter, such as iOS, is left as it is. */
-const titled = (name: string) => WRITTEN[name] ?? (name === name.toLowerCase() ? name.charAt(0).toUpperCase() + name.slice(1) : name);
+const titled = (name: string) => WRITTEN.get(name) ?? (name === name.toLowerCase() ? name.charAt(0).toUpperCase() + name.slice(1) : name);
 /** A part of a path in words: "app-config" is "app config". */
 const worded = (part: string) => part.replace(/[-_]+/g, ' ').trim();
 
@@ -73,11 +74,11 @@ export function factsOf(endpoint: EndpointDef, active: Readonly<Record<string, s
   const name = active?.[endpoint.id];
   if (name === undefined) return { ...calls, pin: null, status: normalStatus(endpoint), delay: routeDelay };
   const own = endpoint.scenarios?.[name];
-  const builtIn = own === undefined ? BUILT_IN_RESPONSES[name] : undefined;
+  const builtIn = own === undefined && Object.hasOwn(BUILT_IN_RESPONSES, name) ? BUILT_IN_RESPONSES[name] : undefined;
   const status = builtIn?.status ?? own?.status ?? null;
   return {
     ...calls,
-    pin: { label: builtIn?.label ?? name, status, tone: statusTone(status ?? 200) },
+    pin: { label: labelOf(name), status, tone: statusTone(status ?? 200) },
     status,
     delay: own?.delayMs === undefined ? routeDelay : `${String(own.delayMs)} ms`,
   };

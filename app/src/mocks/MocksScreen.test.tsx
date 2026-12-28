@@ -224,7 +224,7 @@ describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
     };
     setup({ data: pinned, active: { 'get.products': 'unauthorized' } });
     const routes = await screen.findByRole('tree', { name: 'Routes' });
-    const row = await within(routes).findByRole('treeitem', { name: /^GET \/products,.*pinned unauthorized 401/ });
+    const row = await within(routes).findByRole('treeitem', { name: /^GET \/products,.*pinned Unauthorized 401/ });
     expect(row).toHaveTextContent('/products401');
     expect(within(row).getByText('401')).toHaveClass('mocks-status', 'warn');
     expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('3 routes · 15 hits · 1 pinned');

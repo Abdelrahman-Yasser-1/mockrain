@@ -11,6 +11,9 @@ describe('W3a: the folder of a route', () => {
     [route('GET', '/products/:id'), 'Products'],
     [route('GET', '/app-config'), 'App config'],
     [route('POST', '/graphql'), 'GraphQL'],
+    // Names that every object of JavaScript has are names of routes too.
+    [route('GET', '/constructor'), 'Constructor'],
+    [route('GET', '/orders', { tags: ['__proto__'] }), '__proto__'],
     [route('GET', '/orders', { tags: ['order-items'] }), 'Order-items'],
     [route('GET', '/orders', { tags: ['iOS'] }), 'iOS'],
     [route('GET', '/orders', { tags: ['  '] }), 'Orders'],
