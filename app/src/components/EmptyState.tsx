@@ -10,7 +10,7 @@ export type EmptyStateProps = Readonly<{
 export function EmptyState({ icon, title, text, primaryAction, secondaryAction }: EmptyStateProps) {
   const id = useId();
   return <section className="md-empty-state" aria-labelledby={id}>
-    {icon && <span aria-hidden="true">{icon}</span>}<h2 id={id}>{title}</h2><p>{text}</p>
+    {icon && <span aria-hidden="true">{icon}</span>}<h2 id={id} className="md-empty-title">{title}</h2><p>{text}</p>
     <div>{primaryAction && <button className="md-empty-primary" type="button" onClick={primaryAction.onClick}>{primaryAction.label}</button>}
       {secondaryAction && <button type="button" onClick={secondaryAction.onClick}>{secondaryAction.label}</button>}</div>
   </section>;
