@@ -591,7 +591,7 @@ describe('Content types (T17.D2, design D7, T17.W6)', () => {
     const { seen } = setup({ role: 'viewer' });
     const panel = await openHello();
     expect(screen.queryByRole('button', { name: 'New entry' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '+ New type' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New type' })).toBeNull();
     expect(within(panel).getByText('You can read this entry. Editors and owners can change it.')).toBeInTheDocument();
     expect(within(panel).getByLabelText('title · text *')).toBeDisabled();
     expect(within(panel).queryByRole('button', { name: 'Save draft' })).toBeNull();

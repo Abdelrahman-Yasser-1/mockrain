@@ -16,6 +16,7 @@ import {
   reordered,
 } from './folders';
 import { statusTone } from './model';
+import { Glyph } from '../ui/Glyph';
 
 export type FolderViewProps = Readonly<{
   folder: RunnerFolder;
@@ -343,7 +344,7 @@ export function FolderView({
           openMenu(entry, event.currentTarget);
         }}
       >
-        ⋯
+        <Glyph name="more" />
       </button>
     </td>
   );

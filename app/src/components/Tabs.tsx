@@ -3,6 +3,7 @@ import type { DragEvent, ReactNode } from 'react';
 
 import { ContextMenu, menuPosition } from './ContextMenu';
 import type { MenuItem, MenuPosition } from './ContextMenu';
+import { Glyph } from '../ui/Glyph';
 import './tabs.css';
 
 export type TabItem = Readonly<{
@@ -171,7 +172,7 @@ export function Tabs({ id, variant, tabs, activeId, labels, onActivate, onClose,
             {tab.dirty && <span className="md-tab-unsaved" role="img" aria-label={labels.unsaved} />}
           </button>
           {!tab.pinned && !fixed && <button type="button" className="md-tab-close" aria-label={labels.close(nameOf(tab))}
-            onClick={() => { onClose([tab.id]); }}><span aria-hidden="true">×</span></button>}
+            onClick={() => { onClose([tab.id]); }}><Glyph name="close" /></button>}
         </div>;
       })}
     </div>

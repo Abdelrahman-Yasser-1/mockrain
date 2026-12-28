@@ -21,4 +21,11 @@ describe('native form controls', () => {
       .map((path) => relative(SRC, path));
     expect(offenders).toEqual([]);
   });
+
+  it('draws the signs in buttons with Glyph, and not with a character of the font', () => {
+    const offenders = sources(SRC)
+      .filter((path) => />\s*(?:[×✕⋮⋯▾▸✓]|•••|\+ [A-Z])[^<]*</u.test(readFileSync(path, 'utf8')))
+      .map((path) => relative(SRC, path));
+    expect(offenders).toEqual([]);
+  });
 });

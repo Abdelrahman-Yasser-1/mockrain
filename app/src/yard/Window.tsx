@@ -360,6 +360,7 @@ function SignalWindow() {
         <Header
           backend={backend}
           backends={list}
+          lost={backends.isError}
           menus={menus}
           tone={theme.tone}
           {...(onRoutes ? { routesShown: narrow ? routesOver : !routesHidden } : {})}

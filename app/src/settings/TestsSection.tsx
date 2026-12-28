@@ -16,6 +16,7 @@ import { ErrorNote } from '../ui/bits';
 import { emptyExpectation, EXPECT_METHODS, expectationProblem, expectationsOf, needsCount, TIMES_LABELS, type ExpectationRow, type ExpectMethod, type Times } from './expectations';
 import { SettingRow } from './parts';
 import { Skeleton } from '../ui/Skeleton';
+import { Glyph } from '../ui/Glyph';
 
 
 /** The expected requests: a table to fill in, a check against the request log, and the file for the CLI. */
@@ -90,7 +91,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
                   </td>
                   <td>
                     <button type="button" className="ghost" aria-label={`Remove expected request ${n}`} onClick={() => { setRows((list) => list.filter((item) => item.key !== row.key)); }}>
-                      ×
+                      <Glyph name="close" />
                     </button>
                   </td>
                 </tr>
@@ -100,7 +101,7 @@ function ExpectedRequests({ backend }: { backend: BackendStatus }) {
         </table></div>
         <div className="settings-actions">
           <button type="button" onClick={() => { setRows((list) => [...list, emptyExpectation()]); }}>
-            + Add expectation
+            <Glyph name="plus" /> Add expectation
           </button>
         </div>
         {problem === null ? null : <p className="settings-problem">{problem}</p>}

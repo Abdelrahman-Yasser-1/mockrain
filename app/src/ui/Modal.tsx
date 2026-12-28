@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { Glyph } from './Glyph';
 
 const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -53,7 +54,7 @@ export function Modal({ title, onClose, children, wide = false, sheet = false }:
   return (
     <div className={sheet ? 'overlay guide-overlay' : 'overlay'}>
       <div ref={box} className={sheet ? 'modal guide-sheet' : wide ? 'modal wide' : 'modal'} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown}>
-        <div className="modal-heading"><h2 id={titleId}>{title}</h2><button type="button" className="modal-close" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="modal-heading"><h2 id={titleId}>{title}</h2><button type="button" className="modal-close" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></div>
         {children}
       </div>
     </div>

@@ -9,7 +9,9 @@ describe('W3a: the folder of a route', () => {
   it.each([
     [route('GET', '/products/:id', { tags: ['Shop front', 'x'] }), 'Shop front'],
     [route('GET', '/products/:id'), 'Products'],
-    [route('GET', '/app-config'), 'App-config'],
+    [route('GET', '/app-config'), 'App config'],
+    [route('POST', '/graphql'), 'GraphQL'],
+    [route('GET', '/orders', { tags: ['order-items'] }), 'Order-items'],
     [route('GET', '/orders', { tags: ['iOS'] }), 'iOS'],
     [route('GET', '/orders', { tags: ['  '] }), 'Orders'],
     [route('GET', '/:tenant/users'), 'Users'],

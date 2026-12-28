@@ -15,7 +15,7 @@ const headerLabels = (what: string): KeyValueLabels => ({
   key: 'Name',
   value: 'Value',
   description: 'Note',
-  add: '+ Add header',
+  add: 'Add header',
   rowMenu: `${what} actions`,
   delete: 'Remove',
   bulk: 'Bulk edit',

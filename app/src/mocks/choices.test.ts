@@ -19,6 +19,12 @@ describe('choicesOf', () => {
       [201, 'Normal', false], [402, 'declined', true], [404, 'Not found', false], [429, 'Rate limited', false], [503, 'Server error', true],
     ]);
   });
+  it('leaves out a built-in response that the route has under a name of its own, unless it is the active one', () => {
+    const own = route({ 'server-error': { status: 500 }, 'Not Found': { status: 404 } });
+    expect(choicesOf(own, undefined).map((item) => item.label)).toEqual(['Normal', 'Server error', 'Not found', 'Rate limited']);
+    // Both are there, so the one of the route has the name that is in its file.
+    expect(choicesOf(own, 'serverError').map((item) => item.label)).toEqual(['Normal', 'server-error', 'Not found', 'Rate limited', 'Server error']);
+  });
   it('shows another built-in response while it is the active one', () => {
     expect(choicesOf(route(), 'forbidden').at(-1)).toMatchObject({ key: 'forbidden', label: 'Forbidden', status: 403 });
   });

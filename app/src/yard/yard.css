@@ -115,6 +115,9 @@
   align-items: center;
   gap: 10px;
 }
+.signal-checklist li[data-done='true'] { color: var(--md-dim); }
+.signal-checklist li > .md-glyph { color: var(--md-dim); }
+.signal-checklist li[data-done='true'] > .md-glyph { color: var(--md-healthy); }
 .signal-checklist button {
   background: none;
   border: 0;

@@ -20,9 +20,15 @@ export const CHOICES: readonly { id: Rotation; name: string; about: string }[] =
 export const FAIL_ONCE = 'failOnce';
 const FAIL_ONCE_RESPONSE: Scenario = { status: 500, then: { after: 1 } };
 
-/** The name of a response as the person reads it. A built-in one keeps its name when the route makes it its own. */
-export const labelOf = (name: string): string =>
-  name === NORMAL ? 'Normal' : name === FAIL_ONCE ? 'Fail once' : (Object.hasOwn(BUILT_IN_RESPONSES, name) ? BUILT_IN_RESPONSES[name]?.label : undefined) ?? name;
+/** A name without what differs between `server-error`, `Server error` and `serverError`. */
+const plain = (name: string): string => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const LABELS: ReadonlyMap<string, string> = new Map([
+  ...Object.entries(BUILT_IN_RESPONSES).map(([name, { label }]) => [plain(name), label] as const),
+  [plain(FAIL_ONCE), 'Fail once'],
+]);
+
+/** The name of a response as the person reads it. One that a route calls `server-error` reads as the built-in one does. */
+export const labelOf = (name: string): string => (name === NORMAL ? 'Normal' : (LABELS.get(plain(name)) ?? name));
 
 export interface Choice {
   key: string;
@@ -37,16 +43,23 @@ const rotates = (endpoint: EndpointDef): boolean => (endpoint.rotation ?? 'match
 /** The status a saved response sends. One with only a delay keeps the status of Normal. */
 const statusOf = (scenario: Scenario, endpoint: EndpointDef): number | null => scenario.status ?? (scenario.body === undefined && scenario.file === undefined ? normalStatus(endpoint) : 200);
 
-/** The buttons of Active response, in their order: Normal, the route's own, then the built-in ones. */
+/**
+ * The buttons of Active response, in their order: Normal, the route's own, then the built-in ones. A built-in one stays
+ * away while the route has its own response with that name, such as `server-error`, unless it is the active one.
+ */
 export function choicesOf(endpoint: EndpointDef, picked: string | undefined): Choice[] {
   const own = endpoint.scenarios ?? {};
+  const taken = new Set(Object.keys(own).filter((name) => !OFFERED.includes(name)).map(plain));
+  const offered = OFFERED.filter((name) => name === picked || Object.hasOwn(own, name) || !taken.has(plain(name)));
   const choice = (key: string): Choice => {
     const scenario = Object.hasOwn(own, key) ? own[key] : undefined;
-    return { key, label: labelOf(key), status: scenario === undefined ? (BUILT_IN_RESPONSES[key]?.status ?? null) : statusOf(scenario, endpoint), own: scenario !== undefined };
+    // Beside the built-in one of that name, the route's own has the name that is in its file.
+    const label = scenario !== undefined && !OFFERED.includes(key) && offered.some((name) => labelOf(name) === labelOf(key)) ? key : labelOf(key);
+    return { key, label, status: scenario === undefined ? (BUILT_IN_RESPONSES[key]?.status ?? null) : statusOf(scenario, endpoint), own: scenario !== undefined };
   };
   const rotating = rotates(endpoint) ? [{ key: ROTATING, label: endpoint.rotation === 'random' ? 'Random' : 'In turn', status: null, own: false }] : [];
   const other = picked !== undefined && !Object.hasOwn(own, picked) && !OFFERED.includes(picked) && Object.hasOwn(BUILT_IN_RESPONSES, picked) ? [picked] : [];
-  return [{ key: NORMAL, label: 'Normal', status: normalStatus(endpoint), own: false }, ...rotating, ...[...Object.keys(own).filter((name) => !OFFERED.includes(name)), ...OFFERED, ...other].map(choice)];
+  return [{ key: NORMAL, label: 'Normal', status: normalStatus(endpoint), own: false }, ...rotating, ...[...Object.keys(own).filter((name) => !OFFERED.includes(name)), ...offered, ...other].map(choice)];
 }
 
 /** What the next request gets. `spent` is the chosen response that has handed over to it. */

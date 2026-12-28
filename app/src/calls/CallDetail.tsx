@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { RunnerHeader } from '../api/admin-api.gen';
 import { statusText, statusTone } from '../mocks/routes';
 import { formatBytes } from '../lib/format';
+import { JsonText } from '../ui/JsonText';
 
 /** Which headers show. It is kept for the whole place, so the next row opens as the one before it was left. */
 export type HeadersShown = Readonly<{ request: boolean; response: boolean }>;
@@ -60,7 +61,7 @@ function Side({ side, name, shown, onShown }: Readonly<{ side: CallSide; name: '
             <p className="call-quiet">No body.</p>
           ) : (
             <>
-              <pre role="region" aria-label={`${name} body`} tabIndex={0}>{body.slice(0, SHOWN)}</pre>
+              <pre role="region" aria-label={`${name} body`} tabIndex={0}><JsonText text={body.slice(0, SHOWN)} /></pre>
               {body.length > SHOWN ? <p className="call-quiet">Only the first {formatBytes(SHOWN)} of {formatBytes(body.length)} show here. Copy takes all of it.</p> : null}
               {side.cut === true ? <p className="call-quiet">The log kept only the start of this body.</p> : null}
             </>

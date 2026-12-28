@@ -13,6 +13,7 @@ import { paramNames } from './call';
 import { paramRows } from './request';
 import { newKey } from './responses';
 import type { RouteCall } from './useRouteCall';
+import { Glyph } from '../ui/Glyph';
 
 const labels = (table: string, one: string): KeyValueLabels => ({
   table,
@@ -20,7 +21,7 @@ const labels = (table: string, one: string): KeyValueLabels => ({
   key: `${one} name`,
   value: `${one} value`,
   description: 'Note',
-  add: `+ Add ${one.toLowerCase()}`,
+  add: `Add ${one.toLowerCase()}`,
   rowMenu: `${one} actions`,
   delete: 'Remove',
   bulk: 'Bulk edit',
@@ -176,7 +177,7 @@ export function CallBody({ endpoint, call, onOpenRequests }: ViewProps) {
           <span className="mocks-muted">Send uploads this text as one file. Its name is in Params, and its type in Headers. To upload a picture or several files, use Requests.</span>
         </label>
       ) : body === '' && !writing ? (
-        <p className="mocks-one-line">This call has no body. <button type="button" onClick={() => { setWriting(true); call.edit({ body: '{\n  \n}' }); }}>+ Add a body</button></p>
+        <p className="mocks-one-line">This call has no body. <button type="button" onClick={() => { setWriting(true); call.edit({ body: '{\n  \n}' }); }}><Glyph name="plus" /> Add a body</button></p>
       ) : (
         <div className="mocks-editor">
           <JsonEditor label="Request body" value={body} onChange={(next) => { call.edit({ body: next }); }} schema={call.schema} height={220} takesFocus={writing} />

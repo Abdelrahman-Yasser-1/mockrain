@@ -305,7 +305,7 @@ describe('W5: routes in Quick open', () => {
     startIn('mocks');
     openWindow([RUNNING], routes);
     await userEvent.click(await screen.findByRole('treeitem', { name: /^GET \/items/ }));
-    await userEvent.click(await screen.findByRole('button', { name: '+ Add query param' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add query param' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Query param name 1' }), 'limit');
     await userEvent.type(screen.getByRole('textbox', { name: 'Query param value 1' }), '5');
     await userEvent.click(screen.getByRole('button', { name: 'Open in Requests' }));

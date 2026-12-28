@@ -128,7 +128,7 @@ describe('T17.W3b: the call of a route', () => {
     await view(/^Headers/);
     expect(screen.getByRole('textbox', { name: 'Header name 1' })).toHaveValue('Idempotency-Key');
     expect(screen.getByText(/so Idempotency-Key is left out/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Header name 3' }), 'Accept');
     await userEvent.type(screen.getByRole('textbox', { name: 'Header value 3' }), 'application/json');
     await userEvent.keyboard(keys);
@@ -204,7 +204,7 @@ describe('T17.W3b: the call of a route', () => {
     await route(/^GET \/items$|^GET \/items,/);
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'POST');
     await view(/^Body$/);
-    await userEvent.click(screen.getByRole('button', { name: '+ Add a body' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add a body' }));
     await waitFor(() => { expect(screen.getByRole('textbox', { name: 'Request body' })).toHaveFocus(); });
   });
 
@@ -215,7 +215,7 @@ describe('T17.W3b: the call of a route', () => {
     await view(/^Headers$/);
     expect(screen.getByText('This call has no headers.')).toBeInTheDocument();
     await view(/^Body$/);
-    await userEvent.click(screen.getByRole('button', { name: '+ Add a body' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add a body' }));
     await view(/^Headers · 1$/);
     expect(screen.getByText('Content-Type: application/json goes with it, because the call has a body.')).toBeInTheDocument();
     expect(screen.getByText('This call has no other headers.')).toBeInTheDocument();
@@ -301,17 +301,17 @@ describe('T17.W3b: the call of a route', () => {
     });
   });
 
-  it('AC-D1-52: lists the recent requests of the app, and marks the ones of Send without counting them', async () => {
+  it('AC-D1-52: lists the recent calls, and marks the ones of Send', async () => {
     setup();
     await screen.findByRole('tree');
-    const rows = () => within(screen.getByRole('table', { name: 'Recent from your app' })).getAllByRole('row');
-    await screen.findByRole('table', { name: 'Recent from your app' });
+    const rows = () => within(screen.getByRole('table', { name: 'Recent calls' })).getAllByRole('row');
+    await screen.findByRole('table', { name: 'Recent calls' });
     expect(rows()).toHaveLength(2);
     expect(rows()[1]).toHaveTextContent('31 ms');
     await send();
     await screen.findByText('Route · declined');
-    await userEvent.click(screen.getByRole('tab', { name: /^From your app/ }));
-    expect(screen.getByRole('tab', { name: /^From your app/ })).toHaveTextContent('1');
+    await userEvent.click(screen.getByRole('tab', { name: /^Recent calls/ }));
+    expect(screen.getByRole('tab', { name: /^Recent calls/ })).toHaveTextContent('2');
     expect(rows()).toHaveLength(3);
     expect(rows()[1]).toHaveTextContent('Sent from here');
   });
@@ -371,10 +371,20 @@ describe('T17.W3b: the call of a route', () => {
   it('has a line between the request and the response that moves with the arrow keys', async () => {
     setup();
     const line = await screen.findByRole('separator', { name: 'Resize the response' });
-    expect(line).toHaveAttribute('aria-valuenow', '50');
+    // Before a Send there is no response, so the request has more of the height.
+    expect(line).toHaveAttribute('aria-valuenow', '72');
+    await send();
+    await waitFor(() => { expect(line).toHaveAttribute('aria-valuenow', '50'); });
     line.focus();
     await userEvent.keyboard('{ArrowUp}{ArrowUp}');
     expect(line).toHaveAttribute('aria-valuenow', '48');
+  });
+  it('keeps the height that a person chose, also before a Send', async () => {
+    setup();
+    const line = await screen.findByRole('separator', { name: 'Resize the response' });
+    line.focus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect(line).toHaveAttribute('aria-valuenow', '70');
   });
   it('is one column in a narrow window', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width: 940px'), addEventListener: vi.fn(), removeEventListener: vi.fn() }));

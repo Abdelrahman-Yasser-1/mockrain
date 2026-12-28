@@ -60,7 +60,7 @@ export function AddressLine({ label, method, methodLabel, methods, methodGroups,
           </select>
         )}
         {field ?? <div ref={addressRef} className="md-address-text" role="textbox" aria-readonly="true" aria-multiline="true" aria-label={addressLabel} tabIndex={0}>{address}</div>}
-        {copyLabel === undefined ? null : <CopyButton text={address} name={copyLabel} />}
+        {copyLabel === undefined ? null : <CopyButton icon text={address} name={copyLabel} />}
       </div>
       {onSend === undefined ? null : (
         <button type="button" className="primary md-address-send" disabled={blocked !== undefined} aria-keyshortcuts={sendKeys} aria-describedby={note === undefined ? undefined : id} onClick={onSend}>

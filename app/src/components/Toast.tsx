@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { Glyph } from '../ui/Glyph';
 import './feedback.css';
 
 export type ToastMessage = Readonly<{
@@ -56,7 +57,7 @@ export function Toast({ message, tone = 'info', duration = 5000, undo, dismissLa
     }}>
     <span>{message}</span>
     {undo && <button type="button" onClick={() => { onDismiss(); undo.onClick(); }}>{undo.label}</button>}
-    <button type="button" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">×</span></button>
+    <button type="button" aria-label={dismissLabel} onClick={onDismiss}><Glyph name="close" /></button>
   </div>;
 }
 

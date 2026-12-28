@@ -7,7 +7,8 @@ import { useApi } from '../api/context';
 import { atLeast } from '../api/team';
 import type { Definition, EndpointDef, RequestEntry } from '../api/types';
 import { CallDetail, NO_HEADERS, type CallSide } from '../calls/CallDetail';
-import { responseLabel, responseName, routeOf, SENT_FROM } from '../calls/calls';
+import { responseLabel, routeOf, SENT_FROM } from '../calls/calls';
+import { labelOf } from '../mocks/choices';
 import { CallTable, type CallColumn } from '../calls/CallTable';
 import { useEverySend, EVERY_SEND } from '../calls/history';
 import { CallName, CallStatus, useCopy } from '../calls/parts';
@@ -90,7 +91,7 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
     for (const [entry, row] of matchSends(log.entries, rows ?? [])) found.set(row.id, entry);
     return found;
   }, [log.entries, rows]);
-  const words = useCallback((row: RunnerHistoryRow) => `${row.request.method} ${SENT_FROM[row.source]} ${String(row.status ?? '')} ${row.response === undefined ? '' : responseName(row.response)}`, []);
+  const words = useCallback((row: RunnerHistoryRow) => `${row.request.method} ${SENT_FROM[row.source]} ${String(row.status ?? '')} ${row.response === undefined ? '' : labelOf(row.response)}`, []);
   const shown = useMemo(() => filterHistory(rows ?? [], filter, words), [rows, filter, words]);
   const choices = useMemo(() => historyChoices(rows ?? []), [rows]);
   const filtered = filter.text.trim() !== '' || filter.method !== '' || filter.status !== 'any' || filter.environment !== '';
@@ -150,7 +151,7 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
       ...(canWrite && entry !== undefined ? saveNotes(entry) : []),
     ];
     const response: CallSide = {
-      title: entry !== undefined ? `Response · ${responseLabel(entry)}` : row.response === undefined ? 'Response' : `Response · ${responseName(row.response)}`,
+      title: entry !== undefined ? `Response · ${responseLabel(entry)}` : row.response === undefined ? 'Response' : `Response · ${labelOf(row.response)}`,
       headers: entry?.res.headers === undefined ? null : headerList(entry.res.headers),
       body: responseBody,
       cut: entry?.res.truncated === true,

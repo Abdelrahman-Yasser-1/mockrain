@@ -15,6 +15,7 @@ import { ErrorNote } from '../ui/bits';
 import { DIRECTION_WORDS, directionOf, followsDirection, localeName, visibleLocales } from './entries';
 import { Skeleton } from '../ui/Skeleton';
 import { ReadFailed } from '../ui/ReadFailed';
+import { Glyph } from '../ui/Glyph';
 
 type Pending = Readonly<{ kind: 'unpublish' } | { kind: 'delete' } | { kind: 'revert'; version: number }>;
 
@@ -265,7 +266,7 @@ export function EntryPanel({ backend, type, config, initial, canWrite, onDirty, 
         <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={onClose}>‹ Back</button>
         <h3 dir="auto">{isNew ? `New ${title} entry` : entryTitle(saved, type, config.defaultLocale)}</h3>
         <span className="grow" />
-        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
+        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new entry' : `Close entry ${String(saved.id)}`} aria-keyshortcuts="Escape" onClick={onClose}><Glyph name="close" /></button>
       </div>
       <div ref={body} className="content-record-body">
         <div className="entries-status">
@@ -443,7 +444,7 @@ export function EntryLoader(props: Omit<EntryPanelProps, 'initial'> & { entryId:
           <button type="button" className="ghost content-back" aria-label="Back to the entries" onClick={rest.onClose}>‹ Back</button>
           <h3>{`Entry ${String(entryId)}`}</h3>
           <span className="grow" />
-          <button type="button" className="ghost content-icon content-close" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}>✕</button>
+          <button type="button" className="ghost content-icon content-close" aria-label={`Close entry ${String(entryId)}`} onClick={rest.onClose}><Glyph name="close" /></button>
         </div>
         <div className="content-record-body">{loaded.isError ? <ReadFailed what="The entry" error={loaded.error} retry={loaded.refetch} /> : <Skeleton label="Reading the entry" />}</div>
       </aside>

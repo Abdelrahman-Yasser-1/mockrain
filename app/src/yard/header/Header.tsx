@@ -17,6 +17,8 @@ export type HeaderProps = Readonly<{
   /** The backend in use; none on the Workspace and on the pages of More. */
   backend?: BackendStatus;
   backends: readonly BackendStatus[];
+  /** The server of this window does not answer, so the state of the backend is not known. */
+  lost?: boolean;
   /** Every button runs a command of the window, so its error shows where the others do. */
   menus: Menus;
   /** Whether the list of routes shows; undefined where there is no list to hide. */
@@ -32,7 +34,7 @@ export type HeaderProps = Readonly<{
  * The header (T17.W2): the wordmark, the button for the routes, the backend with its state, Quick open, Connect, the
  * tone and the account. Its empty parts drag the window.
  */
-export function Header({ backend, backends, menus, routesShown, tone, account, children }: HeaderProps) {
+export function Header({ backend, backends, lost = false, menus, routesShown, tone, account, children }: HeaderProps) {
   const { commands, context, run } = menus;
   const keysOf = (id: string) => {
     const shortcut = commands.find((command) => command.id === id)?.shortcut;
@@ -63,7 +65,7 @@ export function Header({ backend, backends, menus, routesShown, tone, account, c
         </button>
       )}
       <BackendMenu backend={backend} backends={backends} menus={menus} />
-      {backend && <StatePill backend={backend} menus={menus} />}
+      {backend && <StatePill lost={lost} backend={backend} menus={menus} />}
       {children}
       <button
         type="button"

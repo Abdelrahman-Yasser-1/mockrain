@@ -20,6 +20,7 @@ import { NetworkLine } from './NetworkLine';
 import { HEALTH, keepSample, nextStep, sampleCall } from './nextStep';
 import { UsePort } from './UsePort';
 import { useBackendAddress } from '../hooks/useBackendAddress';
+import { Glyph } from '../ui/Glyph';
 
 export type BackendRowProps = Readonly<{
   backend: BackendStatus;
@@ -136,7 +137,7 @@ export function BackendRow({ backend, showFolder, sampled, startError, manage, b
             {step.id === 'send' && sample.isPending ? 'Sending…' : step.label}
           </button>
           <button type="button" className="ghost ws-more" aria-label={`More actions for ${name}`} aria-haspopup="menu" onClick={(event) => { onMenu(menuPosition(event.currentTarget), event.currentTarget); }}>
-            ⋮
+            <Glyph name="more" />
           </button>
         </div>
       </div>

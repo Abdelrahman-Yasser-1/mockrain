@@ -8,6 +8,7 @@ import { Tree, type TreeFolder } from '../components/Tree';
 import { Write } from '../hooks/team';
 import { ExportMenu } from '../tabs/ExportMenu';
 import { Checkbox } from '../ui/controls';
+import { Glyph } from '../ui/Glyph';
 import './route-tree.css';
 import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, TREE_WIDTH, type RouteFacts, type RouteFilter, type StatusFilter } from './folders';
 import { drawnMethod, drawnName } from './routes';
@@ -125,7 +126,7 @@ export function RouteTree({ backend, name, spec, endpoints, active, stats, block
             backend={backend}
             name={name}
             label="More route actions"
-            text="⋯"
+            text={<Glyph name="more" />}
             className="mocks-more"
             before={[
               ...(canWrite ? [{ id: 'import', label: 'Import a file…' }] : []),
@@ -146,23 +147,26 @@ export function RouteTree({ backend, name, spec, endpoints, active, stats, block
       </div>
       {endpoints.length < 2 ? null : (
         <div className="mocks-filters" role="search">
-          <input
-            ref={filterRef}
-            type="search"
-            aria-label="Filter routes"
-            placeholder="Filter routes"
-            value={filter.words}
-            onChange={(event) => { change({ words: event.target.value }); }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape' && filter.words !== '') {
-                event.preventDefault();
-                change({ words: '' });
-              } else if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                tree.current?.querySelector<HTMLElement>('[role="treeitem"]')?.focus();
-              }
-            }}
-          />
+          <span className="mocks-search">
+            <Glyph name="search" />
+            <input
+              ref={filterRef}
+              type="search"
+              aria-label="Filter routes"
+              placeholder="Filter routes"
+              value={filter.words}
+              onChange={(event) => { change({ words: event.target.value }); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && filter.words !== '') {
+                  event.preventDefault();
+                  change({ words: '' });
+                } else if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  tree.current?.querySelector<HTMLElement>('[role="treeitem"]')?.focus();
+                }
+              }}
+            />
+          </span>
           <button
             ref={moreButton}
             type="button"

@@ -65,7 +65,7 @@ describe('W3c: Rules', () => {
 
   it('W3c-AC-3: adds a query param and a body field, and changes and removes one, and writes nothing else', async () => {
     const engine = await setup();
-    await userEvent.click(screen.getByRole('button', { name: '+ Add query param' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add query param' }));
     await userEvent.type(box('Query param 2 name'), 'sort');
     await userEvent.type(box('Query param 2 example'), 'price');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'word type' }), 'number');
@@ -104,7 +104,7 @@ describe('W3c: Rules', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     fireEvent.change(schema, { target: { value: '{"type":"array","items":{"type":"string"}}' } });
     expect(screen.queryByRole('table', { name: 'Body fields' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '+ Add body field' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add body field' })).not.toBeInTheDocument();
     await save();
     await waitFor(() => { expect(requestOf(engine.route('search'))?.body).toEqual({ type: 'array', items: { type: 'string' } }); });
   });
@@ -128,7 +128,7 @@ describe('W3c: Rules', () => {
 
   it('puts an edit on top of what was saved elsewhere in between', async () => {
     const engine = await setup();
-    await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
     await userEvent.type(box('Header 1 name'), 'X-Mine');
     engine.changeOnDisk('search', (route) => ({ ...route, summary: 'By an agent' }));
     await save();

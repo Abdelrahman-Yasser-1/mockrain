@@ -4,6 +4,7 @@ import { Switch } from '../ui/controls';
 import type { FieldRow } from './request';
 import { addField, type FieldEdit, type FieldType, type Shape } from './requestShape';
 import { schemaType } from './request';
+import { Glyph } from '../ui/Glyph';
 
 /** A Required switch. Without `onChange` it only shows the value. */
 export function RouteSwitch({ on, label, onChange, locked = false }: { on: boolean; label: string; onChange?: (on: boolean) => void; locked?: boolean }) {
@@ -81,7 +82,7 @@ export function FieldEditor({ shape, label, what, wrong, fixed = false, onChange
                   <td><RouteSwitch on={fixed || row.required} label={`${called} required`} {...(fixed ? {} : { onChange: (required: boolean) => { set(row, { required }); } })} /></td>
                   {fixed ? null : (
                     <td>
-                      <button type="button" className="mocks-icon" aria-label={`Remove ${called}`} onClick={() => { onChange({ ...shape, rows: shape.rows.filter((item) => item.key !== row.key) }); }}>×</button>
+                      <button type="button" className="mocks-icon" aria-label={`Remove ${called}`} onClick={() => { onChange({ ...shape, rows: shape.rows.filter((item) => item.key !== row.key) }); }}><Glyph name="close" /></button>
                     </td>
                   )}
                 </tr>
@@ -90,7 +91,7 @@ export function FieldEditor({ shape, label, what, wrong, fixed = false, onChange
           </tbody>
         </table>
       )}
-      {fixed ? null : <button type="button" className="mocks-add-row" onClick={() => { onChange(addField(shape)); }}>+ Add {what}</button>}
+      {fixed ? null : <button type="button" className="mocks-add-row" onClick={() => { onChange(addField(shape)); }}><Glyph name="plus" /> Add {what}</button>}
     </>
   );
 }

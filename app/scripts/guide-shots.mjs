@@ -156,7 +156,8 @@ export const HOME_SHOTS = [
   {
     id: 'error',
     open: { sample: 'shop', place: 'Routes' },
-    steps: [route(/^GET \/products\b/), { role: 'radio', name: /Server error$/ }, send],
+    // Longer, so the numbers below count the call too.
+    steps: [route(/^GET \/products\b/), { role: 'radio', name: /Server error$/ }, { ...send, settle: 3000 }],
   },
   {
     id: 'traffic',

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { menuPosition } from './ContextMenu';
 import type { MenuAction, MenuPosition } from './ContextMenu';
 import type { SelectionModel } from './useSelection';
+import { Glyph } from '../ui/Glyph';
 import './selection.css';
 
 const ListId = createContext<string | null>(null);
@@ -49,7 +50,7 @@ export function ListRow({ id, title, subtitle, icon, status, selection, menuLabe
       onClick={(event) => { open(event.currentTarget, menuPosition(event.currentTarget)); }}
       onContextMenu={(event) => { event.preventDefault(); open(event.currentTarget, { x: event.clientX, y: event.clientY }); }}
       onKeyDown={(event) => { if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') { event.preventDefault(); open(event.currentTarget, menuPosition(event.currentTarget)); } }}>
-      <span aria-hidden="true">⋯</span>
+      <Glyph name="more" />
     </button>
   </div>;
 }

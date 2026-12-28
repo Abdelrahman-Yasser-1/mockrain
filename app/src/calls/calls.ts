@@ -1,6 +1,6 @@
 import type { RunnerHistoryRow } from '../api/admin-api.gen';
 import type { Definition, EndpointDef, RequestEntry } from '../api/types';
-import { BUILT_IN_RESPONSES } from '../mocks/routes';
+import { labelOf } from '../mocks/choices';
 import { forRoute } from '../mocks/tryIt';
 import { servedBy, SOURCE_NAMES } from '../traffic/traffic';
 
@@ -43,16 +43,13 @@ export function senderOf(headers: unknown): string | null {
   return agent.slice(0, LONGEST);
 }
 
-/** The name of a response as the route shows it: a built-in has the name that Active response gives it. */
-export const responseName = (name: string): string => BUILT_IN_RESPONSES[name]?.label ?? name;
-
 /** The response that a call got, or who answered when it was not a route. */
 export function responseLabel(entry: RequestEntry): string {
   const by = servedBy(entry);
   if (by !== 'mock') return SOURCE_NAMES[by];
   // The backend answered before the route chose, as it does without a valid sign-in.
   if (entry.matchedBy === undefined) return 'Backend';
-  return entry.matchedBy === 'normal' || entry.scenario === undefined ? 'Normal' : responseName(entry.scenario);
+  return entry.matchedBy === 'normal' || entry.scenario === undefined ? 'Normal' : labelOf(entry.scenario);
 }
 
 /** The order of the engine's router: a written part of a path wins over a parameter. */

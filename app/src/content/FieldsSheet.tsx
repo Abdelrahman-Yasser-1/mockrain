@@ -16,6 +16,7 @@ import { ErrorNote } from '../ui/bits';
 import { FieldDialog, type FieldMode } from './FieldDialog';
 import { PageHead } from './PageHead';
 import { ACCESS_WORDS, draftOf, fieldFrom, fieldTypeText, hiddenForRead, hiddenOf, tableAccess, withFieldMoved, withHidden, type Access, type FieldDraft, type HiddenByEndpoint } from './fields';
+import { Glyph } from '../ui/Glyph';
 
 export type TableView = 'records' | 'fields';
 const TAB_GROUP = 'content-table';
@@ -228,7 +229,7 @@ export function FieldsSheet({ backend, table, tables, total, canWrite, tabs }: R
                     <td>{rule === undefined ? '' : access.ownerFields.includes(field.name) && rule.write === 'nobody' ? 'Nobody · set to the caller' : ACCESS_WORDS[rule.write]}</td>
                     {canWrite ? (
                       <td className="users-act">
-                        <button type="button" className="ghost" aria-haspopup="menu" aria-label={`Actions for ${field.name}`} disabled={busy} onClick={(event) => { setMenu({ field, position: menuPosition(event.currentTarget), trigger: event.currentTarget }); }}>•••</button>
+                        <button type="button" className="ghost" aria-haspopup="menu" aria-label={`Actions for ${field.name}`} disabled={busy} onClick={(event) => { setMenu({ field, position: menuPosition(event.currentTarget), trigger: event.currentTarget }); }}><Glyph name="more" /></button>
                       </td>
                     ) : null}
                   </tr>

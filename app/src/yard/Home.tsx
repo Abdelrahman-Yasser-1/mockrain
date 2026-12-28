@@ -274,7 +274,7 @@ export function Home({
               }}
               items={menu ? menuOf(menu.backend) : []}
             />
-            {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Click a backend to open its routes. Its ⋮ menu opens Traffic and Settings.</Tip>}
+            {nudge === 'tip' && <Tip id="home-backend-actions" screen="home">Click a backend to open its routes. The three dots open Traffic and Settings.</Tip>}
           </>
         )}
         {error && <p role="alert">{error}</p>}

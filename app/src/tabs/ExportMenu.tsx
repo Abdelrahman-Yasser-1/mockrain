@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { adminGet } from '../api/client';
 import { useApi } from '../api/context';
@@ -28,7 +28,7 @@ export function ExportMenu({
   /** The button's accessible name. */
   label?: string;
   /** What the button shows; the label when absent. */
-  text?: string;
+  text?: ReactNode;
   className?: string;
   /** Items listed above the export ones, such as Mocks' Import a file… (UX-7); each prefixes "Export" to its own. */
   before?: readonly { id: string; label: string }[];
