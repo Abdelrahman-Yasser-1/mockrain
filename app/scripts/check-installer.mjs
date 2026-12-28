@@ -3,9 +3,10 @@
 // (engine/scripts/smoke-sea.ts). In CI the app itself starts too, and must stay open. Then it copies the packages to --out, with their SHA-256 sums.
 //
 // Usage: node app/scripts/check-installer.mjs --versions [--tag v1.2.3]     only compare the versions
-//        node app/scripts/check-installer.mjs [--out <folder>]              check the packages
+//        node app/scripts/check-installer.mjs [--out <folder>] [--signed]   check the packages
+// With --signed, a Mac package must also open without a warning: signed, and checked by Apple.
 // On Windows it installs the package into a temporary folder and removes it again, so it runs in CI only there.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chmodSync, closeSync, cpSync, existsSync, globSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -13,12 +14,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { binaryKind, checksumLines, installerProblems, versionProblems } from './installer.mjs';
+import { binaryKind, checksumLines, installerProblems, signatureProblems, versionProblems } from './installer.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tauri = join(root, 'app/src-tauri');
 const bundles = join(tauri, 'target/release/bundle');
-const { values } = parseArgs({ options: { versions: { type: 'boolean' }, tag: { type: 'string' }, out: { type: 'string' } } });
+const { values } = parseArgs({ options: { versions: { type: 'boolean' }, tag: { type: 'string' }, out: { type: 'string' }, signed: { type: 'boolean' } } });
 
 const brand = JSON.parse(readFileSync(join(root, 'brand.json'), 'utf8'));
 const text = (file) => readFileSync(join(root, file), 'utf8');
@@ -36,6 +37,21 @@ function kindOf(file) {
   return binaryKind(bytes.subarray(0, read));
 }
 
+/** Whether Apple lets the app run, and with --signed whether a Mac opens the download without a warning. */
+function checkSignature(file, app) {
+  const programs = { 'the engine': brand.tauri.sidecar, 'the app': brand.packages.app };
+  const problems = Object.entries(programs).flatMap(([name, program]) => {
+    // codesign writes this to the error output.
+    const { stderr } = spawnSync('codesign', ['-dvv', join(app, 'Contents/MacOS', program)], { encoding: 'utf8' });
+    return signatureProblems(name, stderr, values.signed === true);
+  });
+  if (problems.length > 0) throw new Error(`${basename(file)}:\n${problems.map((problem) => `- ${problem}`).join('\n')}`);
+  if (values.signed !== true) return;
+  for (const item of [app, file]) run('xcrun', ['stapler', 'validate', item]);
+  run('spctl', ['--assess', '--type', 'execute', app]);
+  say(`ok  Apple has checked ${basename(file)}, so a Mac opens it without a warning`);
+}
+
 // How each kind of package is opened: the folder its programs are in, the version it says, and how to put things back.
 const OPEN = {
   '.dmg': (file, work) => {
@@ -49,6 +65,7 @@ const OPEN = {
     }
     // Without a sealed bundle macOS calls a downloaded app damaged and offers no way to open it.
     run('codesign', ['--verify', '--deep', '--strict', app]);
+    checkSignature(file, app);
     return { programs: join(app, 'Contents/MacOS'), version: run('plutil', ['-extract', 'CFBundleShortVersionString', 'raw', join(app, 'Contents/Info.plist')]) };
   },
   '.deb': (file, work) => {

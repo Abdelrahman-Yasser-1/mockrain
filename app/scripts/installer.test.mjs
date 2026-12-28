@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { binaryKind, checksumLines, installerProblems, versionProblems } from './installer.mjs';
+import { binaryKind, checksumLines, installerProblems, signatureProblems, versionProblems } from './installer.mjs';
 
 /** The first bytes of a program, the way each system writes them. */
 function elf(machine) {
@@ -70,4 +70,21 @@ test('K2: a tag must be the version of the app, and every file must say the same
 test('K2: the sums are written the way sha256sum and shasum read them', () => {
   const lines = checksumLines([{ name: 'b.deb', bytes: Buffer.from('b') }, { name: 'a.dmg', bytes: Buffer.from('a') }]);
   assert.equal(lines, 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  a.dmg\n3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d  b.deb\n');
+});
+
+// What `codesign -dvv` says about a program.
+const sealed = 'Identifier=dev.mockrain.app\nCodeDirectory v=20500 size=71 flags=0x10002(adhoc,runtime) hashes=11+7\nSignature=adhoc\nTeamIdentifier=not set\n';
+const signed =
+  'Identifier=dev.mockrain.app\nCodeDirectory v=20500 size=71 flags=0x10000(runtime) hashes=11+7\nAuthority=Developer ID Application: Someone (AB12CD34EF)\nAuthority=Developer ID Certification Authority\nTimestamp=1 Jan 2027 at 10:00:00\nTeamIdentifier=AB12CD34EF\n';
+
+test('K5: a program that Apple can check is signed by a known maker, with a time, in the strict mode', () => {
+  assert.deepEqual(signatureProblems('the engine', signed, true), []);
+  assert.match(signatureProblems('the engine', sealed, true).join(), /the engine.*Developer ID/);
+  assert.match(signatureProblems('the app', signed.replace('Developer ID Application', 'Apple Development'), true).join(), /Developer ID/);
+  assert.match(signatureProblems('the app', signed.replace(/Timestamp=.*\n/, ''), true).join(), /time/);
+});
+
+test('K5: a build without an account needs the strict mode too, so a fault in it shows before a release', () => {
+  assert.deepEqual(signatureProblems('the engine', sealed, false), []);
+  assert.match(signatureProblems('the engine', sealed.replace('adhoc,runtime', 'adhoc'), false).join(), /the engine.*hardened runtime/);
 });

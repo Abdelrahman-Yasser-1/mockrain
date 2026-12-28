@@ -30,6 +30,19 @@ export function installerProblems(found, wanted) {
   return problems;
 }
 
+/**
+ * What Apple would refuse in a program of the Mac app: `text` is what `codesign -dvv` says about it. A build without an
+ * account (`signed` is false) has a seal only, but it runs in the same strict mode as a signed one.
+ */
+export function signatureProblems(name, text, signed) {
+  const problems = [];
+  if (!/^CodeDirectory .*flags=\S*\bruntime\b/m.test(text)) problems.push(`${name} does not use the hardened runtime`);
+  if (!signed) return problems;
+  if (!/^Authority=Developer ID Application: /m.test(text)) problems.push(`${name} is not signed with a Developer ID Application certificate`);
+  if (!/^Timestamp=/m.test(text)) problems.push(`the signature of ${name} has no time from Apple`);
+  return problems;
+}
+
 /** The version is in three files. They must agree, and a tag must be `v` and that version. */
 export function versionProblems({ conf, cargo, pkg }, tag) {
   const version = JSON.parse(conf).version;
