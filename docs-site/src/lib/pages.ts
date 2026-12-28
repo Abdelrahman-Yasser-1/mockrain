@@ -23,13 +23,15 @@ export function addresses(): Set<string> {
   return new Set(['/', ...docs, ...guide, ...texts]);
 }
 
+const firstPage = () => readFileSync('src/app/(home)/page.tsx', 'utf8');
+
 const withoutCode = (text: string) => text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '`');
 
 /** The links of a page that open nothing on the site. Links to other sites are left alone. */
 export function deadLinks({ file, text }: SitePage, known: ReadonlySet<string>): string[] {
   const inGuide = file.startsWith(guideDir);
   const links = file.endsWith('.tsx')
-    ? [...text.matchAll(/\bhref="([^"]+)"/g)]
+    ? [...text.matchAll(/\bhref="([^"]+)"|\b(?:href|url): '([^']+)'/g)]
     : [...withoutCode(text).matchAll(/\]\(([^)\s]+)\)|\bhref="([^"]+)"/g)];
   return links
     .map((match) => match[1] ?? match[2] ?? '')
@@ -39,6 +41,8 @@ export function deadLinks({ file, text }: SitePage, known: ReadonlySet<string>):
       if (inGuide) return guide === undefined || !known.has(`/docs/guide/${guide}`);
       // A link inside one page needs its target in that page.
       if (to.startsWith('#')) return !text.includes(`id="${to.slice(1)}"`);
+      // The first page is the only one that others link into.
+      if (to.startsWith('/#')) return !firstPage().includes(`id="${to.slice(2)}"`);
       return !known.has(to);
     });
 }

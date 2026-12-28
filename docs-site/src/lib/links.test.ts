@@ -14,6 +14,7 @@ describe('W8-AC-1: every link of the site opens a page', () => {
     expect(deadLinks({ file: 'content/docs/x.mdx', text: 'See [Gone](/docs/gone) and [CLI](/docs/package/cli).' }, known)).toEqual(['/docs/gone']);
     expect(deadLinks({ file: 'src/app/x.tsx', text: '<Link href="/doc">Docs</Link> <Link href="/docs">Docs</Link>' }, known)).toEqual(['/doc']);
     expect(deadLinks({ file: 'src/app/x.tsx', text: '<a href="#start">Go</a> <a href="#gone">Go</a> <p id="start">' }, known)).toEqual(['#gone']);
+    expect(deadLinks({ file: 'src/app/x.tsx', text: "{ url: '/docs' }, { href: '/#download' }, { href: '/#gone' }, { href: '/gone' }" }, known)).toEqual(['/#gone', '/gone']);
   });
 
   it('gives a link between guide pages its address on the site, which llms.txt keeps too', () => {
