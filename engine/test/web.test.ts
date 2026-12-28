@@ -11,7 +11,7 @@ import { LoginCodes, Sessions } from '../src/web-auth.ts';
 
 import { serve, stopAll } from './helpers.ts';
 
-const FILES: Record<string, string> = { 'index.html': '<!doctype html><script type="module" src="/assets/app-abc123.js"></script>', 'assets/app-abc123.js': 'console.log(1)', 'assets/app-abc123.css': 'a{}' };
+const FILES: Record<string, string> = { 'index.html': '<!doctype html><script type="module" src="/assets/app-abc123.js"></script>', 'assets/app-abc123.js': 'console.log(1)', 'assets/app-abc123.css': 'a{}', 'assets/error-dark-abc123.webp': 'RIFF' };
 const assets: AssetSources = {
   isSea: () => false,
   getAsset: () => {
@@ -335,6 +335,8 @@ describe('the dashboard files (AC-LP-1)', () => {
     expect(String(js.headers['content-type'])).toContain('text/javascript');
     expect(js.headers['content-security-policy']).toBe(DASHBOARD_CSP);
     expect(String((await call(site.port, { path: '/assets/app-abc123.css' })).headers['content-type'])).toContain('text/css');
+    // The pictures of What's new (K4-AC-3).
+    expect((await call(site.port, { path: '/assets/error-dark-abc123.webp' })).headers['content-type']).toBe('image/webp');
   });
 
   it('answers 404 for files that are not there and for tricks, and never reads outside the dashboard', async () => {

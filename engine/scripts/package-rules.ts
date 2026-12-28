@@ -17,11 +17,12 @@ export interface PackageFacts {
 
 const MB = 1_000_000;
 /**
- * The size limits, a little over the size of 2026-12-25 (2.53 MB packed, 9.26 MB unpacked). Two thirds of it is the
- * dashboard's code editor. Raise them on purpose, in the pull request that needs it.
+ * The size limits, a little over the size of 2026-12-28 (3.09 MB packed, 10.22 MB unpacked). Over half of it is the
+ * dashboard's code editor, and 0.4 MB are the pictures of What's new. Raise them on purpose, in the pull request that
+ * needs it.
  */
-export const MAX_PACKED = 2.75 * MB;
-export const MAX_UNPACKED = 10 * MB;
+export const MAX_PACKED = 3.25 * MB;
+export const MAX_UNPACKED = 10.75 * MB;
 
 export const megabytes = (bytes: number): string => `${(bytes / MB).toFixed(2)} MB`;
 

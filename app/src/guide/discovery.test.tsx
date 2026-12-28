@@ -1,10 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { readdirSync } from 'node:fs';
+
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DidYouKnow } from './DidYouKnow';
 import { pickSuggestion, RELEASES, releasesToShow, WHATS_NEW_SEEN, type Release } from './discovery';
 import { guidePages } from './index';
 import { WhatsNew } from './WhatsNew';
 import { WhatsNewScreen } from './WhatsNewScreen';
+import { appNames } from '../test/appNames';
+import { releasePictures } from './releasePictures';
 
 afterEach(() => { localStorage.clear(); });
 const releases: Release[] = [
@@ -75,4 +79,55 @@ it("S8-AC-9: the What's new place lists every release with its date, links to th
 it('S8-AC-9: every shipped note links to a guide page that exists', () => {
   const pages = new Set(guidePages().map((page) => page.id));
   for (const item of RELEASES.flatMap((release) => release.items)) if (item.page !== undefined) expect(pages, item.title).toContain(item.page);
+});
+
+describe('T17.K4 the notes of 1.0', () => {
+  const [release] = RELEASES;
+  const items = release?.items ?? [];
+
+  it('K4-AC-1: are the newest, short, and without a date, which the owner sets on the day', () => {
+    expect(release?.version).toBe('1.0');
+    expect(release?.date).toBeUndefined();
+    expect(items.length).toBeLessThanOrEqual(8);
+    for (const { title, text } of items) expect(text.split(' ').length, title).toBeLessThanOrEqual(32);
+  });
+
+  it('K4-AC-2: name only what is on the screen', () => {
+    const names = appNames();
+    const said: Record<string, string[]> = {
+      'Show an error in one click': ['Active response', 'Not found', 'Rate limited', 'Server error', 'Undo'],
+      'Answer with an image or a document': ['Mock response', 'An image', 'A document'],
+      'See every call': ['Traffic', 'Send again', 'Save as response'],
+      'Test a bad network': ['Simulate'],
+      'Start from what you have': ['Import a file'],
+      'Data that stays': ['Data'],
+      'Connect any app': ['Connect'],
+      'Let an AI agent help': ['Agents'],
+    };
+    expect(Object.keys(said)).toEqual(items.map(({ title }) => title));
+    for (const { title, text } of items) {
+      for (const name of said[title] ?? []) {
+        expect(text, title).toContain(name);
+        expect(names.has(name), name).toBe(true);
+      }
+    }
+  });
+
+  it('K4-AC-3: have a picture in both tones for each item that names one, and no picture is left over', () => {
+    const wanted = items.flatMap(({ picture }) => (picture === undefined ? [] : [picture.id]));
+    expect(wanted.length).toBeGreaterThan(0);
+    expect(readdirSync('src/assets/whats-new').sort()).toEqual(wanted.flatMap((id) => [`${id}-dark.webp`, `${id}-light.webp`]).sort());
+  });
+
+  it('K4-AC-3: show the picture of the tone that the app has, with words for a person who cannot see it', async () => {
+    const shown = items.find(({ picture }) => picture !== undefined)?.picture;
+    if (shown === undefined) throw new Error('No item has a picture.');
+    document.documentElement.dataset.tone = 'light';
+    render(<WhatsNewScreen onGuide={vi.fn()} />);
+    const picture = screen.getByRole('img', { name: shown.shows });
+    expect(picture).toHaveAttribute('src', releasePictures[shown.id].light);
+    document.documentElement.dataset.tone = 'dark';
+    await waitFor(() => { expect(picture).toHaveAttribute('src', releasePictures[shown.id].dark); });
+    delete document.documentElement.dataset.tone;
+  });
 });

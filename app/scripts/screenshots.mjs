@@ -8,7 +8,8 @@
 // (`yarn playwright install chromium`). A screen that cannot be reached is logged and left out; the run fails only
 // when no screenshot was taken at all. With --guide <dir> it also takes the pictures of the guide's recipes
 // (guide-shots.mjs), and with --guide alone only those: `yarn screenshots --guide ../docs-site/public/guide-shots`.
-// --only recipe-share-with-qa takes the picture of one page again. --port is the port of the sample backend.
+// --whats-new <dir> does the same for the pictures of What's new, which the app holds.
+// --only recipe-share-with-qa takes one of those pictures again. --port is the port of the sample backend.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,17 +18,18 @@ import { parseArgs } from 'node:util';
 
 import { chromium } from 'playwright';
 
-import { RECIPE_SHOTS, shootRecipes } from './guide-shots.mjs';
+import { RECIPE_SHOTS, RELEASE_SHOTS, shootRecipes, shootRelease } from './guide-shots.mjs';
 import { cli, maskLan, openPlace, signIn, startWeb } from './web-session.mjs';
 
 const { values } = parseArgs({
-  options: { out: { type: 'string' }, guide: { type: 'string' }, only: { type: 'string' }, port: { type: 'string', default: '8443' } },
+  options: { out: { type: 'string' }, guide: { type: 'string' }, 'whats-new': { type: 'string' }, only: { type: 'string' }, port: { type: 'string', default: '8443' } },
 });
 const port = Number(values.port);
 if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error('--port is a number from 1 to 65535.');
 const guideOut = values.guide === undefined ? undefined : resolve(values.guide);
-// With only --guide, the pictures of the guide are all that is asked for.
-const out = values.out === undefined && guideOut !== undefined ? undefined : resolve(values.out ?? 'screenshots');
+const releaseOut = values['whats-new'] === undefined ? undefined : resolve(values['whats-new']);
+// With only --guide or --whats-new, those pictures are all that is asked for.
+const out = values.out === undefined && (guideOut ?? releaseOut) !== undefined ? undefined : resolve(values.out ?? 'screenshots');
 
 const BACKEND = 'Shop';
 /** The places of the bar, then the pages of More. */
@@ -159,10 +161,15 @@ try {
     console.log(`${length} of ${RECIPE_SHOTS.length} guide pictures in ${guideOut}`);
     if (out === undefined) failed = length < RECIPE_SHOTS.length;
   }
+  if (releaseOut !== undefined) {
+    const { length } = await shootRelease({ browser, out: releaseOut, port, only: values.only });
+    console.log(`${length} of ${RELEASE_SHOTS.length} pictures of What's new in ${releaseOut}`);
+    if (out === undefined) failed ||= length < RELEASE_SHOTS.length;
+  }
 } finally {
   await browser.close();
 }
 if (failed) {
-  console.error(out === undefined ? 'A picture of the guide is missing.' : 'No screenshot was taken.');
+  console.error(out === undefined ? 'A picture is missing.' : 'No screenshot was taken.');
   process.exit(1);
 }
