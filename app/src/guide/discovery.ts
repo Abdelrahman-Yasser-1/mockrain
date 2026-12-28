@@ -1,4 +1,5 @@
 import { CHECKLIST, type ShowTarget } from './checklist';
+import type { PictureId } from './releasePictures';
 import type { UsageFlag } from './usage';
 
 /** "Did you know" suggestions for Home (A8, T17.J6), in the order they are offered. Each names the flag that means "tried". */
@@ -20,28 +21,44 @@ export function pickSuggestion(used: ReadonlySet<UsageFlag>, dismissed: readonly
 }
 
 /**
- * What changed, newest first (A8). `version` names the release and marks it as seen; until K4 writes 1.0's entry the
- * releases have a name and a date instead of a number. Only list what has shipped.
+ * What each release has, newest first (A8, T17.K4). `version` names the release and marks it as seen. The owner adds the
+ * `date` on the day of the release. Only list what is built. A `picture` is in `assets/whats-new/`, in both tones.
  */
-export type ReleaseItem = Readonly<{ title: string; text: string; page?: string }>;
+export type ReleaseItem = Readonly<{ title: string; text: string; page?: string; picture?: Readonly<{ id: PictureId; shows: string }> }>;
 export type Release = Readonly<{ version: string; date?: string; summary?: string; items: readonly ReleaseItem[] }>;
 export const RELEASES: readonly Release[] = [
   {
-    version: 'Studio 2',
-    date: '2026-12-22',
-    summary: 'A new look, and quicker ways to see how your app handles a bad response.',
+    version: '1.0',
+    summary: 'The first release. Mockrain runs a backend on your computer, so you can build and test your app before the real one is ready.',
     items: [
-      { title: 'Switch a response in one click', text: 'Active response sits above every route. Pick Not found, Rate limited, Server error or one of your own, and your app gets it on its next request. Undo puts it back.', page: 'endpoints' },
-      { title: 'Test a response before you save it', text: 'Test draft in Mock response sends the one you are editing and shows its status, time and body. Your app keeps getting the saved one.', page: 'endpoints' },
-      { title: 'Find a route faster', text: 'Filter the list by words, method or last status. Each row shows the response your app gets and its delay.', page: 'endpoints' },
-      { title: 'Simulate has its own place', text: 'Choose a delay with one click, then see its effect in Routes or Traffic. Slow networks, failures, offline and test mode are there too. A change works at once, and the header says what is simulated.', page: 'recipe-offline-slow' },
-      { title: 'Help is a page', text: 'It shows how to make an error, test a draft and connect your app, with the shortcuts of your computer and the whole guide. F1 opens it.' },
-      { title: 'Quick open finds routes', text: 'Type a part of a path and press Enter to open the route. New route is always the last line.', page: 'endpoints' },
-      { title: 'Connect starts with the base URL', text: 'One button copies it. Under it are your app, your devices, a link to share, and the setup for AI agents.', page: 'connect' },
-      { title: 'The Workspace shows the next step', text: 'Each backend has one button: Start, then Send a sample request, with the answer right there, then Connect your app. The rest is in its menu.', page: 'home' },
-      { title: 'More room for your work', text: 'A narrow bar names every place, and More has the rest. The header shows your backend with its state and switches to another. The line at the bottom counts the calls and shows the delay.', page: 'home' },
-      { title: 'Unsaved edits wait for you', text: 'Settings and a route keep what you typed while you look at another place. Closing the app still drops it.', page: 'settings' },
-      { title: 'Settings save again on new backends', text: 'Allowed origins such as http://localhost:* were marked as wrong, which blocked Save in every section. They now work, and Check an origin understands them.', page: 'settings' },
+      {
+        title: 'Show an error in one click',
+        text: 'Active response sits above every route. Choose Not found, Rate limited, Server error or one of your own, and your app gets it on its next call. Undo puts it back.',
+        page: 'recipe-error-states',
+        picture: { id: 'error', shows: 'A route with Server error as its active response, and the error that it sends' },
+      },
+      {
+        title: 'Answer with an image or a document',
+        text: 'In Mock response, choose An image or A document. Mockrain makes the picture, PDF, Word, CSV or text file, with your size and words.',
+        page: 'response-files',
+        picture: { id: 'file', shows: 'Mock response with An image chosen, its format and size, and a preview' },
+      },
+      {
+        title: 'See every call',
+        text: 'Traffic says where a call came from and why it got its response. Send again repeats it, and Save as response keeps the answer on its route.',
+        page: 'traffic',
+        picture: { id: 'traffic', shows: 'An open call in Traffic, with its request beside its response' },
+      },
+      {
+        title: 'Test a bad network',
+        text: 'Simulate makes answers slow, lets some calls fail or closes every connection. While it is on, the header says so.',
+        page: 'recipe-offline-slow',
+        picture: { id: 'simulate', shows: 'Simulate with Slow 3G as the network, and the header that says so' },
+      },
+      { title: 'Start from what you have', text: 'Begin with a sample backend, or choose Import a file in Routes: OpenAPI, Postman, Insomnia, Bruno, Mockoon or HAR. cURL commands work too.', page: 'import-collections' },
+      { title: 'Data that stays', text: 'Data has the tables that your app reads and changes, and the people who can sign in. It is all still there after a restart.', page: 'data' },
+      { title: 'Connect any app', text: 'Connect has the address for this computer, a simulator, an emulator or a phone on your Wi-Fi, with code to copy.', page: 'connect' },
+      { title: 'Let an AI agent help', text: 'In the desktop app, Agents connects Claude Code, Codex or Cursor. They can change your routes, and you can undo each batch of changes.', page: 'ai-agents' },
     ],
   },
 ];

@@ -134,7 +134,8 @@ other suggestion appears until the app opens again. Hide tips hides it, and
 Reset tips and tours brings dismissed suggestions back.
 
 What's new reads `RELEASES` in `discovery.ts`, newest first; each release adds
-an entry (K4 writes 1.0's). The What's new page in More
+an entry. The owner adds its date on the day (`docs/release-checklist.md`). An item can
+name a picture; how to take them is under "Pictures of What's new". The What's new page in More
 (`WhatsNewScreen.tsx`, T17.S8) lists every release and marks them seen. After an
 update a dialog also shows the new ones, once per version, unless that page is
 already open. Learn more opens an item's guide page. A first launch shows no
@@ -188,3 +189,16 @@ yarn screenshots --guide ../docs-site/public/guide-shots --only recipe-error-sta
 A test of the docs site fails when a recipe has no picture. The script refuses a picture that shows the name, the
 folders or the address of the computer it runs on. The screenshots workflow takes them too on each pull request that
 changes a recipe, and keeps them in its artifact under `guide/`. The app itself does not show them.
+
+## Pictures of What's new
+
+What's new has a few pictures of its own, in `src/assets/whats-new/`. The same script takes them, from `RELEASE_SHOTS`.
+Keep them few and small: every installer and the npm package hold them. After `build:dashboard`, run this in `app/` and
+look at what it made:
+
+```sh
+yarn screenshots --whats-new src/assets/whats-new
+yarn screenshots --whats-new src/assets/whats-new --only error
+```
+
+A new picture needs a line in `releasePictures.ts`. A test fails when one is missing or left over.

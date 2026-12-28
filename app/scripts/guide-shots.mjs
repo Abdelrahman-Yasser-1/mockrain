@@ -2,7 +2,10 @@
 //
 // Each recipe page in guide/recipe-*.md gets a light and a dark picture of the place where its work happens, on the part
 // that its steps use. The files are named after the page (`recipe-error-states-dark.webp`), and `guide-shots.json` lists
-// them with what each one shows. The docs site shows them (`docs-site/public/guide-shots`); the app does not.
+// them with what each one shows. The docs site shows them (`docs-site/public/guide-shots`).
+//
+// What's new in the app has a few pictures too (T17.K4): `screenshots.mjs --whats-new <dir>` takes RELEASE_SHOTS. They are
+// smaller, because every installer and the npm package hold them.
 //
 // The recipes run on two samples: Shop (the Shop API demo) and Mobile app (the preset with accounts and notifications).
 // A picture that shows something of the computer it was taken on is refused.
@@ -14,6 +17,7 @@ import { join } from 'node:path';
 import { cli, maskLan, openPlace, serveMcp, signIn, startWeb } from './web-session.mjs';
 
 const VIEW = { width: 1280, height: 800 };
+const RELEASE_VIEW = { width: 1100, height: 720 };
 const TONES = ['light', 'dark'];
 const TIMEOUT = 8_000;
 
@@ -22,6 +26,8 @@ const SAMPLES = { shop: { name: 'Shop', preset: 'shop-demo' }, mobile: { name: '
 const route = (name) => ({ role: 'treeitem', name });
 const button = (name) => ({ role: 'button', name, exact: true });
 const tab = (name) => ({ role: 'tab', name });
+/** More room for the route itself. */
+const hideRoutes = button('Show or hide the routes');
 const send = { ...button('Send'), settle: 800 };
 
 /**
@@ -119,6 +125,30 @@ export const RECIPE_SHOTS = [
   },
 ];
 
+/** The pictures of What's new, by the `picture` of an item in `app/src/guide/discovery.ts`. */
+export const RELEASE_SHOTS = [
+  {
+    id: 'file',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [route(/^GET \/products\/:id\/image/), { role: 'textbox', name: 'id', exact: true, fill: '1' }, tab('Mock response'), hideRoutes, { role: 'separator', name: 'Resize the response', press: 'End' }],
+  },
+  {
+    id: 'error',
+    open: { sample: 'shop', place: 'Routes' },
+    steps: [route(/^GET \/products\b/), { role: 'radio', name: /Server error$/ }, send, hideRoutes],
+  },
+  {
+    id: 'traffic',
+    open: { sample: 'shop', place: 'Traffic' },
+    steps: [{ role: 'button', name: /^GET \/api\/v1\/products$/, settle: 600 }],
+  },
+  {
+    id: 'simulate',
+    open: { sample: 'shop', place: 'Simulate' },
+    steps: [{ fold: 'Network' }, { role: 'radio', name: 'Slow 3G', exact: true }],
+  },
+];
+
 /** What must not be in a picture: the name of the person, their folders and the address of their computer. */
 function privateWords(work) {
   const own = Object.values(networkInterfaces()).flat().filter((net) => net && !net.internal).map((net) => net.address);
@@ -127,8 +157,10 @@ function privateWords(work) {
   return [person, userInfo().homedir, work, tmpdir(), ...own].filter((word) => word.length > 3);
 }
 
-async function choose(page, { settle = 250, role, fold, ...find }) {
-  if (fold === undefined) await page.getByRole(role, find).first().click({ timeout: TIMEOUT });
+async function choose(page, { settle = 250, role, fold, fill, press, ...find }) {
+  if (fill !== undefined) await page.getByRole(role, find).first().fill(fill, { timeout: TIMEOUT });
+  else if (press !== undefined) await page.getByRole(role, find).first().press(press, { timeout: TIMEOUT });
+  else if (fold === undefined) await page.getByRole(role, find).first().click({ timeout: TIMEOUT });
   else {
     // A fold that is in use is open already, and a click would close it.
     const part = page.locator('details').filter({ has: page.locator('summary', { hasText: fold }) }).first();
@@ -138,8 +170,8 @@ async function choose(page, { settle = 250, role, fold, ...find }) {
 }
 
 /** The picture as WebP, a third of the size of a PNG. The browser makes it, so this needs no other package. */
-async function webp(blank, png) {
-  const data = await blank.evaluate(async (source) => {
+async function webp(blank, png, quality) {
+  const data = await blank.evaluate(async ([source, amount]) => {
     const image = new Image();
     image.src = `data:image/png;base64,${source}`;
     await image.decode();
@@ -147,8 +179,8 @@ async function webp(blank, png) {
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
     canvas.getContext('2d').drawImage(image, 0, 0);
-    return canvas.toDataURL('image/webp', 0.86);
-  }, png.toString('base64'));
+    return canvas.toDataURL('image/webp', amount);
+  }, [png.toString('base64'), quality]);
   return Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
 }
 
@@ -166,13 +198,13 @@ async function open(page, { place, section, connect }) {
 }
 
 /**
- * Takes the pictures of every recipe. One that cannot be taken is logged and left out of the list.
- * With `only`, the id of a page, the others stay as they are.
+ * Takes the pictures of `shots`. One that cannot be taken is logged, and its old file is gone.
+ * With `only`, the id of one, the others stay as they are.
  * @param {{ browser: import('playwright').Browser, out: string, port: number, only?: string }} options
  */
-export async function shootRecipes({ browser, out, port, only }) {
-  const wanted = RECIPE_SHOTS.filter(({ id }) => only === undefined || id === only);
-  if (wanted.length === 0) throw new Error(`No recipe is called ${only}.`);
+async function shoot({ browser, out, port, only }, { shots, view, scale, quality }) {
+  const wanted = shots.filter(({ id }) => only === undefined || id === only);
+  if (wanted.length === 0) throw new Error(`No picture is called ${only}.`);
   mkdirSync(out, { recursive: true });
   const blankContext = await browser.newContext();
   const blank = await blankContext.newPage();
@@ -185,7 +217,7 @@ export async function shootRecipes({ browser, out, port, only }) {
     mkdirSync(join(work, 'backends'));
     execFileSync(process.execPath, [cli, 'create', join(work, 'backends', sample), '--name', name, '--preset', preset, '--port', String(port + index)], { stdio: 'inherit', env });
     const web = await startWeb(join(work, 'backends'), env);
-    const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2 });
+    const context = await browser.newContext({ viewport: view, deviceScaleFactor: scale });
     let desktop;
     try {
       await maskLan(context);
@@ -223,7 +255,7 @@ export async function shootRecipes({ browser, out, port, only }) {
             const seen = await page.evaluate(() => `${document.body.innerText}\n${[...document.querySelectorAll('input, textarea')].map((field) => field.value).join('\n')}`);
             const found = secrets.filter((word) => seen.includes(word));
             if (found.length > 0) throw new Error(`the page shows ${String(found.length)} words of this computer`);
-            writeFileSync(join(out, file), await webp(blank, await page.screenshot()));
+            writeFileSync(join(out, file), await webp(blank, await page.screenshot(), quality));
             console.log(`saved ${file}`);
           } catch (failure) {
             console.warn(`skipped ${shot.id} (${tone}): ${failure instanceof Error ? failure.message.split('\n')[0] : String(failure)}`);
@@ -238,7 +270,15 @@ export async function shootRecipes({ browser, out, port, only }) {
     }
   }));
   await blankContext.close();
-  const list = RECIPE_SHOTS.filter(({ id }) => TONES.every((tone) => existsSync(join(out, `${id}-${tone}.webp`)))).map(({ id, shows }) => ({
+  return shots.filter(({ id }) => TONES.every((tone) => existsSync(join(out, `${id}-${tone}.webp`))));
+}
+
+/** The pictures of What's new. */
+export const shootRelease = (options) => shoot(options, { shots: RELEASE_SHOTS, view: RELEASE_VIEW, scale: 1.25, quality: 0.8 });
+
+/** The pictures of every recipe, and the list of them. */
+export async function shootRecipes(options) {
+  const list = (await shoot(options, { shots: RECIPE_SHOTS, view: VIEW, scale: 2, quality: 0.86 })).map(({ id, shows }) => ({
     id,
     light: `${id}-light.webp`,
     dark: `${id}-dark.webp`,
@@ -246,6 +286,6 @@ export async function shootRecipes({ browser, out, port, only }) {
     width: VIEW.width,
     height: VIEW.height,
   }));
-  writeFileSync(join(out, 'guide-shots.json'), `${JSON.stringify(list, null, 2)}\n`);
+  writeFileSync(join(options.out, 'guide-shots.json'), `${JSON.stringify(list, null, 2)}\n`);
   return list;
 }

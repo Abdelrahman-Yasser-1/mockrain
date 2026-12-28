@@ -43,6 +43,7 @@
 .guide-did-you-know p { margin: 0 0 var(--md-s3); }
 .guide-whats-new { display: grid; gap: var(--md-s4); padding: 0; margin: 0; list-style: none; }
 .guide-whats-new li { display: grid; gap: var(--md-s1); }
+.guide-whats-new img { width: 100%; height: auto; margin: var(--md-s3) 0 var(--md-s5); border: 1px solid var(--md-line); border-radius: var(--md-r4); }
 /* Tours (X6, J5): the window dims, one part stays lit, and a small card sits beside it. */
 .guide-tour { position: fixed; inset: 0; z-index: 60; }
 .guide-tour-scrim { position: absolute; inset: 0; background: var(--md-scrim); }
