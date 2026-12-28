@@ -183,12 +183,37 @@ From here you cannot go back: npm never lets anybody use a number twice.
   npm deprecate mockrain@1.0.0 "Please use 1.0.1."
   ```
 
+## Once: sign the Mac app
+
+After this, macOS opens a download without a warning ([ADR-026](adr/026-signed-mac-app.md)). Use your own account, not the one
+of an employer: macOS shows its name.
+
+- [ ] Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/) as a person. It costs money every year.
+- [ ] In Xcode, open Settings, Accounts, your team, "Manage Certificates", and add a "Developer ID Application" certificate.
+- [ ] In Keychain Access, export that certificate as `mockrain.p12` with a password.
+- [ ] On [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api), make a team key with the access
+      "Developer". Download the `.p8` file: that works only once. Note the key ID and the issuer ID.
+- [ ] Give the repository the five secrets. Each command asks for the value or reads the file, so nothing stays in the
+      history of the terminal:
+
+  ```sh
+  openssl base64 -A -in mockrain.p12 | gh secret set APPLE_CERTIFICATE
+  gh secret set APPLE_CERTIFICATE_PASSWORD
+  gh secret set APPLE_API_KEY
+  gh secret set APPLE_API_ISSUER
+  gh secret set APPLE_API_KEY_FILE < AuthKey_KEYID.p8
+  ```
+
+- [ ] Keep both files in a password manager, and delete them from the disk.
+- [ ] Try it without a release: `gh workflow run release-builds.yml`. Both Mac builds must say "Apple has checked".
+- [ ] With the first signed release, correct the guide page "Install the app", the first page of the docs site, and the
+      caveats in the Homebrew cask.
+
 ## Later
 
 These are not part of 1.0. Each one needs a decision, and some cost money every year.
 
-- **Signing.** An Apple Developer account with notarization, and a certificate for Windows. See
-  [ADR-025](adr/025-unsigned-releases.md). Then correct the guide page "Install the app" and the notes.
+- **Signing on Windows.** It needs a certificate from a paid service. See [ADR-025](adr/025-unsigned-releases.md).
 - **Updates in the app** (T17.K1).
 - **The address of the docs site.** It is online at <https://mockrain-docs.vercel.app> and follows `main`. For a domain of its
   own, see [its README](../docs-site/README.md).
