@@ -132,6 +132,27 @@ export interface DataChange {
   payload: CollectionEventPayload;
 }
 
+/** How long one process waits for another that is writing to the same file. */
+const BUSY_MS = 5000;
+const SQLITE_BUSY = 5;
+
+/**
+ * SQLite does not wait here by itself: while another process writes to a file that has no WAL yet, the switch fails at
+ * once, whatever the timeout is. That happens when two commands open one new backend folder together.
+ */
+function turnWalOn(db: DatabaseSync): void {
+  const until = Date.now() + BUSY_MS;
+  for (;;) {
+    try {
+      db.exec('PRAGMA journal_mode = WAL');
+      return;
+    } catch (error) {
+      if ((error as { errcode?: number }).errcode !== SQLITE_BUSY || Date.now() > until) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+}
+
 export class Store {
   readonly db: DatabaseSync;
   private applied: Collection[];
@@ -157,8 +178,9 @@ export class Store {
         }
       }
     }
-    const db = new DatabaseSync(path, { timeout: 5000 });
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
+    const db = new DatabaseSync(path, { timeout: BUSY_MS });
+    turnWalOn(db);
+    db.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
     db.exec('CREATE TABLE IF NOT EXISTS _meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
     migrateBuiltins(db);
     migrateContentTables(db);
