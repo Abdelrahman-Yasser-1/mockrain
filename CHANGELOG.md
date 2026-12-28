@@ -210,6 +210,8 @@
 
 ### Repository
 
+- CI holds performance budgets (`app/scripts/budgets.mjs`): the start of the engine and the dashboard, Traffic with
+  10,000 calls, and a response of 1 MB.
 - New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
 - Moved to its own repository, with its history.
 - Removed the names left from the original template project: the npm packages are now `mockrain` and `mockrain-app`, and the data folder
