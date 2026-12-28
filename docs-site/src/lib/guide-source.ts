@@ -109,7 +109,7 @@ export const guideTasks: readonly Readonly<{ title: string; pages: readonly stri
   },
   {
     title: 'Show an error',
-    pages: ['recipe-error-states', 'recipe-offline-slow', 'stateful-scenarios', 'scenario-conditions', 'scenario-rotation'],
+    pages: ['recipe-error-states', 'reference-request-rules', 'recipe-offline-slow', 'stateful-scenarios', 'scenario-conditions', 'scenario-rotation'],
   },
   {
     title: 'Save a response',

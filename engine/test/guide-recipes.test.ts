@@ -70,7 +70,7 @@ describe('N7: the examples of the guide do what the page says', () => {
   });
 
   it('T17.N8: a fixed route that refuses a wrong body, and does not check a pattern', async () => {
-    const route = examples('recipe-refuse-wrong-body')[0] as { request: { body: { properties: { message: Record<string, unknown> } } } };
+    const route = examples('reference-request-rules')[0] as { request: { body: { properties: { message: Record<string, unknown> } } } };
     const { call } = await backendWith(routes(route));
     expect(await call('POST /messages', { topic: 'bug', message: 'Hi' })).toEqual({ status: 200, body: { success: true } });
     const refused = await call('POST /messages', { topic: 'order', message: '' });
