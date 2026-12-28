@@ -1307,6 +1307,9 @@ starts after W3c. N8 is last.
   - Found by measuring, and fixed: the dashboard waited 300 ms for nothing (it was 416 ms, now 103 ms); a route could not
     answer with 1 MB of JSON; and a backend stopped when large calls came faster than an open window could read them. A
     window that is too slow connects again and can miss calls then, because the engine keeps only 500.
+  - Loading the places ahead also showed an old fault: `entries.css`, which only Content loads, styled the table of Data
+    too. So a long table ran out of the window until Content was opened once. What both use is in `content.css` now, and a
+    test keeps it there (K3-AC-9).
   - The check was seen to fail: with 2,000 spare rows in the table it drew 4,028 rows and ended with an error.
   - `app/scripts/flow-walk.mjs` is the end-to-end flow (K3-AC-6), and the design check runs it. It makes a backend, adds a
     route, sends it, makes it fail, sees the call in Traffic, signs in as `sam`, places an order, exports, stops, ends the

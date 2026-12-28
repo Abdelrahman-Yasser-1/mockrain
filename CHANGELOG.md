@@ -124,6 +124,8 @@
   the same form.
 - The dashboard opens on the last place without a wait, and the other places open at once too. Before, a grey stand-in
   stayed for a third of a second.
+- Fixed: a long table in Data ran out of the window, and its last records could not be reached, until Content was opened
+  once.
 
 ### Engine and package
 

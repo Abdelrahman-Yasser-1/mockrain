@@ -169,6 +169,12 @@
   flex: 1;
   min-height: 0;
 }
+.content-table > .md-tab-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 /* The whole page scrolls, so a row that opens has room. The grid of records scrolls by itself instead. */
 .content-page {
   overflow: auto;
@@ -253,6 +259,21 @@
   overflow: auto;
   border: 1px solid var(--md-line);
   border-radius: var(--md-r4);
+}
+/* The records of a table: the box is as tall as its rows, and scrolls when they do not fit. */
+.content-table > .md-tab-panel > .content-scroll {
+  flex: 0 1 auto;
+}
+/* The box has the border, so its edge shows while the table scrolls sideways in it. */
+.content-rows[data-scroll-x] {
+  margin: 0 var(--content-x) 28px;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+}
+/* With an entry open beside it, the list has no room for the date. The entry shows it under Versions (T17.W9). */
+.content-rows[data-scroll-x] {
+  container-type: inline-size;
 }
 .calls-types {
   --call-columns: 18px minmax(120px, 1.4fr) 70px 100px minmax(120px, 1fr);
