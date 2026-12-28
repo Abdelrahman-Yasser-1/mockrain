@@ -25,6 +25,7 @@ Mockrain is in beta: it is ready to try, and things can still change before 1.0.
 
 - **The app** for macOS, Windows and Linux: choose your computer on the [website](https://mockrain-docs.vercel.app/#download),
   or take a file from the [releases](https://github.com/Abdelrahman-Yasser-1/mockrain/releases).
+- **On a Mac, without a warning:** `curl -fsSL https://mockrain-docs.vercel.app/install.sh | sh`
 - **On a Mac, with Homebrew:** `brew install --cask abdelrahman-yasser-1/tap/mockrain`
 - **In a terminal,** with Node 24.3 or newer: `npx mockrain`
 

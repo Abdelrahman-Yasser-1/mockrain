@@ -8,25 +8,29 @@ questions: [How do I open the app when macOS blocks it?, Why does Windows say it
 ---
 # Install the app
 
-Download the file for your system from the releases on the project's GitHub page.
+On a Mac, one command installs the app without a warning.
 
-Your system will warn you. A signature costs money every year, so there is none yet.
+Otherwise, download the file for your system from the releases on GitHub. Your system will warn you: a signature costs money every year, so there is none yet.
 
 ## Check the file first
 
-Open a terminal in the download folder and type the command with the name of your file:
+In the download folder, type the command with the name of your file:
 
 - macOS: `shasum -a 256 FILE`
 - Windows, in PowerShell: `Get-FileHash FILE`
 - Linux: `sha256sum FILE`
 
-The result must match the line of the file in `SHA256SUMS.txt`, on the same page. Capital letters do not matter. If it differs, delete the file.
+The result must match its line in `SHA256SUMS.txt`. Capital letters do not matter. If it differs, delete the file.
 
 ## macOS
 
-With Homebrew, type `brew install --cask abdelrahman-yasser-1/tap/mockrain`, then do step 3. Later, `brew upgrade --cask mockrain` gets the next version.
+Paste this in Terminal. It also updates the app:
 
-Without it:
+`curl -fsSL https://mockrain-docs.vercel.app/install.sh | sh`
+
+With Homebrew, type `brew install --cask abdelrahman-yasser-1/tap/mockrain`, then do step 3.
+
+With the file:
 
 1. Take `aarch64` for Apple silicon, `x64` for Intel.
 2. Drag the app to your applications and open it. When macOS says it was not opened, press "Done".
@@ -37,13 +41,13 @@ Without it:
 1. Open the setup file.
 2. At "Windows protected your PC", press "More info", then "Run anyway".
 
-Without that button, Smart App Control or your company blocks unsigned apps. Use `npx mockrain` there.
+Without that button, your computer blocks unsigned apps. Use `npx mockrain` there.
 
 ## Linux
 
 On Ubuntu and Debian, type `sudo apt install ./FILE.deb`.
 
-Elsewhere use the AppImage: type `chmod +x FILE.AppImage`, then `./FILE.AppImage`. If it asks for FUSE, install `libfuse2` (`libfuse2t64` from Ubuntu 24.04) and try again.
+Elsewhere, type `chmod +x FILE.AppImage`, then `./FILE.AppImage`. If it asks for FUSE, install `libfuse2` (`libfuse2t64` from Ubuntu 24.04) and try again.
 
 ## Then
 
