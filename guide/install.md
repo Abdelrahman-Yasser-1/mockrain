@@ -2,7 +2,7 @@
 title: Install the app and open it the first time
 summary: What macOS, Windows and Linux show for an app that is not signed, what to press, and how to check the file.
 screen: [home]
-keywords: [install, download, dmg, appimage, deb, setup, gatekeeper, smartscreen, unsigned, checksum, sha256, fuse]
+keywords: [install, download, homebrew, brew, dmg, appimage, deb, setup, gatekeeper, smartscreen, unsigned, checksum, sha256, fuse]
 level: basics
 questions: [How do I open the app when macOS blocks it?, Why does Windows say it protected my PC?, How do I check the file I downloaded?]
 ---
@@ -23,6 +23,10 @@ Open a terminal in the download folder and type the command with the name of you
 The result must match the line of the file in `SHA256SUMS.txt`, on the same page. Capital letters do not matter. If it differs, delete the file.
 
 ## macOS
+
+With Homebrew, type `brew install --cask abdelrahman-yasser-1/tap/mockrain`, then do step 3. Later, `brew upgrade --cask mockrain` gets the next version.
+
+Without it:
 
 1. Take `aarch64` for Apple silicon, `x64` for Intel.
 2. Drag the app to your applications and open it. When macOS says it was not opened, press "Done".
