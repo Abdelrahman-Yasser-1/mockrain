@@ -33,6 +33,9 @@ answer of Apple in the app and in the `.dmg`, and asks macOS whether it would op
 - An Apple Developer account costs money every year. When it ends, signed versions still open, and new ones cannot be made.
 - The repository holds a key worth stealing. GitHub gives it to `main` and to version tags only. The programs are compiled
   before, in a step without it, because that runs code of many packages.
+- Two risks stay. A package that turns bad could wait on the same computer for the next step; versions are pinned, and a second
+  computer for signing would double the wait for a Mac. And whoever can push a tag can reach the key. Today that is the owner
+  only. Before anybody else can push, add a reviewer to the environment and a rule for `v*` tags.
 - A release waits for Apple, usually a few minutes.
 - macOS keeps permissions after an update, because every version has the same maker.
 - Windows still warns. A certificate for it is another decision.

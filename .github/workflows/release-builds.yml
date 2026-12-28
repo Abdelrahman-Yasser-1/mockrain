@@ -61,8 +61,8 @@ jobs:
     name: Build for ${{ matrix.system.name }}
     needs: systems
     runs-on: ${{ matrix.system.runner }}
-    # The secrets for signing are in this environment. GitHub gives them to `main` and to a version tag only, so another
-    # branch cannot get them, not even with a changed copy of this file.
+    # The secrets for signing are in this environment. GitHub gives them to `main` and to a version tag only, so a pull
+    # request or another branch cannot get them. Who can push a tag can: see ADR-026.
     environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
     timeout-minutes: 60
     strategy:
@@ -105,7 +105,7 @@ jobs:
           rustup component add clippy
           cargo test
           cargo clippy --all-targets -- -D warnings
-      # The programs are built without any secret, because this runs code of many packages.
+      # This runs code of many packages, so no secret is here. The next step runs Tauri only, but on the same computer.
       - name: Build the app
         run: yarn workspace mockrain-app tauri build --no-bundle
       - name: Make the packages
