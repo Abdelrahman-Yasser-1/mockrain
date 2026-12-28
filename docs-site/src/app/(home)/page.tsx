@@ -10,7 +10,7 @@ import { LiveDemo } from '@/components/home/LiveDemo';
 import { Rain } from '@/components/home/Rain';
 import { Screen, Tour } from '@/components/home/Tour';
 import { firstAnswer, firstSteps } from '@/lib/first-steps';
-import { checksums, downloads, homebrew, links, version } from '@/lib/release';
+import { checksums, downloads, homebrew, links, macInstall, version } from '@/lib/release';
 import mark from '../../../../docs/brand/familiar/mark.svg';
 
 const themes = { light: 'github-light', dark: 'github-dark' };
@@ -147,10 +147,18 @@ export default function HomePage() {
             </div>
             <Image src={mark} alt="" width={150} height={133} unoptimized className="shrink-0 max-sm:hidden" />
           </div>
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-xl border border-[#2a2b6e] bg-[#2a2b6e] md:grid-cols-3">
+          <div className="dark mt-10 text-fd-foreground">
+            <h3 className="text-xl font-semibold">On a Mac, without a warning</h3>
+            <p className="mt-1 mb-3 text-[#d5d8ea]">
+              Paste this in Terminal. It gets the app, checks the file and puts it in your applications.
+            </p>
+            <Command code={macInstall} />
+          </div>
+          <h3 className="mt-10 mb-4 text-xl font-semibold">Or download a file</h3>
+          <ul className="grid gap-px overflow-hidden rounded-xl border border-[#2a2b6e] bg-[#2a2b6e] md:grid-cols-3">
             {downloads.map(({ system, kinds }) => (
               <li key={system} className="bg-[#111250] p-6">
-                <h3 className="text-xl font-semibold">{system}</h3>
+                <h4 className="text-lg font-semibold">{system}</h4>
                 <ul className="mt-4 space-y-2">
                   {kinds.map(({ label, name, href }) => (
                     <li key={name}>
@@ -168,7 +176,7 @@ export default function HomePage() {
             ))}
           </ul>
           <p className="mt-6 text-[#d5d8ea]">
-            The files are not signed yet, so your system warns you the first time.{' '}
+            The files are not signed yet, so your system warns you about them the first time.{' '}
             <Link href="/docs/guide/install" className="font-medium text-white underline underline-offset-4">See what to press</Link>, and{' '}
             <a href={checksums.href} className="font-medium text-white underline underline-offset-4">check your file</a>.
           </p>

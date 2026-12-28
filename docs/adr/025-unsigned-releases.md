@@ -26,6 +26,11 @@ notarization, and Node inside the engine does not run under it without more perm
 **The guide says what to press.** One page, "Install the app and open it the first time", has the steps for each system
 and says why the warning is there.
 
+**One command installs the Mac app without a warning** (added on 2026-12-28, after the first beta stopped the owner). macOS warns
+only about a file that carries the mark of a download. Browsers and Homebrew set it, `curl` does not. The script
+`docs-site/public/install.sh` gets the release from GitHub, compares its sum, and puts the app in the applications. It is
+free, but it does not help a person who opens the `.dmg`.
+
 **Each release has a `SHA256SUMS.txt`.** The page tells people to compare before they open the file.
 
 **A report is sent only by the person.** A crash is written to a file on the computer. The next start shows it, with the

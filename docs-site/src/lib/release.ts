@@ -26,6 +26,8 @@ export const downloads: readonly Readonly<{ system: string; kinds: readonly (Fil
 ];
 
 export const checksums = file('SHA256SUMS.txt');
+/** `public/install.sh`: macOS does not warn about an app that comes this way. */
+export const macInstall = 'curl -fsSL https://mockrain-docs.vercel.app/install.sh | sh';
 export const homebrew = 'brew install --cask abdelrahman-yasser-1/tap/mockrain';
 
 export const links = {
