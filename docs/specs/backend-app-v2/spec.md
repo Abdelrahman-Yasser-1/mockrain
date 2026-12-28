@@ -1278,6 +1278,42 @@ starts after W3c. N8 is last.
   - Not proven: the first start on a computer that shows the warnings (the steps come from the systems' own pages), how
     the window looks on Windows and Linux, and the draft release on a real tag.
 - [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
+  - Budgets and the end-to-end flow done as (2026-12-28). The accessibility audit is a pull request of its own.
+  - `app/scripts/budgets.mjs` measures and `budget-rules.mjs` has the budgets. It runs the engine as npm ships it and the
+    web dashboard in Chromium, takes each time by the clock of the page, and compares the median of several runs. Times
+    have much room, because a CI machine is slow and busy. What counts work (rows, characters, kB) has little. The CI job
+    "Performance budgets" has a machine of its own. "Slow" below is a page with a processor four times slower.
+
+    | What | Measured | Slow | Budget |
+    | --- | --- | --- | --- |
+    | The engine starts, until its first good health answer | 309 ms | | 2,000 ms |
+    | The dashboard opens, until a route can be sent | 103 ms | 364 ms | 1,500 ms |
+    | What the dashboard loads until then | 1,093 kB | | 1,300 kB |
+    | The engine answers with 1 MB of JSON | 15 ms | | 150 ms |
+    | Last response shows JSON of almost 1 MB, in colours | 89 ms | 254 ms | 1,500 ms |
+    | Longest stop of the window meanwhile | under 50 ms | 159 ms | 500 ms |
+    | Last response shows the start of a larger body | 54 ms | 85 ms | 1,000 ms |
+    | Traffic opens with the last 500 calls | 150 ms | 187 ms | 1,000 ms |
+    | Longest stop while 10,000 calls arrive | under 50 ms | 64 ms | 500 ms |
+    | Rows drawn while 10,000 are scrolled through | 56 | 56 | 60 |
+    | A filter goes through 10,000 calls | 17 ms | 39 ms | 500 ms |
+    | Longest stop while scrolling, filtering, or 100 more calls arrive | under 50 ms | under 50 ms | 200 ms |
+
+  - 10,000 rows happen in one way only: Traffic stays open while that many calls arrive. The engine keeps its last 500 and
+    a page that opens gets those, so after a reload, or after another place was open, there are at most 500. The check
+    sends the 10,000 calls while Traffic is open.
+  - Traffic never has a body of 1 MB: the engine cuts each body in its log at 32,768 characters. So the check holds how
+    much text Traffic draws, and Last response is the place that shows the whole megabyte.
+  - Found by measuring, and fixed: the dashboard waited 300 ms for nothing (it was 416 ms, now 103 ms); a route could not
+    answer with 1 MB of JSON; and a backend stopped when large calls came faster than an open window could read them. A
+    window that is too slow connects again and can miss calls then, because the engine keeps only 500.
+  - The check was seen to fail: with 2,000 spare rows in the table it drew 4,028 rows and ended with an error.
+  - `app/scripts/flow-walk.mjs` is the end-to-end flow (K3-AC-6), and the design check runs it. It makes a backend, adds a
+    route, sends it, makes it fail, sees the call in Traffic, signs in as `sam`, places an order, exports, stops, ends the
+    whole program and starts it again. The routes, the data, the people and History come back. Traffic starts empty,
+    because it is in memory. The active response goes back to Normal, for the same reason; the guide says so now.
+  - Not proven: the desktop window. macOS has no WebDriver for its web view, so the flow runs in the web dashboard, which
+    shows the same pages.
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 
 ### Phase L: prepare the repository move (`ws17/l-extract`)

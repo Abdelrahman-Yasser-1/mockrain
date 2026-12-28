@@ -197,6 +197,7 @@
 
 ### Guide and docs site
 
+- The error states recipe says that a stopped backend goes back to Normal.
 - New pages: [Images and documents in a response](guide/response-files.md), [Fields of a file](guide/reference-response-files.md) and
   [Test a download with a large file](guide/recipe-large-download.md).
 - Every page of the guide uses the names that are on the screen now, with numbered steps for each task. Pages link to
@@ -210,6 +211,7 @@
 
 ### Repository
 
+- The design check walks through the whole app once: from a new backend to an export, a restart, and everything back.
 - CI holds performance budgets (`app/scripts/budgets.mjs`): the start of the engine and the dashboard, Traffic with
   10,000 calls, and a response of 1 MB.
 - New vector logo: an SVG mark shared by the app, the npm package (`mockrain/logo.svg`) and the generated icons.
