@@ -28,12 +28,8 @@ Pins are exact. A dependency change needs a reason in the pull request, and the 
 installs it in empty folders and uses it there. CI runs it when the engine, the app, the guide or the lockfile changes.
 It never publishes. Its rules and size limits are in `engine/scripts/package-rules.ts`.
 
-Only the owner publishes:
-
-1. Set `version` in `engine/package.json` and the version in the changelog, in a pull request of their own.
-2. On the merged commit, run `yarn workspace mockrain check:package --out ../mockrain.tgz`. It writes the file that it
-   checked, next to the repository's folder.
-3. Run `npm login`, then `npm publish ../mockrain.tgz`, and tag the commit.
+Only the owner publishes, with the steps of the [release checklist](docs/release-checklist.md). The file to publish is the
+one that `yarn workspace mockrain check:package --out ../mockrain.tgz` checked and wrote.
 
 Never run `npm publish` or `npm pack` inside `engine/`. npm does not use `publishConfig.exports`, so that package would
 point at source files that are not in it. Yarn does use it, which is why the check packs with Yarn.

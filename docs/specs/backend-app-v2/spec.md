@@ -1325,7 +1325,18 @@ starts after W3c. N8 is last.
   - The audit is `app/scripts/access-audit.mjs`, run with `design-shots.mjs --audit`. `axe-core` would be a new dependency,
     so the checks are our own. What was found, fixed and left is in `reviews/2026-12-28-accessibility-audit.md`. It is run
     by hand and not in CI. No screen reader was used: that needs a person.
-- [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
+- [x] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
+  - Done as (2026-12-28): the changelog says what a person can do, in groups, still under "Unreleased". It does not list
+    the faults that were fixed on the way, because nobody had a release with them; git has them. What changed for people
+    with an early build has a part of its own.
+  - "What's new" has one release, 1.0, with eight items and four pictures in both tones. It replaces "Studio 2", which was
+    never released. It has no date: the owner sets it. `guide-shots.mjs` takes the pictures from the app, and tests hold
+    that each name in the text is on the screen and that no picture is missing or left over.
+  - The pictures add 0.4 MB to the npm package, so its limit went up.
+  - `docs/release-checklist.md` has the day of the release, in order. The commands that set the version and make the notes
+    were tried on a copy. Those that tag, publish or change GitHub were not run.
+  - An AI agent always saw version 0.0.0 of the MCP server, because the number was written by hand. It is the one of the
+    package now.
 
 ### Phase L: prepare the repository move (`ws17/l-extract`)
 - [x] **T17.L1** Make `apps/local-backend` self-contained: its own lint, tsconfig and prettier configs (copied or published), its own CI workflow, a README, a LICENSE, CONTRIBUTING, and a changelog.
