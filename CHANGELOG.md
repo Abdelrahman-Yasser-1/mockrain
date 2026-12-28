@@ -137,6 +137,8 @@
   `GET /orders/:id/invoice`.
 - A reply with a header that cannot be sent no longer stops the backend when the connection should drop, and neither does
   a request for `//`.
+- Fixed: a route could not answer with 1 MB of JSON. It got a 500 about placeholders, also when the body had none. A body
+  without placeholders has no limit now, with or without a success wrapper.
 - An address that nothing answers says "No route for GET /path." The app and the guide say route too.
 - The OpenAPI export and the TypeScript types describe what every route really sends and takes: without hidden fields and
   the owner, with `sortBy` and `order`, the marks of a deleted row, `dir` of content, all profile fields of a user, and
