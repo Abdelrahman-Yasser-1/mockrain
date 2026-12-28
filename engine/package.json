@@ -1,6 +1,6 @@
 {
   "name": "mockrain",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.1",
   "description": "Mockrain: serve a backend folder (JSON definition, SQLite) as a real API, and manage several of them from a web dashboard. Run with npx mockrain.",
   "keywords": [
     "mock-api",

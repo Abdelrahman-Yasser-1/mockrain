@@ -1,6 +1,6 @@
 {
   "name": "mockrain-app",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "Mockrain: a desktop app (Tauri 2) that runs and manages local backends (JSON definitions, SQLite, HTTPS).",
   "license": "MIT",

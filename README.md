@@ -17,6 +17,17 @@ nothing leaves your machine.
 - **Connect a device:** addresses for simulators, emulators and phones, QR pairing and certificate trust.
 - **Import and export:** OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR and cURL.
 
+## Get it
+
+Mockrain is in beta. Things can still change before 1.0.0.
+
+- **Desktop app** for macOS, Windows and Linux: the [releases](https://github.com/Abdelrahman-Yasser-1/mockrain/releases).
+  The files are not signed, so read [Install the app](guide/install.md) first.
+- **Homebrew**, on a Mac: `brew install --cask abdelrahman-yasser-1/tap/mockrain`
+- **In a terminal**, with Node 24.3 or newer: `npx mockrain`
+
+The documentation is at <https://mockrain-docs.vercel.app>.
+
 ## Repository
 
 | Path | What |
