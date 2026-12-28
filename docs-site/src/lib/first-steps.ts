@@ -12,9 +12,3 @@ export const firstSteps: readonly [FirstStep, FirstStep, FirstStep] = [
 
 export const firstAnswer =
   '{"id":1,"title":"Essence Mascara","description":"A popular mascara.","price":9.99,"category":"beauty","stock":99}';
-
-/** Take this out of the first page and of the docs when the package is on npm (docs/release-checklist.md). */
-export const beforeRelease = {
-  text: 'The package is not on npm yet.',
-  command: 'node engine/src/cli.ts',
-};

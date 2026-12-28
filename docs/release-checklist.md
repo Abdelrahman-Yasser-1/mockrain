@@ -147,8 +147,9 @@ From here you cannot go back: npm never lets anybody use a number twice.
   npm publish ../mockrain.tgz
   ```
 
-- [ ] Say on the docs site that it is there: take out `beforeRelease` (`docs-site/src/lib/first-steps.ts`), its paragraph on
-      the first page, and "Not on npm yet" in `docs-site/content/docs/index.mdx`.
+  npm wants a passkey or a security key on the account (Account, Two-Factor Authentication) and shows a link to confirm.
+  It can take a few minutes until the version is there.
+
 - [ ] Use it as a new person would, in an empty folder:
 
   ```sh

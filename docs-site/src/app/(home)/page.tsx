@@ -9,7 +9,7 @@ import { ImportStream } from '@/components/home/ImportStream';
 import { LiveDemo } from '@/components/home/LiveDemo';
 import { Rain } from '@/components/home/Rain';
 import { Screen, Tour } from '@/components/home/Tour';
-import { beforeRelease, firstAnswer, firstSteps } from '@/lib/first-steps';
+import { firstAnswer, firstSteps } from '@/lib/first-steps';
 import { checksums, downloads, homebrew, links, version } from '@/lib/release';
 import mark from '../../../../docs/brand/familiar/mark.svg';
 
@@ -188,12 +188,8 @@ export default function HomePage() {
       <section id="start" className={`${wide} grid scroll-mt-14 gap-x-16 gap-y-8 py-20 sm:py-24 lg:grid-cols-[2fr_3fr]`}>
         <div>
           <h2 className={heading}>Start a backend and ask it something</h2>
-          <p className="mt-4">You need Node 24.3 or newer.</p>
           <p className="mt-4">
-            {beforeRelease.text}{' '}
-            <a href={links.repo} className={link}>Get the repository</a>, run{' '}
-            <code className="text-[0.88em]">yarn install</code> in it, and type <code className="text-[0.88em]">{beforeRelease.command}</code> where a step says{' '}
-            <code className="text-[0.88em]">npx mockrain</code>.
+            You need Node 24.3 or newer. There is nothing to install: <code className="text-[0.88em]">npx</code> gets the package from npm.
           </p>
         </div>
         <div className="min-w-0">
