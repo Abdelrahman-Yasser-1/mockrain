@@ -2048,7 +2048,7 @@
                     "additionalProperties": {}
                   },
                   "body": {
-                    "description": "JSON Schema of the JSON request body.",
+                    "description": "JSON Schema of the JSON request body. `pattern` is not checked, here and in `params` and `query`, because a regular expression from a file can block the backend.",
                     "type": "object",
                     "propertyNames": {
                       "type": "string"

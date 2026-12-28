@@ -376,7 +376,7 @@ export const RequestSchemas = z
   .strictObject({
     params: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the path parameters.' }),
     query: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the query string.' }),
-    body: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the JSON request body.' }),
+    body: JsonSchemaValue.optional().meta({ description: 'JSON Schema of the JSON request body. `pattern` is not checked, here and in `params` and `query`, because a regular expression from a file can block the backend.' }),
     bodyRequired: z.boolean().optional().meta({ description: 'A request without a body is refused with the validation status.' }),
     headers: z
       .array(
