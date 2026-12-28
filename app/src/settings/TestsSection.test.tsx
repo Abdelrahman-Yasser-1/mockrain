@@ -46,7 +46,7 @@ describe('Settings, Automated tests (T17.D4, S6)', () => {
     expect(check).toBeDisabled();
     await userEvent.selectOptions(within(table).getByLabelText('Method of expected request 1'), 'POST');
     await userEvent.type(within(table).getByLabelText('Path of expected request 1'), '/v1/login');
-    await userEvent.click(screen.getByRole('button', { name: '+ Add expectation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add expectation' }));
     await userEvent.selectOptions(within(table).getByLabelText('Method of expected request 2'), 'POST');
     await userEvent.type(within(table).getByLabelText('Path of expected request 2'), 'v1/checkout');
     expect(screen.getByText('Expected request 2: a path starts with /.')).toBeInTheDocument();

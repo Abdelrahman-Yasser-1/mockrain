@@ -15,10 +15,10 @@ import { errorMessage } from '../lib/errors';
 import { formatBytes } from '../lib/format';
 import { matchSends } from '../lib/sends';
 import { MenuButton } from '../ui/controls';
-import { NORMAL } from './choices';
+import { labelOf, NORMAL } from './choices';
 import { failureOf } from './failure';
 import { FileCard } from './FileCard';
-import { BUILT_IN_RESPONSES, statusText, statusTone } from './routes';
+import { statusText, statusTone } from './routes';
 import { trafficKey } from '../traffic/traffic';
 import { byteSize, curlOf, isTextType, MATCHED_WHY, prettyText, scenarioFromResponse, suggestedName, withScenario, type BuiltRequest } from './tryIt';
 import type { LastCall, Outcome } from './useCalls';
@@ -34,14 +34,11 @@ const WORDS = { title: 'Last response', empty: 'Send a request to inspect the re
 const DRAFT_HEADER = 'x-mockrain-draft';
 const cut = (shown: string, all: string) => `This body is large, so only the first ${formatBytes(Number(shown))} of ${formatBytes(Number(all))} show here. Copy takes all of it.`;
 
-/** A name as the person knows it: a response of the route keeps its own, a built-in has the one in Active response. */
-const responseName = (endpoint: EndpointDef, name: string): string =>
-  endpoint.scenarios?.[name] === undefined ? (BUILT_IN_RESPONSES[name]?.label ?? name) : name;
-function sourceOf(endpoint: EndpointDef, outcome: Exclude<Outcome, { kind: 'cancelled' }>): string {
+function sourceOf(outcome: Exclude<Outcome, { kind: 'cancelled' }>): string {
   const from = outcome.source === 'draft' ? 'Draft' : 'Route';
   const { entry } = outcome;
   const name = outcome.name ?? (entry?.matchedBy === undefined ? undefined : entry.matchedBy === 'normal' || entry.scenario === undefined ? null : entry.scenario);
-  return name === undefined ? from : `${from} · ${name === null ? 'Normal' : responseName(endpoint, name)}`;
+  return name === undefined ? from : `${from} · ${name === null ? 'Normal' : labelOf(name)}`;
 }
 
 /** A header as it may be shown: a token is never on the screen as a whole. */
@@ -80,7 +77,7 @@ function Recent({ entries, own, error }: { entries: readonly RequestEntry[]; own
   if (error !== null) return <p className="md-response-note">The request log could not be read: {error}</p>;
   if (entries.length === 0) return <p className="md-response-note">Your app has not called this route since the backend started.</p>;
   return (
-    <table className="mocks-table" aria-label="Recent from your app">
+    <table className="mocks-table" aria-label="Recent calls">
       <thead>
         <tr>{['Time', 'Path', 'Status', 'Took'].map((title) => <th scope="col" key={title}>{title}</th>)}</tr>
       </thead>
@@ -127,7 +124,7 @@ function Headers({ entry }: { entry: RequestEntry | undefined }) {
 }
 
 /** Why this response came, when it is not the normal one of the route. */
-function Why({ endpoint, outcome, onOpenView }: { endpoint: EndpointDef; outcome: Reply; onOpenView: LastResponseProps['onOpenView'] }) {
+function Why({ outcome, onOpenView }: { outcome: Reply; onOpenView: LastResponseProps['onOpenView'] }) {
   const { entry, built, source } = outcome;
   if (entry === undefined || source === 'draft' || entry.matchedBy === 'normal') return null;
   const sent = entry.scenario === undefined || entry.scenario === 'normal' ? NORMAL : entry.scenario;
@@ -147,7 +144,7 @@ function Why({ endpoint, outcome, onOpenView }: { endpoint: EndpointDef; outcome
         <span>No route of this backend matched {built.request.method} {built.path}.</span>
       ) : (
         <>
-          <span><b>{sent === NORMAL ? 'Normal' : responseName(endpoint, sent)}</b> was sent, because {MATCHED_WHY[entry.matchedBy]}.</span>
+          <span><b>{labelOf(sent)}</b> was sent, because {MATCHED_WHY[entry.matchedBy]}.</span>
           {link('Open Mock response', 'mock', sent)}
         </>
       )}
@@ -225,7 +222,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
   const tabs: ViewTab[] = [
     ...(reply === null ? [] : [{ id: 'body', title: 'Body' }, { id: 'headers', title: 'Headers', count: Object.keys(reply.entry?.res.headers ?? {}).length }]),
     ...(built === undefined ? [] : [{ id: 'request', title: 'Request' }]),
-    ...(outcome === null && fromApp.length === 0 ? [] : [{ id: 'recent', title: 'From your app', count: fromApp.length }]),
+    ...(outcome === null && fromApp.length === 0 ? [] : [{ id: 'recent', title: 'Recent calls', count: listed.length }]),
   ];
   const active = tabs.some((tab) => tab.id === picked) ? picked : (tabs[0]?.id ?? 'body');
   const copy = (text: string, done: string) => {
@@ -247,7 +244,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
             status: { text: `${String(reply.reply.status)} ${statusText(reply.reply.status)}`.trim(), tone: statusTone(reply.reply.status) },
             facts: [`${String(reply.reply.ms)} ms`, ...(reply.reply.file !== undefined ? [formatBytes(reply.reply.file.size)] : isTextType(reply.reply.contentType) ? [formatBytes(byteSize(reply.reply.body))] : [])],
           })}
-      source={outcome === null || outcome.kind === 'cancelled' ? undefined : sourceOf(endpoint, outcome)}
+      source={outcome === null || outcome.kind === 'cancelled' ? undefined : sourceOf(outcome)}
       failure={failure}
       actions={
         built === undefined ? null : (
@@ -276,7 +273,7 @@ export function LastResponse({ backend, endpoint, origin, last, recent, logError
         reply === null ? null : (
           <>
             {naming !== null && naming === last?.run ? <SaveAs key={naming} backend={backend} endpoint={endpoint} outcome={reply} onDone={() => { setNaming(null); }} onSaved={onSaved} /> : null}
-            <Why endpoint={endpoint} outcome={reply} onOpenView={onOpenView} />
+            <Why outcome={reply} onOpenView={onOpenView} />
           </>
         )
       }

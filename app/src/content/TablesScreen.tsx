@@ -27,6 +27,7 @@ import { RecordEditor } from './RecordEditor';
 import { generatedNote, GenerateRowsDialog, ImportPreviewDialog, SetFieldDialog } from './TableDialogs';
 import { cellValue, duplicateValues, nextSort, planImport, rowKey, servedAt, tableSummary, unchanged, type ImportPlan, type Row, type Sort } from './tables';
 import { Skeleton } from '../ui/Skeleton';
+import { Glyph } from '../ui/Glyph';
 
 const PAGE = 50;
 type Menu = Readonly<{ kind: 'export' | 'more' | 'row'; position: MenuPosition; keys?: readonly string[] }>;
@@ -263,7 +264,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
               <button type="button" className="primary" disabled={table.fields.length === 0} onClick={() => { requestOpen('new'); }}>New record</button>
             </Write>
             {moreItems.length > 0 ? (
-              <button type="button" className="ghost" aria-haspopup="menu" aria-label={`More actions for ${table.name}`} onClick={(event) => { setMenu({ kind: 'more', position: menuPosition(event.currentTarget) }); }}>•••</button>
+              <button type="button" className="ghost" aria-haspopup="menu" aria-label={`More actions for ${table.name}`} onClick={(event) => { setMenu({ kind: 'more', position: menuPosition(event.currentTarget) }); }}><Glyph name="more" /></button>
             ) : null}
         </PageHead>
         {tabs}

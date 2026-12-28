@@ -152,7 +152,8 @@ it('AC-M23: UX-16 a row has one next step, no repeated name, and opens with a cl
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([named]) }));
   const row = await screen.findByRole('listitem', { name: 'shop' });
   const visible = within(row).getAllByRole('button').filter((button) => button.getAttribute('aria-label') !== 'Open shop');
-  expect(visible.map((button) => button.textContent)).toEqual(['Stop', 'Send a sample request', '⋮']);
+  expect(visible.map((button) => button.textContent)).toEqual(['Stop', 'Send a sample request', '']);
+  expect(visible.at(-1)).toHaveAccessibleName(/^More actions for /);
   expect(within(row).getByText('https://localhost:8556')).toBeInTheDocument();
   expect(within(row).queryByText('/work/Shop')).toBeNull();
   fireEvent.click(within(row).getByRole('button', { name: 'Open shop' }));

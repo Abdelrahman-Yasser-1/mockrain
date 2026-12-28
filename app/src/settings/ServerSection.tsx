@@ -13,6 +13,7 @@ import { CertificateRows } from './Certificate';
 import { checkOrigin, ORIGIN, whole, type CorsCheck, type Problems, type SettingsForm } from './draft';
 import { SettingRow, Switch } from './parts';
 import { Checkbox } from '../ui/controls';
+import { Glyph } from '../ui/Glyph';
 
 /** The engine says a port is taken when the backend could not start on it; it can't say which program holds it. */
 export const portTaken = (backend: BackendStatus): boolean => backend.state === 'error' && /already in use/i.test(backend.error ?? '');
@@ -96,7 +97,7 @@ function CorsRows({ form, problems, update }: { form: SettingsForm; problems: Pr
               <div key={index} className="settings-inline">
                 <input className="settings-origin" value={origin} aria-label={`Origin ${String(index + 1)}`} aria-invalid={problems.origins !== undefined && !ORIGIN.test(origin.trim())} onChange={(event) => { setOrigins(cors.origins.map((item, at) => (at === index ? event.target.value : item))); }} />
                 <button type="button" className="ghost" aria-label={`Remove ${origin.trim() === '' ? `origin ${String(index + 1)}` : origin.trim()}`} onClick={() => { setOrigins(cors.origins.filter((_item, at) => at !== index)); }}>
-                  ✕
+                  <Glyph name="close" />
                 </button>
               </div>
             ))}

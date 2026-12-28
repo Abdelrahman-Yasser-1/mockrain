@@ -17,6 +17,7 @@ import { PageHead } from './PageHead';
 import { neighbourOf, rescueFocus } from './rows';
 import { AddUserDialog, IssueTokenDialog, ResetPasswordDialog } from './UserDialogs';
 import { clock, day, expiresIn, fullName, lifeLeft, lifetime, maskToken, usersCount, type IssuedToken } from './users';
+import { Glyph } from '../ui/Glyph';
 
 const LIMIT = 100;
 /** A change that asks first: each one signs the user out, and a delete cannot be taken back. */
@@ -64,7 +65,7 @@ function TokenCard({ issued, now, onHide }: Readonly<{ issued: IssuedToken; now:
     <section className="users-token" aria-labelledby="users-token-title">
       <div className="users-token-head">
         <h4 id="users-token-title">{`Token issued for ${issued.username}`}</h4>
-        <button type="button" className="ghost users-token-hide" aria-label="Hide the token" onClick={onHide}>×</button>
+        <button type="button" className="ghost users-token-hide" aria-label="Hide the token" onClick={onHide}><Glyph name="close" /></button>
       </div>
       <div className="users-secret">
         <code aria-label={shown ? 'Token' : 'Token, hidden'}>{shown ? issued.token : maskToken(issued.token)}</code>

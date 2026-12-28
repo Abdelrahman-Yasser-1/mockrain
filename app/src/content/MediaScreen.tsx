@@ -21,6 +21,7 @@ import { Skeleton } from '../ui/Skeleton';
 import { PageHead } from './PageHead';
 import { rescueFocus } from './rows';
 import { day } from './users';
+import { Glyph } from '../ui/Glyph';
 
 const LIMIT = 60;
 
@@ -118,7 +119,7 @@ function FileInspector({ backend, item, usedBy, onOpen, onDelete, onClose }: Rea
       <div className="content-record-head">
         <h3 className="mono" title={item.originalName}>{item.originalName}</h3>
         <span className="grow" />
-        <button type="button" className="ghost content-icon" aria-label="Close the file details" onClick={onClose}>×</button>
+        <button type="button" className="ghost content-icon" aria-label="Close the file details" onClick={onClose}><Glyph name="close" /></button>
       </div>
       <div className="content-record-body media-inspector-body">
         <div className="media-big"><Thumb key={item.id} backend={backend.path} item={item} /></div>

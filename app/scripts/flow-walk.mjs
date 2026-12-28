@@ -103,7 +103,7 @@ const STEPS = [
     await openRoute(page, /^POST \/orders\b(?!\/)/);
     await actAs(page, PERSON);
     await page.getByRole('tab', { name: /^Body/ }).first().click({ timeout: TIMEOUT });
-    await button(page, '+ Add a body').click({ timeout: TIMEOUT });
+    await button(page, 'Add a body').click({ timeout: TIMEOUT });
     // The button is gone then, and the editor has the focus.
     await page.waitForFunction(() => document.activeElement?.closest('.monaco-editor') != null, undefined, { timeout: TIMEOUT });
     await page.keyboard.press('ControlOrMeta+A');

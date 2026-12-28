@@ -9,6 +9,7 @@ import { TREE_WIDTH } from '../mocks/folders';
 import { MenuButton, RadioGroup } from '../ui/controls';
 import { ReadFailed } from '../ui/ReadFailed';
 import { countRequests, findFolder, folderPaths, lastName, parentOf } from './folders';
+import { Glyph } from '../ui/Glyph';
 
 /** What the list shows: the saved requests, or the environments they are sent with. */
 export type ListMode = 'collections' | 'environments';
@@ -164,7 +165,7 @@ export function RequestTree(props: RequestTreeProps) {
             ]}
             onSelect={(id) => { setClosed(id === 'fold' ? folderPaths(tree) : []); }}
           >
-            ⋯
+            <Glyph name="more" />
           </MenuButton>
         ) : null}
         {canWrite ? (
@@ -211,23 +212,26 @@ export function RequestTree(props: RequestTreeProps) {
         <>
           {total === 0 ? null : (
             <div className="runner-list-filter" role="search">
-              <input
-                ref={filter}
-                type="search"
-                aria-label="Filter requests"
-                placeholder="Filter requests"
-                value={words}
-                onChange={(event) => { search(event.target.value); }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape' && words !== '') {
-                    event.preventDefault();
-                    search('');
-                  } else if (event.key === 'ArrowDown') {
-                    event.preventDefault();
-                    body.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
-                  }
-                }}
-              />
+              <span className="mocks-search">
+                <Glyph name="search" />
+                <input
+                  ref={filter}
+                  type="search"
+                  aria-label="Filter requests"
+                  placeholder="Filter requests"
+                  value={words}
+                  onChange={(event) => { search(event.target.value); }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && words !== '') {
+                      event.preventDefault();
+                      search('');
+                    } else if (event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      body.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
+                    }
+                  }}
+                />
+              </span>
             </div>
           )}
           {props.error === null ? null : tree === undefined ? <ReadFailed what="The saved requests" error={props.error} retry={props.onRetry} /> : <p role="alert" className="runner-error runner-list-note">{props.error}</p>}

@@ -25,6 +25,7 @@ import { replayOf, replayRow } from './detail';
 import { LastHourBars } from './LastHourBars';
 import { problemsOf, RequestDetail } from './RequestDetail';
 import { clock, filterTraffic, lastHour, NO_TRAFFIC_FILTERS, SOURCE_NAMES, SOURCES, STATUS_GROUPS, toHar, trafficKey, type StatusGroup, type TrafficFilters } from './traffic';
+import { Glyph } from '../ui/Glyph';
 
 const STATUS_NAMES: Readonly<Record<StatusGroup, string>> = { all: 'All statuses', '2xx': '2xx Success', '3xx': '3xx Redirect', '4xx': '4xx Client error', '5xx': '5xx Server error', closed: 'Closed' };
 
@@ -215,7 +216,7 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
         </select>
         {filters.minute === null ? null : (
           <button type="button" className="signal-quiet" aria-label={`Show every minute, not only ${clock(filters.minute)}`} onClick={() => { setFilters({ ...filters, minute: null }); search.current?.focus(); }}>
-            {clock(filters.minute)} ×
+            {clock(filters.minute)} <Glyph name="close" />
           </button>
         )}
         {filtered ? <button type="button" className="signal-quiet" onClick={reset}>Reset filters</button> : null}

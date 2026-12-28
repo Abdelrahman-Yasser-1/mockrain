@@ -154,7 +154,7 @@ describe('W3c: the mock response', () => {
     fireEvent.change(await screen.findByRole('textbox', { name: 'Status' }), { target: { value: '409' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Delay in ms' }), { target: { value: '250' } });
     await userEvent.click(screen.getByRole('button', { name: 'Conditions: none' }));
-    await userEvent.click(screen.getByRole('button', { name: '+ Add condition · all rows must match' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add condition · all rows must match' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Condition 1 name' }), { target: { value: 'x-card' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Condition 1 value' }), { target: { value: '0' } });
     await userEvent.click(screen.getByRole('button', { name: 'After this: stays' }));

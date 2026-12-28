@@ -115,7 +115,7 @@ describe('Mocks route detail', () => {
   it('AC-D1-10: saves edited headers and the example body to backend.json through the endpoint route', async () => {
     const { puts } = await rules();
     await userEvent.click(await screen.findByRole('switch', { name: 'Idempotency-Key required' }));
-    await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Header 2 name' }), 'x-tenant');
     await userEvent.type(screen.getByRole('textbox', { name: 'Header 2 example' }), 'acme');
     fireEvent.change(screen.getByRole('textbox', { name: 'Example body' }), { target: { value: '{"productId":"prd_7"}' } });
@@ -141,7 +141,7 @@ describe('Mocks route detail', () => {
     // Toggle Needs sign-in on then off (back to where it started) while a header edit keeps the draft open.
     await userEvent.click(await screen.findByRole('switch', { name: 'Needs sign-in' }));
     await userEvent.click(screen.getByRole('switch', { name: 'Needs sign-in' }));
-    await userEvent.click(screen.getByRole('button', { name: '+ Add header' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add header' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Header 2 name' }), 'x-keep');
     // Meanwhile the route is changed elsewhere to require a bearer token.
     await changeEndpoint('post.cart.items', (endpoint) => ({ ...endpoint, auth: 'bearer' }));
@@ -192,7 +192,7 @@ describe('Mocks route detail', () => {
     expect(within(body).getByRole('switch', { name: 'productId required' })).toHaveAttribute('aria-checked', 'true');
     expect(within(body).getByRole('switch', { name: 'note required' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.queryByRole('textbox', { name: 'Example body' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add header' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Fields from cart_items →' }));
     expect(onOpenTable).toHaveBeenCalledWith('cart_items');
   });
@@ -203,7 +203,7 @@ describe('Mocks route detail', () => {
     expect(screen.queryByRole('textbox', { name: 'Header 1 name' })).toBeNull();
     expect(screen.getByText('Idempotency-Key')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Needs sign-in' })).toBeDisabled();
-    expect(screen.queryByRole('button', { name: '+ Add header' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add header' })).toBeNull();
   });
 
   it('AC-D1-15: Mock response has every response of the route and Checks shows the request validation from the linked file', async () => {

@@ -16,6 +16,7 @@ import { LOOK_LABELS, OAUTH_LOOKS, redirectOk, type OauthClientForm, type OauthF
 import { SignInRows } from './OtherSections';
 import { SettingRow, Switch } from './parts';
 import { Skeleton } from '../ui/Skeleton';
+import { Glyph } from '../ui/Glyph';
 
 type Update = (change: (form: SettingsForm) => SettingsForm) => void;
 
@@ -171,7 +172,7 @@ function ClientsRow({ backend, oauth, view, problem, set }: { backend: BackendSt
               <div key={at} className="settings-inline">
                 <input className="settings-origin" value={uri} placeholder="myapp://oauth/callback" aria-label={`Redirect URI ${String(at + 1)} of ${name}`} aria-invalid={problem !== undefined && !redirectOk(uri.trim())} onChange={(event) => { setClient(index, (c) => ({ ...c, redirects: c.redirects.map((item, i) => (i === at ? event.target.value : item)) })); }} />
                 <button type="button" className="ghost" aria-label={`Remove ${uri.trim() === '' ? `redirect URI ${String(at + 1)}` : uri.trim()} from ${name}`} onClick={() => { setClient(index, (c) => ({ ...c, redirects: c.redirects.filter((_item, i) => i !== at) })); }}>
-                  ✕
+                  <Glyph name="close" />
                 </button>
               </div>
             ))}

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { TOURS_SEEN } from './Tip';
 import { TOUR_STEPS } from './tourSteps';
 import type { TourDef } from './tours';
+import { Glyph } from '../ui/Glyph';
 import './guide.css';
 
 type Box = Readonly<{ top: number; left: number; width: number; height: number }>;
@@ -91,7 +92,7 @@ export function Tour({ tour, onEnd }: Readonly<{ tour: TourDef; onEnd: () => voi
         <div className="guide-tour-actions">
           <button type="button" className="signal-quiet" disabled={index === 0} onClick={back}>Back</button>
           <span className="signal-muted"><kbd>Esc</kbd> to leave</span>
-          <button type="button" className="signal-quiet" aria-label="Leave the tour" onClick={end}>✕</button>
+          <button type="button" className="signal-quiet" aria-label="Leave the tour" onClick={end}><Glyph name="close" /></button>
           <button type="button" className="primary" onClick={next}>{last ? 'Done' : 'Next'}</button>
         </div>
       </div>

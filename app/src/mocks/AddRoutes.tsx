@@ -10,6 +10,7 @@ import { ErrorNote } from '../ui/bits';
 import { ImportReview, importBody } from './ImportReview';
 import { RouteForm } from './RouteForm';
 import { RadioGroup } from '../ui/controls';
+import { Glyph } from '../ui/Glyph';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 /** The name a pasted cURL command is kept under in the backend's import record. */
@@ -227,7 +228,7 @@ export function AddRoutes({ backend, definition, tab, curl = '', onTab, onClose,
         />
         <div className="mocks-actions">
           <button type="button" className="mocks-icon" aria-label="Close Add routes" onClick={onClose}>
-            ✕
+            <Glyph name="close" />
           </button>
         </div>
       </div>
@@ -266,7 +267,7 @@ export function CopyRoute({ backend, definition, endpoint, onClose, onSaved }: C
         </h2>
         <div className="mocks-actions">
           <button type="button" className="mocks-icon" aria-label="Close Duplicate" onClick={onClose}>
-            ✕
+            <Glyph name="close" />
           </button>
         </div>
       </div>

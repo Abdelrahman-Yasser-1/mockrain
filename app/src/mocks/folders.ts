@@ -10,13 +10,17 @@ export type RouteFolder = Readonly<{ id: string; name: string; routes: readonly 
 /** For a route whose path names nothing: `/`, `*`, or only params. It is the last folder. */
 const OTHER = 'Other';
 const isName = (part: string) => /[\p{L}\p{N}]/u.test(part) && !/^[:*{]/.test(part);
+/** Names that people write in one way only. */
+const WRITTEN: Readonly<Record<string, string>> = { graphql: 'GraphQL', api: 'API', oauth: 'OAuth' };
 /** "products" reads as a title. A name that already has a capital letter, such as iOS, is left as it is. */
-const titled = (name: string) => (name === name.toLowerCase() ? name.charAt(0).toUpperCase() + name.slice(1) : name);
+const titled = (name: string) => WRITTEN[name] ?? (name === name.toLowerCase() ? name.charAt(0).toUpperCase() + name.slice(1) : name);
+/** A part of a path in words: "app-config" is "app config". */
+const worded = (part: string) => part.replace(/[-_]+/g, ' ').trim();
 
 /** The folder a route is in (T17.W3a): its first tag, else the first part of its path that is not a param. */
 export function folderOf(endpoint: Pick<EndpointDef, 'tags' | 'path'>): { id: string; name: string } {
   const tag = endpoint.tags?.[0]?.trim() ?? '';
-  const name = titled(tag !== '' ? tag : (endpoint.path.split('/').find(isName) ?? OTHER));
+  const name = titled(tag !== '' ? tag : worded(endpoint.path.split('/').find(isName) ?? OTHER));
   return { id: name.toLowerCase(), name };
 }
 

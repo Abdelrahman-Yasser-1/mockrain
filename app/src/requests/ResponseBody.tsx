@@ -6,6 +6,8 @@ import { queryJsonPath } from './jsonPath';
 import { matchesOf, parseJson, previewKind, treeLines, type TreeLine } from './jsonTree';
 import { contentTypeOf, formatSize, prettyBody } from './model';
 import { RadioGroup } from '../ui/controls';
+import { Glyph } from '../ui/Glyph';
+import { jsonParts, jsonRange } from '../ui/JsonText';
 
 const BODY_VIEWS = [
   { id: 'pretty', label: 'Pretty' },
@@ -18,22 +20,24 @@ type BodyView = (typeof BODY_VIEWS)[number]['id'];
 /** Text with every match of `query` marked; the current one gets its own class so it can be told apart. */
 function marked(text: string, query: string, current: number): ReactNode {
   const starts = matchesOf(text, query);
-  if (starts.length === 0) return text;
+  const parts = jsonParts(text);
+  const piece = (from: number, to: number) => (parts.length === 0 ? text.slice(from, to) : jsonRange(text, parts, from, to));
+  if (starts.length === 0) return piece(0, text.length);
   const out: ReactNode[] = [];
   let at = 0;
   starts.forEach((start, index) => {
-    out.push(<Fragment key={`t${String(index)}`}>{text.slice(at, start)}</Fragment>);
+    out.push(<Fragment key={`t${String(index)}`}>{piece(at, start)}</Fragment>);
     out.push(
       <mark
         key={`m${String(index)}`}
         className={index === current ? 'runner-mark current' : 'runner-mark'}
       >
-        {text.slice(start, start + query.length)}
+        {piece(start, start + query.length)}
       </mark>,
     );
     at = start + query.length;
   });
-  out.push(<Fragment key="end">{text.slice(at)}</Fragment>);
+  out.push(<Fragment key="end">{piece(at, text.length)}</Fragment>);
   return out;
 }
 
@@ -76,7 +80,7 @@ function Tree({
                   });
                 }}
               >
-                {open ? '▾' : '▸'}
+                <Glyph name={open ? 'down' : 'right'} />
               </button>
             ) : (
               <span className="runner-tree-toggle" aria-hidden="true" />

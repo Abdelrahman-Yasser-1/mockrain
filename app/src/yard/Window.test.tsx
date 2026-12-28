@@ -664,8 +664,10 @@ it('W9: says above the page that the connection is lost, and keeps the page', as
   await queryClient.refetchQueries({ queryKey: keys.backends });
   const notice = await screen.findByRole('alert', { name: 'Connection' });
   expect(notice).toHaveTextContent('No connection to Mockrain.');
+  expect(screen.getByRole('button', { name: 'State: State unknown' })).toBeInTheDocument();
   expect(notice).toHaveClass('signal-notice', 'error');
   expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
   lost = false;
   await waitFor(() => { expect(screen.queryByRole('alert', { name: 'Connection' })).not.toBeInTheDocument(); }, { timeout: 4000 });
+  expect(screen.getByRole('button', { name: /^State: Running/ })).toBeInTheDocument();
 });

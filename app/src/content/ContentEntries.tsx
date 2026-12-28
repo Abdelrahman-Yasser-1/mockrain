@@ -19,6 +19,7 @@ import { PageHead } from './PageHead';
 import { rescueFocus } from './rows';
 import { ReadFailed } from '../ui/ReadFailed';
 
+import { Glyph } from '../ui/Glyph';
 import './entries.css';
 
 /** How often the entries are read again, so a scheduled entry turns Published on its own. */
@@ -219,7 +220,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
               <span className="content-count">{item.entries ?? 0}</span>
             </button>
           ))}
-          <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog(true); }}>+ New type</button></Write>
+          <Write><button type="button" className="ghost entries-new-type" onClick={() => { setTypeDialog(true); }}><Glyph name="plus" /> New type</button></Write>
         </nav>
         <Tip id="content-entries" screen="content">Choose an entry to edit it beside the list. Each language has its own tab, and Arabic or Hebrew text is typed right to left. {shortcutLabel({ key: 's' })} saves a draft.</Tip>
         <EntriesView key={type.name} backend={backend} type={type} config={settings} canWrite={canWrite} current={current} onOpen={requestOpen} />

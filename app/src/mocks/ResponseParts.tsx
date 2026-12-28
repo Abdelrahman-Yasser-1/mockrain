@@ -1,6 +1,7 @@
 import { KeyValueTable, type KeyValueLabels, type KeyValueRow } from '../components/KeyValueTable';
 import { labelOf, NORMAL } from './choices';
 import { CONDITION_PARTS, CONDITION_TESTS, emptyCondition, emptyHeader, needsValue, type ConditionRow, type ThenDraft } from './responses';
+import { Glyph } from '../ui/Glyph';
 
 const headerLabels = (what: string): KeyValueLabels => ({
   table: what,
@@ -8,7 +9,7 @@ const headerLabels = (what: string): KeyValueLabels => ({
   key: 'Name',
   value: 'Value',
   description: 'Note',
-  add: '+ Add header',
+  add: 'Add header',
   rowMenu: 'Header actions',
   delete: 'Remove',
   bulk: 'Bulk edit',
@@ -62,7 +63,7 @@ export function ConditionsTable({ rows, label, editable, onChange }: { rows: rea
                 </td>
                 <td>
                   <button type="button" className="mocks-icon" aria-label={`Remove ${label.toLowerCase()} ${n}`} onClick={() => { onChange(rows.filter((item) => item.key !== row.key)); }}>
-                    ×
+                    <Glyph name="close" />
                   </button>
                 </td>
               </tr>
@@ -79,7 +80,7 @@ export function ConditionsTable({ rows, label, editable, onChange }: { rows: rea
       </table>
       {editable ? (
         <button type="button" className="mocks-add-row" onClick={() => { onChange([...rows, emptyCondition()]); }}>
-          + Add condition · all rows must match
+          <Glyph name="plus" /> Add condition · all rows must match
         </button>
       ) : null}
     </>

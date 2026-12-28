@@ -104,23 +104,24 @@ describe('T17.W3b: the last response of a route', () => {
 
   it('lists what the app sent, also before the first call, and why the log cannot be read', () => {
     show(null, { recent: [entry({ id: 1, ms: 31 })] });
-    expect(within(screen.getByRole('table', { name: 'Recent from your app' })).getAllByRole('row')[1]).toHaveTextContent('31 ms');
+    expect(within(screen.getByRole('table', { name: 'Recent calls' })).getAllByRole('row')[1]).toHaveTextContent('31 ms');
   });
-  it('W3c: marks a call that this app sent before a reload, and does not count it as one of the app', async () => {
+  it('W3c: lists a call that this app sent before a reload, and says that it was sent from here', async () => {
     const at = '2026-01-01T09:00:00.000Z';
     show(null, {
       recent: [entry({ id: 1, at: '2026-01-01T08:00:00.000Z' }), entry({ id: 2, at })],
       history: [{ id: 'h', at, source: 'route', status: entry().status, totalMs: 40, request: { method: entry().method, url: `{{baseUrl}}${entry().url}`, headers: [] } }],
     });
-    await waitFor(() => { expect(screen.getByRole('tab', { name: /^From your app/ })).toHaveTextContent('1'); });
-    const rows = within(screen.getByRole('table', { name: 'Recent from your app' })).getAllByRole('row');
+    await waitFor(() => { expect(screen.getByRole('tab', { name: /^Recent calls/ })).toHaveTextContent('2'); });
+    await screen.findByText('Sent from here');
+    const rows = within(screen.getByRole('table', { name: 'Recent calls' })).getAllByRole('row');
     expect(rows).toHaveLength(3);
     expect(rows[1]).toHaveTextContent('Sent from here');
     expect(rows[2]).not.toHaveTextContent('Sent from here');
   });
   it('says why the log cannot be read', async () => {
     show(last(answered({ entry: undefined })), { logError: 'It is off.' });
-    await open(/^From your app/);
+    await open(/^Recent calls/);
     expect(screen.getByText('The request log could not be read: It is off.')).toBeVisible();
     await open(/^Headers/);
     expect(screen.getByText(/has no record of this request/)).toBeVisible();

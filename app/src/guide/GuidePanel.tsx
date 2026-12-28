@@ -4,6 +4,7 @@ import { GuideContent } from './GuideContent';
 import { SCREEN_TITLES } from './HelpSheet';
 import { guidePages, pageFor, type GuideScreen } from './index';
 import { tourFor } from './tours';
+import { Glyph } from '../ui/Glyph';
 import './guide.css';
 
 /**
@@ -45,7 +46,7 @@ export function GuidePanel({ screen, pageId, shortcut, onChoose, onClose, onTour
       <h2 id={titleId}>Guide</h2>
       <span className="signal-muted">{SCREEN_TITLES[screen]}</span>
       {shortcut && <kbd>{shortcutLabel(shortcut)}</kbd>}
-      <button type="button" className="signal-quiet" aria-label="Close the guide" onClick={close}>✕</button>
+      <button type="button" className="signal-quiet" aria-label="Close the guide" onClick={close}><Glyph name="close" /></button>
     </header>
     {tour && onTour && <button type="button" className="guide-show-me" aria-label={`Show me: the ${tour.name} tour`} onClick={() => { onTour(tour.id); }}>Show me</button>}
     <GuideContent page={page} onChoose={onChoose} />

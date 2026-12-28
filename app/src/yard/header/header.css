@@ -75,10 +75,8 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
   font-weight: var(--md-fw-semibold);
   text-overflow: ellipsis;
 }
-.yard-caret {
+.yard-header .md-glyph {
   color: var(--md-dim);
-  font-size: var(--md-fs-lg);
-  line-height: 1;
 }
 .yard-header > .yard-pill {
   gap: 5px;

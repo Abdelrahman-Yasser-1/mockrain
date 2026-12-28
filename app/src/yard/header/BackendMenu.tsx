@@ -2,6 +2,7 @@ import type { BackendStatus } from '../../api/types';
 import { commandMenu, type Menus } from '../../commands/commandMenu';
 import { BackendState, stateLine } from '../BackendState';
 import { WindowMenu } from '../WindowMenu';
+import { Glyph } from '../../ui/Glyph';
 
 /**
  * The name of the backend in use, which opens the list of all of them (UX-1): choosing one keeps the place. Under them
@@ -34,7 +35,7 @@ export function BackendMenu({ backend, backends, menus }: Readonly<{ backend?: B
     >
       <strong>{name}</strong>
       <span className="yard-caret" aria-hidden="true">
-        ▾
+        <Glyph name="down" />
       </span>
     </WindowMenu>
   );

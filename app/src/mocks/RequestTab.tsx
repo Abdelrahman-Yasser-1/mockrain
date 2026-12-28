@@ -16,6 +16,7 @@ import { collectionRows, crudTakesBody, mergeRequest, paramRows, parseExample, p
 import { hasFields, schemaFrom, shapeOf, type Shape } from './requestShape';
 import { FieldEditor, FieldTable, RouteSwitch } from './RuleFields';
 import { useSaveRoute } from './useSaveRoute';
+import { Glyph } from '../ui/Glyph';
 
 const RULES: readonly (readonly [BrokenRule, (backend: string, status: string) => string])[] = [
   ['inherit', (backend) => `As the backend: ${backend}`],
@@ -186,7 +187,7 @@ export function RequestTab({
                       aria-label={`Remove ${row.name.trim() === '' ? `header ${String(index + 1)}` : row.name}`}
                       onClick={() => { setHeaders(headers.filter((item) => item.key !== row.key)); }}
                     >
-                      ×
+                      <Glyph name="close" />
                     </button>
                   </td>
                 ) : null}
@@ -201,7 +202,7 @@ export function RequestTab({
         </table>
         {editable ? (
           <button type="button" className="mocks-add-row" onClick={addHeader}>
-            + Add header
+            <Glyph name="plus" /> Add header
           </button>
         ) : null}
 

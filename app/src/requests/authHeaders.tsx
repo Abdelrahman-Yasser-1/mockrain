@@ -1,4 +1,5 @@
 import type { RunnerFolderAuth, RunnerHeader, RunnerInherited } from '../api/admin-api.gen';
+import { Glyph } from '../ui/Glyph';
 
 export type Kind = 'none' | RunnerFolderAuth['kind'];
 export type Row = Readonly<{ id: number; name: string; value: string }>;
@@ -317,7 +318,7 @@ export function HeaderRowsEditor({
                       onRows(rows.filter((item) => item.id !== row.id));
                     }}
                   >
-                    ×
+                    <Glyph name="close" />
                   </button>
                 </td>
               </tr>

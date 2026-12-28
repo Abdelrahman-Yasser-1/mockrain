@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { basicTasks, moreTasks, type ChecklistItem, type ShowTarget } from './checklist';
+import { Glyph } from '../ui/Glyph';
 import './guide.css';
 import type { UsageFlag } from './usage';
 
@@ -10,8 +11,8 @@ function Tasks({ items, titleId, used, onShowMe }: TasksProps & Readonly<{ items
   return (
     <ul className="signal-checklist" aria-labelledby={titleId}>
       {items.map((item) => (
-        <li key={item.flag}>
-          <span aria-hidden="true">{used.has(item.flag) ? '✓' : '○'}</span>
+        <li key={item.flag} data-done={used.has(item.flag)}>
+          <Glyph name={used.has(item.flag) ? 'check' : 'open'} />
           <span>{item.label}</span>
           <span className="sr-only">{used.has(item.flag) ? 'Done' : 'Not done yet'}</span>
           <button type="button" className="signal-quiet" aria-label={`Show me: ${item.label}`} onClick={() => { onShowMe(item.target); }}>

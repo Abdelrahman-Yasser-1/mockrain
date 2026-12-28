@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import type { RunnerEnvironment } from '../api/admin-api.gen';
 import { shortcutLabel } from '../commands/registry';
+import { Glyph } from '../ui/Glyph';
 
 /** The command's shortcut (⌘E, Ctrl+E on Windows and Linux); `commands/registry.ts` owns the key. */
 export const ENVIRONMENT_SHORTCUT = { key: 'E' } as const;
@@ -95,7 +96,7 @@ export function EnvironmentMenu({
       >
         <span className="runner-env-dot" aria-hidden="true" />
         <span>{`Environment: ${active}`}</span>
-        <span aria-hidden="true">▾</span>
+        <Glyph name="down" />
       </button>
       {open && (
         <div id={id} className="runner-env-pop" role="group" aria-label="Environment menu">

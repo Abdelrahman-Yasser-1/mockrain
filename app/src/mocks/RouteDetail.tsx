@@ -50,6 +50,9 @@ const TITLES: Record<Exclude<DetailTab, 'kind'>, string> = {
 /** The window is too narrow or too low for the request and the response with a line between them. */
 const ONE_COLUMN = `${NARROW}, (max-height: 640px)`;
 
+/** Before the first Send there is no response to read, so the views above it get more room. */
+const SPLIT_BEFORE_SEND = 72;
+
 /** Whether the Checks view applies: the engine checks requests against a linked OpenAPI file on fixed-response routes only. */
 export const hasChecks = (endpoint: EndpointDef): boolean => endpoint.type === 'static';
 
@@ -325,7 +328,7 @@ export function RouteDetail(props: RouteDetailProps) {
           orientation="vertical"
           first={request}
           second={last}
-          size={dragged ?? split}
+          size={dragged ?? (call.last === null && split === SPLIT.usual ? SPLIT_BEFORE_SEND : split)}
           minSize={SPLIT.min}
           maxSize={SPLIT.max}
           defaultSize={SPLIT.usual}

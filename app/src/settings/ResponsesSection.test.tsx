@@ -52,7 +52,7 @@ describe('Settings, Responses (T17.D4)', () => {
     await userEvent.selectOptions(within(section()).getByLabelText('Error format'), 'custom');
     expect(within(section()).getByLabelText<HTMLTextAreaElement>('Error template').value).toContain('{{message}}');
     const common = within(section()).getByRole('group', { name: 'Common headers' });
-    await userEvent.click(within(common).getByRole('button', { name: '+ Add header' }));
+    await userEvent.click(within(common).getByRole('button', { name: 'Add header' }));
     await userEvent.type(within(common).getByLabelText('Name 2'), 'x-trace');
     expect(bar()).toHaveTextContent('2 unsaved changes');
     expect(bar()).toHaveTextContent('error format, common headers');

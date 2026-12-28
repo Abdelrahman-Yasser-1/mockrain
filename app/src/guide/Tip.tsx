@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { GuideScreen } from './parser';
+import { Glyph } from '../ui/Glyph';
 import './guide.css';
 type Tips = Readonly<{ enabled: boolean; dismissed: readonly string[] }>;
 const DISMISSED = 'mockrain.tips.dismissed';
@@ -61,5 +62,5 @@ export function Tip({ id, screen, children }: Readonly<{ id: string; screen: Gui
     if (visible) markSeen(id);
   }, [visible, id]);
   if (!visible) return null;
-  return <div className="guide-tip" data-screen={screen} data-nudge="tip"><span>{children}</span><button type="button" aria-label="Dismiss tip" onClick={() => { tips.dismiss(id); }}>✕</button></div>;
+  return <div className="guide-tip" data-screen={screen} data-nudge="tip"><span>{children}</span><button type="button" aria-label="Dismiss tip" onClick={() => { tips.dismiss(id); }}><Glyph name="close" /></button></div>;
 }

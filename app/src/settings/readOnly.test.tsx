@@ -66,7 +66,7 @@ it.each(['viewer', 'editor'] as const)('W7-AC-2: a person with the role %s reads
   expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
   // Automated tests change nothing on the backend, so everyone can check requests there.
   await userEvent.click(nav.getByRole('button', { name: 'Automated tests' }));
-  expect(screen.getByRole('button', { name: '+ Add expectation' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Add expectation' })).toBeEnabled();
   // These two are not for this role at all.
   expect(nav.queryByRole('button', { name: 'Team' })).toBeNull();
   expect(nav.queryByRole('button', { name: 'Folder trust' })).toBeNull();

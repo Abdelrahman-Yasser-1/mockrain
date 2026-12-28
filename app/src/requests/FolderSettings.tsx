@@ -19,6 +19,7 @@ import {
   type Row,
 } from './authHeaders';
 import { Skeleton } from '../ui/Skeleton';
+import { Glyph } from '../ui/Glyph';
 
 export { authSummary, FolderHeadersNote, headersProblem } from './authHeaders';
 
@@ -191,7 +192,7 @@ export function FolderSettings({ settings, canWrite, onSave }: FolderSettingsPro
                       setState({});
                     }}
                   >
-                    ×
+                    <Glyph name="close" />
                   </button>
                 </td>
               </tr>

@@ -3,6 +3,7 @@ import { blankFixed, CRUD_ACTIONS, crudUses, follow } from '../lib/endpointForm'
 import { kindOfField, type FixedValue } from '../lib/fixedValues';
 import { Hint } from '../ui/bits';
 import { Check, CheckField, Field, LimitFields, NamesField, SelectField, TextField, type FormPart } from './FormFields';
+import { Glyph } from '../ui/Glyph';
 
 /** Fields with a value: the filter of a route, or what every write gets. */
 function FixedFields({ part, name, title, what, hint, fields }: { part: FormPart; name: 'where' | 'set'; title: string; what: string; hint: string; fields: readonly FieldDef[] }) {
@@ -44,11 +45,11 @@ function FixedFields({ part, name, title, what, hint, fields }: { part: FormPart
               <input aria-label={label} value={row.value} onChange={(event) => { patch(index, { value: event.target.value }); }} />
             )}
             <Check label="empty" on={row.empty} onChange={(empty) => { patch(index, { empty }); }} />
-            <button type="button" className="mocks-icon" aria-label={`Remove ${what} ${String(index + 1)}`} onClick={() => { put(rows.filter((_row, at) => at !== index)); }}>×</button>
+            <button type="button" className="mocks-icon" aria-label={`Remove ${what} ${String(index + 1)}`} onClick={() => { put(rows.filter((_row, at) => at !== index)); }}><Glyph name="close" /></button>
           </div>
         );
       })}
-      <button type="button" className="mocks-add-row" onClick={() => { put([...rows, blankFixed()]); }}>+ Add {what}</button>
+      <button type="button" className="mocks-add-row" onClick={() => { put([...rows, blankFixed()]); }}><Glyph name="plus" /> Add {what}</button>
       {error === undefined ? null : <span className="error">{error}</span>}
     </fieldset>
   );

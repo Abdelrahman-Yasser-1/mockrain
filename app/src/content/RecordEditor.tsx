@@ -10,6 +10,7 @@ import { ErrorNote } from '../ui/bits';
 import { changedFields, changedNote, fieldProblem, isLongText, recordForm, recordValues, typeLabel, type RecordForm } from './record';
 import { FieldControl } from './RecordFields';
 import { rowKey, type Row } from './tables';
+import { Glyph } from '../ui/Glyph';
 
 export interface RecordEditorProps {
   backend: string;
@@ -113,7 +114,7 @@ export function RecordEditor({ backend, table, row, canWrite, onStep, onChanged,
             <button type="button" className="ghost content-icon" aria-label="Next record" aria-keyshortcuts="Alt+ArrowDown" disabled={onStep.down === undefined} onClick={onStep.down}>↓</button>
           </>
         )}
-        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new record' : `Close record ${key}`} aria-keyshortcuts="Escape" onClick={onClose}>✕</button>
+        <button type="button" className="ghost content-icon content-close" aria-label={isNew ? 'Close the new record' : `Close record ${key}`} aria-keyshortcuts="Escape" onClick={onClose}><Glyph name="close" /></button>
       </div>
       <div ref={first} className="content-record-body">
         {readOnly ? <p className="muted content-record-note">You can read this record. Editors and owners can change it.</p> : null}

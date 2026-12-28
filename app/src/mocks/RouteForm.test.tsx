@@ -49,7 +49,7 @@ const preview = (): unknown => JSON.parse(screen.getByRole('region', { name: 'Wh
 /** A fixed filter or a fixed value: its field, then its value. */
 const fixed = async (add: string, name: string, value: string) => {
   await userEvent.click(screen.getByRole('button', { name: add }));
-  await pick(`${add.replace('+ Add ', '').replace(/^./, (letter) => letter.toUpperCase())} 1 field`, name);
+  await pick(`${add.replace('Add ', '').replace(/^./, (letter) => letter.toUpperCase())} 1 field`, name);
   const label = `Value of ${name}`;
   if (screen.queryByRole('combobox', { name: label }) === null) await write(label, value);
   else await pick(label, value);
@@ -77,7 +77,7 @@ describe('N7-AC-1: each ability of a mobile app can be made in the app, with a p
     const { posts } = setup();
     await pick('What it does', 'Count records');
     await write('Name of the number', 'unread');
-    await fixed('+ Add filter', 'read', 'false');
+    await fixed('Add filter', 'read', 'false');
     await waitFor(() => { expect(preview()).toEqual({ unread: 1 }); });
     expect(await add(posts)).toMatchObject({ action: 'count', countName: 'unread', where: { read: false } });
   });
@@ -85,7 +85,7 @@ describe('N7-AC-1: each ability of a mobile app can be made in the app, with a p
   it('a change of every matching row, that responds only with success', async () => {
     const { posts } = setup();
     await pick('What it does', 'Update every matching record');
-    await fixed('+ Add fixed value', 'read', 'true');
+    await fixed('Add fixed value', 'read', 'true');
     await waitFor(() => { expect(preview()).toEqual({ updated: 2 }); });
     await pick('What it sends back', 'success');
     expect(preview()).toEqual({ success: true });
@@ -102,7 +102,7 @@ describe('N7-AC-1: each ability of a mobile app can be made in the app, with a p
   it('an update by POST, with a value that is always written', async () => {
     const { posts } = setup();
     await pick('What it does', 'Update a record');
-    await fixed('+ Add fixed value', 'read', 'true');
+    await fixed('Add fixed value', 'read', 'true');
     await pick('Method', 'POST');
     await write('Path', '/notes/:id/read');
     await waitFor(() => { expect(preview()).toMatchObject({ id: 1, read: true }); });

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ContextMenu, menuPosition } from './ContextMenu';
 import type { MenuPosition } from './ContextMenu';
 import { Checkbox } from '../ui/controls';
+import { Glyph } from '../ui/Glyph';
 import './key-value.css';
 
 export type KeyValueRow = Readonly<{ id: string; enabled: boolean; key: string; value: string; description: string }>;
@@ -66,10 +67,10 @@ export function KeyValueTable({ rows, onChange, createRow, labels, renderValueHi
           <td><input data-row-key={row.id} aria-label={`${labels.key} ${index + 1}`} value={row.key} onChange={(event) => { update(row, { key: event.target.value }); }} /></td>
           <td><input aria-label={`${labels.value} ${index + 1}`} value={row.value} onChange={(event) => { update(row, { value: event.target.value }); }} />{renderValueHighlight?.(row.value, row)}</td>
           {compact ? null : <td><input aria-label={`${labels.description} ${index + 1}`} value={row.description} onChange={(event) => { update(row, { description: event.target.value }); }} /></td>}
-          <td><button type="button" aria-label={`${labels.rowMenu} ${index + 1}`} aria-haspopup="menu" aria-expanded={menu?.id === row.id} onClick={(event) => { setMenu({ id: row.id, trigger: event.currentTarget, position: menuPosition(event.currentTarget) }); }}><span aria-hidden="true">⋯</span></button></td>
+          <td><button type="button" aria-label={`${labels.rowMenu} ${index + 1}`} aria-haspopup="menu" aria-expanded={menu?.id === row.id} onClick={(event) => { setMenu({ id: row.id, trigger: event.currentTarget, position: menuPosition(event.currentTarget) }); }}><Glyph name="more" /></button></td>
         </tr>)}
       </tbody></table>}</div>
-    {!bulk && <button ref={add} type="button" onClick={() => { const row = createRow(); pendingFocus.current = row.id; onChange([...rows, row]); }}>{labels.add}</button>}
+    {!bulk && <button ref={add} type="button" onClick={() => { const row = createRow(); pendingFocus.current = row.id; onChange([...rows, row]); }}><Glyph name="plus" /> {labels.add}</button>}
     {says === null ? null : bulkButton}
     <ContextMenu label={labels.rowMenu} position={menu && rows.some((row) => row.id === menu.id) ? menu.position : null} returnFocus={menu?.trigger} onClose={() => { setMenu(null); }} items={[
       { id: 'delete', label: labels.delete, danger: true, onSelect: () => { onChange(rows.filter((row) => row.id !== menu?.id)); add.current?.focus(); } },
