@@ -10,6 +10,8 @@
     "sqlite",
     "openapi"
   ],
+  "homepage": "https://mockrain-docs.vercel.app",
+  "bugs": "https://github.com/Abdelrahman-Yasser-1/mockrain/issues",
   "license": "MIT",
   "repository": {
     "type": "git",

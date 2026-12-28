@@ -81,7 +81,6 @@ If the name must change, stop here. Change `brand.json` and run `yarn brand:appl
       `## Unreleased` above it.
 - [ ] In `app/src/guide/discovery.ts`, add the date to the release `1.0`, such as `date: '2027-01-15'`. The test
       `K4-AC-1` says that there is no date before the release. Take out that line of the test.
-- [ ] In `README.md`, say how to get the app: the page of the releases, and `npx mockrain`.
 - [ ] Check, commit and open the pull request:
 
   ```sh
