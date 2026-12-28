@@ -2,7 +2,7 @@ name: Release builds
 
 # Builds the desktop app for each system, opens every package
 # and starts the engine inside it. The packages and their SHA-256 sums are kept as artifacts of the run.
-# The Mac app is signed and checked by Apple when the repository has the five APPLE_ secrets (docs/adr/026-signed-mac-app.md).
+# The Mac app is signed and checked by Apple when the environment `release` has the five APPLE_ secrets (docs/adr/026-signed-mac-app.md).
 # A version tag also makes a draft release with them. It never publishes one: the owner does that on GitHub.
 on:
   workflow_dispatch:
@@ -61,6 +61,9 @@ jobs:
     name: Build for ${{ matrix.system.name }}
     needs: systems
     runs-on: ${{ matrix.system.runner }}
+    # The secrets for signing are in this environment. GitHub gives them to `main` and to a version tag only, so another
+    # branch cannot get them, not even with a changed copy of this file.
+    environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -102,17 +105,19 @@ jobs:
           rustup component add clippy
           cargo test
           cargo clippy --all-targets -- -D warnings
-      - name: Build the packages
+      # The programs are built without any secret, because this runs code of many packages.
+      - name: Build the app
+        run: yarn workspace mockrain-app tauri build --no-bundle
+      - name: Make the packages
         env:
           # The engine carries its code in a section of its own, which strip would take out.
           NO_STRIP: 'true'
           BUNDLES: ${{ matrix.system.bundles }}
-          # Never for a pull request: its code could take them.
-          CERTIFICATE: ${{ runner.os == 'macOS' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE || '' }}
-          CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
-          KEY_ID: ${{ runner.os == 'macOS' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY || '' }}
-          KEY_ISSUER: ${{ runner.os == 'macOS' && github.event_name != 'pull_request' && secrets.APPLE_API_ISSUER || '' }}
-          KEY_FILE: ${{ runner.os == 'macOS' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY_FILE || '' }}
+          CERTIFICATE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
+          CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          KEY_ID: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY || '' }}
+          KEY_ISSUER: ${{ runner.os == 'macOS' && secrets.APPLE_API_ISSUER || '' }}
+          KEY_FILE: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_FILE || '' }}
         # With the certificate, Tauri signs the engine, the app and the .dmg, and sends the app to Apple. An empty
         # variable would make it try, so they are set only when they are there. Apple then checks the .dmg as well.
         run: |
@@ -129,7 +134,7 @@ jobs:
           elif [ "$RUNNER_OS" = macOS ]; then
             echo '::notice::No Apple certificate, so macOS will warn about this app.'
           fi
-          yarn workspace mockrain-app tauri build --bundles "$BUNDLES"
+          yarn workspace mockrain-app tauri bundle --bundles "$BUNDLES"
           if [ -n "$CERTIFICATE" ]; then
             for disk in app/src-tauri/target/release/bundle/dmg/*.dmg; do
               xcrun notarytool submit "$disk" --key "$APPLE_API_KEY_PATH" --key-id "$KEY_ID" --issuer "$KEY_ISSUER" --wait

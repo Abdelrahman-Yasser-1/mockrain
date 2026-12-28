@@ -16,7 +16,7 @@ free way. A checksum, Homebrew or another kind of package does not change it.
 
 ## Decision
 
-**The release build signs the Mac app and has Apple check it**, as soon as the repository has five secrets. Without them
+**The release build signs the Mac app and has Apple check it**, as soon as its environment `release` has five secrets. Without them
 it builds as before, with a seal only, so a copy of the project needs no account.
 
 **The strict mode is always on.** Apple asks for the hardened runtime. Node needs one permission in it, `allow-jit`,
@@ -31,7 +31,8 @@ answer of Apple in the app and in the `.dmg`, and asks macOS whether it would op
 ## Consequences
 
 - An Apple Developer account costs money every year. When it ends, signed versions still open, and new ones cannot be made.
-- The repository holds a key worth stealing. Only a tag or a build started by hand gets it, never a pull request.
+- The repository holds a key worth stealing. GitHub gives it to `main` and to version tags only. The programs are compiled
+  before, in a step without it, because that runs code of many packages.
 - A release waits for Apple, usually a few minutes.
 - macOS keeps permissions after an update, because every version has the same maker.
 - Windows still warns. A certificate for it is another decision.

@@ -1342,7 +1342,7 @@ starts after W3c. N8 is last.
     package now.
 - [ ] **T17.K5** The Mac app opens without a warning (owner, 2026-12-28). The release build signs it and Apple checks it, see
   [ADR-026](../../adr/026-signed-mac-app.md).
-  - K5-AC-1: with the five secrets, a release build ends only when the app and the `.dmg` are signed and checked by Apple.
+  - K5-AC-1: with the five secrets in the environment `release`, a release build ends only when the app and the `.dmg` are signed and checked by Apple.
   - K5-AC-2: without them it builds as before, in the same strict mode, and says that macOS will warn.
   - Open: the owner's Apple Developer account and its secrets, then the first signed release and the texts that name the warning.
 
