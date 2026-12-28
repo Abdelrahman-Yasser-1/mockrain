@@ -17,6 +17,20 @@ nothing leaves your machine.
 - **Connect a device:** addresses for simulators, emulators and phones, QR pairing and certificate trust.
 - **Import and export:** OpenAPI, Postman, Mockoon, Insomnia, Bruno, HAR and cURL.
 
+![The app: a route with its saved responses, and the server error that the app gets now](docs-site/src/assets/home/error-light.webp)
+
+## Get it
+
+Mockrain is in beta: it is ready to try, and things can still change before 1.0.0.
+
+- **The app** for macOS, Windows and Linux: choose your computer on the [website](https://mockrain-docs.vercel.app/#download),
+  or take a file from the [releases](https://github.com/Abdelrahman-Yasser-1/mockrain/releases).
+- **On a Mac, with Homebrew:** `brew install --cask abdelrahman-yasser-1/tap/mockrain`
+- **In a terminal,** with Node 24.3 or newer: `npx mockrain`
+
+The files are not signed yet, so your system warns you the first time. [Install the app](guide/install.md) shows what to
+press. Everything else is in the [docs](https://mockrain-docs.vercel.app).
+
 ## Repository
 
 | Path | What |
