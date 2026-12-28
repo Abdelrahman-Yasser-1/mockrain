@@ -158,6 +158,10 @@
   color: var(--md-live);
   box-shadow: var(--md-shadow-tab);
 }
+/* The line under the open language would hide the focus ring, because it is a shadow too. */
+.entries-locales button[role='tab']:focus-visible {
+  box-shadow: var(--md-focus);
+}
 .entries-locales button.missing {
   color: var(--md-faint);
   font-style: italic;

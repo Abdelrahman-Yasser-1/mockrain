@@ -104,7 +104,7 @@ function NameDialog({
             }}
           />
         </label>
-        {problem !== null && name.trim() !== '' && <p className="runner-error">{problem}</p>}
+        {problem !== null && name.trim() !== '' && <p role="status" className="runner-error">{problem}</p>}
         {error !== null && (
           <p role="alert" className="runner-error">
             {error}

@@ -53,6 +53,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 import { decodePng, diffImages, encodePng } from './image-diff.mjs';
+import { auditScreen } from './access-audit.mjs';
 import { walkFlow } from './flow-walk.mjs';
 import { walkCalls } from './calls-walk.mjs';
 import { walkKeyboard } from './keyboard-walk.mjs';
@@ -70,6 +71,8 @@ const { values } = parseArgs({
     threshold: { type: 'string', default: '0.1' },
     tolerance: { type: 'string', default: '8' },
     layout: { type: 'boolean', default: false },
+    // Holds every screen against the checks of access-audit.mjs, in place of the pictures.
+    audit: { type: 'boolean', default: false },
     // The first of the three sample ports. The baselines show 8443; pass another when this computer already uses it.
     port: { type: 'string', default: '8443' },
     // A comma-separated list of visit ids to take, for a quick look at a few screens.
@@ -87,8 +90,11 @@ if (!Number.isFinite(threshold) || threshold < 0 || !Number.isFinite(tolerance) 
 const writePng = values.png || baselineDir !== undefined;
 
 const layoutMode = values.layout;
+const auditMode = values.audit;
 const only = values.only === undefined ? undefined : new Set(values.only.split(','));
-const SIZES = layoutMode
+const SIZES = auditMode
+  ? [{ id: '1280', width: 1280, height: 800 }]
+  : layoutMode
   ? [
       { id: '800', width: 800, height: 600 },
       { id: '960', width: 960, height: 760 },
@@ -100,7 +106,7 @@ const SIZES = layoutMode
       { id: '1180', width: 1180, height: 760 },
       { id: '800', width: 800, height: 600 },
     ];
-const TONES = layoutMode ? ['dark'] : ['dark', 'light'];
+const TONES = layoutMode || auditMode ? ['dark'] : ['dark', 'light'];
 const STEP_TIMEOUT = 10_000;
 
 const nav = (name) => ({ role: 'navigation', name });
@@ -701,6 +707,8 @@ function barProblems() {
   return bar.scrollHeight > bar.clientHeight ? [...problems, `the bar scrolls (${bar.scrollHeight} > ${bar.clientHeight})`] : problems;
 }
 const layout = [];
+/** What the audit found: the finding, and the screens and looks that have it. */
+const audit = new Map();
 const hiddenButtons = [];
 let failedWalks = [];
 
@@ -739,6 +747,11 @@ async function take(page, visit, size, tone) {
       await locate(page, visit.probe).waitFor({ timeout: STEP_TIMEOUT });
     // Let transitions and late queries settle.
     await page.waitForTimeout(700);
+    if (auditMode) {
+      for (const { look, problem } of await auditScreen(page)) audit.set(problem, [...(audit.get(problem) ?? []), `${visit.id} (${look})`]);
+      taken += 1;
+      return;
+    }
     const bar = await page.evaluate(barProblems);
     if (bar.length > 0) hiddenButtons.push(`${visit.id} (${key}): ${bar.join('; ')}`);
     if (layoutMode) {
@@ -899,7 +912,7 @@ try {
   }
   for (const tone of TONES) {
     await page.emulateMedia({ colorScheme: tone });
-    await page.evaluate((value) => localStorage.setItem('studio.theme.v1', value), tone);
+    await page.evaluate((value) => localStorage.setItem('studio.theme.v1', value), auditMode ? 'system' : tone);
     await page.goto(`${web.origin}/`);
     await page
       .getByRole('heading', { level: 1 })
@@ -910,7 +923,7 @@ try {
       for (const visit of VISITS) if (only === undefined || only.has(visit.id)) await take(page, visit, size, tone);
     }
   }
-  if (!layoutMode && (only === undefined || only.has('walk'))) {
+  if (!layoutMode && !auditMode && (only === undefined || only.has('walk'))) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, { place: 'Routes' });
     failedWalks = [
@@ -930,6 +943,13 @@ try {
   rmSync(work, { recursive: true, force: true });
 }
 
+if (auditMode) {
+  const found = [...audit].map(([problem, places]) => ({ problem, places })).sort((a, b) => b.places.length - a.places.length);
+  writeFileSync(join(out, 'audit.json'), `${JSON.stringify({ checked: taken, found, skipped }, null, 2)}\n`);
+  for (const { problem, places } of found) console.log(`${problem}\n    ${String(places.length)} times, first in ${places.slice(0, 3).join(', ')}`);
+  console.log(`${String(found.length)} findings on ${String(taken)} screens, ${String(skipped.length)} skipped.`);
+  process.exit(found.length > 0 || skipped.length > 0 ? 1 : 0);
+}
 if (layoutMode) {
   const failed = layout.filter((entry) => entry.problems.length > 0);
   writeFileSync(join(out, 'layout.json'), `${JSON.stringify({ failed: failed.length, checked: layout.length, layout, skipped }, null, 2)}\n`);

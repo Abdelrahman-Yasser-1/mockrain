@@ -433,6 +433,7 @@ button.link {
 label.check {
   flex-direction: row;
   align-items: center;
+  min-height: 24px;
   gap: 4px;
   color: var(--md-chalk);
 }

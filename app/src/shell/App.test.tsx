@@ -176,7 +176,7 @@ describe('App', () => {
       await screen.findByRole('button', { name: 'New backend' }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Choose folder…' }));
-    expect(await screen.findByText(/not empty/)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not empty/);
     expect(screen.getByRole('button', { name: 'Create backend' })).toBeDisabled();
   });
 

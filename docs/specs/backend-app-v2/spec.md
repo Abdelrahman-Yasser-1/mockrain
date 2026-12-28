@@ -1277,8 +1277,8 @@ starts after W3c. N8 is last.
     a start of the computer to read. The address of a new issue is cut to 2,000 characters on Windows and 6,000 elsewhere.
   - Not proven: the first start on a computer that shows the warnings (the steps come from the systems' own pages), how
     the window looks on Windows and Linux, and the draft release on a real tag.
-- [ ] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
-  - Budgets and the end-to-end flow done as (2026-12-28). The accessibility audit is a pull request of its own.
+- [x] **T17.K3** Performance budgets (cold start, 10k log rows, 1 MB responses), an accessibility audit, and a full end-to-end flow with the WebDriver/Playwright setup the app already uses.
+  - Done as (2026-12-28), in two pull requests: the budgets with the end-to-end flow, then the accessibility audit.
   - `app/scripts/budgets.mjs` measures and `budget-rules.mjs` has the budgets. It runs the engine as npm ships it and the
     web dashboard in Chromium, takes each time by the clock of the page, and compares the median of several runs. Times
     have much room, because a CI machine is slow and busy. What counts work (rows, characters, kB) has little. The CI job
@@ -1317,6 +1317,9 @@ starts after W3c. N8 is last.
     because it is in memory. The active response goes back to Normal, for the same reason; the guide says so now.
   - Not proven: the desktop window. macOS has no WebDriver for its web view, so the flow runs in the web dashboard, which
     shows the same pages.
+  - The audit is `app/scripts/access-audit.mjs`, run with `design-shots.mjs --audit`. `axe-core` would be a new dependency,
+    so the checks are our own. What was found, fixed and left is in `reviews/2026-12-28-accessibility-audit.md`. It is run
+    by hand and not in CI. No screen reader was used: that needs a person.
 - [ ] **T17.K4** Release notes and the "What's new" content for 1.0. The user guide itself is phase J.
 
 ### Phase L: prepare the repository move (`ws17/l-extract`)

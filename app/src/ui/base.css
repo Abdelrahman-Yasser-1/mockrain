@@ -45,6 +45,18 @@
   outline-offset: 1px;
   box-shadow: var(--md-focus);
 }
+/*
+ * Forced colours (high contrast on Windows) take every shadow away, and most focus rings are one. So there each control
+ * has an outline. The input of these boxes lies unseen under its label, and the row of a call has its ring on `::after`.
+ */
+@media (forced-colors: active) {
+  :focus-visible,
+  :is(label, .md-seg-item, .mocks-kind):has(> input:focus-visible),
+  .calls .call-open:focus-visible::after {
+    outline: 2px solid Highlight !important;
+    outline-offset: 1px;
+  }
+}
 
 button.primary {
   border-color: transparent;

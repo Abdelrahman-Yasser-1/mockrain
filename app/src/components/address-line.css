@@ -1,5 +1,5 @@
 .md-address { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--md-s4); min-width: 0; font: var(--md-fs-sm)/var(--md-lh-ui) var(--md-ui); color: var(--md-chalk); }
-.md-address-field { display: flex; align-items: center; flex: 1 1 0; min-width: 0; gap: var(--md-s3); min-height: calc(var(--md-s8) * 2); box-sizing: border-box; padding-inline: var(--md-s3); background: var(--md-input); border: 1px solid var(--md-line); border-radius: var(--md-r2); }
+.md-address-field { display: flex; align-items: center; flex: 1 1 0; min-width: 0; gap: var(--md-s3); min-height: calc(var(--md-s8) * 2); box-sizing: border-box; padding-inline: var(--md-s3); background: var(--md-input); border: 1px solid var(--md-control-border); border-radius: var(--md-r2); }
 .md-address-method { flex: none; font-family: var(--md-mono); font-size: var(--md-fs-sm); font-weight: var(--md-fw-semibold); color: var(--md-dim); }
 span.md-address-method { padding-inline: var(--md-s3); }
 .md-address-method[data-method='get'] { color: var(--md-healthy); }

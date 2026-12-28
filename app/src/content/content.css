@@ -554,7 +554,7 @@
   width: 100%;
   min-height: var(--md-control);
   padding: 0 var(--md-s5);
-  border: 1px solid var(--md-line2);
+  border: 1px solid var(--md-control-border);
   border-radius: var(--md-r2);
   background: var(--md-input);
   color: var(--md-chalk);

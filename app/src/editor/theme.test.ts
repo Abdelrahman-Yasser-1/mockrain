@@ -21,6 +21,10 @@ describe.each([['light', false, lightTokens], ['dark', true, darkTokens]] as con
     expect(ruled('keyword.json')).toBe(tokens['syntax-number']);
   });
 
+  it('K3-AC-7: draws brackets in the colour of the text, also when the editor colours them by depth', () => {
+    for (const depth of [1, 2, 3, 4, 5, 6] as const) expect(theme.colors[`editorBracketHighlight.foreground${depth}`]).toBe(tokens.chalk);
+  });
+
   it('W9: has text that can be read (WCAG AA)', () => {
     for (const rule of theme.rules) expect(contrastRatio(`#${rule.foreground}`, tokens.panel), rule.token).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(theme.colors['editorLineNumber.foreground'], tokens.panel)).toBeGreaterThanOrEqual(4.5);

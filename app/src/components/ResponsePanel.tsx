@@ -31,7 +31,7 @@ export function ResponsePanel({ words, status, facts = [], source, actions, busy
   return (
     <section className="md-response" aria-labelledby={id} aria-busy={busy}>
       <header className="md-response-head">
-        <h3 id={id}>{words.title}</h3>
+        <h2 id={id}>{words.title}</h2>
         {status === undefined ? null : <span className="md-response-status" data-tone={status.tone}>{status.text}</span>}
         {facts.map((fact) => <span key={fact} className="md-response-fact">{fact}</span>)}
         {source === undefined ? null : <span className="md-response-fact">{source}</span>}

@@ -28,7 +28,7 @@ function Side({ side, name, shown, onShown }: Readonly<{ side: CallSide; name: '
   const { headers, body } = side;
   return (
     <div role="group" aria-label={side.title} className="call-side">
-      <h4>{side.title}</h4>
+      <h2>{side.title}</h2>
       {side.address === undefined ? null : <code className="call-address">{side.address}</code>}
       {side.missing !== undefined ? (
         <p className="call-quiet">{side.missing}</p>
