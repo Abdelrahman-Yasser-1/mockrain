@@ -3,7 +3,7 @@ title: "ADR-025: Releases without paid signing"
 description: "Installers are not signed until after 1.0, checksums say what they can, and only a person sends a report"
 ---
 
-- **Status:** accepted · 2026-12-26
+- **Status:** accepted · 2026-12-26. [ADR-026](026-signed-mac-app.md) replaces it for macOS
 - **Task:** T17.K2
 
 ## Context
