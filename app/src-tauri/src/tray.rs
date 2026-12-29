@@ -58,8 +58,8 @@ fn quit_label(windows: bool) -> &'static str {
     }
 }
 
-/// The window has the full size of the screen. It can't be resized, and macOS then ignores `maximized` in the config, so
-/// the size is asked for here: at the start, and again when the window comes back, maybe on another screen.
+/// The window has the full size of the screen and can't be resized. The size is asked for at the start, and again when the
+/// window comes back, maybe on another screen.
 pub fn fill_screen(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.maximize();
