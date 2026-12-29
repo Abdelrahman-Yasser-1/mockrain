@@ -126,6 +126,8 @@ export function runGraphqlSocket(input: GraphqlSocketInput): void {
   };
 
   ws.on('message', (data: RawData, isBinary: boolean) => {
+    // A closing connection still delivers what was on its way. Its user may be somebody else by now.
+    if (client.isClosed) return;
     client.messagesIn += 1;
     if (isBinary) return void client.close(CLOSE.invalidMessage, 'Invalid message');
     let message: unknown;

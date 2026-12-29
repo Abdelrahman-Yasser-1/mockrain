@@ -451,6 +451,15 @@ describe('subscriptions over graphql-ws', () => {
     many.close();
   });
 
+  it('runs nothing that arrives while the connection is closing', async () => {
+    const { wsUrl, query } = await start();
+    const client = await ready(wsUrl);
+    client.ws.send('not json');
+    client.send({ id: 'late', type: 'subscribe', payload: { query: 'mutation { updateProduct(id: 1, input: { price: 1 }) { price } }' } });
+    expect(await client.closed).toBe(4400);
+    expect((await query('{ productsById(id: 1) { price } }')).body.data?.productsById).toEqual({ price: 300 });
+  });
+
   it('AC-LP-7 closes a socket that does not speak graphql-transport-ws, and refuses the wrong path', async () => {
     const { wsUrl, backend } = await start();
     const plain = await openWs(wsUrl);

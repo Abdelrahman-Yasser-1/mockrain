@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Reset to seed keeps seeded rows with their original owners and signs everyone out.
+- A GraphQL connection that is closing no longer runs what arrives on it.
 - The JSON of a response has colours in Traffic, History and Requests too, not only in Routes.
 - When the dashboard loses its connection, a backend shows State unknown, and no longer Running.
 - A route that has its own server-error response no longer shows a second Server error beside it.
