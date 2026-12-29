@@ -20,33 +20,68 @@ export type StatusBarProps = Readonly<{
   run: (id: string) => void;
 }>;
 
-/**
- * The details under the backend name include the calls and the delay of the backend in use, its unsaved drafts, the keys that send, and
- * Help. Each part that asks the engine does so by itself every five seconds, so the window does not draw again.
- */
+/** Keep unsaved work visible even when the status details are closed. */
 export function StatusBar({ backend, platform, sends, run }: StatusBarProps) {
   return (
     <div role="group" className="yard-status" aria-label="Status">
-      {backend && (
-        <>
-          <Traffic backend={backend} run={run} />
-          <Delay backend={backend} run={run} />
-          <Drafts backend={backend} />
-        </>
-      )}
-      <span className="yard-status-end">
-        {sends && <span className="yard-status-keys">{platform === 'macos' ? '⌘ Enter' : 'Ctrl+Enter'} to send</span>}
-        <button type="button" onClick={() => { run('go:help'); }}>
-          Help
-        </button>
-      </span>
+      {backend && <Drafts backend={backend} />}
+      <details
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && event.currentTarget.open) {
+            event.stopPropagation();
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector('summary')?.focus();
+          }
+        }}
+      >
+        <summary aria-label="Status and help" title="Status and help">
+          <Icon name="info" />
+        </summary>
+        <div
+          id="yard-details"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest('button'))
+              event.currentTarget.closest('details')?.removeAttribute('open');
+          }}
+        >
+          {backend && (
+            <>
+              <Traffic backend={backend} run={run} />
+              <Delay backend={backend} run={run} />
+            </>
+          )}
+          <span className="yard-status-end">
+            {sends && (
+              <span className="yard-status-keys">
+                {platform === 'macos' ? '⌘ Enter' : 'Ctrl+Enter'} to send
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                run('go:help');
+              }}
+            >
+              Help
+            </button>
+          </span>
+        </div>
+      </details>
     </div>
   );
 }
 
 type Part = Readonly<{ backend: BackendStatus; run: (id: string) => void }>;
 
-function Go({ id, title, run, children }: Readonly<{ id: string; title: string; run: Part['run']; children: ReactNode }>) {
+function Go({
+  id,
+  title,
+  run,
+  children,
+}: Readonly<{ id: string; title: string; run: Part['run']; children: ReactNode }>) {
   return (
     <button
       type="button"
@@ -62,10 +97,19 @@ function Go({ id, title, run, children }: Readonly<{ id: string; title: string; 
 
 function Traffic({ backend, run }: Part) {
   const running = backend.state === 'running';
-  const { data } = useAdminQuery<{ total?: number }>(backend.path, '/stats', { enabled: running, refetchInterval: 5000 });
+  const { data } = useAdminQuery<{ total?: number }>(backend.path, '/stats', {
+    enabled: running,
+    refetchInterval: 5000,
+  });
   const total = running ? data?.total : undefined;
   return (
-    <Go id="go:traffic" title={total === undefined ? 'Open Traffic' : `Calls since ${backend.name} started. Open Traffic`} run={run}>
+    <Go
+      id="go:traffic"
+      title={
+        total === undefined ? 'Open Traffic' : `Calls since ${backend.name} started. Open Traffic`
+      }
+      run={run}
+    >
       <Icon name="traffic" />
       {total === undefined ? 'Traffic' : `Traffic · ${total.toLocaleString('en-US')}`}
     </Go>
@@ -92,5 +136,9 @@ function Delay({ backend, run }: Part) {
 function Drafts({ backend }: Readonly<{ backend: BackendStatus }>) {
   const count = useDraftCount(backend.path) + useOpenEditors();
   if (count === 0) return null;
-  return <span title={`Changes in ${backend.name} that are not saved yet`}>{count === 1 ? '1 unsaved draft' : `${String(count)} unsaved drafts`}</span>;
+  return (
+    <span title={`Changes in ${backend.name} that are not saved yet`}>
+      {count === 1 ? '1 unsaved draft' : `${String(count)} unsaved drafts`}
+    </span>
+  );
 }

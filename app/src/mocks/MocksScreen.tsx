@@ -28,6 +28,9 @@ import { useRunningCalls } from './useCalls';
 import type { RouteAsk } from '../yard/useNavigation';
 import { routeName, TAB_GROUP, useRouteTabs, type KeptView } from './useRouteTabs';
 import './mocks.css';
+import {useRequestLog} from '../hooks/useRequestLog';
+import {LiveCalls} from '../yard/LiveCalls';
+import {useMedia} from '../hooks/useMedia';
 import { Skeleton } from '../ui/Skeleton';
 import { ReadFailed } from '../ui/ReadFailed';
 
@@ -87,6 +90,10 @@ export function MocksScreen({
   view?: KeptView;
 }) {
   const path = backend.path;
+  const log = useRequestLog(path);
+  const narrowCalls = useMedia('(max-width: 1160px)');
+  const [toggleCalls, setToggleCalls] = useState<boolean>();
+  const calls = toggleCalls ?? !narrowCalls;
   const api = useApi();
   const me = useMe();
   const role = useRole();
@@ -270,7 +277,9 @@ export function MocksScreen({
         name={data.name}
         spec={spec}
         endpoints={endpoints}
-        active={scenarios.data?.active}
+        entries={log.entries}
+        basePath={typeof data.basePath === 'string' ? data.basePath : undefined}
+        scenarios={scenarios.data}
         stats={stats.data?.endpoints}
         blocked={trust.blocked}
         selected={selected?.id ?? null}
@@ -291,6 +300,7 @@ export function MocksScreen({
         onImport={() => { addRoutes('import'); }}
       />
       <div className="mocks-main">
+        <div className="mocks-tab-line">
         {endpoints.length === 0 ? null : (
           <Tabs
             id={TAB_GROUP}
@@ -326,6 +336,12 @@ export function MocksScreen({
             }
           />
         )}
+          {onOpenTraffic && (
+            <button type="button" className="ghost" aria-expanded={calls} onClick={() => { setToggleCalls(!calls); }}>
+              {calls ? 'Hide calls' : 'Show calls'}
+            </button>
+          )}
+        </div>
         {panel !== null && panel.kind === 'add' ? (
           <div className="mocks-page">
             <AddRoutes
@@ -426,6 +442,7 @@ export function MocksScreen({
           </TabPanel>
         )}
       </div>
+      {onOpenTraffic && calls && <LiveCalls log={log} inspect={onOpenTraffic} />}
       {open.question}
       <ContextMenu
         label={menu === null ? 'Route actions' : `Actions for ${menu.endpoint.method} ${menu.endpoint.path}`}

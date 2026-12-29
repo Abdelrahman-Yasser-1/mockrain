@@ -226,13 +226,13 @@ describe('AC-M23: UX-6 the route list shows pinned scenarios', () => {
     const routes = await screen.findByRole('tree', { name: 'Routes' });
     const row = await within(routes).findByRole('treeitem', { name: /^GET \/products,.*pinned Unauthorized 401/ });
     expect(row).toHaveTextContent('/products401');
-    expect(within(row).getByText('401')).toHaveClass('mocks-status', 'warn');
+    expect(within(row).getByText('401')).toHaveClass('sky-code', 'warn');
     expect(screen.getByRole('complementary', { name: /Routes/ })).toHaveTextContent('3 routes · 15 hits · 1 pinned');
   });
 });
 
 describe('W3a: a row marks a response that is not Normal, and its name says the rest', () => {
-  it('shows the status of a pinned scenario, the name of one without a status, and nothing for Normal', async () => {
+  it('shows the status of a pinned scenario, the name of one without a status, and the default response for Normal', async () => {
     const data: Definition = {
       ...definition,
       endpoints: [
@@ -251,10 +251,10 @@ describe('W3a: a row marks a response that is not Normal, and its name says the 
     const products = within(routes).getByRole('treeitem', { name: /^GET \/products,/ });
     expect(products).toHaveAccessibleName(/pinned slow_list 200, delay 900 ms$/);
     expect(products).toHaveTextContent('/products200');
-    expect(within(routes).getByRole('treeitem', { name: /^GET \/cart,.*pinned Slow/ })).toHaveTextContent('/cartSlow');
+    expect(within(routes).getByRole('treeitem', { name: /^GET \/cart,.*pinned Slow/ })).toHaveTextContent('/cart Slow');
     const orders = within(routes).getByRole('treeitem', { name: /^POST \/orders,/ });
     expect(orders).toHaveAccessibleName(/delay 250 ms$/);
-    expect(orders.textContent).toBe('POST/orders');
+    expect(orders).toHaveTextContent('POST/orders201 Created');
     // What the row only says in its name stands in Settings of the open route.
     await userEvent.click(orders);
     await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));

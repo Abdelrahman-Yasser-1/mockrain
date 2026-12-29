@@ -156,8 +156,8 @@ export function Header({
             {context.running ? 'Stop backend' : 'Start backend'}
           </button>
         )}
+        {details}
       </div>
-      {details}
     </header>
   );
 }

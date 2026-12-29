@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type RefObject } from 'react';
 
-import type { EndpointDef, EndpointStat } from '../api/types';
+import {AnswerButton} from './AnswerButton';
+import type { EndpointDef, EndpointStat, RequestEntry, Scenarios } from '../api/types';
 import type { MenuPosition } from '../components/ContextMenu';
 import { Popover } from '../components/Popover';
 import { SidePane, type SidePaneProps } from '../components/SidePane';
@@ -10,7 +11,7 @@ import { ExportMenu } from '../tabs/ExportMenu';
 import { Checkbox } from '../ui/controls';
 import { Glyph } from '../ui/Glyph';
 import './route-tree.css';
-import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, TREE_WIDTH, type RouteFacts, type RouteFilter, type StatusFilter } from './folders';
+import { factsOf, factsText, foldersOf, hitsWord, matches, NO_FILTER, splitPath, TREE_WIDTH, type RouteFilter, type StatusFilter } from './folders';
 import { drawnMethod, drawnName } from './routes';
 
 const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
@@ -23,7 +24,7 @@ const STATUS_FILTERS: readonly (readonly [StatusFilter, string])[] = [
 ];
 const routesWord = (count: number) => `${count.toLocaleString()} ${count === 1 ? 'route' : 'routes'}`;
 
-function RowContent({ endpoint, pin, blocked }: Readonly<{ endpoint: EndpointDef; pin: RouteFacts['pin']; blocked: boolean }>) {
+function RowContent({ endpoint, answer, blocked }: Readonly<{ endpoint: EndpointDef; answer: React.ReactNode; blocked: boolean }>) {
   const [start, end] = splitPath(endpoint.path);
   return (
     <>
@@ -33,17 +34,19 @@ function RowContent({ endpoint, pin, blocked }: Readonly<{ endpoint: EndpointDef
         <span className="end">{end}</span>
       </span>
       {blocked ? <span className="mocks-status warn" aria-hidden="true">Blocked</span> : null}
-      {pin === null ? null : <span className={`mocks-status ${pin.tone}`} aria-hidden="true">{pin.status ?? pin.label}</span>}
+      {answer}
     </>
   );
 }
 
 export interface RouteTreeProps {
   backend: string;
+  entries: readonly RequestEntry[];
+  basePath: string | undefined;
   name: string;
   spec: string | null;
   endpoints: readonly EndpointDef[];
-  active: Readonly<Record<string, string>> | undefined;
+  scenarios: Scenarios | undefined;
   stats: readonly EndpointStat[] | undefined;
   /** Routes made of code do not run until the folder is trusted. */
   blocked: boolean;
@@ -63,7 +66,8 @@ export interface RouteTreeProps {
 }
 
 /** The routes of a backend in their folders (T17.W3a), with the filter above them and the counts below. */
-export function RouteTree({ backend, name, spec, endpoints, active, stats, blocked, selected, folded, onFolded, width, onWidth, hidden, over, filterRef, canWrite, onOpen, onMenu, onNew, onImport }: RouteTreeProps) {
+export function RouteTree({ backend, entries, basePath, name, spec, endpoints, scenarios, stats, blocked, selected, folded, onFolded, width, onWidth, hidden, over, filterRef, canWrite, onOpen, onMenu, onNew, onImport }: RouteTreeProps) {
+  const active = scenarios?.active;
   const [filter, setFilter] = useState<RouteFilter>(NO_FILTER);
   /** Folders folded while a filter is on. The next filter opens them again, and none of it is remembered. */
   const [foldedNow, setFoldedNow] = useState<readonly string[]>([]);
@@ -91,12 +95,12 @@ export function RouteTree({ backend, name, spec, endpoints, active, stats, block
               name: [drawnName(endpoint), ...said].join(', '),
               typed: endpoint.path,
               title: [route, ...(endpoint.summary === undefined ? [] : [endpoint.summary]), said.join(', ')].join('\n'),
-              content: <RowContent endpoint={endpoint} pin={about.pin} blocked={stopped} />,
+              content: <RowContent endpoint={endpoint} answer={scenarios && <AnswerButton backend={backend} entries={entries} basePath={basePath} endpoint={endpoint} scenarios={scenarios} canWrite={canWrite} />} blocked={stopped} />,
             },
           };
         }),
       })),
-    [endpoints, facts, active, stats, blocked],
+    [endpoints, facts, active, stats, blocked, scenarios, backend, entries, basePath, canWrite],
   );
   const inUse = [filter.method !== 'all', filter.status !== 'all', filter.pinned].filter(Boolean).length;
   const filtering = filter.words.trim() !== '' || inUse > 0;

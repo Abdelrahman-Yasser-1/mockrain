@@ -8,24 +8,21 @@ questions: [How do I add a route?, How do I send a request to a route?, How do I
 ---
 # Work with routes
 
-1. Start the backend and open **Routes**. The tree has the routes in folders.
-2. Type in **Filter routes** to find a method, a path or a note, then choose a route. It opens in a tab.
-3. Choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The answer shows under **Last response**.
+1. Start the backend and open **Routes**. In narrow windows, use the button beside the backend name to show the folders.
+2. Search by method, path or note in **Filter routes**. Select a route to open a tab.
+3. Choose **Send** below the editor or press ⌘↵ (Ctrl+Enter off a Mac). Check **Last response**.
 
-**Params**, **Headers** and **Body** are for this call only. **Act as**, in Headers, signs the call in as one of your users. To keep a call, choose **Open in Requests** and save it there.
+Select the answer beside a path or use **Active response**. Outside fields, press 1–9 to choose a numbered response. Select a call to inspect it in **Traffic**. Use **Hide calls** or **Show calls** to adjust the workspace.
 
-The other views change the route for your app:
+**Params**, **Headers** and **Body** affect this call only. **Act as** in **Headers** signs in a user. Choose **Open in Requests** to save the call.
 
-- **Active response**, above them, chooses what your app gets.
-- **Mock response** edits that response.
-- **Rules** says what a request needs.
-- **Checks** lists the requests that broke the linked OpenAPI file.
-- **Settings** has everything else.
+- **Mock response** edits the answer.
+- **Rules** sets request requirements.
+- **Checks** lists OpenAPI violations.
+- **Settings** has the other route options.
 
-To add a route, choose **New route** (+). Make it yourself, import a file or paste cURL commands.
+Choose **New route** (+), import a file or paste cURL commands. **More route actions** (⋯) includes **Import a file…** and exports.
 
-Right-click a route, or press Shift+F10, for **Duplicate**, **Copy URL**, **Copy as cURL** and **Delete**. **More route actions** (⋯) has **Import a file…** and the exports. A status beside a route means that its response is not Normal.
+Right-click a route or press Shift+F10 for **Duplicate**, **Copy URL**, **Copy as cURL** and **Delete**. A dot marks unsaved edits. Switching tabs keeps them. Closing asks first.
 
-A dot on a tab marks edits that are not saved. They stay while you use other tabs, and closing the tab asks first. In a narrow window, the button beside the logo opens the tree.
-
-Next: [Show an error or empty state](./recipe-error-states.md). For routes that run your own code, see [Local backend security](./reference-local-security.md).
+See [Show an error or empty state](./recipe-error-states.md) and [Local backend security](./reference-local-security.md).

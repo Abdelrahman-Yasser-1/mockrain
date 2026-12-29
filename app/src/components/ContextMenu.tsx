@@ -64,6 +64,14 @@ function MenuLevel({ label, items, position, onClose, onBack, onChoose }: Readon
   const openSubmenu = (id: string) => { setSubmenu({ id, position: positionForSubmenu(root.current, id, position) }); };
   function keyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target instanceof Element && event.target.closest('[role="menu"]') !== root.current) return;
+    if (/^[1-9]$/.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+      const match = items.find((item) => 'shortcut' in item && item.shortcut === event.key);
+      if (match && 'onSelect' in match && !match.disabledReason) {
+        event.preventDefault();
+        onChoose(match);
+        return;
+      }
+    }
     const entries = buttons();
     const index = entries.indexOf(document.activeElement as HTMLButtonElement);
     let next: number | undefined;

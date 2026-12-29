@@ -160,7 +160,7 @@ export function useNavigation(list: readonly BackendStatus[], ready = true) {
     },
     /** A request in Traffic, by its key in the list (`trafficKey`). */
     openTraffic: (entry: string) => {
-      if (backend) travel({ type: 'open', backend: backend.path, place: 'traffic' }, { place: 'traffic', entry });
+      if (target) travel({ type: 'open', backend: target.path, place: 'traffic' }, { place: 'traffic', entry });
     },
     /**
      * Opens or sends a route, or starts a new one, on the backend that places open on. Routes takes the request at once, so

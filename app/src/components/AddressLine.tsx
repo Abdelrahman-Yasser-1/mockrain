@@ -26,6 +26,7 @@ export type AddressLineProps = Readonly<{
   onSend?: (() => void) | undefined;
   /** The keys that send, as `aria-keyshortcuts` writes them. */
   sendKeys?: string | undefined;
+  keyHint?: string;
   /** Why nothing can be sent now. */
   blocked?: string | undefined;
   /** What is wrong with the request. It can be sent all the same. */
@@ -38,7 +39,7 @@ export type AddressLineProps = Readonly<{
  * The method, the address and Send (T17.W3b). The address wraps instead of being cut, and scrolls after some lines, so
  * it can always be read. It takes the focus, so that a screen reader and the keyboard reach all of it.
  */
-export function AddressLine({ label, method, methodLabel, methods, methodGroups, onMethod, address, addressLabel, addressRef, field, copyLabel, sendLabel, onSend, sendKeys, blocked, notice, actions }: AddressLineProps) {
+export function AddressLine({ label, method, methodLabel, methods, methodGroups, onMethod, address, addressLabel, addressRef, field, copyLabel, sendLabel, onSend, sendKeys, keyHint, blocked, notice, actions }: AddressLineProps) {
   const id = useId();
   const note = blocked ?? notice;
   const tone = method.toLowerCase();
@@ -64,7 +65,7 @@ export function AddressLine({ label, method, methodLabel, methods, methodGroups,
       </div>
       {onSend === undefined ? null : (
         <button type="button" className="primary md-address-send" disabled={blocked !== undefined} aria-keyshortcuts={sendKeys} aria-describedby={note === undefined ? undefined : id} onClick={onSend}>
-          {sendLabel}
+          {sendLabel}{keyHint && <kbd aria-hidden="true">{keyHint}</kbd>}
         </button>
       )}
       {actions}

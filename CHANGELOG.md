@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home groups routes by folder. Change a response in place or open a call in Traffic.
+- Routes shows live responses beside paths, numbered choices and a send bar below the editor.
 - Home and the other places now sit at the top of the window. More holds the places that don’t fit.
 - The backend name, state, address and simulation controls stay together above the open place.
 - The app uses Geist and Geist Mono in both light and dark mode.

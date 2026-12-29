@@ -64,11 +64,13 @@ describe('W5-AC-1: the delay', () => {
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'simulate' }));
     renderWithApi(<Window />, makeApi({ admin: backend.admin, listBackends: () => Promise.resolve([RUNNING]) }));
     const status = within(await screen.findByRole('group', { name: 'Status' }));
+    await userEvent.click(screen.getByLabelText('Status and help'));
     expect(await status.findByRole('button', { name: 'No delay' })).toBeInTheDocument();
     await screen.findByRole('radiogroup', { name: 'Delay before each answer' });
     expect(screen.getByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();
     expect(delay().getByRole('radio', { name: 'No delay' })).toBeChecked();
     await userEvent.click(delay().getByRole('radio', { name: '1500 ms' }));
+    await userEvent.click(screen.getByLabelText('Status and help'));
     expect(await status.findByRole('button', { name: '1500 ms delay' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Simulating: 1500 ms delay' })).toBeInTheDocument();
     expect(await notice('Each answer now waits 1500 ms.')).toBeInTheDocument();
