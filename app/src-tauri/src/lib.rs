@@ -94,6 +94,7 @@ pub fn run() {
         .on_menu_event(menu::on_command)
         .setup(|app| {
             tray::build(app.handle())?;
+            tray::fill_screen(app.handle());
             // Ask the login shell for its PATH now, off the main thread, so the first start does not wait for it.
             let handle = app.handle().clone();
             std::thread::spawn(move || {
