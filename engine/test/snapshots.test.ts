@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { startBackend, type RunningBackend } from '../src/app.ts';
 import { crudEndpoints } from '../src/folder.ts';
@@ -193,6 +193,34 @@ describe('reset to seed', () => {
     } finally {
       await again.stop();
     }
+  });
+
+  it('refuses a token and ends a connection of a user whose id belongs to somebody else after a restore', async () => {
+    const { backend, admin } = await setup();
+    const add = async (username: string): Promise<void> => {
+      expect((await admin('POST', '/users', { username, password: 'secret-pass' })).status).toBe(201);
+    };
+    await add('anna');
+    const reset = (await (await admin('POST', '/reset-to-seed')).json()) as SeedReset;
+    await add('bert');
+    const login = await backend.engine.auth.login('bert', 'secret-pass');
+    if (!login.ok) throw new Error('Login failed');
+    const close = vi.fn();
+    backend.engine.realtime.hub('live', 'websocket').add({ id: 'a', ipHash: 'b', connectedAt: '', messagesIn: 0, messagesOut: 0, send: () => true, close });
+
+    expect((await admin('POST', `/snapshots/${reset.before.id}/restore`)).status).toBe(200);
+
+    expect(backend.engine.auth.accounts.byId(login.user.id)?.username).toBe('anna');
+    expect(backend.engine.auth.userFromToken(login.accessToken)).toBeUndefined();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a login when the account is replaced while the password is checked', async () => {
+    const { backend } = await setup();
+    const { auth } = backend.engine;
+    const pending = auth.login('emilys', 'emilyspass');
+    auth.accounts.setPasswordHash(1, 'somebody else');
+    expect((await pending).ok).toBe(false);
   });
 
   it('puts the seed rows and seed users back, after an automatic snapshot', async () => {
