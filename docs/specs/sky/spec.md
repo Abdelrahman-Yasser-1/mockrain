@@ -27,6 +27,9 @@ The examples show the direction with sample data. Real features always win: noth
 
 ## Tasks
 
+Every task is a pull request into the branch `feat/sky`. When all are done, one pull request brings that branch to `main`,
+and the owner merges it.
+
 - [x] **S0** Icon, full-size window, this spec
 - [ ] **S1** Colours, type and controls: tokens, fonts, buttons, fields, tabs, menus, dialogs
 - [ ] **S2** Frame: pill menu on top, head with the backend, address, "Normal" control and Connect, sky
