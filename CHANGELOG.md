@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A new icon: Ice, and Silver in dark mode.
+- The desktop window opens at the full size of the screen. It can't be resized for now.
 - Back and Forward in the web dashboard return to the backend, screen and item you visited.
 - Traffic shows Mockrain as the source when it reads a GraphQL schema.
 - A WebSocket connection to a missing route now gets the same 404 message as an HTTP request.
