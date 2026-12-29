@@ -15,6 +15,7 @@
 - Before the first Send, the request has more of the window. After it, the response has half, or the part you chose.
 - Folders of routes read as names: App config, GraphQL. The calls below a route are Recent calls, with their number.
 - Quieter buttons and signs: the same icons everywhere, a search sign in the filters, and done steps step back.
+- Docs: a new look, and a first page that starts with a demo you can use. The rain animation is gone.
 - Docs: the guide's pages are in groups that open, and the site has the colours of the app.
 
 ## 1.0.0-beta.1 - 2026-12-28

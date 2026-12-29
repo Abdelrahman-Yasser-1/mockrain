@@ -47,3 +47,11 @@ export function phoneShows({ status, body }: Answer): PhoneView {
   const { title, description, price } = JSON.parse(body) as { title: string; description: string; price: number };
   return { kind: 'product', title, text: description, price };
 }
+
+export function preview(answer: Answer, waiting: boolean) {
+  const status = waiting ? `Waiting for ${answer.waitMs / 1000} seconds…` : `${answer.status} ${answer.label}`;
+  return {
+    call: `GET ${askedPath} · ${status}`,
+    json: waiting ? '' : JSON.stringify(JSON.parse(answer.body), null, 2),
+  };
+}

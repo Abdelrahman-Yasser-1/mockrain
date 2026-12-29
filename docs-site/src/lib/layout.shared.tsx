@@ -1,7 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import Image from 'next/image';
+import { BrandIcon } from '@/components/BrandIcon';
 
-import mark from '@/app/icon.svg';
 import { appName, gitConfig } from './shared';
 
 export function baseOptions(title = appName): BaseLayoutProps {
@@ -10,7 +9,7 @@ export function baseOptions(title = appName): BaseLayoutProps {
       title: (
         <>
           {/* The name beside it says what the mark is, so it is decorative. */}
-          <Image src={mark} alt="" width={24} height={24} unoptimized />
+          <BrandIcon />
           {title}
         </>
       ),

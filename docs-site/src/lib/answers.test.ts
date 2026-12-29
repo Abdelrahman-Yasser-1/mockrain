@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { answers, askedPath, phoneShows } from './answers';
+import { answers, askedPath, phoneShows, preview } from './answers';
 import { withShop } from './shop.testkit';
 
 it('W8: the engine gives each answer that the first page shows', { timeout: 60_000 }, async () => {
@@ -31,4 +31,15 @@ it('the phone of the first page shows the product that it got, and an error of i
   const problems = [shown['not-found'], shown['rate-limited'], shown['server-error']];
   expect(problems.map((view) => view?.kind)).toEqual(['problem', 'problem', 'problem']);
   expect(new Set(problems.map((view) => view?.title)).size).toBe(3);
+});
+
+it('S8: the latest call and JSON follow the selected answer, including the pending delay', () => {
+  for (const answer of answers) {
+    const result = preview(answer, false);
+    expect(result.call).toBe(`GET /products/1 · ${answer.status} ${answer.label}`);
+    expect(JSON.parse(result.json)).toEqual(JSON.parse(answer.body));
+    if (answer.waitMs) {
+      expect(preview(answer, true)).toEqual({ call: 'GET /products/1 · Waiting for 3 seconds…', json: '' });
+    }
+  }
 });
