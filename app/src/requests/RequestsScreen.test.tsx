@@ -2179,3 +2179,17 @@ describe('AC-M23: UX-3 Requests at narrow widths', () => {
     expect(await within(response).findByText('200 OK')).toBeInTheDocument();
   });
 });
+
+it('S6: Send shows its keyboard shortcut without changing its accessible name', async () => {
+  setup();
+  await newRequest();
+  const send = screen.getByRole('button', { name: 'Send' });
+  expect(send.querySelector('kbd')).toHaveAttribute('aria-hidden', 'true');
+});
+
+it('S6: viewers see how to inspect requests without prompts to send or save', async () => {
+  setup({ 'GET /runner/requests': () => ({ collections: [], problems: [] }) }, 'viewer');
+  expect(await screen.findByText('No saved requests yet')).toBeInTheDocument();
+  expect(screen.getByText('Open a saved request from the list to inspect its method, URL and settings.')).toBeInTheDocument();
+  expect(screen.queryByText(/Send one, then choose Save/)).toBeNull();
+});

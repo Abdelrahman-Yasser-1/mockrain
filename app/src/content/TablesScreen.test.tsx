@@ -293,3 +293,19 @@ describe('Tables (T17.D2, design D2)', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 });
+
+it('S6: Arabic values keep their direction when the keyboard opens an inline editor', async () => {
+  const title = 'مصباح المكتب';
+  setup({ routes: { 'GET /data/products': () => ({ rows: [{ id: 1, title }], total: 1, skip: 0, limit: 50 }) } });
+  const cell = await screen.findByRole('gridcell', { name: title });
+  expect(cell).toHaveAttribute('dir', 'auto');
+  cell.focus();
+  await userEvent.keyboard('{Enter}');
+  expect(screen.getByDisplayValue(title)).toHaveAttribute('dir', 'auto');
+});
+
+it('S6: empty tables do not direct viewers to unavailable actions', async () => {
+  setup({ role: 'viewer', routes: { 'GET /data/products': () => ({ rows: [], total: 0, skip: 0, limit: 50 }) } });
+  expect(await screen.findByText('No records yet.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'New record' })).toBeNull();
+});

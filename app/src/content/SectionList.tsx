@@ -36,7 +36,7 @@ export function SectionList({ title, action, groups }: Readonly<{ title: string;
             {group.sections.map((section) => (
               <li key={section.id}>
                 <button type="button" className="content-section" aria-label={section.count === undefined ? undefined : spoken(section)} aria-current={section.current ? 'page' : undefined} onClick={section.onOpen}>
-                  <span>{section.label}</span>
+                  <span dir="auto" title={section.label}>{section.label}</span>
                   {section.count === undefined ? null : <span className="content-count">{section.count}</span>}
                 </button>
               </li>

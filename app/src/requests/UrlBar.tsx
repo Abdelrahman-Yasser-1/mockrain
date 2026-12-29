@@ -100,7 +100,7 @@ export function UrlBar({ urlRef, ...props }: UrlBarProps) {
     }
   };
   return (
-    <div className="runner-line">
+    <div className="sky-send runner-line">
       <AddressLine
         label="Request"
         method={method}
@@ -111,6 +111,7 @@ export function UrlBar({ urlRef, ...props }: UrlBarProps) {
         addressLabel="URL"
         sendLabel={sendLabel(props.sending, live)}
         sendKeys={SEND_KEYS}
+        keyHint={shortcutLabel({ key: 'Enter' })}
         onSend={props.onSend}
         blocked={blocked}
         field={

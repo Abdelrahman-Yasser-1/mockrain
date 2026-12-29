@@ -1477,21 +1477,10 @@ textarea.mocks-code {
   font: var(--md-fs-sm) / var(--md-lh-ui) var(--md-mono);
 }
 
-.mocks-main, .mocks .md-side-pane {
-  background: var(--md-sheet);
-  border-radius: var(--md-r6);
-  box-shadow: var(--md-shadow-sheet);
-  overflow: hidden;
-}
-.mocks-main { padding: 8px; }
-.mocks .md-side-separator { margin-inline: 6px; background: transparent; }
-.mocks .md-side-separator:is(:hover,:focus-visible) { background:var(--md-live); }
 .mocks-tab-line { display:flex; align-items:center; flex:none; }
 .mocks-tab-line > .ghost { flex:none; }
 .mocks > .sky-calls { margin-left:12px; flex:0 0 clamp(294px,25vw,380px); }
-.mocks-tree .md-tree-row { min-height:34px; gap:5px; }
 .mocks-tree .sky-answer { padding:4px; }
-.mocks-tree .md-tree-item[aria-selected=true] { background:var(--md-elev); color:var(--md-chalk); }
 #mocks-detail-title { margin:0; font-size:var(--md-fs-title); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
 #mocks-detail-title .sky-method { vertical-align:middle; }
 
@@ -1500,17 +1489,10 @@ textarea.mocks-code {
 .mocks-active-status.ok { background:var(--md-healthy-dim); }
 .mocks-active-status.warn { background:var(--md-warn-dim); }
 .mocks-active-status.bad { background:var(--md-failed-dim); }
-.mocks-send { position:sticky; bottom:0; z-index:2; background:var(--md-sheet); padding-top:6px; }
-.mocks-send .md-address { padding:6px 6px 6px 12px; border-radius:var(--md-r6); background:var(--md-elev); align-items:center; }
-.mocks-send .md-address-field { background:transparent; border:none; padding:0; }
-.mocks-send .md-address-send { border-radius:var(--md-full); }
 @media(max-width:1160px){
   .mocks > .sky-calls { position:absolute; z-index:5; inset:48px 0 0 auto; width:min(350px,85%); box-shadow:var(--md-shadow-modal); }
 }
 
-body:has(.mocks-send) .md-toasts { bottom: 88px; }
 .mocks-route-top { max-height: 52%; overflow:auto; }
 .mocks-route[data-one-column=true] .mocks-route-top { max-height:none; }
 .mocks-place .mocks-routes-head h2 { font-size:var(--md-fs-title); }
-
-.mocks-send kbd { margin-left:6px; font:var(--md-fs-sm) var(--md-ui); }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Requests shares the Routes send bar below the editor. History and collection runs show status words beside the codes.
+- Data and Content show their sections beside the work area or above it in narrow windows. Data cells follow the text direction while you edit.
+
 - Traffic and History show status words and 24-hour times. Open a call to see problems and actions below it.
 - Simulate and the header share delay presets, including 500 ms.
 

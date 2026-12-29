@@ -6,6 +6,7 @@
 }
 .content-place {
   display: grid;
+  gap: 14px;
   grid-template-columns: 235px minmax(0, 1fr);
   height: 100%;
   min-height: 0;
@@ -13,8 +14,6 @@
 }
 /* The sections have the rows of the tree of Routes. */
 .content-sections {
-  background: var(--md-ink);
-  border-right: 1px solid var(--md-line);
   overflow: auto;
   padding: 0 var(--md-s5) var(--md-s7);
   scrollbar-width: thin;
@@ -29,7 +28,7 @@
 .content-sections-head h2 {
   flex: 1;
   margin: 0;
-  font-size: var(--md-fs-base);
+  font-size: var(--md-fs-title);
   font-weight: var(--md-fw-semibold);
 }
 .content-sections button.content-add {
@@ -70,7 +69,7 @@
   align-items: center;
   gap: var(--md-s4);
   width: 100%;
-  min-height: 31px;
+  min-height: 34px;
   padding: 0 var(--md-s4);
   border: 0;
   border-radius: var(--md-r1);
@@ -105,8 +104,6 @@
     gap: var(--md-s2);
     padding: var(--md-s3) var(--md-s5);
     overflow-x: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--md-line);
   }
   .content-sections-head {
     order: 1;
@@ -145,7 +142,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--md-panel);
 }
 .content-legacy {
   flex: 1;
@@ -163,7 +159,7 @@
 
 /* A page. Its parts line up at the same distance from the edge. */
 .content-table {
-  --content-x: 28px;
+  --content-x: 24px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -183,7 +179,7 @@
   flex: none;
 }
 .content-head {
-  padding: 25px var(--content-x) var(--md-s6);
+  padding: 20px var(--content-x) var(--md-s6);
 }
 .content-title {
   display: flex;
@@ -197,7 +193,6 @@
   min-width: 0;
   font-size: var(--md-fs-page);
   font-weight: var(--md-fw-semibold);
-  letter-spacing: -0.02em;
   line-height: var(--md-lh-tight);
   overflow-wrap: anywhere;
 }
@@ -385,14 +380,17 @@
   font-weight: var(--md-fw-medium);
 }
 .content-grid td {
-  height: var(--md-row);
+  height: 34px;
   max-width: 220px;
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
-  color: var(--md-dim);
+  color: var(--md-chalk);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.content-grid tbody tr:hover:not(.selected, .current) td:not(.edit) {
+  background: var(--md-elev);
 }
 .content-grid td.mono {
   font-family: var(--md-mono);
@@ -417,7 +415,7 @@
 }
 .content-cell-editor {
   width: 100%;
-  height: var(--md-row);
+  height: 34px;
   padding: 0 var(--md-s5);
   border: 0;
   background: transparent;
@@ -720,7 +718,7 @@
   max-width: 200px;
   padding: 0 var(--md-s5);
   border-bottom: 1px solid var(--md-line);
-  color: var(--md-dim);
+  color: var(--md-chalk);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

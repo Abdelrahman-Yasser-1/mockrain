@@ -1,4 +1,4 @@
-.yard-window > .signal-main:has(.sky-board, .mocks-place) {
+.yard-window > .signal-main:has(.sky-board, .mocks-place, .runner, .content-place) {
   background: transparent;
   box-shadow: none;
   border-radius: 0;
@@ -308,3 +308,25 @@
   }
 }
 .sky-event .sky-line:last-child { flex-wrap:wrap; }
+
+/* Routes, Requests, Data and Content share the same work area. */
+.mocks-main, .runner-main, .content-main, .content-sections, :is(.mocks, .runner) .md-side-pane {
+  background: var(--md-sheet);
+  border-radius: var(--md-r6);
+  box-shadow: var(--md-shadow-sheet);
+}
+.mocks-main, .runner-main, :is(.mocks, .runner) .md-side-pane { overflow:hidden; }
+.mocks-main, .runner-main { padding: 8px; }
+:is(.mocks, .runner) .md-side-separator { margin-inline: 6px; background: transparent; }
+:is(.mocks, .runner) .md-side-separator:is(:hover,:focus-visible) { background:var(--md-live); }
+:is(.mocks-tree, .runner-list-body) .md-tree-row { min-height:34px; gap:5px; }
+:is(.mocks-tree, .runner-list-body) .md-tree-item[aria-selected=true] { background:var(--md-elev); color:var(--md-chalk); }
+.sky-send { position:sticky; bottom:0; z-index:2; background:var(--md-sheet); padding-top:6px; }
+.sky-send .md-address { padding:6px 6px 6px 12px; border-radius:var(--md-r6); background:var(--md-elev); align-items:center; }
+.sky-send .md-address-field { background:transparent; border:none; padding:0; }
+.sky-send .md-address-send { border-radius:var(--md-full); }
+body:has(.sky-send) .md-toasts { bottom: 88px; }
+.sky-send kbd { margin-left:6px; font:var(--md-fs-sm) var(--md-ui); }
+.mocks-search { position: relative; display: flex; flex: 1; min-width: 0; }
+.mocks-search > .md-glyph { position: absolute; top: 50%; left: var(--md-s5); color: var(--md-dim); transform: translateY(-50%); pointer-events: none; }
+.mocks-search > input[type='search'] { padding-left: calc(var(--md-s5) * 3); }

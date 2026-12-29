@@ -6,9 +6,6 @@
 .mocks-routes-head .md-menu-caret { display: none; }
 .mocks-add svg, .mocks-filter-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 
-.mocks-search { position: relative; display: flex; flex: 1; min-width: 0; }
-.mocks-search > .md-glyph { position: absolute; top: 50%; left: var(--md-s5); color: var(--md-dim); transform: translateY(-50%); pointer-events: none; }
-.mocks-search > input[type='search'] { padding-left: calc(var(--md-s5) * 3); }
 .mocks-filters { display: flex; gap: var(--md-s2); padding: 0 var(--md-s5) var(--md-s5); }
 .mocks-filters input { flex: 1; min-width: 0; min-height: 34px; padding: 0 var(--md-s4); border: 1px solid var(--md-control-border); border-radius: var(--md-r2); background: var(--md-input); color: var(--md-chalk); font: inherit; font-size: var(--md-fs-sm); }
 .mocks-filter-more { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 3px; min-width: 34px; min-height: 34px; padding: 0 var(--md-s2); color: var(--md-dim); font-size: var(--md-fs-xs); }

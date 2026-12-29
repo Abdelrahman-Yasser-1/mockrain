@@ -296,7 +296,7 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
             ) : page.data === undefined ? (
               <Skeleton label="Reading the records" variant="table" />
             ) : rows.length === 0 ? (
-              <p className="content-empty">{q === '' ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No record matches that search.'}</p>
+              <p className="content-empty">{q !== '' ? 'No record matches that search.' : canWrite ? 'No records yet. Choose New record, or Import a JSON or CSV file.' : 'No records yet.'}</p>
             ) : (
               <Grid
                 table={table.name}

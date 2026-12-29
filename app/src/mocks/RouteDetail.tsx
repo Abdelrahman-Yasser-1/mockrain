@@ -312,7 +312,7 @@ export function RouteDetail(props: RouteDetailProps) {
           }}
         />
       )}
-      <div className="mocks-send">
+      <div className="sky-send">
         {kind === null ? (
           <AddressLine
             label="Request"
