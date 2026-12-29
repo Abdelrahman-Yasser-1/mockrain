@@ -236,7 +236,10 @@ export function createPublicHandler(engine: Engine, extra: (ctx: RequestCtx, res
       const ctx = toCtx(req, body.text, meta?.scheme, meta?.ip);
       ctx.plan = plan;
       ctx.signal = gone.signal;
-      if (ownSend !== undefined) ctx.ownSend = ownSend;
+      if (ownSend !== undefined) {
+        ctx.ownSend = ownSend;
+        if (engine.ownSends.isSchemaRead(ownSend)) ctx.source = 'schema';
+      }
       if (meta?.source !== undefined) ctx.source = meta.source;
       if (streaming) ctx.stream = req;
       if (head) ctx.method = 'GET';

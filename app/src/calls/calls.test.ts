@@ -15,6 +15,7 @@ describe('where a call was sent from', () => {
     expect(name(entry(), send('draft'))).toBe('Draft test');
     expect(name(entry(), send('other'))).toBe('Other');
     expect(name(entry({ source: 'shared' }))).toBe('Share link');
+    expect(name(entry({ source: 'schema' }))).toBe('Mockrain');
     expect(name(entry())).toBe('Your app');
   });
 

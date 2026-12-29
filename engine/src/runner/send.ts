@@ -563,7 +563,7 @@ export function clampTimeout(value: number | undefined): number {
  * Team server: the backend answers its own API in process. The URL's path must be under the backend's public prefix
  * (`/b/<id>/...`); any host is accepted because no connection is made, and nothing else can be reached.
  */
-export async function sendInProcess(engine: Engine, request: RunnerRequest): Promise<RunnerResponse> {
+export async function sendInProcess(engine: Engine, request: RunnerRequest, source?: 'schema'): Promise<RunnerResponse> {
   const startedAt = performance.now();
   const prefix = engine.publicPrefix;
   let url: URL;
@@ -582,6 +582,7 @@ export async function sendInProcess(engine: Engine, request: RunnerRequest): Pro
   const headers: Record<string, string> = {};
   for (const [name, value] of Object.entries(nodeHeaders(encoded.headers))) headers[name] = Array.isArray(value) ? value.join(', ') : String(value);
   const reply = await engine.handle({
+    ...(source === undefined ? {} : { source }),
     method: request.method,
     path,
     url: `${path}${url.search}`,

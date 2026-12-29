@@ -1,3 +1,4 @@
+import { BRAND } from '../brand';
 import type { RunnerHistoryRow } from '../api/admin-api.gen';
 import type { Definition, EndpointDef, RequestEntry } from '../api/types';
 import { labelOf } from '../mocks/choices';
@@ -5,18 +6,19 @@ import { forRoute } from '../mocks/tryIt';
 import { servedBy, SOURCE_NAMES } from '../traffic/traffic';
 
 /** Where a call was sent from: a place of this app, the share link, or the person's own app. */
-export type SentFrom = RunnerHistoryRow['source'] | 'app' | 'shared';
+export type SentFrom = RunnerHistoryRow['source'] | 'app' | 'shared' | 'schema';
 export const SENT_FROM: Readonly<Record<SentFrom, string>> = {
   app: 'Your app',
   request: 'Requests',
   route: 'Route',
   draft: 'Draft test',
   shared: 'Share link',
+  schema: BRAND.product.name,
   other: 'Other',
 };
-/** The log does not say who sent a call. `send` is its row in the history, for a call that was sent from here. */
+/** Prefer the engine's attribution over a time-based match. `send` is its row in the history, for a call that was sent from here. */
 export const sentFrom = (entry: RequestEntry, send: RunnerHistoryRow | undefined): SentFrom =>
-  send?.source ?? (entry.source === 'shared' ? 'shared' : 'app');
+  entry.source ?? send?.source ?? 'app';
 
 const LONGEST = 60;
 /** The device or the program that says it sent a call, from the User-Agent header, or null when it says nothing. */

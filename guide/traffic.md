@@ -10,15 +10,15 @@ questions: [How do I see what my app called?, How do I send a call again?]
 
 1. Use your app, then open **Traffic**. The newest call is at the top.
 2. Find a call: type in the filter, pick a **Status** or **Served by**, or choose a bar of the last hour.
-3. Choose a call to open it. It says why this response was chosen and what did not match the rules, with the request and the response.
-4. Choose what to do with it:
+3. Open a call to inspect the request, response and matching rules.
+4. Choose an action.
 
 - **Open route** goes to the route.
 - **Send again** sends the call once more and opens its new row. Passwords and tokens are hidden in the log, so it leaves them out.
 - **Save as response** keeps the response on the route.
 - **Copy as cURL** and **Open in Requests** take the call elsewhere.
 
-**Source** says where a call came from: **Your app**, **Requests**, **Route**, **Draft test** or **Share link**. **Response** is the one that the route sent. **Passthrough** means that the real API answered, and **No route** that nothing here matches.
+**Source** shows **Your app**, **Requests**, **Route**, **Draft test** or **Share link**. GraphQL schema reads by the dashboard show Mockrain. Your own schema queries show **Your app**. **Response** names the answer. **Passthrough** means the real API answered. **No route** means nothing matched.
 
 **Pause** holds the list. **Export HAR** saves the calls that show. **Clear traffic** empties the list, with **Undo**.
 

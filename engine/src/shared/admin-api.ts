@@ -135,8 +135,8 @@ export interface RequestEntry {
   operation?: string;
   /** No endpoint answered, so the request went to the proxy target (T17.H2). */
   proxied?: true;
-  /** The request came through the backend's share link. Absent for requests on the backend's own port. */
-  source?: 'shared';
+  /** The share link or the dashboard's own schema read. Absent for ordinary clients. */
+  source?: 'shared' | 'schema';
   req: { headers?: unknown } & BodyView;
   /** `headers` are the ones the backend set on its response, redacted. Absent on entries with no response of their own (a closed connection, a WebSocket message). */
   res: { headers?: Record<string, string> } & BodyView;

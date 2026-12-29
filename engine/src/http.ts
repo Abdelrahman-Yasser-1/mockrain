@@ -49,8 +49,8 @@ export interface RequestCtx {
   signal?: AbortSignal;
   /** The token of the app's own send, which wants to know the name of its response (`own-sends.ts`). */
   ownSend?: string;
-  /** The request came through the backend's share link (ADR-019). */
-  source?: 'shared';
+  /** The share link (ADR-019) or the dashboard's own schema read. */
+  source?: 'shared' | 'schema';
 }
 
 export interface Reply {

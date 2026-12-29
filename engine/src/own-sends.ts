@@ -24,8 +24,15 @@ export interface OwnSend {
 export class OwnSends {
   private readonly names = new Map<string, string | undefined>();
 
-  start(baseUrl: string): OwnSend {
+  private readonly schemaReads = new Set<string>();
+
+  isSchemaRead(token: string): boolean {
+    return this.schemaReads.has(token);
+  }
+
+  start(baseUrl: string, purpose?: 'schema'): OwnSend {
     const token = randomUUID();
+    if (purpose === 'schema') this.schemaReads.add(token);
     this.names.set(token, undefined);
     return {
       mark: (url) => {
@@ -35,6 +42,7 @@ export class OwnSends {
       end: () => {
         const name = this.names.get(token);
         this.names.delete(token);
+        this.schemaReads.delete(token);
         return name;
       },
     };

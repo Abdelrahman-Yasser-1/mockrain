@@ -283,6 +283,8 @@ describe('limits', () => {
 
   it('AC-LP-7 refuses an upgrade for a path with no websocket endpoint', async () => {
     const { backend } = await start();
+    const refused = await rawCall(backend.port, { path: '/nothing', headers: { connection: 'Upgrade', upgrade: 'websocket' } });
+    expect(refused.json()).toMatchObject({ status: 404, detail: 'No route for GET /nothing.' });
     await expect(openWs(`ws://127.0.0.1:${backend.port}/nothing`)).rejects.toThrow('404');
     await expect(openWs(`ws://127.0.0.1:${backend.port}/products`)).rejects.toThrow('400');
   });

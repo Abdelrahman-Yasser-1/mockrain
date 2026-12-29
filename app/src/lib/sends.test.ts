@@ -11,6 +11,7 @@ const ids = (entries: readonly RequestEntry[], history: readonly RunnerHistoryRo
 
 describe('the calls that this app sent, from the history', () => {
   it('finds a call by its method, path, status and time', () => {
+    expect(ids([logged(1, 3, { source: 'schema' }), logged(2, 4)], [sent(0)])).toEqual([2]);
     expect(ids([logged(1, 4), logged(2, 500)], [sent(0)])).toEqual([1]);
     expect(ids([logged(1, 4, { method: 'POST' }), logged(2, 4, { url: '/other' }), logged(3, 4, { status: 500 })], [sent(0)])).toEqual([]);
   });

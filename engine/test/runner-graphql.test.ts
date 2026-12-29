@@ -1,3 +1,5 @@
+import { getIntrospectionQuery } from 'graphql';
+import { OWN_SEND_HEADER } from '../src/own-sends.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { runnerAuditBody } from '../src/admin-runner.ts';
@@ -135,6 +137,16 @@ describe('graphql requests: sending and fetching a schema from a local engine', 
     expect((await call('GET', '/runner/request?path=Graph%2FList')).json).toMatchObject({ path: 'Graph/List', request });
     const run = await call('POST', '/runner/run', { collection: 'Graph', environment: 'Local' });
     expect(run.json).toMatchObject({ total: 1, passed: 1 });
+  });
+
+  it('AC-2: only the dashboard schema read carries the engine mark', async () => {
+    const { call, url } = await admin();
+    const target = `${url}/graphql`;
+    await call('POST', '/runner/graphql-schema', { request: { method: 'POST', url: target, headers: [] } });
+    await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json', [OWN_SEND_HEADER]: 'forged' }, body: JSON.stringify({ query: getIntrospectionQuery() }) });
+    const rows = (await call('GET', '/requests')).json as unknown as { source?: string; status: number }[];
+    expect(rows.map(row => row.status)).toEqual([200, 200]);
+    expect(rows.map(row => row.source)).toEqual(['schema', undefined]);
   });
 
   it('fetches the schema as SDL with the fields of each root type', async () => {
