@@ -47,16 +47,13 @@ export async function signIn(page, origin, code, timeout = 15_000) {
   await page.goto(`${origin}/login`);
   await page.getByLabel('Login code').fill(code, { timeout });
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('heading', { name: 'Workspace' }).waitFor({ timeout: 30_000 });
+  await page.getByRole('heading', { name: 'Home' }).waitFor({ timeout: 30_000 });
 }
-
-/** What opens from More in the bar (`MORE` in app/src/yard/places.ts). Every other place has a button of its own. */
-const IN_MORE = ['Workspace', 'Settings', 'Agents', 'Share', "What's new", 'About'];
 
 /** Opens a place from the bar, or a page from its More menu. */
 export async function openPlace(page, name, timeout = 15_000) {
   const bar = page.getByRole('navigation', { name: 'Places' });
-  if (!IN_MORE.includes(name)) {
+  if (await bar.getByRole('button', { name, exact: true }).isVisible()) {
     await bar.getByRole('button', { name, exact: true }).click({ timeout });
     return;
   }

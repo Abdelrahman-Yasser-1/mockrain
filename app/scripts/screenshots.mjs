@@ -1,7 +1,7 @@
 // Takes dark and light screenshots of the app's main screens, for pull requests that change the UI.
 //
 // It creates a throwaway backends folder with one sample backend, runs the engine's `web` command on it, signs in with
-// the login code the engine prints, and walks the Workspace, the bar's places and the pages of More, once per tone. The PNG files and `shots.json`
+// the login code the engine prints, and walks Home, the bar's places and the pages of More, once per tone. The PNG files and `shots.json`
 // (one entry per screen, with its dark and light file names) go to --out.
 //
 // Build the web dashboard first (`yarn workspace mockrain build:dashboard`) and install Chromium
@@ -70,8 +70,8 @@ async function step(label, action) {
 }
 
 async function goHome(page) {
-  await openPlace(page, 'Workspace', STEP_TIMEOUT);
-  await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
+  await openPlace(page, 'Home', STEP_TIMEOUT);
+  await page.getByRole('heading', { name: 'Home', level: 1 }).waitFor({ timeout: 30_000 });
 }
 
 function card(page) {
@@ -99,7 +99,7 @@ async function walk(page, origin, tone, first) {
     localStorage.setItem('studio.theme.v1', value);
   }, tone);
   await page.goto(`${origin}/`);
-  // The app reopens the last screen, so go back to Home from More.
+  // The app reopens the last screen, so go back to Home.
   await page
     .getByRole('heading', { level: 1 })
     .first()
@@ -118,7 +118,7 @@ async function walk(page, origin, tone, first) {
   }
 }
 
-/** The Workspace, the places and the pages of More, in both tones. */
+/** The Home, the places and the pages of More, in both tones. */
 async function shootScreens(browser) {
   const work = mkdtempSync(join(tmpdir(), 'app-shots-'));
   const backends = join(work, 'backends');

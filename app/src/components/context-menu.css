@@ -9,8 +9,8 @@
   max-height: 100vh;
   overflow: auto;
   padding: var(--md-s2);
-  border: 1px solid var(--md-control-border);
-  border-radius: var(--md-r2);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
   background: var(--md-panel);
   color: var(--md-chalk);
   box-shadow: var(--md-shadow-popover);

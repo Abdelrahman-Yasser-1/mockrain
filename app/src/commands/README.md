@@ -20,7 +20,7 @@ window handles it, not the native menu.
 | `go:data`                | Data                       | ⌘5                          | Ctrl+5                     |
 | `go:content`             | Content                    | ⌘6                          | Ctrl+6                     |
 | `go:runner`              | Requests                   | ⌘7                          | Ctrl+7                     |
-| `go:home`                | Workspace                  | ⌘0                          | Ctrl+0                     |
+| `go:home`                | Home                  | ⌘0                          | Ctrl+0                     |
 | `go:settings`            | Settings                   | ⌘,                          | Ctrl+,                     |
 | `go:agents`              | Agents                     | —                           | —                          |
 | `go:share`               | Share                      | —                           | —                          |

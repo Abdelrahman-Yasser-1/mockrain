@@ -1,4 +1,4 @@
-// One walk from an empty Workspace to a backend that comes back after a restart (spec T17.K3, K3-AC-6), as a person does
+// One walk from an empty Home to a backend that comes back after a restart (spec T17.K3, K3-AC-6), as a person does
 // it in the web dashboard with the real engine. It has a dashboard of its own, which it closes and opens again.
 //
 // The desktop window shows the same pages, but nothing here proves that window: macOS has no WebDriver for its web view.
@@ -128,7 +128,7 @@ const STEPS = [
     await openPlace(page, 'History');
     await callRows(page, 'Sent requests').first().waitFor({ timeout: TIMEOUT });
     state.sent = await newest(page, 'Sent requests');
-    await openPlace(page, 'Workspace');
+    await openPlace(page, 'Home');
     await button(backendRow(page), 'Stop').click({ timeout: TIMEOUT });
     await button(backendRow(page), 'Start').waitFor({ timeout: TIMEOUT });
     await state.restart();

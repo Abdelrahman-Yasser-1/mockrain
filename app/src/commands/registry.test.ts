@@ -11,7 +11,7 @@ import {
   shortcutLabel,
   type Platform,
 } from './registry';
-import { BAR, MORE } from '../yard/places';
+import { BAR, MORE, PLACES } from '../yard/places';
 import { context, makeActions, projects } from './testFixtures';
 
 describe('Signal commands', () => {
@@ -135,7 +135,7 @@ describe('Signal commands', () => {
   it('W2-AC-1: the bar and More give every place its command, its name and its key', async () => {
     const actions = makeActions();
     const commands = createRegistry(actions, projects, context);
-    const found = [...BAR, ...MORE].map(({ id }) => {
+    const found = [...PLACES, BAR[0], ...MORE.slice(2, -1)].map(({ id }) => {
       const command = commands.find((c) => c.id === `go:${id}` || c.id === `app:${id}`);
       return [id, command?.id, command?.title, command?.shortcut && shortcutLabel(command.shortcut, 'macos'), command?.menu];
     });
@@ -147,7 +147,7 @@ describe('Signal commands', () => {
       ['data', 'go:data', 'Data', '⌘5', 'View'],
       ['content', 'go:content', 'Content', '⌘6', 'View'],
       ['runner', 'go:runner', 'Requests', '⌘7', 'View'],
-      ['home', 'go:home', 'Workspace', '⌘0', 'View'],
+      ['home', 'go:home', 'Home', '⌘0', 'View'],
       ['settings', 'go:settings', 'Settings', '⌘,', 'Backend'],
       ['agents', 'go:agents', 'Agents', undefined, 'View'],
       ['share', 'go:share', 'Share', undefined, 'View'],
@@ -159,12 +159,12 @@ describe('Signal commands', () => {
       expect(actions.go).toHaveBeenLastCalledWith(id);
     }
   });
-  it('W2-AC-1: places open from the Workspace and the pages too, as long as there is a backend to open', async () => {
+  it('W2-AC-1: places open from Home and the pages too, as long as there is a backend to open', async () => {
     const actions = makeActions();
     const commands = createRegistry(actions, projects, context);
     const outside = { ...context, hasProject: false };
     const empty = { ...outside, canOpenPlaces: false };
-    for (const { id } of [...BAR, { id: 'settings' }]) {
+    for (const { id } of [...PLACES, { id: 'settings' }]) {
       const command = commands.find((c) => c.id === `go:${id}`);
       expect(await executeCommand(commands, `go:${id}`, outside)).toBe(true);
       expect(command && disabledReason(command, empty)).toBe('Create or open a backend first');

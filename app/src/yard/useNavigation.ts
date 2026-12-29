@@ -109,7 +109,7 @@ export function useNavigation(list: readonly BackendStatus[], ready = true) {
     else leave(arrive);
   };
 
-  /** Opens a place, a page or the Workspace. With no backend to open a place on, it is the Workspace. */
+  /** Opens a place, a page or Home. With no backend to open a place on, it is Home. */
   const go = (id: Destination, then?: () => void) => {
     if (id === 'home') travel({ type: 'home' }, null, then);
     else if (isArea(id)) travel({ type: 'area', area: id }, null, then);
@@ -131,7 +131,7 @@ export function useNavigation(list: readonly BackendStatus[], ready = true) {
     open: (path: string, place?: Place) => {
       travel({ type: 'open', backend: path, ...(place === undefined ? {} : { place }) });
     },
-    /** Shows a backend that was just made in the Workspace, where its first step is. The bar opens its places on it. */
+    /** Shows a backend that was just made in Home, where its first step is. The bar opens its places on it. */
     showNew: (path: string, then: () => void) => {
       leave(() => {
         move({ type: 'open', backend: path });
@@ -140,7 +140,7 @@ export function useNavigation(list: readonly BackendStatus[], ready = true) {
         then();
       });
     },
-    /** Another backend in the same place (UX-1). From the Workspace or a page, the place it was in last. */
+    /** Another backend in the same place (UX-1). From Home or a page, the place it was in last. */
     switchTo: (path: string) => {
       travel({ type: 'open', backend: path, ...(route.kind === 'place' ? { place: route.place } : {}) });
     },

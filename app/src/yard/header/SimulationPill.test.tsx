@@ -47,22 +47,22 @@ describe('the simulation pill (T17.D4, S3 and X5, in the header since T17.W2)', 
   it('W2: names one simulation, and counts several with each of them in its name', async () => {
     const one = open(settings({ network: { latency: { default: { fixedMs: 1500 } } }, faults: {} }).admin);
     expect(await pill()).toHaveAccessibleName('Simulating: 1500 ms delay');
-    expect(await pill()).toHaveTextContent('Simulating: 1500 ms delay');
+    expect(await pill()).toHaveTextContent('1500 ms');
     one.unmount();
     open(settings(SIMULATED).admin);
     expect(await pill()).toHaveAccessibleName('Simulating 2 things: Slow 3G · 5% server errors (500)');
-    expect(await pill()).toHaveTextContent('Simulating 2 things');
+    expect(await pill()).toHaveTextContent('Slow 3G, 5% fail');
   });
 
-  it('AC-D4-14: says what is simulated, and Turn off keeps test mode and CORS, with Undo', async () => {
+  it('AC-D4-14: says what is simulated, and Back to normal keeps test mode and CORS, with Undo', async () => {
     const { admin, puts } = settings(SIMULATED);
     open(admin);
     await userEvent.click(await pill());
     const panel = screen.getByRole('dialog', { name: 'Simulation' });
     expect(within(panel).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Slow 3G', '5% server errors (500)']);
     expect(panel).toHaveTextContent('Test mode is on, so a request gets these only when it asks for them.');
-    await userEvent.click(within(panel).getByRole('button', { name: 'Turn off' }));
-    // The pill goes away with its panel, so the focus moves to the pill beside it.
+    await userEvent.click(within(panel).getByRole('button', { name: 'Back to normal' }));
+    // Closing the panel returns focus to the state control.
     expect(screen.getByRole('button', { name: 'State' })).toHaveFocus();
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /^Simulating/ })).toBeNull();
@@ -87,7 +87,7 @@ describe('the simulation pill (T17.D4, S3 and X5, in the header since T17.W2)', 
     expect(await pill()).toHaveFocus();
   });
 
-  it('AC-D4-14: shows nothing when nothing is simulated, and no Turn off below admin', async () => {
+  it('AC-D4-14: shows Normal when nothing is simulated, and no Back to normal below admin', async () => {
     const quiet = settings({ network: { testMode: true }, faults: {} });
     const { unmount } = open(quiet.admin);
     await waitFor(() => {
@@ -99,7 +99,7 @@ describe('the simulation pill (T17.D4, S3 and X5, in the header since T17.W2)', 
     await userEvent.click(await pill());
     const panel = screen.getByRole('dialog', { name: 'Simulation' });
     expect(panel).toHaveTextContent('Every request from your app is affected.');
-    expect(within(panel).queryByRole('button', { name: 'Turn off' })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: 'Back to normal' })).toBeNull();
     await userEvent.click(within(panel).getByRole('button', { name: 'Open Simulate' }));
     expect(onOpen).toHaveBeenCalled();
     expect(screen.queryByRole('dialog', { name: 'Simulation' })).toBeNull();
@@ -121,8 +121,18 @@ describe('the simulation pill (T17.D4, S3 and X5, in the header since T17.W2)', 
     const sections = await screen.findByRole('navigation', { name: 'Settings sections' });
     expect(within(sections).queryByRole('button', { name: 'Simulate' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    // No backend is open on the Workspace, so there is nothing to say about one.
-    await openPlace('Workspace');
-    expect(screen.queryByRole('button', { name: /^Simulating/ })).toBeNull();
+    await openPlace('Home');
+    expect(await pill()).toBeInTheDocument();
+  });
+
+  it('S2: sets a delay directly from Normal', async () => {
+    const { admin, puts } = settings({ network: {}, faults: {} });
+    open(admin);
+    await userEvent.click(await screen.findByRole('button', { name: 'Normal' }));
+    await userEvent.click(screen.getByRole('button', { name: '1500 ms' }));
+    expect(await pill()).toHaveTextContent('1500 ms');
+    expect(body(puts[0])).toEqual({ latency: { default: { fixedMs: 1500 } } });
+    await userEvent.click(screen.getByRole('button', { name: 'Back to normal' }));
+    expect(await screen.findByRole('button', { name: 'Normal' })).toBeInTheDocument();
   });
 });

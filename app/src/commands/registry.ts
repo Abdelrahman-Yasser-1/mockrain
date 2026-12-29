@@ -1,5 +1,5 @@
 import { BRAND } from '../brand';
-import { BAR, MORE, NAMES } from '../yard/places';
+import { BAR, MORE, PLACES, NAMES } from '../yard/places';
 import type { Destination } from '../yard/signalStore';
 
 export type MenuGroup = 'app' | 'File' | 'Edit' | 'View' | 'Backend' | 'Window' | 'Help';
@@ -65,7 +65,7 @@ export type Command = Readonly<{
 export type CommandActions = Readonly<{
   create: () => void;
   open: () => void;
-  /** Opens the Workspace, a place of a backend or a page, as the bar and More do (T17.W2). */
+  /** Opens Home, a place of a backend or a page, as the bar and More do (T17.W2). */
   go: (id: Destination) => void;
   start: () => void;
   stop: () => void;
@@ -246,7 +246,7 @@ export function createRegistry(
     const run = () => {
       actions.go(id);
     };
-    return BAR.some((item) => item.id === id) || id === 'settings'
+    return PLACES.some((item) => item.id === id) || id === 'settings'
       ? command(goId(id), title, menu, run, (c) => c.canOpenPlaces, 'Create or open a backend first')
       : command(goId(id), title, menu, run);
   };
@@ -298,7 +298,7 @@ export function createRegistry(
         'Edit',
       ),
     ),
-    ...BAR.map((item) => go(item.id)),
+    ...PLACES.map((item) => go(item.id)),
     ...(['home', 'agents', 'share'] as const).map((id) => go(id)),
     command(
       'view:toggle-routes',

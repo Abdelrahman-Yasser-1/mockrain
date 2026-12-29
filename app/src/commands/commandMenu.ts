@@ -21,7 +21,7 @@ export function commandMenu({ commands, context, run }: Menus, entries: readonly
       {
         id: command.id,
         label: entry.label ?? command.title,
-        shortcut: command.shortcut && shortcutLabel(command.shortcut, context.platform),
+        shortcut: command.shortcut ? shortcutLabel(command.shortcut, context.platform) : command.also && shortcutLabel(command.also, context.platform),
         disabledReason: disabledReason(command, context),
         current: entry.current,
         detail: entry.detail,

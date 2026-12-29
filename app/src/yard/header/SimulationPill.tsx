@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import type { BackendStatus } from '../../api/types';
 import { Popover } from '../../components';
 import { simulationOf } from '../../settings/simulate';
-import { allOff } from '../../simulate/changes';
+import { allOff, withDelay } from '../../simulate/changes';
 import { useSimulation, useSimulationChange } from '../../simulate/useSimulation';
 import { Icon } from '../Icon';
 import { STATE_PILL_ID } from './StatePill';
@@ -16,26 +16,35 @@ export type SimulationPillProps = Readonly<{
   onOpen: () => void;
 }>;
 
-/**
- * The second pill of the header (S3, X5): there while a running backend simulates anything, on every place, and it cannot
- * be hidden. It opens what is simulated, with Open Simulate and Turn off. Turn off keeps test mode and CORS, and its
- * notice offers Undo.
- */
 export function SimulationPill({ backend, canManage, onOpen }: SimulationPillProps) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const now = useSimulation(backend);
   const { change, pending } = useSimulationChange(backend);
   const parts = now === undefined ? [] : simulationOf({ ...now.network, ...now.faults });
-  if (now === undefined || parts.length === 0) return null;
-  const words = parts.length === 1 ? `Simulating: ${parts.join('')}` : `Simulating ${String(parts.length)} things`;
-  const name = parts.length === 1 ? words : `${words}: ${parts.join(' · ')}`;
+  if (now === undefined) return null;
+  const words =
+    parts.length === 1
+      ? `Simulating: ${parts.join('')}`
+      : `Simulating ${String(parts.length)} things`;
+  const active = parts.length > 0;
+  const summary = parts
+    .map((part) =>
+      part.replace(/ ms delay$/, ' ms').replace(/% (server )?errors \(\d+\)$/, '% fail'),
+    )
+    .join(', ');
+  const name = !active ? 'Normal' : parts.length === 1 ? words : `${words}: ${parts.join(' · ')}`;
+  const reset = () => {
+    document.getElementById(STATE_PILL_ID)?.focus();
+    setOpen(false);
+    void change(allOff, `Simulation is off. ${backend.name} answers normally.`);
+  };
   return (
     <>
       <button
         ref={anchor}
         type="button"
-        className="yard-pill simulating"
+        className={active ? 'yard-pill simulating' : 'yard-pill'}
         aria-label={name}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -44,12 +53,14 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
           setOpen(!open);
         }}
       >
-        <Icon name="bolt" />
-        <span className="yard-simulating-words">{words}</span>
-        <span className="yard-simulating-count" aria-hidden="true">
-          {parts.length}
-        </span>
+        <Icon name="sliders" />
+        <span className="yard-simulating-words">{summary || 'Normal'}</span>
       </button>
+      {canManage && active && (
+        <button type="button" className="primary yard-reset" aria-hidden={open} disabled={pending || open} onClick={reset}>
+          Back to normal
+        </button>
+      )}
       <Popover
         open={open}
         anchorRef={anchor}
@@ -59,17 +70,38 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
         }}
       >
         <div className="yard-simulating-panel">
-          <strong>Simulating now</strong>
-          <ul>
-            {parts.map((part) => (
-              <li key={part}>{part}</li>
-            ))}
-          </ul>
-          <p>
-            {now.network.testMode === true
-              ? 'Test mode is on, so a request gets these only when it asks for them.'
-              : 'Every request from your app is affected.'}
-          </p>
+          {canManage && (
+            <div>
+              {[250, 500, 1500, 3000].map((ms) => (
+                <button
+                  key={ms}
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setOpen(false);
+                    void change(withDelay({ fixedMs: ms }), `Delay set to ${String(ms)} ms.`);
+                  }}
+                >
+                  {ms} ms
+                </button>
+              ))}
+            </div>
+          )}
+          {active && (
+            <>
+              <strong>Simulating now</strong>
+              <ul>
+                {parts.map((part) => (
+                  <li key={part}>{part}</li>
+                ))}
+              </ul>
+              <p>
+                {now.network.testMode === true
+                  ? 'Test mode is on, so a request gets these only when it asks for them.'
+                  : 'Every request from your app is affected.'}
+              </p>
+            </>
+          )}
           <div>
             <button
               type="button"
@@ -80,18 +112,9 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
             >
               Open Simulate
             </button>
-            {canManage && (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  // The pill leaves with its panel, so the focus goes to the pill beside it.
-                  document.getElementById(STATE_PILL_ID)?.focus();
-                  setOpen(false);
-                  void change(allOff, `Simulation is off. ${backend.name} answers normally.`);
-                }}
-              >
-                Turn off
+            {canManage && active && (
+              <button type="button" disabled={pending} onClick={reset}>
+                Back to normal
               </button>
             )}
           </div>

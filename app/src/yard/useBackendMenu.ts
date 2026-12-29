@@ -24,7 +24,7 @@ const folderEnd = (path: string): string => (path.length <= 32 ? path : `…/${p
 
 /**
  * What a person can do with one backend besides opening and starting it and its next step, which its row in the
- * Workspace has buttons for. An entry that has to wait stays in the menu and says why.
+ * Home has buttons for. An entry that has to wait stays in the menu and says why.
  */
 export function useBackendMenu({ canManage, onOpen, onShare, onConnect, onForget, onDone, onError }: BackendMenuOptions): (backend: BackendStatus) => readonly MenuItem[] {
   const api = useApi();

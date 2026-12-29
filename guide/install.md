@@ -51,4 +51,4 @@ Elsewhere, type `chmod +x FILE.AppImage`, then `./FILE.AppImage`. If it asks for
 
 ## Then
 
-Open the app and make your first backend in the [Workspace](./home.md).
+Open the app and make your first backend on [Home](./home.md).

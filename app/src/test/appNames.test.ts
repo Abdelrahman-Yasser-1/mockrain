@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BAR, HELP, MORE } from '../yard/places';
+import { BAR, MORE } from '../yard/places';
 import { appNames, namesIn } from './appNames';
 
 const found = (code: string) => namesIn([{ path: 'x.tsx', code }]);
@@ -8,7 +8,7 @@ const found = (code: string) => namesIn([{ path: 'x.tsx', code }]);
 describe('W8-AC-1: the names on the screen, read from the source of the app', () => {
   it('has every place, and names of buttons, fields, sections, tabs, menu items and commands', () => {
     const names = appNames();
-    for (const { label } of [...BAR, ...MORE, HELP]) expect(names.has(label), label).toBe(true);
+    for (const { label } of [...BAR, ...MORE]) expect(names.has(label), label).toBe(true);
     for (const name of [
       'Send', 'Copy base URL', 'Active response', 'Test draft', 'New backend', 'Server and HTTPS', 'Allowed origins', 'Your app',
       'Duplicate', 'Quick open', 'Needs sign-in', 'Turn everything off', 'File', 'Share a link',

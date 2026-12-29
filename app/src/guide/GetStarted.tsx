@@ -24,7 +24,7 @@ function Tasks({ items, titleId, used, onShowMe }: TasksProps & Readonly<{ items
   );
 }
 
-/** Get started in the Workspace (T17.J4). A task ticks from real use; "Show me" opens the place and its guide page. */
+/** Get started in Home (T17.J4). A task ticks from real use; "Show me" opens the place and its guide page. */
 export function GetStarted({ used, onShowMe }: TasksProps) {
   const id = useId();
   const items = basicTasks();

@@ -168,7 +168,7 @@ export function Onboarding({
       {step === 3 && (backend === undefined ? needsBackend : <Connect backend={backend} />)}
       {step === 4 && (
         <>
-          <p>You're set up. Get started in the Workspace lists what to try next, and ticks each item as you use it. Help has more.</p>
+          <p>You're set up. Get started in Home lists what to try next, and ticks each item as you use it. Help has more.</p>
           <div className="signal-actions">
             <button type="button" className="primary" onClick={() => { finish(); onShowMe(FIRST_TOUR); }}>
               Take the Routes tour

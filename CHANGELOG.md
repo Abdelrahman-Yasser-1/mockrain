@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Home and the other places now sit at the top of the window. More holds the places that don’t fit.
+- The backend name, state, address and simulation controls stay together above the open place.
+- The app uses Geist and Geist Mono in both light and dark mode.
 - A new icon: Ice, and Silver in dark mode.
 - The desktop window opens at the full size of the screen. It can't be resized for now.
 - Back and Forward in the web dashboard return to the backend, screen and item you visited.

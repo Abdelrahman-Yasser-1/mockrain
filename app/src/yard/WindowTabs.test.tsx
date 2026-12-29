@@ -77,7 +77,7 @@ describe('W3a: the keys of the tabs in the desktop app', () => {
     choose('tab:close');
     await userEvent.click(within(question).getByRole('button', { name: 'Cancel' }));
     expect(tabs()).toEqual(['GET /a', 'GET /b, Unsaved edits*']);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent('1 unsaved');
+    expect(screen.getByRole('group', { name: 'Status' })).toHaveTextContent('1 unsaved');
   });
 
   it('the menu key leaves the tabs behind a dialog alone, also when the page opened the dialog', async () => {

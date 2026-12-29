@@ -1,4 +1,4 @@
-// The walk from an empty Workspace to a first answer (spec T17.W7, W7-AC-1), which only a real browser and the real
+// The walk from an empty Home to a first answer (spec T17.W7, W7-AC-1), which only a real browser and the real
 // engine can prove. It has a web dashboard of its own, because the one of the pictures has backends.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

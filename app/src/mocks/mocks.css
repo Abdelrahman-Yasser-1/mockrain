@@ -20,7 +20,7 @@
 /* Methods, coloured as in the design: GET green, POST blue, PUT purple, PATCH amber, DELETE red. */
 .mocks-method {
   font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
+  font-size: var(--md-fs-method);
   font-weight: var(--md-fw-semibold);
   color: var(--md-dim);
 }

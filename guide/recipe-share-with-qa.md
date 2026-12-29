@@ -29,7 +29,7 @@ The tester can use it from any network.
 2. Send them the file. In their app, they choose **Restore into new folder…** in the same section, and start the copy.
 3. The file has no secrets and no certificates. Old sign-in tokens stop working in the copy, so testers sign in again.
 
-The folder of a backend has plain files, so you can also commit it to git. The tester opens it with **Open folder** in the **Workspace**.
+The folder of a backend has plain files, so you can also commit it to git. The tester opens it with **Open folder** on **Home**.
 
 ## On a team server
 

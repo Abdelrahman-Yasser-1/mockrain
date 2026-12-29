@@ -100,7 +100,7 @@ async function delayed(page) {
   const pick = async (name, shows) => {
     await place('Simulate');
     await page.getByRole('radiogroup', { name: 'Delay before each answer' }).getByRole('radio', { name, exact: true }).click({ timeout: TIMEOUT });
-    await page.getByRole('contentinfo', { name: 'Status' }).getByRole('button', { name: shows, exact: true }).waitFor({ timeout: TIMEOUT });
+    await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: shows, exact: true }).waitFor({ timeout: TIMEOUT });
   };
   await pick('1500 ms', '1500 ms delay');
   await page.getByRole('region', { name: 'Check the effect' }).getByRole('button', { name: 'Open Routes', exact: true }).click({ timeout: TIMEOUT });

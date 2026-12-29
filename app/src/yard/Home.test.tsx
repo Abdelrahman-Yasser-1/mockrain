@@ -49,7 +49,7 @@ it('W2-AC-4: a running card restarts, shares and copies its address from the men
   fireEvent.click(within(await openMenu()).getByRole('menuitem', { name: 'Copy base URL' }));
   await waitFor(() => { expect(writeText).toHaveBeenCalledWith('https://localhost:8556'); });
 });
-it('W2: the Workspace makes, opens and imports a backend from the top of its page', async () => {
+it('W2: Home makes, opens and imports a backend from the top of its page', async () => {
   const callbacks = props();
   renderWithApi(<Home {...callbacks} />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   await screen.findByRole('listitem', { name: 'shop' });
@@ -139,7 +139,7 @@ it('AC-4 lists devices with their CA state', async () => {
 
 it('AC-5 names its heading, list, states and progress for assistive technology', async () => {
   renderWithApi(<Home {...props()} />, makeApi({ listBackends: () => Promise.resolve([RUNNING, { ...STOPPED, path: '/work/other', name: 'other' }]) }));
-  expect(screen.getAllByRole('heading', { level: 1, name: 'Workspace' })).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { level: 1, name: 'Home' })).toHaveLength(1);
   const list = await screen.findByRole('list', { name: 'Backends' });
   expect(within(list).getByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(within(list).getByRole('img', { name: 'Running' })).toBeInTheDocument();
@@ -414,7 +414,7 @@ it('W7: two backends with one name show their folders', async () => {
   expect(await screen.findByText('/work/shop')).toBeInTheDocument();
   expect(screen.getByText('/other/shop')).toBeInTheDocument();
 });
-it('W7: the empty Workspace names the computer at hand', async () => {
+it('W7: the empty Home names the computer at hand', async () => {
   renderWithApi(<Home {...props()} />, makeApi());
   expect(await screen.findByText(/serves it on this computer\./)).toBeInTheDocument();
 });
@@ -432,5 +432,5 @@ it('W7: the focus goes to the backend that was made, and to the title when the l
   await waitFor(() => { expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus(); });
   cleanup();
   renderWithApi(<Home {...props()} focus={{ path: null }} />, makeApi());
-  await waitFor(() => { expect(screen.getByRole('heading', { name: 'Workspace' })).toHaveFocus(); });
+  await waitFor(() => { expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus(); });
 });
