@@ -22,11 +22,11 @@ describe('rules shared by accident', () => {
   });
 });
 
-it('W1-AC-1: filled buttons keep white text and change fill on hover', () => {
+it('S1: filled buttons keep contrasting text and change fill on hover', () => {
   const base = read('ui/base.css');
   expect(base).toMatch(/button\.primary \{[^}]*var\(--md-solid\)[^}]*var\(--md-on-solid\)/);
   expect(base).toMatch(/button\.primary:hover[^}]*var\(--md-solid-hover\)/);
-  expect(base).toMatch(/:where\(button:hover[^}]*\scolor: var\(--md-live\)/);
+  expect(base).toMatch(/:where\(button:hover[^}]*\scolor: var\(--md-chalk\)/);
   expect(base).toMatch(/button\.ghost:hover[^}]*var\(--md-live-dim\)/);
 });
 

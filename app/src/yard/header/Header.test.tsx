@@ -65,7 +65,7 @@ describe("W2: the backend's name", () => {
     open({ backend: RUNNING });
     await userEvent.click(button('Switch backend: shop'));
     expect(names()).toEqual([
-      'shop, Running · :8556', 'blog, Stopped · :8557', 'Workspace', 'New backend…', 'Open folder…', 'Import…', 'Stop all backends',
+      'shop, Running · :8556', 'blog, Stopped · :8557', 'Home', 'New backend…', 'Open folder…', 'Import…', 'Stop all backends',
     ]);
     expect(screen.getByRole('menuitem', { current: true })).toHaveAccessibleName('shop, Running · :8556');
     await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -88,7 +88,7 @@ describe('W2: the state of the backend', () => {
     [{ ...STOPPED, state: 'error' as const }, 'Could not start', '◆'],
   ])('AC-1: says it with a word and a shape of its own', (backend, words, shape) => {
     open({ backend });
-    expect(button(`State: ${words}`)).toHaveTextContent(`${shape}${words}`);
+    expect(button(`State: ${words}`)).toHaveTextContent(`${shape}${words.split(' · ')[0] ?? words}`);
   });
 
   it('starts, restarts and leads to the port, the address and the documentation', async () => {
@@ -107,6 +107,7 @@ describe('W2: the state of the backend', () => {
     expect(screen.getByRole('menuitem', { name: 'Copy base URL' })).toHaveAccessibleDescription('Start a backend to copy its base URL');
     unmount();
     open({ backend: RUNNING }, { canManage: false });
+    expect(button('Stop backend')).toBeDisabled();
     await userEvent.click(button(/^State/));
     expect(screen.getByRole('menuitem', { name: 'Stop' })).toHaveAccessibleDescription('Only an admin of this backend can do this');
   });
@@ -127,4 +128,11 @@ describe('W2: the account of the web dashboard', () => {
     open();
     expect(screen.queryByRole('button', { name: /^Account/ })).toBeNull();
   });
+});
+
+it('S2: runs copy and stop on the current backend through the registry', async () => {
+  open({ backend: RUNNING, address: 'http://localhost:8556' }, { canManage: true });
+  await userEvent.click(button('Copy address: http://localhost:8556'));
+  await userEvent.click(button('Stop backend'));
+  expect(run.mock.calls).toEqual([['backend:copy-address'], ['backend:start-stop']]);
 });

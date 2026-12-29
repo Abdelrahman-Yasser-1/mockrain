@@ -47,7 +47,7 @@ export type BackendRowProps = Readonly<{
 const NEEDS_ADMIN = 'An admin role is required';
 const cut = (shown: string, all: string) => `Only the first ${formatBytes(Number(shown))} of ${formatBytes(Number(all))} show here.`;
 
-/** One backend of the Workspace (T17.W7): its state, its address and the one thing to do next. The rest is in its menu. */
+/** One backend of Home (T17.W7): its state, its address and the one thing to do next. The rest is in its menu. */
 export function BackendRow({ backend, showFolder, sampled, startError, manage, busy, doing, onOpen, onStart, onStop, onSettings, onConnect, onShare, onMenu }: BackendRowProps) {
   const api = useApi();
   const addressOf = useBackendAddress();

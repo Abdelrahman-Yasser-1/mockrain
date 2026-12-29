@@ -8,7 +8,7 @@ questions: [How do I fix a port that is in use?]
 ---
 # When a backend could not start
 
-"Could not start" means that the backend was never ready. Read the error in its row in the **Workspace**. Often another program uses its port.
+"Could not start" means that the backend was never ready. Read the error in its row on **Home**. Often another program uses its port.
 
 1. Choose **Use port …** to start the backend on a free port. Or stop the other program, and choose **Start**.
 2. Change the address in your app.

@@ -11,7 +11,7 @@ import { Icon } from '../Icon';
 import './status.css';
 
 export type StatusBarProps = Readonly<{
-  /** The backend in use. Without one the bar has only Help. */
+  /** The backend in use. Without one only Help is shown. */
   backend?: BackendStatus;
   platform: Platform;
   /** Whether ⌘ Enter sends the request on the page. */
@@ -21,12 +21,12 @@ export type StatusBarProps = Readonly<{
 }>;
 
 /**
- * The status bar (T17.W2): the calls and the delay of the backend in use, its unsaved drafts, the keys that send, and
+ * The details under the backend name include the calls and the delay of the backend in use, its unsaved drafts, the keys that send, and
  * Help. Each part that asks the engine does so by itself every five seconds, so the window does not draw again.
  */
 export function StatusBar({ backend, platform, sends, run }: StatusBarProps) {
   return (
-    <footer className="yard-status" aria-label="Status">
+    <div role="group" className="yard-status" aria-label="Status">
       {backend && (
         <>
           <Traffic backend={backend} run={run} />
@@ -40,7 +40,7 @@ export function StatusBar({ backend, platform, sends, run }: StatusBarProps) {
           Help
         </button>
       </span>
-    </footer>
+    </div>
   );
 }
 

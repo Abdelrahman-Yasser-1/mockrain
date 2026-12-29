@@ -1,5 +1,5 @@
 /*
- * The Familiar base for form elements (T17.M5). It replaces the old global `button`, `input`, `select` and `textarea`
+ * The Sky base for form elements (T17.M5). It replaces the old global `button`, `input`, `select` and `textarea`
  * rules and the legacy `--panel`/`--border`/`--accent` variables: every value is a --md-* token.
  *
  * `:where()` gives these defaults no specificity, so any class (a screen's own button, `.md-switch`, `.md-check`)
@@ -13,15 +13,15 @@
 :where(button) {
   min-height: var(--md-control);
   padding: var(--md-s2) var(--md-s6);
-  border: 1px solid var(--md-control-border);
+  border: 1px solid var(--md-line3);
   border-radius: var(--md-r1);
   background: var(--md-panel);
   cursor: pointer;
 }
 :where(button:hover:not(:disabled)) {
-  color: var(--md-live);
-  border-color: var(--md-live);
-  background: var(--md-live-dim);
+  color: var(--md-chalk);
+  border-color: var(--md-line3);
+  background: var(--md-elev2);
 }
 :where(button:disabled) {
   opacity: 0.5;
@@ -35,7 +35,7 @@
   background: var(--md-input);
 }
 :where(textarea) {
-  min-height: 0;
+  min-height: var(--md-control);
 }
 :where(input, select, textarea)[aria-invalid='true'] {
   border-color: var(--md-failed);
@@ -59,6 +59,7 @@
 }
 
 button.primary {
+  border-radius: var(--md-full);
   border-color: transparent;
   background: var(--md-solid);
   color: var(--md-on-solid);

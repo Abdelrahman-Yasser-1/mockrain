@@ -29,7 +29,7 @@ export function StatePill({ backend, lost = false, menus }: Readonly<{ backend: 
       ])}
     >
       {lost ? <span className="signal-state stopped" aria-hidden="true">○</span> : <BackendState backend={backend} />}
-      <span className="yard-pill-words">{words}</span>
+      <span className="yard-pill-words">{lost ? words : stateWord(backend)}</span>
     </WindowMenu>
   );
 }

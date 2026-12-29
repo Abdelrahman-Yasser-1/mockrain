@@ -169,7 +169,7 @@ export function Home({
       <section aria-labelledby="signal-backends-title">
         <div className="yard-page-head">
           <div>
-            <h1 id="signal-backends-title" tabIndex={-1}>Workspace</h1>
+            <h1 id="signal-backends-title" tabIndex={-1}>Home</h1>
             <p className="signal-muted">
               {list.length === 1 ? '1 backend' : `${list.length} backends`} · {running.length} running ·{' '}
               {list.length - running.length} stopped
@@ -181,7 +181,7 @@ export function Home({
                 Set up
               </button>
             )}
-            {/* An empty Workspace offers these in the middle of the page instead. */}
+            {/* An empty Home offers these in the middle of the page instead. */}
             {canCreate && list.length > 0 && (
               <>
                 <button type="button" onClick={onOpenFolder}>

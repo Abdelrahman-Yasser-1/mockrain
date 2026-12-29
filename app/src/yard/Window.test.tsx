@@ -59,7 +59,7 @@ it('AC-2 opens Connect from the header', async () => {
   expect(screen.getByRole('dialog', { name: 'Connect to shop' })).toBeInTheDocument();
 });
 
-it('W2: the Workspace has its cards and no second list of backends', async () => {
+it('W2: Home has its cards and no second list of backends', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
   expect(await screen.findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: 'Backends' })).toBeNull();
@@ -166,7 +166,7 @@ it('AC-5 exposes ordered landmarks', async () => {
   expect(header.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(rail.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
+  expect(barButton('Home')).toHaveAttribute('aria-current', 'page');
   expect(await within(main).findByRole('listitem', { name: 'shop' })).toBeInTheDocument();
 });
 
@@ -190,14 +190,14 @@ it('AC-7: the bar and More open every place, and each says what it is (T17.C14, 
   await openPlace('Data');
   expect(screen.getByRole('heading', { level: 1, name: 'Data' })).toBeInTheDocument();
   expect(within(screen.getByRole('banner')).getByText('shop')).toBeInTheDocument();
-  await openPlace('Workspace');
-  expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
+  await openPlace('Home');
+  expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
 });
 
-it('AC-7 keeps the Workspace when Routes is chosen with no backends', () => {
+it('AC-7 keeps Home when Routes is chosen with no backends', () => {
   renderWithApi(<Window />, makeApi());
   fireEvent.click(screen.getByRole('button', { name: 'Routes' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
 });
 
 it('AC-M15, S2: Traffic opened from a backend card menu lights Traffic', async () => {
@@ -270,7 +270,7 @@ it('AC-6 J1 opens the Guide panel beside the screen and Esc returns focus to the
   besideKey();
   const panel = screen.getByRole('complementary', { name: 'Guide' });
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(within(panel).getByRole('region', { name: 'Workspace' })).toBeInTheDocument();
+  expect(within(panel).getByRole('region', { name: 'Home' })).toBeInTheDocument();
   expect(within(panel).getByRole('searchbox', { name: 'Search help' })).toHaveFocus();
   expect(within(panel).getByRole('button', { name: 'Show tips' })).toHaveAttribute('aria-pressed', 'true');
   expect(within(panel).getByRole('button', { name: 'Reset tips and tours' })).toBeInTheDocument();
@@ -289,8 +289,8 @@ it('AC-6 J1 the Guide panel follows the screen until a page is picked for it', a
   await userEvent.type(within(panel).getByRole('searchbox', { name: 'Search help' }), 'Port already');
   await userEvent.click(within(panel).getByRole('button', { name: 'Port already in use' }));
   expect(within(panel).getByRole('region', { name: 'Port already in use' })).toBeInTheDocument();
-  await openPlace('Workspace');
-  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Workspace' })).toBeInTheDocument();
+  await openPlace('Home');
+  expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Home' })).toBeInTheDocument();
 });
 it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
   localStorage.setItem('mockrain.tours.seen', '["responses"]');
@@ -306,15 +306,15 @@ it('AC-6 J1 the Help menu toggles tips and resets tips and tours', async () => {
 });
 it('AC-8: J4 "Show me" opens the place on a backend with its guide page beside it', async () => {
   renderWithApi(<Window />, makeApi({ listBackends: () => Promise.resolve([STOPPED]) }));
-  // The Workspace has the first tasks, and Help the others (T17.W7).
+  // The Home has the first tasks, and Help the others (T17.W7).
   await screen.findByRole('list', { name: 'Get started' });
   expect(screen.queryByRole('button', { name: 'Show me: Export OpenAPI' })).toBeNull();
-  await userEvent.click(barButton('Help'));
+  await openPlace('Help');
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Export OpenAPI' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
   expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Export the backend' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Close the guide' }));
-  await userEvent.click(barButton('Help'));
+  await openPlace('Help');
   await userEvent.click(await screen.findByRole('button', { name: 'Show me: Connect an AI agent' }));
   expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toHaveTextContent('AI agents · 1 of 3');
 });
@@ -372,7 +372,7 @@ describe('the three window chromes (T17.C13, Night Yard shell T17.C14)', () => {
   });
 
   const screens = [
-    ['home', 'Workspace'],
+    ['home', 'Home'],
     ['mocks', 'Routes'],
     ['history', 'History'],
     ['traffic', 'Traffic'],
@@ -469,8 +469,8 @@ it('AC-D4-43: removing the backend from Settings, Backup goes Home and takes it 
   await userEvent.click(within(sections).getByRole('button', { name: 'Backup' }));
   await userEvent.click(within(screen.getByRole('group', { name: 'Remove this backend' })).getByRole('button', { name: 'Remove…' }));
   await userEvent.type(within(screen.getByRole('dialog', { name: 'Remove shop?' })).getByLabelText('Type shop to confirm'), 'shop{Enter}');
-  expect(await screen.findByRole('heading', { level: 1, name: 'Workspace' })).toBeInTheDocument();
-  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
+  expect(barButton('Home')).toHaveAttribute('aria-current', 'page');
   expect(screen.queryByRole('navigation', { name: 'Settings sections' })).toBeNull();
 });
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { appNames } from '../test/appNames';
-import { BAR, HELP, MORE } from '../yard/places';
+import { BAR, MORE } from '../yard/places';
 
 /**
  * The guide and the docs site against the app (T17.W8). In both, bold means one thing: a name that is on the screen of
@@ -11,7 +11,7 @@ import { BAR, HELP, MORE } from '../yard/places';
  * for a value. A name of another program is in quotes, a key of the keyboard is plain, and what is typed is code.
  */
 const KEYS = new Set(['Enter', 'Escape', 'Esc', 'Tab', 'Space', 'Shift', 'Command', 'Control', 'Ctrl', 'F1', 'Shift+F10', 'Ctrl+C', 'URL', 'GitHub']);
-const PLACES: string[] = [...[...BAR, ...MORE, HELP].map(({ label }) => label), 'Connect'];
+const PLACES: string[] = [...[...BAR, ...MORE].map(({ label }) => label), 'Connect'];
 
 /** A page without what holds no names: the front matter, code and quotes. A line keeps its number. */
 const prose = (page: string) =>

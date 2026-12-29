@@ -16,7 +16,7 @@ const answers = (stats: unknown = { total: 3 }, network: unknown = {}) =>
   adminRoutes({ 'GET /stats': () => stats, 'GET /settings/network': () => network, 'GET /settings/faults': () => ({}) });
 const bar = (props: Partial<StatusBarProps> = {}) => <StatusBar platform="macos" sends={false} run={run} {...props} />
 const open = (props: Partial<StatusBarProps> = {}, admin = answers()) => renderWithApi(bar(props), makeApi({ admin }));
-const status = () => within(screen.getByRole('contentinfo', { name: 'Status' }));
+const status = () => within(screen.getByRole('group', { name: 'Status' }));
 
 afterEach(() => {
   vi.useRealTimers();

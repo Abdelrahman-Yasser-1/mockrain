@@ -6,7 +6,7 @@ import { Glyph } from '../../ui/Glyph';
 
 /**
  * The name of the backend in use, which opens the list of all of them (UX-1): choosing one keeps the place. Under them
- * are the Workspace and the ways to one more backend. Where no backend is open it says "All backends".
+ * are Home and the ways to one more backend. Where no backend is open it says "All backends".
  */
 export function BackendMenu({ backend, backends, menus }: Readonly<{ backend?: BackendStatus; backends: readonly BackendStatus[]; menus: Menus }>) {
   const name = backend?.name ?? 'All backends';

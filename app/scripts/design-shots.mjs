@@ -32,7 +32,7 @@
 //
 // Every run also measures the bar of places (spec T17.W2, W2-AC-3): each of its buttons must be inside the window
 // without scrolling. The run exits 1 when one is not. After the pictures it walks through a route (`route-walk.mjs`,
-// T17.W3c), through Traffic and History (`calls-walk.mjs`, T17.W4) and from an empty Workspace to a first answer
+// T17.W3c), through Traffic and History (`calls-walk.mjs`, T17.W4) and from an empty Home to a first answer
 // (`workspace-walk.mjs`, T17.W7), the main flows with the keyboard only (`keyboard-walk.mjs`) and a viewer on a team
 // server (`team-walk.mjs`, both T17.W9), and exits 1 when a walk fails; `--only walk` runs the walks alone.
 import { execFileSync } from 'node:child_process';
@@ -130,7 +130,7 @@ const products = route(/^GET \/products\b(?!\/)/);
 
 /**
  * What to open and photograph. `backend` defaults to Shop; `place` is a place of the bar or a page of
- * More, by its name; Home is the Workspace. `steps` are clicked in order, then `probe` is waited for. Probes take an
+ * More, by its name. `steps` are clicked in order, then `probe` is waited for. Probes take an
  * accessible role and name, as `getByRole` does (names match case-insensitively unless `exact`).
  */
 const manyTabs = [
@@ -145,7 +145,7 @@ const manyTabs = [
 /** The list of Requests lies over the page in a narrow window. Wider there is no button, because it is beside the page. */
 const savedRequests = { role: 'button', name: 'Saved requests', exact: true, ifVisible: true };
 const VISITS = [
-  { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Workspace', level: 1 } },
+  { id: 'home', screens: 'A1', place: 'Home', probe: { role: 'heading', name: 'Home', level: 1 } },
   {
     id: 'home-answer',
     screens: 'A1',
@@ -576,8 +576,8 @@ function card(page, backend) {
 
 async function goHome(page) {
   await page.keyboard.press('Escape');
-  await openPlace(page, 'Workspace', STEP_TIMEOUT);
-  await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
+  await openPlace(page, 'Home', STEP_TIMEOUT);
+  await page.getByRole('heading', { name: 'Home', level: 1 }).waitFor({ timeout: 30_000 });
 }
 
 /** Starts a backend from its Home card. Waits for the card first, because Home draws its cards after the first load. */

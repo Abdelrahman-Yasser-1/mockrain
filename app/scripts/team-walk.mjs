@@ -48,7 +48,7 @@ async function views(page, origin) {
   await page.getByLabel(/email/i).first().fill(VIEWER, { timeout: TIMEOUT });
   await page.getByLabel(/^password/i).first().fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: 30_000 });
+  await page.getByRole('heading', { name: 'Home', level: 1 }).waitFor({ timeout: 30_000 });
   await page.getByText(`${origin}/b/shop`).first().waitFor({ timeout: TIMEOUT });
   const gone = async (name) => { if ((await page.getByRole('button', { name, exact: true }).count()) > 0) throw new Error(`a viewer sees ${name}.`); };
   await gone('New backend');

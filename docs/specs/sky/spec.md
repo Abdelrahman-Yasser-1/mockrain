@@ -31,8 +31,8 @@ Every task is a pull request into the branch `feat/sky`. When all are done, one 
 and the owner merges it.
 
 - [x] **S0** Icon, full-size window, this spec
-- [ ] **S1** Colours, type and controls: tokens, fonts, buttons, fields, tabs, menus, dialogs
-- [ ] **S2** Frame: pill menu on top, head with the backend, address, "Normal" control and Connect, sky
+- [x] **S1** Colours, type and controls: tokens, fonts, buttons, fields, tabs, menus, dialogs
+- [x] **S2** Frame: pill menu on top, head with the backend, address, "Normal" control and Connect, sky
 - [ ] **S3** Home: folders, routes with their live answer, live calls with the chart
 - [ ] **S4** Routes: list, tabs, answers, parts of a route, send bar
 - [ ] **S5** Traffic, History and Simulate

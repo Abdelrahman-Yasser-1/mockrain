@@ -19,7 +19,7 @@
   position: fixed;
   z-index: 9;
   inset-inline-end: var(--md-s8);
-  bottom: calc(var(--md-statusBar) + var(--md-s6));
+  bottom: var(--md-s6);
   box-sizing: border-box;
   width: min(340px, calc(100vw - 2 * var(--md-s8)));
   display: grid;

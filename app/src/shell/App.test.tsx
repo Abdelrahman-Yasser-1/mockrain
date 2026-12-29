@@ -25,7 +25,7 @@ describe('App', () => {
           Promise.resolve([RUNNING, { ...STOPPED, path: '/work/b', name: 'blog', state: 'error' }]),
       }),
     );
-    const workspace = await screen.findByRole('region', { name: 'Workspace' });
+    const workspace = await screen.findByRole('region', { name: 'Home' });
     expect(await within(workspace).findByText('Running')).toBeInTheDocument();
     expect(within(workspace).getByText('Could not start')).toBeInTheDocument();
   });
@@ -37,7 +37,7 @@ describe('App', () => {
     const rail = within(screen.getByRole('navigation', { name: 'Places' }));
     expect(rail.getByRole('button', { name: 'Routes' })).toHaveAttribute('aria-current', 'page');
     rail.getByRole('button', { name: 'Routes' }).focus();
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
     expect(rail.getByRole('button', { name: 'Data' })).toHaveFocus();
     expect(rail.getByRole('button', { name: 'Data' })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByText('Tables and users are read from shop while it runs. Start it to see and edit them.')).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe('App', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create backend' }));
     expect(await screen.findByText(/didn.t start/)).toBeInTheDocument();
     expect(screen.getByText('Port 8443 is in use.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Go to the Workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Home' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

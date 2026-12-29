@@ -300,33 +300,19 @@
   border: 0;
 }
 
-/* The header spans the window. Under it stand the bar of places and the place, with the status bar at the foot. */
 .yard-window {
-  grid-template-columns: var(--md-rail) minmax(0, 1fr);
-  grid-template-rows: var(--md-titleBar) minmax(0, 1fr) auto;
-  grid-template-areas:
-    'head head'
-    'bar main'
-    'status status';
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'head' 'main';
+  padding: 0 clamp(14px, 3vw, 56px) 18px;
+  background: var(--md-sky) top / 100% 410px no-repeat var(--md-page);
 }
-@media (max-width: 740px) {
-  .yard-window {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: 'head' 'bar' 'main' 'status';
-  }
-}
-.yard-window > .yard-header {
-  grid-area: head;
-}
-.yard-window > .yard-bar {
-  grid-area: bar;
-}
+.yard-window[data-quiet='true'] { background-size: 100% 164px; }
+.yard-window > .yard-header { grid-area: head; }
 .yard-window > .signal-main {
   grid-area: main;
-}
-.yard-window > .yard-status {
-  grid-area: status;
+  border-radius: var(--md-r5);
+  overflow: hidden;
+  box-shadow: var(--md-shadow-sheet);
 }
 .yard-page-head {
   display: flex;

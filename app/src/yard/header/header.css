@@ -1,153 +1,92 @@
-/* The header (T17.W2). Its values are the design's: 10px 18px around, 14px between, a line below. */
 .yard-header {
+  --yard-glass: color-mix(in srgb, var(--md-sheet) 54%, transparent);
+  min-width: 0;
+  padding-bottom: var(--md-s4);
+}
+.yard-top, .yard-head, .yard-logo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-width: 0;
-  height: var(--md-titleBar);
-  padding: 10px 18px;
-  border-bottom: 1px solid var(--md-line);
-  background: var(--md-panel);
+  gap: var(--md-s4);
 }
-/* macOS: the window's own three buttons stand at the left end (trafficLightPosition in the window file). */
-html[data-platform='desktop'][data-os='macos'] .yard-header {
-  padding-left: 86px;
-}
-.yard-header > * {
-  flex: none;
-}
-.yard-header .signal-icon {
-  width: 17px;
-  height: 17px;
-  color: inherit;
-  stroke-width: 1.25;
-}
+.yard-top { min-height: var(--md-titleBar); }
+html[data-platform='desktop'][data-os='macos'] .yard-top { padding-left: 72px; }
 .yard-logo {
-  display: flex;
+  gap: var(--md-s3);
+  margin-right: 1vw;
+  font-size: var(--md-fs-title);
+  letter-spacing: -0.04em;
 }
-.yard-wordmark {
-  width: 120px;
-  height: auto;
-}
-.yard-mark {
-  display: none;
-  width: 30px;
-  height: 30px;
-}
-.yard-header-line {
-  width: 1px;
-  height: 24px;
-  background: var(--md-line);
-}
-.yard-header > button {
+.yard-mark { width: 29px; height: 29px; }
+.yard-drag { flex: 1; align-self: stretch; }
+.yard-header .signal-icon { color: inherit; }
+:is(.yard-top, .yard-head) > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 0;
-  padding: 7px 10px;
-  color: var(--md-dim);
+  padding: 8px 13px;
+  border: none;
+  border-radius: var(--md-full);
   font-weight: var(--md-fw-medium);
   white-space: nowrap;
 }
-.yard-header > :is(.yard-icon-button, .yard-name, .yard-pill, .yard-account) {
-  border-color: transparent;
-}
-.yard-header > :is(.yard-icon-button, .yard-name) {
-  background: none;
-}
-.yard-header > .yard-icon-button {
-  padding: 7px;
-}
-/* Short of room, Quick open gives way first and the name after it; the name's title says it in full. */
-.yard-header > .yard-name {
-  flex: 0 1 auto;
-  min-width: 48px;
-  max-width: 260px;
-  gap: 5px;
-  padding: 5px 7px;
-  margin: 0 -7px;
+:is(.yard-top, .yard-head) > button:not(.primary) {
+  background: var(--yard-glass);
   color: var(--md-chalk);
 }
-.yard-name > strong {
-  min-width: 0;
+.yard-top > .yard-search { width: min(16vw, 240px); justify-content: start; }
+.yard-search kbd { margin-left: auto; font: var(--md-fs-sm) var(--md-ui); }
+.yard-top > .yard-account { width: 34px; padding-inline: 0; }
+.yard-head { min-height: 46px; }
+.yard-top > button.yard-icon-button,
+.yard-head > button:is(.yard-name, .yard-address, .yard-icon-button, #yard-state) {
+  background: transparent;
+  padding-inline: 5px;
+}
+.yard-head > .yard-name {
+  min-width: 54px;
+  max-width: 27vw;
+  margin-left: -5px;
+  font-size: var(--md-fs-page);
+  letter-spacing: -0.04em;
+  padding-block: 0;
+}
+.yard-name strong, .yard-address span, .yard-simulating-words {
   overflow: hidden;
-  font-weight: var(--md-fw-semibold);
   text-overflow: ellipsis;
 }
-.yard-header .md-glyph {
-  color: var(--md-dim);
+.yard-name strong { font-weight: var(--md-fw-semibold); }
+.yard-head > .yard-address {
+  min-width: 54px;
+  max-width: 32vw;
+  font: var(--md-fs-sm) var(--md-mono);
 }
-.yard-header > .yard-pill {
-  gap: 5px;
-  padding: 3px 7px;
-  border-radius: var(--md-r1);
-  background: var(--md-elev2);
-  color: var(--md-dim);
-  font-size: var(--md-fs-sm);
-  font-weight: var(--md-fw-semibold);
-}
-.yard-header > .yard-pill.running {
-  background: var(--md-healthy-dim);
-  color: var(--md-healthy);
-}
-.yard-header > .yard-pill.error {
-  background: var(--md-failed-dim);
-  color: var(--md-failed);
-}
-.yard-header > .yard-pill:is(.starting, .simulating) {
+.yard-head > #yard-state { font-weight: var(--md-fw-semibold); font-size: var(--md-fs-lg); }
+.yard-head > .yard-pill:not(#yard-state) { min-width: 95px; max-width: 24vw; }
+.yard-head > button.yard-pill.simulating {
   background: var(--md-warn-dim);
   color: var(--md-warn);
 }
-.yard-header > .yard-search {
-  flex: 0 100 min(27vw, 350px);
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 120px;
-  margin: 0 auto;
-  padding: 5px 9px;
-  border-color: var(--md-line);
-  border-radius: var(--md-r2);
-  background: var(--md-ink);
-}
-.yard-search > span {
-  min-width: 0;
-  overflow: hidden;
-}
-.yard-search > kbd {
-  padding: 1px 5px;
-  border: 1px solid var(--md-line);
-  border-radius: var(--md-r1);
-  font: var(--md-fs-sm) var(--md-mono);
-}
-.yard-header > .yard-connect {
-  border-color: var(--md-control-border);
+.yard-header :is(.yard-top, .yard-head) > button:not(.primary, :disabled):hover {
+  background: var(--md-elev2);
   color: var(--md-chalk);
 }
-.yard-header > .yard-account {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: var(--md-full);
-  background: var(--md-live-dim);
-  color: var(--md-live);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
+@media (max-width: 1220px) {
+  .yard-top > .yard-search { width: auto; }
+  .yard-search span { display: none; }
+  .yard-logo { margin-right: 0; }
 }
-.yard-header > button:is(:hover, [aria-expanded='true']):not(.yard-pill, #yard-routes-toggle),
-.yard-header > #yard-routes-toggle:hover {
-  background: var(--md-live-dim);
-  color: var(--md-live);
+@media (max-width: 1100px) {
+  .yard-logo strong, .yard-search kbd { display: none; }
+  .yard-top, .yard-head { gap: 4px; }
+  .yard-head > .yard-name { font-size: var(--md-fs-title); }
+  .yard-top > button, .yard-head > button { padding-inline: 9px; }
 }
-.yard-header > .yard-pill:is(:hover, [aria-expanded='true']) {
-  border-color: currentColor;
+@media (max-width: 780px) {
+  .yard-connect span { display: none; }
 }
-.yard-pill.simulating > .signal-icon {
-  width: 13px;
-  height: 13px;
-}
-.yard-simulating-count {
-  display: none;
+@media (max-width: 740px) {
+  .yard-top, .yard-head { flex-wrap: wrap; }
 }
 .yard-simulating-panel {
   display: grid;
@@ -168,66 +107,5 @@ html[data-platform='desktop'][data-os='macos'] .yard-header {
   flex-wrap: wrap;
   gap: var(--md-s3);
 }
-@media (max-width: 1100px) {
-  .yard-search > kbd {
-    display: none;
-  }
-}
-@media (max-width: 960px) {
-  .yard-simulating-words {
-    display: none;
-  }
-  .yard-simulating-count {
-    display: inline;
-  }
-}
-@media (max-width: 940px) {
-  .yard-header {
-    gap: 8px;
-  }
-  .yard-wordmark {
-    width: 102px;
-  }
-  .yard-header > .yard-name {
-    margin: 0;
-  }
-}
-@media (max-width: 860px) {
-  .yard-header > .yard-search {
-    flex: none;
-    min-width: 0;
-    padding: 6px;
-  }
-  .yard-search > span {
-    display: none;
-  }
-}
-/* The web dashboard in a narrow page: the same buttons, as icons and shapes with their names for a screen reader. */
-@media (max-width: 740px) {
-  .yard-header {
-    gap: 5px;
-    padding: 9px;
-  }
-  .yard-wordmark {
-    width: 90px;
-  }
-  .yard-header-line,
-  .yard-connect > span {
-    display: none;
-  }
-  .yard-header > .yard-connect {
-    padding: 6px;
-  }
-  .yard-header > .yard-search {
-    margin-right: 0;
-  }
-}
-@media (max-width: 480px) {
-  .yard-wordmark,
-  .yard-pill-words {
-    display: none;
-  }
-  .yard-mark {
-    display: block;
-  }
-}
+/* Keep the popover anchor still while the reset action is inside the panel. */
+.yard-reset[aria-hidden='true'] { visibility: hidden; }

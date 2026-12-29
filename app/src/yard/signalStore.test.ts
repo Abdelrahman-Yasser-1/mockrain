@@ -45,7 +45,7 @@ describe('Signal navigation', () => {
       expect(loadSignalState(storage), area).toEqual(state);
     }
   });
-  it('AC-3 opens the Workspace when what it saved is not valid', () => {
+  it('AC-3 opens Home when what it saved is not valid', () => {
     const state = signalReducer(initialSignalState(), { type: 'open', backend: 'home', place: 'content' });
     for (const invalid of [
       { ...state, version: 6 },
@@ -96,7 +96,7 @@ describe('Signal navigation', () => {
     expect(loadSignalState(storage).route).toEqual({ kind: 'place', backend: 'shop', place: 'content' });
     expect(storage.getItem('mockrain.rail')).toBeNull();
   });
-  it('W2-AC-2: a broken version 2 opens the Workspace', () => {
+  it('W2-AC-2: a broken version 2 opens Home', () => {
     for (const broken of ['{', v2({ kind: 'place', backend: '', place: 'mocks' }), v2({ kind: 'home' }, { recentBackends: [1] }), v2({ kind: 'home' }, { lastPlace: { shop: 'bad' } })])
       expect(loadSignalState(memory({ [V2_KEY]: broken }))).toEqual(initialSignalState());
   });

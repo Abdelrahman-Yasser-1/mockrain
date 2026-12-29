@@ -63,7 +63,7 @@ describe('W5-AC-1: the delay', () => {
     const backend = engine();
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'simulate' }));
     renderWithApi(<Window />, makeApi({ admin: backend.admin, listBackends: () => Promise.resolve([RUNNING]) }));
-    const status = within(await screen.findByRole('contentinfo', { name: 'Status' }));
+    const status = within(await screen.findByRole('group', { name: 'Status' }));
     expect(await status.findByRole('button', { name: 'No delay' })).toBeInTheDocument();
     await screen.findByRole('radiogroup', { name: 'Delay before each answer' });
     expect(screen.getByRole('heading', { level: 1, name: 'Simulate' })).toBeInTheDocument();

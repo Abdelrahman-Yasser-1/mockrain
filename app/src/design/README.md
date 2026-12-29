@@ -1,33 +1,5 @@
-# Familiar styles
+# Sky
 
-Use `var(--md-…)` in CSS. In TypeScript use `darkTokens` or `lightTokens` without the prefix.
-Dark is the default. The app sets `data-tone="light"` on the root for light mode.
-The tests compare both files with `docs/specs/backend-app-v2/designs/8-familiar-tokens.json`.
+The app's values live in `docs/specs/sky/tokens.json`, transcribed from the approved Sky example. TypeScript reads them directly. Keep the CSS declarations in sync with both tones using `tokens.test.ts`. Dark remains the default and the appearance command still saves the preference.
 
-## Choose a colour
-
-- Use `panel` for the canvas, dialog or card and `ink` for the bar of places, the status bar, a tree, tab strip and table headings.
-- Use `chalk` for text and `dim` or `faint` for hints. Keep `ghost` for decoration.
-- Use `live` on `live-dim` for hover and selection. Give each status a word or number.
-  Use `healthy`, `failed`, `warn`, `machine` or `mock` on its matching tint.
-- Use `syntax-key`, `syntax-string` and `syntax-number` on neutral editor surfaces.
-- Use `control-border` for fields on neutral surfaces. On a selected tint use `live` for the border.
-  Use `line` for separators. Text needs 4.5:1 contrast and control outlines need 3:1.
-
-## Use a control
-
-A plain button has an outline. Add `primary` for the filled action, `ghost` for a quiet action,
-`danger` for a destructive action or `sm` for a smaller size. Filled actions use `solid` and
-`solid-hover` with `on-solid` in both tones. Use `on-live` only on a `live` fill.
-
-Use `focus` as a box shadow. Where a scrolling parent clips an outer ring, use `shadow-focus` inside.
-Mark animated elements with `data-md-motion` for reduced motion.
-
-## Size a screen
-
-The system font comes first. Use `fs-base` (13 px), `fs-sm` (12 px) for quiet text and chips,
-`fs-xs` (11 px) for methods and short labels, `fs-page` (22 px) and `fs-title` (18 px) for dialogs.
-Use `r1` for buttons, `r2` for fields and tables, `r3` or `r4` for cards and `r5` for dialogs.
-
-The compact rail uses `rail` (80 px) and the header uses `titleBar` (56 px). W2 adds the
-`statusBar` (34 px). W3 uses `tree` (234 px), `tabStrip` and `urlBar` (41 px each).
+The sky fades into page behind each sheet. The existing ink token is a raised surface for compatibility. Chalk is foreground ink and solid fills primary buttons. Live is violet for links, focus and selected tabs. Geist and Geist Mono load locally from assets/fonts under the SIL Open Font License.

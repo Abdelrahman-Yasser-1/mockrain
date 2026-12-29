@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { openWindow } from '../test/openWindow';
 import { renderWithApi, makeApi } from '../test/fakeApi';
-import { barButton } from '../test/window';
+import { barButton, openPlace } from '../test/window';
 import { Window } from '../yard/Window';
 import { guidePages } from './index';
 
@@ -31,12 +31,12 @@ describe('W5: Help is a page', () => {
   it('opens from the bar, the status bar and F1, and the bar says that it is open', async () => {
     openWindow('mocks');
     await title('Routes');
-    await userEvent.click(barButton('Help'));
+    await openPlace('Help');
     await title('Help');
-    expect(barButton('Help')).toHaveAttribute('aria-current', 'page');
+    expect(barButton('More')).toHaveAttribute('aria-current', 'true');
     await userEvent.click(barButton('Routes'));
     await title('Routes');
-    await userEvent.click(within(screen.getByRole('contentinfo', { name: 'Status' })).getByRole('button', { name: 'Help' }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'Help' }));
     await title('Help');
     await userEvent.click(barButton('Traffic'));
     fireEvent.keyDown(document, { key: 'F1' });
@@ -60,7 +60,7 @@ describe('W5: Help is a page', () => {
     await userEvent.keyboard('{Escape}');
     await userEvent.click(within(main().getByRole('region', { name: "What's new" })).getByRole('button', { name: "Open What's new" }));
     await title("What's new");
-    await userEvent.click(barButton('Help'));
+    await openPlace('Help');
     await userEvent.click(within(main().getByRole('region', { name: 'Test a draft' })).getByRole('button', { name: 'Open Routes' }));
     await title('Routes');
   });
@@ -75,12 +75,12 @@ describe('W5: Help is a page', () => {
 
   it('without a backend, asks for one in place of buttons that lead nowhere', async () => {
     renderWithApi(<Window />, makeApi());
-    await userEvent.click(barButton('Help'));
+    await openPlace('Help');
     await title('Help');
     expect(main().queryByRole('button', { name: 'Open Routes' })).toBeNull();
     expect(main().queryByRole('button', { name: 'Start the Traffic tour' })).toBeNull();
-    await userEvent.click(within(main().getByRole('region', { name: 'Connect your app' })).getByRole('button', { name: 'Open the Workspace' }));
-    await title('Workspace');
+    await userEvent.click(within(main().getByRole('region', { name: 'Connect your app' })).getByRole('button', { name: 'Open Home' }));
+    await title('Home');
   });
 
   it('keeps the page beside the place: Learn more, and Help for this screen', async () => {
@@ -89,7 +89,7 @@ describe('W5: Help is a page', () => {
     fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });
     expect(within(screen.getByRole('complementary', { name: 'Guide' })).getByRole('region', { name: 'Routes' })).toBeInTheDocument();
     // On the page itself there is nothing to put beside it.
-    await userEvent.click(barButton('Help'));
+    await openPlace('Help');
     await title('Help');
     expect(screen.queryByRole('complementary', { name: 'Guide' })).toBeNull();
     fireEvent.keyDown(document, { key: '?', code: 'Slash', metaKey: true, shiftKey: true });

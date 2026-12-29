@@ -12,7 +12,7 @@ A certificate needs mkcert on this computer. On macOS, install it with `brew ins
 
 1. Connect the phone and this computer to the same Wi-Fi, then start the backend.
 2. Open **Settings > Server and HTTPS** and choose **Create certificate**. It covers `localhost` and the Wi-Fi address of this computer.
-3. If **Save and restart** shows, choose it. If not, open the **Workspace** and choose **Restart** in the ⋮ menu of the backend.
+3. If **Save and restart** shows, choose it. If not, open **Home** and choose **Restart** in the ⋮ menu of the backend.
 4. Back in **Server and HTTPS**, find **Phone or tablet on Wi-Fi** and scan the code with the camera of the phone. It downloads the certificate.
 5. Install the certificate and trust it in the settings of the phone. [Trust HTTPS on a device](./troubleshoot-https-trust.md) has the steps for iPhone and Android, with the configuration that an Android app can need.
 6. Choose **Connect** in the header and copy the address of **Phone on Wi-Fi**. It now starts with `https://`. Use it as the API address of your app.

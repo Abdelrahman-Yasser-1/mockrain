@@ -100,7 +100,7 @@ export function HelpScreen({ page: chosen, onPage, commands, canOpenPlaces, onGo
               <>
                 <p>First make a backend, or open one. Then Connect has the address for your app.</p>
                 <div className="read-row">
-                  <button type="button" onClick={() => { onGo('home'); }}>Open the Workspace</button>
+                  <button type="button" onClick={() => { onGo('home'); }}>Open Home</button>
                   {read('connect', 'the address to use')}
                 </div>
               </>

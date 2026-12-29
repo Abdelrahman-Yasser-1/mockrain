@@ -77,7 +77,8 @@ function SignalWindow() {
   const theme = useAppearance();
   const list = backends.data ?? [];
   const nav = useNavigation(list, backends.data !== undefined);
-  const { route, backend } = nav;
+  const { route } = nav;
+  const backend = route.kind === 'home' ? nav.target : nav.backend;
   const [dialog, setDialog] = useState<'create' | 'import' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
   const [sharing, setSharing] = useState<BackendStatus | null>(null);
@@ -93,7 +94,7 @@ function SignalWindow() {
   const openTabs = useOpenTabCount(pageTabs);
   const [removing, setRemoving] = useState<BackendStatus | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
-  /** Where the focus goes in the Workspace once a backend was made or removed. */
+  /** Where the focus goes in Home once a backend was made or removed. */
   const [homeFocus, setHomeFocus] = useState<{ path: string | null } | null>(null);
   /** A guide page over Connect. */
   const [helpPage, setHelpPage] = useState<string | null>(null);
@@ -148,7 +149,7 @@ function SignalWindow() {
     void queries.invalidateQueries({ queryKey: keys.backends });
   };
   const opened = (value: BackendStatus) => { added(value, nav.open); };
-  /** A new backend waits in the Workspace, on its first step. One that runs already, after an import, shows its routes. */
+  /** A new backend waits in Home, on its first step. One that runs already, after an import, shows its routes. */
   const created = (value: BackendStatus) => {
     forgetSample(value.path);
     if (value.state === 'running') opened(value);
@@ -196,7 +197,7 @@ function SignalWindow() {
     setGuidePick({ page, screen: helpScreen });
     setGuideOpen(true);
   };
-  /** A tour runs where it belongs (J5): on the Workspace, on a page of its own, or in a place of a backend. */
+  /** A tour runs where it belongs (J5): on Home, on a page of its own, or in a place of a backend. */
   const startTour = (found: TourDef) => {
     nav.go(found.home ? 'home' : (found.area ?? found.place ?? nav.current), () => {
       setGuideOpen(false);
@@ -263,7 +264,7 @@ function SignalWindow() {
         await engine.mutateAsync({ kind: 'start', paths: [backend.path] });
       },
       changePort: () => {
-        nav.openSettings('server');
+        nav.openSettings('server', backend?.path);
       },
       importFile: () => {
         setDialog('import');
@@ -276,7 +277,10 @@ function SignalWindow() {
       },
       copyAddress: async () => {
         const url = backend ? addressOf(backend) : null;
-        if (url !== null) await navigator.clipboard.writeText(url);
+        if (url !== null) {
+          await navigator.clipboard.writeText(url);
+          addToast({ message: 'Address copied.' });
+        }
       },
       reveal: async () => {
         if (backend) await api.reveal(backend.path, 'folder');
@@ -357,8 +361,19 @@ function SignalWindow() {
     <OpenTabsContext value={pageTabs}>
     <SendCommandContext value={sendCommand}>
     <div className="signal-app">
-      <div className="signal-window yard-window" data-guide={guideOpen}>
+      <div className="signal-window yard-window" data-guide={guideOpen} data-quiet={route.kind === 'area' || nav.current === 'settings'}>
         <Header
+          places={<Bar current={nav.current} onSelect={goTo} menus={menus} />}
+          details={
+            <StatusBar
+              backend={backend}
+              platform={platform}
+              // Routes says itself when there is something to send. In Requests a viewer cannot send.
+              sends={canSend || (route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor'))}
+              run={run}
+            />
+          }
+          address={backend && !backends.isError ? addressOf(backend) : null}
           backend={backend}
           backends={list}
           lost={backends.isError}
@@ -389,14 +404,9 @@ function SignalWindow() {
             />
           )}
         </Header>
-        <Bar
-          current={nav.current}
-          onSelect={goTo}
-          menus={menus}
-        />
         <div className="signal-main">
           {backend && route.kind === 'place' && <TrustNotice backend={backend} owner={roleFor(backend.path) === 'owner'} />}
-          {backend && (
+          {backend && route.kind === 'place' && (
             <BackendNotice
               backend={backend}
               canManage={canManage(backend.path)}
@@ -405,7 +415,7 @@ function SignalWindow() {
                 engine.mutate({ kind: 'start', paths: [backend.path] });
               }}
               onChangePort={() => {
-                nav.openSettings('server');
+                nav.openSettings('server', backend.path);
               }}
             />
           )}
@@ -476,20 +486,13 @@ function SignalWindow() {
                     nav.go('home');
                   }}
                 >
-                  Workspace
+                  Home
                 </button>
               </div>
             )}
             </SelectionContext>
           </main>
         </div>
-        <StatusBar
-          backend={backend}
-          platform={platform}
-          // Routes says itself when there is something to send. In Requests a viewer cannot send.
-          sends={canSend || (route.kind === 'place' && route.place === 'runner' && backend?.state === 'running' && atLeast(roleFor(backend.path), 'editor'))}
-          run={run}
-        />
         {guideOpen && (
           <GuidePanel
             screen={helpScreen}

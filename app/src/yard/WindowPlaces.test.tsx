@@ -21,7 +21,7 @@ const SPEC = [
   ['Data', '5'],
   ['Content', '6'],
   ['Requests', '7'],
-  ['Workspace', '0'],
+  ['Home', '0'],
   ['Settings', ','],
   ['Agents', null],
   ['Share', null],
@@ -93,9 +93,9 @@ describe('W2-AC-1: every place opens in every way, and all of them open the same
   it('from the bar and from More, which mark the open one', async () => {
     await ready();
     const inBar = within(bar()).getAllByRole('button').map((button) => button.textContent);
-    expect(inBar).toEqual([...SPEC.slice(0, 7).map(([name]) => name), 'More', 'Help']);
+    expect(inBar).toEqual(['Home', 'Routes', 'Traffic', 'Simulate', 'Data', 'Requests', 'More']);
     await userEvent.click(barButton('More'));
-    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual(SPEC.slice(7).map(([name]) => name));
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual([...SPEC.map(([name]) => name).filter((name) => !inBar.includes(name)), 'Help']);
     await userEvent.keyboard('{Escape}');
     for (const [name] of SPEC) {
       await openPlace(name);
@@ -148,7 +148,7 @@ describe('W2-AC-1: every place opens in every way, and all of them open the same
 });
 
 describe('W2-AC-2: the window comes back where it was', () => {
-  it.each(SPEC.flatMap(([name, key]) => (key === null || name === 'Workspace' ? [] : [[name, key] as const])))('opens %s again after a restart', async (name, key) => {
+  it.each(SPEC.flatMap(([name, key]) => (key === null || name === 'Home' ? [] : [[name, key] as const])))('opens %s again after a restart', async (name, key) => {
     const { unmount } = openWindow([STOPPED]);
     await screen.findByRole('listitem', { name: 'shop' });
     press(key);
@@ -269,13 +269,13 @@ describe('W5: routes in Quick open', () => {
     await userEvent.type(screen.getByRole('combobox', { name: 'Quick open' }), text);
   };
 
-  it('W5-AC-3: a part of the path and Enter open the route, from a place, from Help and from the Workspace', async () => {
+  it('W5-AC-3: a part of the path and Enter open the route, from a place, from Help and from Home', async () => {
     startIn('settings');
     openWindow([RUNNING], routes);
     await onPage('Settings');
-    for (const leave of [undefined, 'Help', 'Workspace']) {
+    for (const leave of [undefined, 'Help', 'Home']) {
       if (leave !== undefined) {
-        await (leave === 'Help' ? userEvent.click(barButton('Help')) : openPlace(leave));
+        await openPlace(leave);
         await onPage(leave);
       }
       await find('orders/:id');
@@ -384,7 +384,7 @@ describe('W2: going from one place to another', () => {
     expect(screen.queryByRole('tab', { name: /Shop request/ })).toBeNull();
     expect(loadDrafts(BLOG.path).tabs.map((item) => item.name)).toEqual(['Blog request']);
   });
-  it('a place chosen on the Workspace opens on the backend used last', async () => {
+  it('a place chosen on Home opens on the backend used last', async () => {
     startIn('traffic', BLOG.path);
     saveSignalState(signalReducer(loadSignalState(), { type: 'home' }));
     openWindow([RUNNING, BLOG]);
@@ -398,14 +398,14 @@ describe('W2: going from one place to another', () => {
 it('W2: the status bar follows the place, and its Help opens the page of the bar', async () => {
   startIn('runner');
   openWindow([RUNNING, BLOG]);
-  const status = within(await screen.findByRole('contentinfo', { name: 'Status' }));
+  const status = within(await screen.findByRole('group', { name: 'Status' }));
   expect(await status.findByText(/Enter to send$/)).toBeInTheDocument();
   await userEvent.click(status.getByRole('button', { name: /^Traffic/ }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
   expect(status.queryByText(/Enter to send$/)).toBeNull();
   await userEvent.click(status.getByRole('button', { name: 'Help' }));
   await onPage('Help');
-  expect(barButton('Help')).toHaveAttribute('aria-current', 'page');
-  await openPlace('Workspace');
-  expect(status.getAllByRole('button').map((item) => item.textContent)).toEqual(['Help']);
+  expect(barButton('More')).toHaveAttribute('aria-current', 'true');
+  await openPlace('Home');
+  expect(status.getAllByRole('button').map((item) => item.textContent)).toEqual(['Traffic', 'Help']);
 });

@@ -7,7 +7,7 @@ level: basics
 ---
 # Point your app at the backend
 
-1. Start the backend and choose **Connect** in the header, or **Connect your app** in the **Workspace**.
+1. Start the backend and choose **Connect** in the header, or **Connect your app** on **Home**.
 2. Choose **Copy base URL** for an app on this computer. For another device, copy its address from the list on **Your app**.
 3. Under **Snippet**, set **Framework** to what your app is made with, and **Runs on** to where it runs. Copy the code into your app.
 4. Run your app and open **Traffic**. Its first call is at the top.

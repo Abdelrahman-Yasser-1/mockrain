@@ -22,6 +22,6 @@ A browser keeps the key after the first visit. An app can send it in the `x-mock
 
 The link reaches your routes and the API documentation, never the admin API or the AI agent connection. In **Traffic**, the source of these calls is **Share link**. Event streams do not go through quick tunnels.
 
-An open link shows in the row of the backend in the **Workspace**. **Stop sharing** ends it at once, and so does stopping the backend.
+An open link shows in the row of the backend on **Home**. **Stop sharing** ends it at once, and so does stopping the backend.
 
 For other ways to give someone your backend, see [Share my backend with QA](./recipe-share-with-qa.md).

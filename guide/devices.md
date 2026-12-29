@@ -24,4 +24,4 @@ Nothing changes on a device until you choose a button.
 
 Phones and computers that called the backend over Wi-Fi in the last hour show in a second list, with their address, how many requests they sent and the last call. Their state is always Unknown. Scan the QR code under **Phone or tablet on Wi-Fi** to download the certificate.
 
-The **Workspace** shows the same devices, without the ones on Wi-Fi. For each step on a phone, see [Trust HTTPS on a device](./troubleshoot-https-trust.md).
+**Home** shows the same devices, without the ones on Wi-Fi. For each step on a phone, see [Trust HTTPS on a device](./troubleshoot-https-trust.md).

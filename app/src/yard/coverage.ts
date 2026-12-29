@@ -45,7 +45,7 @@ export const OLD_SETTINGS_SECTIONS = [
 ] as const;
 export type OldSettingsSection = (typeof OLD_SETTINGS_SECTIONS)[number];
 
-/** Where the window opens before the probe: the Workspace, a place of a running backend, a stopped or failed backend, or a team server. */
+/** Where the window opens before the probe: Home, a place of a running backend, a stopped or failed backend, or a team server. */
 export type Where = 'home' | Place | 'stopped' | 'error' | 'team';
 
 export type Probe = Readonly<

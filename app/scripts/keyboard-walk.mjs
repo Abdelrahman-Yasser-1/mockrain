@@ -58,14 +58,11 @@ async function stands(page, role, name, after) {
 
 const answer = (page, text) => page.getByRole('region', { name: 'Last response' }).getByText(text).first().waitFor({ timeout: TIMEOUT });
 
-/** Workspace, a backend, a route, another response, Send, the views of the route. */
+/** Home, a backend, a route, another response, Send, the views of the route. */
 async function sendsAnError(page) {
-  await tabTo(page, 'button', /^More$/);
+  await tabTo(page, 'button', /^Home$/);
   await page.keyboard.press('Enter');
-  await page.getByRole('menu', { name: 'More' }).waitFor({ timeout: TIMEOUT });
-  await stands(page, 'menuitem', /^Workspace/, 'More opened');
-  await page.keyboard.press('Enter');
-  await page.getByRole('heading', { name: 'Workspace', level: 1 }).waitFor({ timeout: TIMEOUT });
+  await page.getByRole('heading', { name: 'Home', level: 1 }).waitFor({ timeout: TIMEOUT });
   await tabTo(page, 'button', /^Open Shop$/);
   await page.keyboard.press('Enter');
   // A backend opens at the place where it was left.
@@ -201,7 +198,7 @@ async function stops(page) {
 }
 
 const WALKS = [
-  ['W9-keys', 'from the Workspace to a 500 and back to Normal, without the mouse', sendsAnError],
+  ['W9-keys', 'from Home to a 500 and back to Normal, without the mouse', sendsAnError],
   ['W9-calls', 'a call opens and closes, and Connect gives the focus back, without the mouse', readsACall],
   ['X2-AC-3', 'an image is chosen, corrected and tested at 800 × 600, without the mouse', sendsAnImage],
   ['W9-stops', 'every stop of Tab at 800 × 600 is in view and shows the focus', stops],
