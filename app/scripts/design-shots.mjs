@@ -594,16 +594,19 @@ async function start(page, backend) {
 
 /** Opens the visit's backend and place from Home, so each visit starts from the same screen. */
 async function open(page, visit) {
+  /** Without its place in the history of the tab, a reload does not return to the screen of the visit before. */
+  const startAgain = async (key) => {
+    await page.evaluate((name) => { localStorage.removeItem(name); history.replaceState(null, ''); }, key);
+    await page.reload();
+  };
   const backend = visit.backend ?? 'Shop';
   if (visit.place === 'Routes') {
     // Open tabs and unsaved edits stay from one visit to the next, so Routes starts without them (T17.W3a).
-    await page.evaluate(() => { localStorage.removeItem('mockrain.signal.v5'); });
-    await page.reload();
+    await startAgain('mockrain.signal.v5');
   }
   if (visit.place === 'Home') {
     // A backend keeps that it answered a sample request, and then the next step is another one (T17.W7).
-    await page.evaluate(() => { localStorage.removeItem('mockrain.sampled'); });
-    await page.reload();
+    await startAgain('mockrain.sampled');
   }
   await goHome(page);
   if (visit.place === 'Home') return;
