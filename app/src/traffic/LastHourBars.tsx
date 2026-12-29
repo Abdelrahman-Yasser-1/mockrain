@@ -1,3 +1,4 @@
+import { CallChart } from '../calls/CallChart';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
 import { clock, lastHourLine, type LastHour } from './traffic';
@@ -32,6 +33,7 @@ export function LastHourBars({ hour, minute, onMinute }: Readonly<{ hour: LastHo
         <span className="traffic-mono traffic-muted">{lastHourLine(hour)}</span>
       </div>
       <div className="traffic-bars" role="group" aria-label="Requests per minute">
+        <CallChart bins={hour.bars.map((bar) => bar.total)} />
         {hour.bars.map((bar, index) => (
           <button
             key={bar.start}

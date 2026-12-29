@@ -13,7 +13,11 @@
   margin: 0;
   color: var(--md-dim);
 }
-.simulate-now b {
+.simulate-now {
+  justify-content: space-between;
+}
+.simulate-now strong {
+  font-size: var(--md-fs-lg);
   color: var(--md-chalk);
   font-weight: var(--md-fw-semibold);
 }
@@ -42,6 +46,7 @@
   font-size: var(--md-fs-base);
 }
 .simulate-choices .md-seg-item.on {
+  background: var(--md-live-dim);
   border-color: var(--md-live);
   color: var(--md-live);
 }

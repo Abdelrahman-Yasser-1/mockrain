@@ -83,14 +83,15 @@ describe('CallTable', () => {
 
   it('W4-AC-3: an open row stays open, the same and in its place while calls arrive', () => {
     const { give, scroller } = setup(list(100));
-    row(98).focus();
+    act(() => { row(98).focus(); });
     fireEvent.click(row(98));
     const detail = screen.getByRole('region', { name: 'Request detail' });
+    const initialScroll = scroller.scrollTop;
     const before = topOf(row(98));
     give(list(130));
     expect(screen.getByRole('region', { name: 'Request detail' })).toBe(detail);
     expect(row(98)).toHaveFocus();
-    expect(scroller.scrollTop).toBe(30 * ROW_HEIGHT);
+    expect(scroller.scrollTop).toBe(initialScroll + 30 * ROW_HEIGHT);
     expect(topOf(row(98))).toBe(before);
   });
 
@@ -134,6 +135,16 @@ describe('CallTable', () => {
     expect(row(2)).toHaveFocus();
     fireEvent.keyDown(row(2), { key: 'Home' });
     expect(row(1000)).toHaveFocus();
+  });
+
+  it('S5: opening at the bottom reveals the detail and Escape closes it from the row', () => {
+    const { scroller } = setup(list(1000));
+    const button = row(996);
+    fireEvent.click(button);
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+    fireEvent.keyDown(button, { key: 'Escape' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
   });
 
   it('W4: Escape in an open row goes back to its button and closes it', () => {

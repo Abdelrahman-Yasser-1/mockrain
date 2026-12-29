@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Traffic and History show status words and 24-hour times. Open a call to see problems and actions below it.
+- Simulate and the header share delay presets, including 500 ms.
+
 - Home groups routes by folder. Change a response in place or open a call in Traffic.
 - Routes shows live responses beside paths, numbered choices and a send bar below the editor.
 - Home and the other places now sit at the top of the window. More holds the places that don’t fit.

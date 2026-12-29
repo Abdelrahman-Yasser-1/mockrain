@@ -61,3 +61,10 @@ export function simulationOf(simulated: Omit<Simulated, 'faults'> & { faults?: u
 
 /** The label of a preset on the Network row: the design calls no simulation "None". */
 export const presetLabel = (preset: NetworkDef['preset']): string => (preset === 'instant' ? 'None' : (PRESETS.find((item) => item.value === preset)?.label ?? preset));
+
+export const simulationSummary = (parts: readonly string[]): string =>
+  parts
+    .map((part) =>
+      part.replace(/ ms delay$/, ' ms').replace(/% (server )?errors \(\d+\)$/, '% fail'),
+    )
+    .join(', ') || 'Normal';

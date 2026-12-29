@@ -8,9 +8,9 @@ questions: [How do I test my app offline?, How do I simulate a slow network?]
 ---
 # Test offline and slow networks
 
-Start the backend and open **Simulate** in the bar. A change works at once, and its notice has **Undo**.
+Start the backend and open **Simulate** in the bar. The presets match the **Normal** control above the page. A change works at once, and its notice has **Undo**.
 
-1. To make each answer slow, choose **250 ms**, **1500 ms** or **3000 ms** under **Delay**, or **Your own**.
+1. To make each answer slow, choose **250 ms**, **500 ms**, **1500 ms** or **3000 ms** under **Delay**, or **Your own**.
 2. Under **Check the effect**, choose **Open Routes** and send a call, or use your app and choose **View Traffic**. Both show the time of each call.
 3. For a slow connection, open **Network** and choose **Slow 3G**.
 4. For no connection, choose **Offline** there. Each connection closes at once. Choose **None** to go back.

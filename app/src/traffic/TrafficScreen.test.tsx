@@ -101,6 +101,18 @@ const clipboard = () => {
 const sent = (id: string, method: string, url: string, over: Partial<RunnerHistoryRow> = {}): RunnerHistoryRow => ({ id, at: new Date(Date.now() - 10_000).toISOString(), source: 'route', status: 200, totalMs: 9_000, request: { method, url: `{{baseUrl}}${url}`, headers: [] }, ...over });
 
 describe('TrafficScreen', () => {
+  it('S5: a long path keeps the status word and opens the problem before the actions', async () => {
+    const { api, send } = setup();
+    await waitFor(() => { expect(api.subscribeRequests).toHaveBeenCalled(); });
+    const path = '/' + 'item/'.repeat(200);
+    send(entry(1, 'GET', path, 400, { missingHeaders: ['x-id'] }));
+    expect(rows()[0]).toHaveTextContent('400 Bad Request');
+    const detail = open('GET ' + path + ' 1 problem');
+    const issue = within(detail).getByText(/Missing required header/);
+    const action = within(detail).getByRole('button', { name: /Send again/ });
+    expect(issue.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('AC-D3-5, W4: shows calls newest first, each with its time, method and path, status, source, response and duration', async () => {
     const onOpenRoutes = vi.fn();
     const { api, send, connect } = setup(undefined, { onOpenRoutes });

@@ -252,11 +252,15 @@
   padding: 10px;
   gap: 6px;
 }
+.call-row::before,
+.call-row::after,
 .sky-event::before,
+.call-row::after,
 .sky-event::after {
   content: '';
   position: absolute;
 }
+.call-row::before,
 .sky-event::before {
   left: -14px;
   width: 2px;
@@ -264,6 +268,7 @@
   bottom: 0;
   background: var(--md-line);
 }
+.call-row::after,
 .sky-event::after {
   left: -17px;
   top: 16px;
@@ -273,9 +278,11 @@
   background: var(--md-healthy);
   outline: 4px solid var(--md-sheet);
 }
+.call-row:has(.bad)::after,
 .sky-event.bad::after {
   background: var(--md-failed);
 }
+.call-row:has(.warn)::after,
 .sky-event.warn::after {
   background: var(--md-warn);
 }
