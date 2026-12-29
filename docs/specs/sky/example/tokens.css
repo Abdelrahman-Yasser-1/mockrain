@@ -1,0 +1,23 @@
+/* Shared by the app and the site. Use only these colours. */
+@font-face { font-family: Geist; src: url(geist.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: url(geist-mono.woff2) format('woff2'); font-weight: 100 900; }
+:root {
+  --page: #eceff4; --sheet: #ffffff; --raised: #f4f6f9; --hover: #eaedf2;
+  --ink: #14161c; --on-ink: #ffffff; --dim: #596072; --line: #e4e7ee; --control-line: #8a91a3;
+  --accent: #514ad8; --accent-soft: #eeedff;
+  --ok: #007658; --ok-soft: #def7ee; --warn: #99530a; --warn-soft: #fff0dc; --bad: #c4344b; --bad-soft: #ffe8ec; --info: #4048bd; --info-soft: #e8ebff;
+  --sky: linear-gradient(180deg, #bcd3ff 0%, #dfe9ff 45%, var(--page) 100%);
+  --shadow-control: 0 1px 2px rgb(20 22 28 / .08), 0 0 0 1px rgb(20 22 28 / .06);
+  --shadow-sheet: 0 1px 2px rgb(20 22 28 / .05), 0 12px 32px rgb(20 22 28 / .06);
+  --r-window: 20px; --r-sheet: 16px; --r-card: 14px; --r-control: 10px; --r-full: 999px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+:root[data-tone='dark'] {
+  --page: #0b0c10; --sheet: #14161b; --raised: #1c1f26; --hover: #232730;
+  --ink: #f4f5f8; --on-ink: #0d0e12; --dim: #a0a7b6; --line: #252932; --control-line: #737b90;
+  --accent: #b2adff; --accent-soft: #282645;
+  --ok: #62dfb5; --ok-soft: #14332b; --warn: #ffbc71; --warn-soft: #3b2c1a; --bad: #ff91a3; --bad-soft: #42242f; --info: #a3b5ff; --info-soft: #252b4a;
+  --sky: linear-gradient(180deg, #232a55 0%, #14172a 50%, var(--page) 100%);
+  --shadow-control: 0 0 0 1px rgb(255 255 255 / .08);
+  --shadow-sheet: 0 0 0 1px rgb(255 255 255 / .06);
+}
