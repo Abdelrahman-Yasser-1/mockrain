@@ -217,11 +217,14 @@ export class Engine {
     this.seed = options.seed ?? randomBytes(8).toString('hex');
     this.seeded = options.seed !== undefined;
     const now = options.now ?? ((): Date => new Date());
-    this.auth = new AuthService(new Accounts(store.db, now), loadJwtSecret(folder.dataDir), () => this.state.definition.auth, now, () => {
+    const jwtSecret = loadJwtSecret(folder.dataDir);
+    this.auth = new AuthService(new Accounts(store.db, now), jwtSecret, () => this.state.definition.auth, now, () => {
       const origins = this.state.definition.cors?.origins;
       return origins === undefined || origins === '*' ? [] : origins;
     }, options.testMode === true ? options.testTokens : undefined,
     () => this.state.definition.endpoints.some(route => route.type === 'auth' && route.action === 'logout' && route.auth === 'none'));
+    const reset = store.db.prepare("SELECT value FROM _meta WHERE key = 'auth_reset'").get();
+    if (reset !== undefined) this.auth.useResetKey(jwtSecret, String(reset.value));
     this.history = new RunnerHistory(folder.dataDir, (err) => options.logger?.warn({ err }, 'the history of sent requests could not be written'));
     this.media = new MediaService(folder.dataDir, store.db, now);
     this.content = content;
@@ -577,14 +580,20 @@ export class Engine {
   resetToSeed(): Promise<{ rows: Record<string, number>; users: number }> {
     return this.serialize(() => {
       const definition = this.state.definition;
+      const jwtSecret = loadJwtSecret(this.folder.dataDir);
+      const nonce = randomBytes(32).toString('hex');
       const rows = this.store.transaction(() => {
         const counts: Record<string, number> = {};
         for (const collection of definition.collections) counts[collection.name] = this.store.replaceWithSeed(collection.name, seedRows(this.folder.dir, collection));
         // Sessions go with their users (ON DELETE CASCADE).
         this.store.db.exec('DELETE FROM _users');
+        // Owner fields in seed rows refer to the user ids assigned on a fresh start.
+        this.store.db.exec("DELETE FROM sqlite_sequence WHERE name = '_users'");
+        this.store.db.prepare("INSERT OR REPLACE INTO _meta (key, value) VALUES ('auth_reset', ?)").run(nonce);
         this.store.db.prepare("DELETE FROM _meta WHERE key = 'seeded_users'").run();
         return counts;
       });
+      this.auth.useResetKey(jwtSecret, nonce);
       this.seedUsers();
       return { rows, users: this.auth.accounts.list({ limit: 1 }).total };
     });
