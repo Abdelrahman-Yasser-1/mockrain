@@ -7,7 +7,7 @@ import { type DesignTokens, darkTokens, lightTokens } from './tokens';
 
 const css = readFileSync('src/design/tokens.css', 'utf8');
 const design = JSON.parse(
-  readFileSync('../docs/specs/sky/tokens.json', 'utf8'),
+  readFileSync('src/design/tokens.json', 'utf8'),
 ) as Record<'dark' | 'light', DesignTokens>;
 
 function declarations(block: string): Record<string, string> {

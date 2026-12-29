@@ -1,4 +1,4 @@
-import sky from '../../../docs/specs/sky/tokens.json';
+import sky from './tokens.json';
 
 /** Keys omit the --md- prefix. */
 export type DesignTokens = Readonly<typeof sky.dark>;
