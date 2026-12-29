@@ -1,0 +1,65 @@
+.window {
+  max-width: 68rem; margin: auto; background: var(--sheet); text-align: left;
+  border-radius: var(--r-window); box-shadow: var(--shadow-sheet);
+  font-size: .9375rem; line-height: 1.4;
+}
+.window-bar, .call, .window button, .window label {
+  display: flex; align-items: center; gap: .6rem;
+}
+.window-bar, .call { padding: .65rem 1.25rem; }
+.window-bar { border-bottom: 1px solid var(--line); }
+.window-bar > span:first-of-type { border-left: 1px solid var(--line); padding-left: 1rem; margin-left: .5rem; }
+.window code, .window button, .window legend, .window h3, .running { font-size: .8125rem; }
+.window button { padding: .45rem .65rem; border-radius: var(--r-full); font-weight: 500; }
+.window button:hover { background: var(--hover); }
+.window button:disabled { cursor: default; }
+.running { display: flex; align-items: center; gap: .4rem; background: var(--ok-soft); color: var(--ok); padding: .25rem .65rem; border-radius: var(--r-full); font-weight: 550; }
+.running::before { content: ''; width: .45rem; height: .45rem; background: currentColor; border-radius: var(--r-full); }
+.workspace { display: grid; grid-template-columns: 24% 1fr 26%; padding: clamp(1rem, 2.5vh, 1.75rem); gap: min(2vw, 2rem); }
+.route { font: 500 .9rem var(--font-mono); padding: .45rem .5rem; background: var(--raised); border-radius: var(--r-control); }
+.route b { font-size: .6875rem; margin-right: .4rem; color: var(--ok); }
+.window legend, .window h3 { color: var(--dim); font-weight: 550; }
+.window fieldset { margin-top: .8rem; }
+.window legend { margin: 0 .6rem .3rem; }
+.window label { padding: clamp(.42rem, .9vh, .65rem) .65rem; cursor: pointer; border-radius: var(--r-control); }
+.window label:hover { background: var(--raised); }
+.window label:has(:checked) { background: var(--accent-soft); font-weight: 550; }
+.window label:has(:focus-visible) { outline: 2px solid var(--accent); }
+.window label:has(:checked) b { color: var(--ink); }
+.window label b { font: 600 .8125rem var(--font-mono); color: var(--status); }
+.window label svg, .key { color: var(--accent); }
+[data-status="200"] { --status: var(--ok); }
+[data-status="404"], [data-status="429"] { --status: var(--warn); }
+[data-status="500"] { --status: var(--bad); }
+.response { min-width: 0; }
+.response pre { font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; margin-top: .5rem; }
+.string { color: var(--ok); }
+.shop { display: flex; flex-direction: column; justify-content: center; gap: .55rem; background: var(--raised); border-radius: var(--r-card); padding: 1rem; }
+.shop h3 { margin-bottom: auto; }
+.shop svg { width: 100%; height: 5rem; background: var(--accent-soft); border-radius: var(--r-control); }
+.shop strong { font-size: 1.125rem; letter-spacing: -.025em; }
+.shop p { font-size: .875rem; color: var(--dim); margin-bottom: auto; }
+.shop button, .shop button:hover { background: var(--ink); color: var(--on-ink); padding-inline: 1rem; justify-content: center; text-align: center; }
+.call { border-top: 1px solid var(--line); flex-wrap: wrap; font-size: .875rem; gap: 1rem; min-height: 3rem; }
+.call code:first-of-type { color: var(--status); font-weight: 550; }
+.call code + code { margin-left: auto; color: var(--dim); }
+@media (max-width: 58rem) {
+  .workspace { grid-template-columns: 1fr 1.65fr; }
+  .shop { grid-column: 1/-1; }
+}
+@media (42rem < width <= 58rem) {
+  .shop { display: grid; grid-template-columns: 32% 1fr; justify-content: start; column-gap: 1.25rem; min-height: 10rem; }
+  .shop svg { grid-area: 1 / 1 / 5; height: 100%; }
+  .shop:not(:has(svg)) { grid-template-columns: 1fr; justify-items: start; }
+
+}
+@media (max-width: 42rem) {
+  .window-bar { padding: .65rem; gap: .35rem; font-size: .8125rem; }
+  .window-bar > span:first-of-type { display: none; }
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 1rem; padding: .75rem; }
+  .window label { min-height: 2.5rem; font-size: .8125rem; padding-inline: .4rem; gap: .3rem; }
+  .window fieldset { display: grid; grid-template-columns: repeat(2,1fr); }
+  .response pre { font-size: .8125rem; min-height: 11rem; }
+  .call { gap: .5rem; overflow-wrap: anywhere; }
+  .call code + code { margin-left: 0; }
+}

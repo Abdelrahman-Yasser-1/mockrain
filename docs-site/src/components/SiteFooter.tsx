@@ -1,7 +1,6 @@
-import Image from 'next/image';
+import { BrandIcon } from '@/components/BrandIcon';
 import Link from 'next/link';
 
-import mark from '@/app/icon.svg';
 import { links, version } from '@/lib/release';
 import { product } from '@/lib/shared';
 
@@ -30,7 +29,7 @@ export function SiteFooter() {
         <div>
           <p className="flex items-center gap-2.5 text-lg font-semibold">
             {/* The name beside it says what the mark is, so it is decorative. */}
-            <Image src={mark} alt="" width={28} height={28} unoptimized />
+            <BrandIcon />
             {product}
           </p>
           <p className="mt-3 text-fd-muted-foreground">Fake backends, on your computer.</p>

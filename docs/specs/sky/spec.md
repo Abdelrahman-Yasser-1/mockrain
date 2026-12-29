@@ -38,4 +38,5 @@ and the owner merges it.
 - [ ] **S5** Traffic, History and Simulate
 - [ ] **S6** Requests, Data, Content
 - [ ] **S7** Settings, Agents, Share, Connect, Help, About and what is left; old styles removed
-- [ ] **S8** Docs site: first page, docs pages, pictures of the new app
+- [x] **S8** Docs site: first page and docs pages
+- [ ] **S9** New pictures of the app in the docs site, the guide and the design baseline
