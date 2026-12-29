@@ -573,6 +573,17 @@ export class Engine {
   }
 
   /**
+   * After the app users were replaced: an id may now belong to somebody else, so no token and no open connection from
+   * before may count.
+   */
+  forgetLogins(): void {
+    const nonce = randomBytes(32).toString('hex');
+    this.store.db.prepare("INSERT OR REPLACE INTO _meta (key, value) VALUES ('auth_reset', ?)").run(nonce);
+    this.auth.useResetKey(loadJwtSecret(this.folder.dataDir), nonce);
+    this.realtime.disconnect('The users were replaced.');
+  }
+
+  /**
    * "Reset to seed": every collection gets its seed rows again (ids start again) and the app users are replaced by
    * `auth.seedUsers`, which also signs everyone out. One transaction: a bad seed file leaves everything as it was.
    * The definition, uploaded files, content entries and logs stay. Runs between definition changes.
@@ -580,8 +591,6 @@ export class Engine {
   resetToSeed(): Promise<{ rows: Record<string, number>; users: number }> {
     return this.serialize(() => {
       const definition = this.state.definition;
-      const jwtSecret = loadJwtSecret(this.folder.dataDir);
-      const nonce = randomBytes(32).toString('hex');
       const rows = this.store.transaction(() => {
         const counts: Record<string, number> = {};
         for (const collection of definition.collections) counts[collection.name] = this.store.replaceWithSeed(collection.name, seedRows(this.folder.dir, collection));
@@ -589,11 +598,10 @@ export class Engine {
         this.store.db.exec('DELETE FROM _users');
         // Owner fields in seed rows refer to the user ids assigned on a fresh start.
         this.store.db.exec("DELETE FROM sqlite_sequence WHERE name = '_users'");
-        this.store.db.prepare("INSERT OR REPLACE INTO _meta (key, value) VALUES ('auth_reset', ?)").run(nonce);
         this.store.db.prepare("DELETE FROM _meta WHERE key = 'seeded_users'").run();
         return counts;
       });
-      this.auth.useResetKey(jwtSecret, nonce);
+      this.forgetLogins();
       this.seedUsers();
       return { rows, users: this.auth.accounts.list({ limit: 1 }).total };
     });

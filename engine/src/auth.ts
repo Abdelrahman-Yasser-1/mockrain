@@ -273,7 +273,9 @@ export class AuthService {
   async login(login: string, passwordText: string, requestedMinutes?: number): Promise<{ ok: true; user: UserRecord; accessToken: string; refreshToken: string } | { ok: false; reply: Reply }> {
     const user = this.accounts.byLogin(login);
     const good = await verifyPassword(passwordText, user?.passwordHash ?? null);
-    if (user === undefined || !good) return { ok: false, reply: problemReply(this.settings().loginFailureStatus ?? 400, { detail: 'Invalid credentials' }) };
+    // The check takes a moment. After a reset the id may belong to somebody else, and every hash has its own salt.
+    const same = user !== undefined && this.accounts.byId(user.id)?.passwordHash === user.passwordHash;
+    if (user === undefined || !good || !same) return { ok: false, reply: problemReply(this.settings().loginFailureStatus ?? 400, { detail: 'Invalid credentials' }) };
     if (user.disabled) return { ok: false, reply: problemReply(403, { detail: 'This account is disabled.' }) };
     if (this.fixed !== undefined && user.username.toLowerCase() === this.fixed.username.toLowerCase()) {
       // A new sign-in starts the fixed tokens again from the user's current token version.

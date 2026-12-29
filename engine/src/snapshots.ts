@@ -196,7 +196,10 @@ export class SnapshotShelf {
 
         const unpackedData = join(unpacked, DATA_DIR);
         const db = join(unpackedData, DATABASE_FILE);
-        if (lstatSync(db, { throwIfNoEntry: false }) !== undefined) replaceData(engine.store.db, db);
+        if (lstatSync(db, { throwIfNoEntry: false }) !== undefined) {
+          replaceData(engine.store.db, db);
+          engine.forgetLogins();
+        }
         replaceMedia(engine.media.root, join(unpackedData, 'media'));
         return { restored, before };
       } finally {

@@ -264,6 +264,11 @@ export class Realtime {
     }
   }
 
+  /** Ends every open connection. Clients may connect again. */
+  disconnect(reason: string): void {
+    for (const hub of this.hubs.values()) hub.closeAll(1012, reason);
+  }
+
   closeAll(): void {
     this.stop();
     for (const hub of this.hubs.values()) hub.closeAll();
