@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useId, useRef } from 'react';
 
+import { ContextMenu, menuPosition } from '../components/ContextMenu';
 import { adminGet, adminSend } from '../api/client';
 import { useApi } from '../api/context';
 import type { EndpointDef, Rotation, Scenarios } from '../api/types';
@@ -28,11 +29,12 @@ const withRotation = (endpoint: EndpointDef, rotation: Rotation): EndpointDef =>
  * What the app gets from a route (T17.W3c): one button per response, New response, and what happens while Normal is
  * active. Choosing changes it at once through `/scenarios/:id`, with Undo. Normal lets the route decide again.
  */
-export function ActiveResponse({ backend, endpoint, active: { picked, now, pick, setPick }, log, canWrite, onSaved, onShow, onNew }: Readonly<{
+export function ActiveResponse({ backend, endpoint, active: { picked, now, pick, setPick }, log, canWrite, onSaved, onShow, onNew, menu }: Readonly<{
   backend: string;
   endpoint: EndpointDef;
   /** What the app gets now, and what was chosen here. */
   active: Now;
+  menu?: { anchor: HTMLElement | null; close: () => void };
   /** The requests to this route, because a response can hand over to the next one. */
   log: RouteLog;
   canWrite: boolean;
@@ -128,7 +130,7 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
     onError: failed,
     onSettled: onSaved,
   });
-  const over = canWrite && pick?.once === true && now.spent === pick.name ? now.spent : null;
+  const over = !menu && canWrite && pick?.once === true && now.spent === pick.name ? now.spent : null;
   const release = useEffectEvent((spent: string) => {
     setPick(null);
     letGo.mutate(spent);
@@ -148,6 +150,28 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
   };
   /** The marked button is a promise until the backend has it, and these words say so. */
   const sentence = asked === null ? sentenceOf(endpoint, now) : `Saving ${choices.find(({ key }) => key === shown)?.label ?? labelOf(shown)}…`;
+  const byNumber = useEffectEvent((event: KeyboardEvent) => {
+    if (!canWrite || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !/^[1-9]$/.test(event.key)) return;
+    if (event.target instanceof Element && event.target.closest('input:not([type=radio]), textarea, select, [contenteditable=true], [role=dialog], [role=combobox]')) return;
+    if (menu || document.querySelector('[role=menu], dialog[open], [aria-modal=true]')) return;
+    const choice = choices[Number(event.key)-1];
+    if (choice) {
+      event.preventDefault();
+      choose(choice.key);
+    }
+  });
+  useEffect(() => {
+    if (menu) return;
+    const key = (event: KeyboardEvent) => { byNumber(event); };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); };
+  }, [menu]);
+  if (menu) return <ContextMenu label={`Change ${route} answer`} anchor={menu.anchor}
+    position={menu.anchor ? menuPosition(menu.anchor) : null} onClose={menu.close}
+    items={choices.map(({key,label,status},index)=>({
+      id:String(index), label:status===null?label:`${String(status)} ${label}`,current:key===shown,
+      ...(index<9?{shortcut:String(index+1)}:{}),onSelect:()=>{choose(key);}
+    }))}/>;
   const presets = presetsFor(endpoint);
   return (
     <div className="mocks-active" data-saving={asked !== null}>
@@ -161,10 +185,11 @@ export function ActiveResponse({ backend, endpoint, active: { picked, now, pick,
           value={shown}
           disabled={!canWrite}
           onChange={choose}
-          options={choices.map(({ key, label, status }) => ({
+          options={choices.map(({ key, label, status }, index) => ({
             value: key,
             label: (
               <>
+                {index < 9 && canWrite && <kbd aria-hidden="true" data-number={index+1} />}
                 {status === null ? null : <><span className={`mocks-active-status ${statusTone(status)}`}>{status}</span>{' '}</>}
                 {label}
               </>

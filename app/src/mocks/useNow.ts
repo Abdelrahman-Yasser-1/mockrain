@@ -9,7 +9,7 @@ import type { RouteLog } from './useRouteLog';
 type Pick = Readonly<{ name: string; after: number; once: boolean }>;
 
 /** What the next request of the app gets from a route, and the choice that was made in this window (T17.W3c). */
-export function useNow(backend: string, endpoint: EndpointDef, scenarios: Scenarios | undefined, log: RouteLog) {
+export function useNow(backend: string, endpoint: EndpointDef, scenarios: Scenarios | undefined, log: { entries: RouteLog['entries'] }) {
   const [pick, setPick] = useKeptDraft<Pick>(`pick:${backend}:${endpoint.id}`);
   const picked = scenarios?.active[endpoint.id];
   const since = pick !== null && pick.name === picked ? pick.after : 0;

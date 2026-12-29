@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -16,7 +16,11 @@ const answers = (stats: unknown = { total: 3 }, network: unknown = {}) =>
   adminRoutes({ 'GET /stats': () => stats, 'GET /settings/network': () => network, 'GET /settings/faults': () => ({}) });
 const bar = (props: Partial<StatusBarProps> = {}) => <StatusBar platform="macos" sends={false} run={run} {...props} />
 const open = (props: Partial<StatusBarProps> = {}, admin = answers()) => renderWithApi(bar(props), makeApi({ admin }));
-const status = () => within(screen.getByRole('group', { name: 'Status' }));
+const status = () => {
+  const group = screen.getByRole('group', { name: 'Status' });
+  if (!group.querySelector('details[open]')) fireEvent.click(screen.getByLabelText('Status and help'));
+  return within(group);
+};
 
 afterEach(() => {
   vi.useRealTimers();

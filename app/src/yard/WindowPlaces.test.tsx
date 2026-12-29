@@ -180,8 +180,8 @@ describe('W3b: a call from Routes', () => {
   const drop = { id: 'del.item', type: 'static', method: 'DELETE', path: '/items/:id', status: 204 } as const;
   const live = { id: 'live', type: 'websocket', method: 'GET', path: '/live/items' } as const;
   const logged = (id: number): RequestEntry => ({ id, at: `2026-12-25T10:00:0${String(id)}.000Z`, method: 'GET', url: '/items', status: 200, ms: 3, matchedBy: 'normal', req: { headers: {} }, res: { headers: {} } });
-  const start = () => {
-    const log = [logged(1), logged(2)];
+  const start = (firstStatus=200) => {
+    const log = [{...logged(1),status:firstStatus}, logged(2)];
     let heard: Parameters<ReturnType<typeof makeApi>['onRequest']>[0] = () => undefined;
     const tryIt = vi.fn(() => {
       log.push(logged(log.length + 1));
@@ -205,6 +205,15 @@ describe('W3b: a call from Routes', () => {
     return tryIt;
   };
   const response = () => screen.getByRole('region', { name: 'Last response' });
+
+  it('S3: one click on a failed Home call opens that request in Traffic', async () => {
+    start(500);
+    await userEvent.click(await screen.findByRole('button', {name:/500 Internal Server Error/}));
+    await onPage('Traffic');
+    expect(await screen.findByRole('region', {name:'Request detail'})).toBeInTheDocument();
+    const rows = within(screen.getByRole('table', {name:'Requests'})).getAllByRole('button', {name:/^[A-Z]+ \//});
+    expect(rows.map(row=>row.getAttribute('aria-expanded'))).toEqual(['false','true']);
+  });
 
   it('opens in Traffic, on its own row', async () => {
     startIn('mocks');
@@ -399,13 +408,16 @@ it('W2: the status bar follows the place, and its Help opens the page of the bar
   startIn('runner');
   openWindow([RUNNING, BLOG]);
   const status = within(await screen.findByRole('group', { name: 'Status' }));
+  await userEvent.click(screen.getByLabelText('Status and help'));
   expect(await status.findByText(/Enter to send$/)).toBeInTheDocument();
   await userEvent.click(status.getByRole('button', { name: /^Traffic/ }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Traffic' })).toBeInTheDocument();
   expect(status.queryByText(/Enter to send$/)).toBeNull();
+  await userEvent.click(screen.getByLabelText('Status and help'));
   await userEvent.click(status.getByRole('button', { name: 'Help' }));
   await onPage('Help');
   expect(barButton('More')).toHaveAttribute('aria-current', 'true');
   await openPlace('Home');
+  await userEvent.click(screen.getByLabelText('Status and help'));
   expect(status.getAllByRole('button').map((item) => item.textContent)).toEqual(['Traffic', 'Help']);
 });

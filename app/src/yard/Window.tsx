@@ -32,6 +32,7 @@ import { OpenExistingDialog } from '../shell/OpenExistingDialog';
 import { Profile } from '../shell/Profile';
 import { AgentsScreen } from './AgentsScreen';
 import { BackendNotice } from './BackendNotice';
+import { HomeBoard } from './HomeBoard';
 import { Home } from './Home';
 import { Bar } from './bar/Bar';
 import { Header } from './header/Header';
@@ -451,25 +452,39 @@ function SignalWindow() {
                 )}
               </Suspense>
             ) : route.kind === 'home' ? (
-              <Home
-                onOpen={nav.open}
-                onCreate={() => {
-                  setDialog('create');
-                }}
-                onOpenFolder={openFolder}
-                onImport={() => {
-                  setDialog('import');
-                }}
-                onForget={setRemoving}
-                onShare={setSharing}
-                onConnect={setConnecting}
-                onShowMe={showMe}
-                onGuide={showGuide}
-                canCreate={canCreate}
-                canManage={canManage}
-                focus={homeFocus}
-                onFocused={() => { setHomeFocus(null); }}
-              />
+              <>
+                {backend?.state === 'running' && (
+                  <HomeBoard
+                    key={backend.path}
+                    backend={backend.path}
+                    canWrite={atLeast(roleFor(backend.path), 'editor')}
+                    open={(id) => { nav.askRoutes({ do: 'open', id }); }}
+                    add={() => { nav.askRoutes({ do: 'new' }); }}
+                    inspect={nav.openTraffic}
+                    traffic={() => { nav.go('traffic'); }}
+                  />
+                )}
+                <Home
+                  compact={backend?.state === 'running'}
+                  onOpen={nav.open}
+                  onCreate={() => {
+                    setDialog('create');
+                  }}
+                  onOpenFolder={openFolder}
+                  onImport={() => {
+                    setDialog('import');
+                  }}
+                  onForget={setRemoving}
+                  onShare={setSharing}
+                  onConnect={setConnecting}
+                  onShowMe={showMe}
+                  onGuide={showGuide}
+                  canCreate={canCreate}
+                  canManage={canManage}
+                  focus={homeFocus}
+                  onFocused={() => { setHomeFocus(null); }}
+                />
+              </>
             ) : backend ? (
               <PlaceView backend={backend} place={route.place} role={roleFor(backend.path)} nav={nav} routes={routesPane} />
             ) : (

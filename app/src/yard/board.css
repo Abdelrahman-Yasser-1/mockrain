@@ -1,0 +1,303 @@
+.yard-window > .signal-main:has(.sky-board, .mocks-place) {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.signal-page:has(.sky-board) {
+  scrollbar-width: thin;
+}
+.sky-board + .signal-home summary {
+  cursor: pointer;
+}
+.sky-board + .signal-home {
+  background: var(--md-sheet);
+  border-radius: var(--md-r6);
+}
+.sky-board,
+.sky-directory,
+.sky-calls,
+.sky-folders button,
+.sky-event {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 8px;
+}
+.sky-board {
+  height: 100%;
+  min-height: 420px;
+  gap: 14px;
+  padding: 2px 2px 14px;
+}
+.sky-board button,
+.sky-calls button,
+.mocks-tree button.sky-answer {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font-size: var(--md-fs-sm);
+  min-width: 0;
+}
+.sky-board button:hover,
+.sky-calls button:hover,
+.mocks-tree button.sky-answer:hover {
+  background: var(--md-elev2);
+}
+.sky-folders {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  flex: none;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+/* The shared scroll hint is painted for a panel. Here the sky is behind it, and the cut-off card is the hint. */
+.sky-folders[data-scroll-x] {
+  background: none;
+}
+.sky-folders button {
+  background: var(--md-sheet);
+  align-items: start;
+  flex: 1 0 135px;
+  max-width: 320px;
+  gap: 2px;
+  padding: 16px 19px;
+  border-radius: var(--md-r6);
+  box-shadow: var(--md-shadow-control);
+  color: var(--md-dim);
+}
+.sky-folders button[aria-pressed='true'] {
+  box-shadow: var(--md-shadow-focus);
+}
+.sky-folders strong {
+  color: var(--md-chalk);
+  font-size: var(--md-fs-base);
+  max-width: 100%;
+}
+.sky-folder {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 50px;
+  height: 37px;
+  margin: 7px 0 10px;
+  background: var(--md-sky);
+  border-radius: var(--md-r1);
+  color: var(--md-machine);
+}
+.sky-folder::before,
+.sky-folder::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+.sky-folder::before {
+  inset: -6px 21px 20px 0;
+  background: inherit;
+  border-radius: var(--md-r1) var(--md-r4) 0 0;
+}
+.sky-folder::after {
+  inset: 6px -1px -1px;
+  background: linear-gradient(
+    var(--md-machine-dim),
+    color-mix(in srgb, var(--md-machine) 24%, var(--md-machine-dim))
+  );
+  border-radius: var(--md-r1);
+  box-shadow: var(--md-shadow-control);
+  border-top: 3px solid var(--md-sheet);
+}
+.sky-folder svg {
+  margin-top: 9px;
+}
+.sky-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 396px);
+  gap: 18px;
+  min-height: 0;
+  flex: 1;
+}
+.sky-line,
+.sky-row,
+.sky-open,
+.sky-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sky-line h2 {
+  margin: 0;
+  font-size: var(--md-fs-title);
+}
+.sky-line input {
+  margin-left: auto;
+  width: min(48%, 190px);
+  min-width: 0;
+  padding: 7px 12px;
+  background: var(--md-sheet);
+}
+.sky-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 58px;
+  gap: 8px;
+  padding: 2px;
+  flex: 1;
+}
+.sky-grid,
+.sky-stream {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sky-row {
+  gap: 0;
+  background: var(--md-sheet);
+  border-radius: var(--md-r4);
+  box-shadow: var(--md-shadow-control);
+  padding: 0 8px;
+  content-visibility: auto;
+}
+.sky-open {
+  flex: 1;
+  height: 100%;
+  padding: 0 6px;
+  justify-content: start;
+}
+.sky-row code,
+.sky-event code,
+.sky-folders strong,
+.sky-answer span,
+.sky-line h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-row code,
+.sky-event code,
+.sky-code {
+  font: var(--md-fw-medium) var(--md-fs-sm) var(--md-mono);
+}
+.sky-answer {
+  max-width: 48%;
+  gap: 4px;
+  padding: 6px;
+  font-size: var(--md-fs-sm);
+}
+.sky-code,
+.sky-method {
+  flex: none;
+  background: var(--md-elev);
+  border-radius: var(--md-r1);
+  padding: 1px 5px;
+}
+.sky-method {
+  font: var(--md-fw-semibold) var(--md-fs-method) var(--md-mono);
+  border-radius: var(--md-full);
+  padding: 3px 7px;
+}
+.sky-method[data-method='GET'],
+.sky-code.ok {
+  color: var(--md-healthy);
+  background: var(--md-healthy-dim);
+}
+.sky-method:is([data-method='POST'], [data-method='PATCH']),
+.sky-code.warn {
+  color: var(--md-warn);
+  background: var(--md-warn-dim);
+}
+.sky-method[data-method='DELETE'],
+.sky-code.bad {
+  color: var(--md-failed);
+  background: var(--md-failed-dim);
+}
+.sky-board .sky-manage {
+  align-self: start;
+  color: var(--md-live);
+}
+.sky-calls {
+  background: var(--md-sheet);
+  border-radius: var(--md-r6);
+  padding: 18px 12px;
+  box-shadow: var(--md-shadow-sheet);
+}
+.sky-calls > .sky-line {
+  min-height: 34px;
+  padding: 0 6px;
+}
+.sky-calls > .sky-line button:last-child {
+  color: var(--md-live);
+  margin-left: auto;
+}
+.sky-chart {
+  padding: 0 6px;
+  font-size: var(--md-fs-sm);
+}
+.sky-chart svg {
+  display: block;
+  width: 100%;
+  height: 52px;
+}
+.sky-stream {
+  padding: 2px 3px 5px 25px;
+  flex: 1;
+}
+.sky-event {
+  width: 100%;
+  position: relative;
+  align-items: stretch;
+  padding: 10px;
+  gap: 6px;
+}
+.sky-event::before,
+.sky-event::after {
+  content: '';
+  position: absolute;
+}
+.sky-event::before {
+  left: -14px;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  background: var(--md-line);
+}
+.sky-event::after {
+  left: -17px;
+  top: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--md-full);
+  background: var(--md-healthy);
+  outline: 4px solid var(--md-sheet);
+}
+.sky-event.bad::after {
+  background: var(--md-failed);
+}
+.sky-event.warn::after {
+  background: var(--md-warn);
+}
+.sky-event time {
+  margin-left: auto;
+  color: var(--md-dim);
+}
+@media (max-width: 1130px) {
+  .sky-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 680px) {
+  .sky-folder {
+    height: 24px;
+    margin-bottom: 4px;
+  }
+  .sky-folders button {
+    padding: 8px 14px;
+  }
+  .sky-chart svg {
+    height: 32px;
+  }
+}
+.sky-event .sky-line:last-child { flex-wrap:wrap; }

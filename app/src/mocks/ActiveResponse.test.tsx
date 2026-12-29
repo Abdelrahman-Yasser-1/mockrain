@@ -195,3 +195,12 @@ describe('W3c: the active response', () => {
     expect(screen.queryByRole('combobox', { name: 'When Normal is active' })).not.toBeInTheDocument();
   });
 });
+
+it('S4: chooses by number outside fields only', async () => {
+  const engine = setup();
+  await group();
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Method' }), { key: '2' });
+  expect(engine.active).toEqual({});
+  fireEvent.keyDown(document.body, { key: '2' });
+  await waitFor(() => expect(engine.active.checkout).toBe('declined'));
+});

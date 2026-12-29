@@ -29,6 +29,7 @@ const DidYouKnow = lazy(() => import('../guide/DidYouKnow').then((module) => ({ 
 const Onboarding = lazy(() => import('../guide/Onboarding').then((module) => ({ default: module.Onboarding })));
 const DemoCard = lazy(() => import('../guide/DemoCard').then((module) => ({ default: module.DemoCard })));
 export type HomeProps = Readonly<{
+  compact?: boolean;
   onOpen: (path: string, place?: Place) => void;
   onCreate: () => void;
   onOpenFolder: () => void;
@@ -72,6 +73,7 @@ export function homeNudge({
 }
 
 export function Home({
+  compact = false,
   onOpen,
   onCreate,
   onOpenFolder,
@@ -235,6 +237,7 @@ export function Home({
                 <button type="button" onClick={onOpenFolder}>
                   Open folder
                 </button>
+                <button type="button" onClick={onImport}>Import…</button>
                 <button type="button" disabled={demo.isPending} onClick={() => { demo.mutate(); }}>
                   Try the {DEMO_NAME}
                 </button>
@@ -280,7 +283,9 @@ export function Home({
         {error && <p role="alert">{error}</p>}
         {note && <p role="status">{note}</p>}
       </section>
-      {nudge === 'get-started' && <GetStarted used={used} onShowMe={onShowMe} />}
+      {nudge === 'get-started' && (compact ? (
+        <details><summary>Get started</summary><GetStarted used={used} onShowMe={onShowMe} /></details>
+      ) : <GetStarted used={used} onShowMe={onShowMe} />)}
       <section aria-labelledby="signal-devices">
         <h2 id="signal-devices">Devices</h2>
         <p className="signal-muted">

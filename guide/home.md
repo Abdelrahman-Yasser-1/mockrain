@@ -7,19 +7,20 @@ level: basics
 ---
 # Home
 
-**Home** shows each backend’s state, address and next step. On smaller screens, look under **More** for places that don’t fit.
+Choose a folder or use **Find a route** on a running backend. Select a path to edit it. To test a failure, select the answer beside the path, then **Server error**. With the answer focused, press Enter and the number shown. **Undo** restores the previous answer.
 
-Select the backend name to switch, or its address to copy it. Admins can choose **Normal** to add a delay and **Back to normal** to clear simulations.
+The chart counts recent calls. Select a call to inspect it in **Traffic**.
+
+Select the backend name to switch, or its address to copy. Admins can choose **Normal** to add a delay and **Back to normal** to clear simulations.
+
+Use **Backends and devices ↓** below the routes to reach the list.
 
 1. Choose **New backend**, enter a name and choose **Create backend**. Or use **Open folder** for an existing `backend.json`. Web folders live on the server.
-2. Choose **Start**.
-3. Choose **Send a sample request**. The answer shows under the row, with its status and time.
-4. Choose **Connect your app** for the addresses, the code and the QR code.
+2. Choose **Start**, then **Send a sample request**.
+3. Choose **Connect your app** for addresses, code and the QR code.
 
-Browser Back and Forward revisit screens and selections. Reload keeps your place when available.
+The ⋮ menu includes **Traffic**, **Settings**, **Restart**, **Share a link…**, **Copy base URL** and **Remove from list**. Removing a backend leaves its files intact.
 
-Click a row or press Enter on its name for routes. The ⋮ menu includes **Traffic**, **Settings**, **Restart**, **Share a link…**, **Copy base URL** and **Remove from list**. Removing a backend leaves its folder and data on disk.
+For a busy port, choose **Use port …**. If a backend stops unexpectedly, choose **Start again** or **Show the log**. See [Port already in use](./troubleshoot-port-in-use.md).
 
-Start errors appear in the row. For a busy port, choose **Use port …**. If a backend stops by itself, choose **Start again** or **Show the log**. See [Port already in use](./troubleshoot-port-in-use.md).
-
-**Get started** tracks your first five tasks. **Help** has more, under **More to try**. In the desktop app, **Devices** lists the simulators, emulators and browsers of this computer, and whether they trust HTTPS.
+**Get started** tracks your first five tasks. **Help** has **More to try**. On desktop, **Devices** shows HTTPS trust.

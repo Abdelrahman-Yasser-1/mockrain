@@ -33,8 +33,8 @@ and the owner merges it.
 - [x] **S0** Icon, full-size window, this spec
 - [x] **S1** Colours, type and controls: tokens, fonts, buttons, fields, tabs, menus, dialogs
 - [x] **S2** Frame: pill menu on top, head with the backend, address, "Normal" control and Connect, sky
-- [ ] **S3** Home: folders, routes with their live answer, live calls with the chart
-- [ ] **S4** Routes: list, tabs, answers, parts of a route, send bar
+- [x] **S3** Home: folders, routes with their live answer, live calls with the chart
+- [x] **S4** Routes: list, tabs, answers, parts of a route, send bar
 - [ ] **S5** Traffic, History and Simulate
 - [ ] **S6** Requests, Data, Content
 - [ ] **S7** Settings, Agents, Share, Connect, Help, About and what is left; old styles removed

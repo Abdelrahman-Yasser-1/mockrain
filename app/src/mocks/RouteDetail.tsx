@@ -6,6 +6,7 @@ import { SplitPane } from '../components/SplitPane';
 import { useToast } from '../components/Toast';
 import { ViewTabs, type ViewTab } from '../components/ViewTabs';
 import { Tip } from '../guide/Tip';
+import { shortcutLabel } from '../commands/registry';
 import { SEND_KEYS, useSendCommand } from '../hooks/sendCommand';
 import { useChangedDrafts } from '../hooks/useKeptDraft';
 import { NARROW, useMedia } from '../hooks/useMedia';
@@ -274,35 +275,7 @@ export function RouteDetail(props: RouteDetailProps) {
   return (
     <section className="mocks-route" aria-labelledby="mocks-detail-title" data-one-column={oneColumn}>
       <div className="mocks-route-top">
-        <h2 id="mocks-detail-title" className="signal-sr-only">{endpoint.method} {endpoint.path}</h2>
-        {kind === null ? (
-          <AddressLine
-            label="Request"
-            method={call.call.method}
-            methodLabel="Method"
-            methods={METHODS}
-            onMethod={(method) => { call.edit({ method: method as HttpMethodName }); }}
-            address={addressOf(call.call, origin)}
-            addressLabel="Address"
-            addressRef={addressRef}
-            copyLabel="Copy the address"
-            sendLabel="Send"
-            sendKeys={SEND_KEYS}
-            onSend={send}
-            notice={call.notice ?? undefined}
-          />
-        ) : (
-          <AddressLine
-            label="Request"
-            method={endpoint.method}
-            methodLabel="Method"
-            address={kind === 'websocket' || kind === 'sse' ? liveAddress(url, kind) : url}
-            addressLabel="Address"
-            addressRef={addressRef}
-            copyLabel="Copy the address"
-            sendLabel="Send"
-          />
-        )}
+        <h2 id="mocks-detail-title" title={endpoint.path}><span className="sky-method" data-method={endpoint.method}>{endpoint.method}</span> {endpoint.path}</h2>
         {responds ? (
           <ActiveResponse
             backend={backend}
@@ -339,6 +312,37 @@ export function RouteDetail(props: RouteDetailProps) {
           }}
         />
       )}
+      <div className="mocks-send">
+        {kind === null ? (
+          <AddressLine
+            label="Request"
+            method={call.call.method}
+            methodLabel="Method"
+            methods={METHODS}
+            onMethod={(method) => { call.edit({ method: method as HttpMethodName }); }}
+            address={addressOf(call.call, origin)}
+            addressLabel="Address"
+            addressRef={addressRef}
+            copyLabel="Copy the address"
+            sendLabel="Send"
+            sendKeys={SEND_KEYS}
+            keyHint={shortcutLabel({ key: 'Enter' })}
+            onSend={send}
+            notice={call.notice ?? undefined}
+          />
+        ) : (
+          <AddressLine
+            label="Request"
+            method={endpoint.method}
+            methodLabel="Method"
+            address={kind === 'websocket' || kind === 'sse' ? liveAddress(url, kind) : url}
+            addressLabel="Address"
+            addressRef={addressRef}
+            copyLabel="Copy the address"
+            sendLabel="Send"
+          />
+        )}
+      </div>
     </section>
   );
 }

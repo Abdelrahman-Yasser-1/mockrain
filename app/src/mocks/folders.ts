@@ -4,7 +4,7 @@ import { labelOf } from './choices';
 import { BUILT_IN_RESPONSES, statFor, statusTone } from './routes';
 
 /** The width of the tree in pixels: the design's, and how far it goes (T17.W3a). */
-export const TREE_WIDTH = { usual: 234, min: 170, max: 345 } as const;
+export const TREE_WIDTH = { usual: 350, min: 170, max: 430 } as const;
 
 export type RouteFolder = Readonly<{ id: string; name: string; routes: readonly EndpointDef[] }>;
 

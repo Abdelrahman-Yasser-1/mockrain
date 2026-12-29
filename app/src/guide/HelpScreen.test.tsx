@@ -36,6 +36,7 @@ describe('W5: Help is a page', () => {
     expect(barButton('More')).toHaveAttribute('aria-current', 'true');
     await userEvent.click(barButton('Routes'));
     await title('Routes');
+    await userEvent.click(screen.getByLabelText('Status and help'));
     await userEvent.click(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'Help' }));
     await title('Help');
     await userEvent.click(barButton('Traffic'));

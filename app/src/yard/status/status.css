@@ -1,4 +1,6 @@
-.yard-status, .yard-status-end, .yard-status button {
+.yard-status,
+.yard-status-end,
+.yard-status button {
   display: flex;
   align-items: center;
   gap: var(--md-s4);
@@ -8,11 +10,45 @@
   font-size: var(--md-fs-sm);
   font-variant-numeric: tabular-nums;
 }
-.yard-status-end { margin-left: auto; }
+.yard-status-end {
+  margin-left: auto;
+}
 .yard-status button {
   padding: 0 var(--md-s2);
   border: none;
   background: transparent;
   color: inherit;
 }
-.yard-status button:hover { background: var(--md-sheet); }
+.yard-status button:hover {
+  background: var(--md-sheet);
+}
+#yard-details {
+  margin: 0;
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: 100%;
+  width: max-content;
+  display: grid;
+  gap: var(--md-s4);
+  padding: var(--md-s5);
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-r4);
+  background: var(--md-sheet);
+  color: var(--md-chalk);
+  box-shadow: var(--md-shadow-popover);
+}
+.yard-status details {
+  position: relative;
+}
+.yard-status summary {
+  display: flex;
+  padding: 6px;
+  cursor: pointer;
+}
+.yard-status summary::-webkit-details-marker {
+  display: none;
+}
+.yard-status > span {
+  color: var(--md-warn);
+}

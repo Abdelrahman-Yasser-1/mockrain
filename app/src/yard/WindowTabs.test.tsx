@@ -124,7 +124,7 @@ describe('W3a-AC-2: Routes comes back as it was', () => {
     await openWindow();
     expect(tabs()).toEqual(['GET /b*', 'GET /c']);
     expect(screen.getByRole('treeitem', { name: 'C, 1 route' })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('separator', { name: 'Width of the routes' })).toHaveAttribute('aria-valuenow', '254');
+    expect(screen.getByRole('separator', { name: 'Width of the routes' })).toHaveAttribute('aria-valuenow', '370');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
