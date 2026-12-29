@@ -4,9 +4,7 @@ import { flushSync } from 'react-dom';
 import './calls.css';
 
 /** Every row has this height, also in calls.css, so the place of a row is known without drawing the ones before it. */
-export const ROW_HEIGHT = 46;
-/** The head of the table stays at the top of the page. */
-const HEAD_HEIGHT = 36;
+export const ROW_HEIGHT = 68;
 /** Rows that are drawn above and below the view, so a quick scroll shows no gap. */
 const SPARE = 14;
 /** The view moves in steps of this many rows, so a scroll draws once in a while and not for each pixel. */
@@ -57,9 +55,6 @@ type RowProps<T> = Readonly<{
 function CallRowView<T>({ row, rowKey, index, top, columns, open, stop, detailId, onToggle }: RowProps<T>) {
   return (
     <div role="row" aria-rowindex={index + 2} className="call-row" data-open={open} data-key={rowKey} style={{ top }}>
-      <span className="call-chevron" aria-hidden="true">
-        <svg viewBox="0 0 16 16"><path d="m6 4 4 4-4 4" /></svg>
-      </span>
       {columns.map((column) => (
         <div key={column.id} role="cell" className={`call-cell call-${column.id}`}>
           {column.main === true ? (
@@ -121,7 +116,7 @@ export function CallTable<T>({ label, className = '', rows, keyOf, columns, open
   const reveal = (index: number, below = 0) => {
     const seen = lookAt();
     if (seen === null) return;
-    const [start, end] = [topOf(index) - HEAD_HEIGHT, topOf(index) + ROW_HEIGHT + Math.min(below, seen.height - HEAD_HEIGHT - ROW_HEIGHT)];
+    const [start, end] = [topOf(index), topOf(index) + ROW_HEIGHT + Math.min(below, seen.height - ROW_HEIGHT)];
     if (start < seen.top) seen.scroller.scrollTop += start - seen.top;
     else if (end > seen.top + seen.height) seen.scroller.scrollTop += end - seen.top - seen.height;
   };
@@ -181,7 +176,8 @@ export function CallTable<T>({ label, className = '', rows, keyOf, columns, open
     const seen = lookAt();
     if (seen === null) return;
     const opened = openAt === -1 ? null : { start: (openAt - added) * ROW_HEIGHT, end: (openAt - added + 1) * ROW_HEIGHT + detailHeight };
-    const reads = seen.top > 0 || (opened !== null && opened.end > seen.top && opened.start < seen.top + seen.height);
+    const listHovered = body.current?.matches(':hover') === true || focused.current !== null;
+    const reads = listHovered || seen.top > 0 || (opened !== null && opened.end > seen.top && opened.start < seen.top + seen.height);
     if (reads) seen.scroller.scrollTop += added * ROW_HEIGHT;
   });
 
@@ -194,7 +190,7 @@ export function CallTable<T>({ label, className = '', rows, keyOf, columns, open
       const seen = lookAt();
       if (seen !== null) seen.scroller.scrollTop += now - press.y;
     }
-    if (open === press.key) reveal(openAt, Math.min(detailHeight, PEEK));
+    if (open === press.key) reveal(openAt, PEEK);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once after a row was pressed; `pressed` says so
   }, [open, detailHeight]);
 
@@ -242,8 +238,12 @@ export function CallTable<T>({ label, className = '', rows, keyOf, columns, open
     setStopped(key);
     latest.current.onOpen(latest.current.open === key ? null : key);
   }, []);
-  const step = (event: KeyboardEvent) => {
+  const step = (event: KeyboardEvent<HTMLElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof HTMLElement) || !event.target.classList.contains('call-open')) return;
+    if (event.key === 'Escape' && event.target.getAttribute('aria-expanded') === 'true') {
+      leave(event);
+      return;
+    }
     const last = rows.length - 1;
     const to = event.key === 'ArrowDown' ? Math.min(last, stopAt + 1) : event.key === 'ArrowUp' ? Math.max(0, stopAt - 1) : event.key === 'Home' ? 0 : event.key === 'End' ? last : null;
     const next = to === null ? undefined : rows[to];
@@ -288,7 +288,7 @@ export function CallTable<T>({ label, className = '', rows, keyOf, columns, open
 
   return (
     <div role="table" aria-label={label} aria-rowcount={rows.length + 1} aria-colcount={columns.length} className={`calls ${className}`.trim()}>
-      <div role="rowgroup" className="calls-head">
+      <div role="rowgroup" className="signal-sr-only">
         <div role="row" aria-rowindex={1} className="call-heads">
           <span aria-hidden="true" />
           {columns.map((column) => (

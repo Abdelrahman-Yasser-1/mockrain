@@ -46,8 +46,16 @@
   display: flex;
   width: 100%;
   align-items: stretch;
-  gap: 2px;
-  height: 44px;
+  position: relative;
+  color: var(--md-live);
+  height: 52px;
+}
+.traffic-bars svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .traffic-bar {
   flex: 1;
@@ -57,20 +65,19 @@
   padding: 0;
   border: 0;
   border-radius: var(--md-r1);
-  /* Every minute has a track, so the chart spans the row even when most minutes are empty. */
-  background: var(--md-elev);
+  position: relative;
+  background: transparent;
 }
-.traffic-bar:hover:not(:disabled) {
-  background: var(--md-elev2);
+.traffic-bar:hover:not(:disabled),
+.traffic-bar[aria-pressed='true'] {
+  background: var(--md-live-dim);
 }
 .traffic-bar-fill {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   width: 100%;
-  border-radius: var(--md-s1);
-  background: var(--md-live-dim);
-  box-shadow: var(--md-shadow-edge);
+  border-radius: var(--md-r1);
   overflow: hidden;
 }
 .traffic-bar[aria-pressed='true'] .traffic-bar-fill {

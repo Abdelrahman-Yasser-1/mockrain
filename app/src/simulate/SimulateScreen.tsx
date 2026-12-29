@@ -7,7 +7,7 @@ import { useRole } from '../hooks/team';
 import { percentToRate, wholeIn } from '../lib/integrations';
 import { blankLatency, blankNetwork, latencyFrom, networkFormFrom, networkFrom, PRESETS } from '../lib/network';
 import { SettingRow } from '../settings/parts';
-import { faultsOf, percent, presetLabel, simulationOf, type CountedBy } from '../settings/simulate';
+import { faultsOf, percent, presetLabel, simulationOf, simulationSummary, type CountedBy } from '../settings/simulate';
 import { RadioGroup, Switch } from '../ui/controls';
 import { ReadFold, ReadSection } from '../ui/ReadPage';
 import { Skeleton } from '../ui/Skeleton';
@@ -52,7 +52,6 @@ function Delay({ now, save }: Part) {
   const holds = network.network?.preset === 'timeout' || (network.network?.preset === 'custom' && network.network.timeoutMs !== undefined);
   return (
     <ReadSection title="Delay">
-      <p>Waits before each answer, so you can see how your app loads. A route or a response can have its own delay, and that one counts.</p>
       <RadioGroup
         variant="segmented"
         name="simulate-delay"
@@ -62,6 +61,7 @@ function Delay({ now, save }: Part) {
         onChange={pick}
         options={[...DELAYS.map((ms) => ({ value: String(ms), label: ms === 0 ? 'No delay' : `${String(ms)} ms` })), { value: 'own', label: 'Your own' }]}
       />
+      <p>Waits before each answer, so you can see how your app loads. A route or a response can have its own delay, and that one counts.</p>
       {own ? (
         <div className="settings-inline">
           <select
@@ -243,7 +243,10 @@ function Everything({ now, save, canEdit }: Part & Readonly<{ canEdit: boolean }
   const on = parts.length > 0;
   return (
     <div className="read-row simulate-now">
-      <p>{on ? <><span>Now: </span><b>{parts.join(' · ')}</b></> : 'Nothing is simulated. Every call gets its normal answer.'}</p>
+      <div>
+        <strong>{simulationSummary(parts)}</strong>
+        <p>{on ? parts.join(' · ') : 'Nothing is simulated. Every call gets its normal answer.'}</p>
+      </div>
       {canEdit && (on || before !== null) ? (
         <button
           type="button"

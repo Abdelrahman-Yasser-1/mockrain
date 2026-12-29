@@ -8,9 +8,9 @@ questions: [How do I see what my app called?, How do I send a call again?]
 ---
 # See what reached the backend
 
-1. Use your app, then open **Traffic**. The newest call is at the top.
-2. Find a call: type in the filter, pick a **Status** or **Served by**, or choose a bar of the last hour.
-3. Open a call to inspect the request, response and matching rules.
+1. Open **Traffic** for calls, newest first.
+2. Find a call: type in the filter, pick a **Status** or **Served by**, or choose a minute on the last-hour chart.
+3. Open a call for problems, actions, request and response.
 4. Choose an action.
 
 - **Open route** goes to the route.
@@ -21,6 +21,8 @@ questions: [How do I see what my app called?, How do I send a call again?]
 **Source** shows **Your app**, **Requests**, **Route**, **Draft test** or **Share link**. GraphQL schema reads by the dashboard show Mockrain. Your own schema queries show **Your app**. **Response** names the answer. **Passthrough** means the real API answered. **No route** means nothing matched.
 
 **Pause** holds the list. **Export HAR** saves the calls that show. **Clear traffic** empties the list, with **Undo**.
+
+Use arrows to move, Enter to inspect and Escape to close. Times use a 24-hour clock.
 
 **History** has what you sent from this app, also tests of drafts. It keeps the last 200 from each source, without the bodies of old responses.
 

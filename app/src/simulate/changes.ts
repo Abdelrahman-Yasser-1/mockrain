@@ -10,7 +10,7 @@ export type SimulationChange = (now: SimulationNow) => SimulationNow;
 export type NetworkChoice = NetworkPresetName | 'offline';
 
 /** The delays that one click sets. */
-export const DELAYS = [0, 250, 1500, 3000] as const;
+export const DELAYS = [0, 250, 500, 1500, 3000] as const;
 /** The delay of a preset, as the engine has it (`PRESETS` in its `network.ts`). It counts until a delay is set. */
 const PRESET_MS: Partial<Record<NetworkPresetName, number>> = { wifi: 20, '4g': 60, '3g-slow': 400 };
 /** The keys that Turn everything off clears. `failureBody` is not a simulation by itself. */

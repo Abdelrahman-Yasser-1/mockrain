@@ -97,9 +97,9 @@ export function CallDetail({ status, facts, actions, children, request, response
           {status === undefined ? 'No response' : status === 0 ? 'Closed without a response' : `${String(status)} ${statusText(status)}`.trim()}
         </strong>
         <span className="call-quiet call-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</span>
-        <div className="call-actions">{actions}</div>
       </div>
       {children}
+      <div className="call-actions">{actions}</div>
       <div className="call-pair">
         <Side side={request} name="Request" shown={shown.request} onShown={(next) => { onShown({ ...shown, request: next }); }} />
         <Side side={response} name="Response" shown={shown.response} onShown={(next) => { onShown({ ...shown, response: next }); }} />

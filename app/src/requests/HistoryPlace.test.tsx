@@ -53,9 +53,9 @@ const clipboard = () => {
 it('W4-AC-1: a send from Requests, one from a route and a draft test are three rows with their sources', async () => {
   const { api } = setup();
   expect((await rows()).map((item) => [...item.querySelectorAll('.call-cell')].slice(1).map((cell) => cell.textContent))).toEqual([
-    ['GET /a', 'Draft test', '402'],
-    ['GET /a', 'Route', '200'],
-    ['POST https://staging.example.com/v1/orders', 'Requests', '201'],
+    ['GET /a', 'Draft test', '402 Payment Required'],
+    ['GET /a', 'Route', '200 OK'],
+    ['POST https://staging.example.com/v1/orders', 'Requests', '201 Created'],
   ]);
   expect(screen.getByText('3 requests')).toBeInTheDocument();
   expect(api.admin).toHaveBeenCalledWith(BACKEND, expect.objectContaining({ method: 'GET', path: '/runner/history' }));

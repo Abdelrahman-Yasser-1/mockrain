@@ -59,6 +59,16 @@ beforeEach(() => {
 });
 
 describe('W5-AC-1: the delay', () => {
+  it('S5: the 500 ms header preset takes one click and updates the summary', async () => {
+    const backend = engine();
+    await open(backend);
+    expect(screen.getByText('Normal')).toBeInTheDocument();
+    await userEvent.click(delay().getByRole('radio', { name: '500 ms' }));
+    await notice('Each answer now waits 500 ms.');
+    expect(screen.getByText('500 ms', { selector: 'strong' })).toBeInTheDocument();
+    expect(backend.puts).toEqual([['network', { latency: { default: { fixedMs: 500 } } }]]);
+  });
+
   it('a delay set here shows in the status bar at once, and the engine has it for the next call', async () => {
     const backend = engine();
     saveSignalState(signalReducer(initialSignalState(), { type: 'open', backend: RUNNING.path, place: 'simulate' }));
@@ -82,7 +92,7 @@ describe('W5-AC-1: the delay', () => {
 
   it('offers the four delays of the design and your own', async () => {
     await open();
-    expect(delay().getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)).toEqual(['No delay', '250 ms', '1500 ms', '3000 ms', 'Your own']);
+    expect(delay().getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)).toEqual(['No delay', '250 ms', '500 ms', '1500 ms', '3000 ms', 'Your own']);
   });
 
   it('No delay takes the setting away, and Undo brings it back', async () => {

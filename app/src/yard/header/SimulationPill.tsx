@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 
 import type { BackendStatus } from '../../api/types';
 import { Popover } from '../../components';
-import { simulationOf } from '../../settings/simulate';
-import { allOff, withDelay } from '../../simulate/changes';
+import { simulationOf, simulationSummary } from '../../settings/simulate';
+import { allOff, DELAYS, withDelay } from '../../simulate/changes';
 import { useSimulation, useSimulationChange } from '../../simulate/useSimulation';
 import { Icon } from '../Icon';
 import { STATE_PILL_ID } from './StatePill';
@@ -28,11 +28,6 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
       ? `Simulating: ${parts.join('')}`
       : `Simulating ${String(parts.length)} things`;
   const active = parts.length > 0;
-  const summary = parts
-    .map((part) =>
-      part.replace(/ ms delay$/, ' ms').replace(/% (server )?errors \(\d+\)$/, '% fail'),
-    )
-    .join(', ');
   const name = !active ? 'Normal' : parts.length === 1 ? words : `${words}: ${parts.join(' · ')}`;
   const reset = () => {
     document.getElementById(STATE_PILL_ID)?.focus();
@@ -54,7 +49,7 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
         }}
       >
         <Icon name="sliders" />
-        <span className="yard-simulating-words">{summary || 'Normal'}</span>
+        <span className="yard-simulating-words">{simulationSummary(parts)}</span>
       </button>
       {canManage && active && (
         <button type="button" className="primary yard-reset" aria-hidden={open} disabled={pending || open} onClick={reset}>
@@ -72,7 +67,7 @@ export function SimulationPill({ backend, canManage, onOpen }: SimulationPillPro
         <div className="yard-simulating-panel">
           {canManage && (
             <div>
-              {[250, 500, 1500, 3000].map((ms) => (
+              {DELAYS.slice(1).map((ms) => (
                 <button
                   key={ms}
                   type="button"

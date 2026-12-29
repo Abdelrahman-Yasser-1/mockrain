@@ -93,8 +93,8 @@ export function RequestDetail({ backend, origin, entry, from, shown, onShown, on
               {replaying ? 'Sending…' : 'Send again'} <kbd aria-hidden="true">{shortcutLabel(REPLAY_SHORTCUT)}</kbd>
             </button>
           ) : null}
-          {responseBody === null ? null : <button type="button" onClick={() => { copy(responseBody, 'Copied the response.'); }}>Copy response</button>}
           {canWrite ? <SaveResponse backend={backend} entry={entry} /> : null}
+          {responseBody === null ? null : <button type="button" onClick={() => { copy(responseBody, 'Copied the response.'); }}>Copy response</button>}
           {curl === null ? null : <button type="button" onClick={() => { copy(curl, 'Copied the cURL command.'); }}>Copy as cURL</button>}
           {onOpenRequests === undefined || runnerRequest === null ? null : (
             <button
@@ -110,8 +110,8 @@ export function RequestDetail({ backend, origin, entry, from, shown, onShown, on
         </>
       }
     >
-      <p className="call-why">{[matchedLine(entry), ...networkLines(entry.network)].join(' ')}</p>
       <Problems entry={entry} />
+      <p className="call-why">{[matchedLine(entry), ...networkLines(entry.network)].join(' ')}</p>
     </CallDetail>
   );
 }
