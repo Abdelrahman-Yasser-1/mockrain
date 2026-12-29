@@ -211,8 +211,15 @@ export function adminRunnerRoutes(engine: Engine, options: { baseUrl: () => stri
         if (!given.ok) return problemReply(400, { detail: `Invalid request: ${given.problems.join('; ')}` });
         try {
           const { request, settings } = prepareSend({ ...input, request: introspectionRequest(given.request) }, (name) => files.values(name), (path) => files.inherited(path, 'request'), (name) => files.environmentDefaults(name), appUser);
-          const response = local ? await sendOverNetwork(request, settings, engine.outbound) : await sendInProcess(engine, request);
-          return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
+          const own = engine.ownSends.start(options.baseUrl(), 'schema');
+          try {
+            const response = local
+              ? await sendOverNetwork(request, settings, engine.outbound, undefined, undefined, own.mark)
+              : await sendInProcess(engine, request, 'schema');
+            return jsonReply(200, schemaFromResponse(response) satisfies RunnerGraphqlSchema);
+          } finally {
+            own.end();
+          }
         } catch (error) {
           if (error instanceof GraphqlSchemaUnreadable) return problemReply(422, { detail: error.message });
           if (error instanceof RunnerNetworkError) return problemReply(502, { detail: error.message });

@@ -34,6 +34,7 @@ export function matchSends(entries: readonly RequestEntry[], history: readonly R
   if (history.length === 0) return found;
   const groups = new Map<string, Timed[]>();
   for (const entry of entries) {
+    if (entry.source === 'schema') continue;
     const kind = `${entry.method.toUpperCase()} ${String(entry.status)}`;
     const group = groups.get(kind);
     const timed = { entry, time: Date.parse(entry.at) };

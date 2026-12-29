@@ -794,7 +794,7 @@ export class Engine {
       const graphql = posted.kind === 'found' && posted.route.endpoint.type === 'graphql' ? posted.route.endpoint : undefined;
       if (graphql !== undefined && posted.kind === 'found') return this.acceptGraphql({ endpoint: graphql, ctx, params: posted.params, req, socket, head, router });
     }
-    if (found.kind !== 'found' || endpoint?.type !== 'websocket') return refuseUpgrade(socket, found.kind === 'none' ? 404 : 400, found.kind === 'none' ? 'No endpoint for this path.' : 'This endpoint is not a WebSocket endpoint.');
+    if (found.kind !== 'found' || endpoint?.type !== 'websocket') return refuseUpgrade(socket, found.kind === 'none' ? 404 : 400, found.kind === 'none' ? `No route for GET ${ctx.path}.` : 'This endpoint is not a WebSocket endpoint.');
     const bearer = bearerFrom(req.headers, ctx.query);
     if (bearer !== undefined && ctx.headers.authorization === undefined) ctx.headers = { ...ctx.headers, authorization: `Bearer ${bearer.token}` };
     ctx.live = true;
@@ -828,7 +828,7 @@ export class Engine {
   private acceptGraphql(input: { endpoint: GraphqlEndpoint; ctx: RequestCtx; params: Params; req: IncomingMessage; socket: Duplex; head: Buffer; router: Router }): void {
     const { endpoint, ctx, req, socket } = input;
     const runtime = this.state.graphql.get(endpoint.id);
-    if (runtime === undefined) return refuseUpgrade(socket, 404, 'No endpoint for this path.');
+    if (runtime === undefined) return refuseUpgrade(socket, 404, `No route for GET ${ctx.path}.`);
     ctx.live = true;
     const bearer = bearerFrom(req.headers, ctx.query);
     if (bearer !== undefined) {
