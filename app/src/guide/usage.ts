@@ -120,7 +120,7 @@ export function withUsage(api: Api, now: () => number = Date.now): Api {
       return reply;
     },
     onRequest: (handler) => api.onRequest((event) => {
-      if (event.entry.source !== 'shared' && now() - ownSentAt > OWN_REQUEST_MS) markUsed('connect-app');
+      if (event.entry.source === undefined && now() - ownSentAt > OWN_REQUEST_MS) markUsed('connect-app');
       handler(event);
     }),
   };

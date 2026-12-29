@@ -1,3 +1,4 @@
+import { useInitialPath } from '../yard/browserHistory';
 import { useState } from 'react';
 
 import type { BackendStatus } from '../api/types';
@@ -23,7 +24,8 @@ const PARTS = [
  */
 export function ContentPlace({ backend, onOpenTable }: Readonly<{ backend: BackendStatus; onOpenTable: (table: string) => void }>) {
   const leave = useLeave();
-  const [part, setPart] = useState<(typeof PARTS)[number]['id']>('entries');
+  const [restored] = useInitialPath();
+  const [part, setPart] = useState<(typeof PARTS)[number]['id']>(() => PARTS.find(item => item.id === restored)?.id ?? 'entries');
   if (backend.state !== 'running') {
     return (
       <div className="content-stopped">

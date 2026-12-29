@@ -7,12 +7,14 @@ level: basics
 ---
 # Workspace
 
-The **Workspace** has one row for each backend, with its state, its address and one button for the next step. Open it from **More** in the bar.
+Open **Workspace** from **More** to see each backend’s state, address and next step.
 
 1. Choose **New backend**, type a name and choose **Create backend**. Or choose **Open folder** to add a folder that has a `backend.json`. In the web dashboard, folders are on the machine that runs the server.
 2. Choose **Start**.
 3. Choose **Send a sample request**. The answer shows under the row, with its status and time.
 4. Choose **Connect your app** for the addresses, the code and the QR code.
+
+Browser Back and Forward revisit screens and selections. Reload keeps your place when available.
 
 Click a row, or press Enter on its name, to see the routes of the backend. The ⋮ menu has the rest, such as **Traffic**, **Settings**, **Restart**, **Share a link…**, **Copy base URL** and **Remove from list**. Removing a backend leaves its folder and data on disk.
 

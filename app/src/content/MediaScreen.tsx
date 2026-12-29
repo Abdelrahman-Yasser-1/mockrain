@@ -1,3 +1,4 @@
+import { useInitialPath, usePagePath } from '../yard/browserHistory';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -155,8 +156,10 @@ export function MediaScreen({ backend, onOpen }: Readonly<{ backend: BackendStat
   const { addToast } = useToast();
   const [filter, setFilter] = useState('');
   const [q, setQ] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [closed, setClosed] = useState(false);
+  const [parent, detail] = useInitialPath();
+  const [chosen, setChosen] = useState<string | null>(parent === 'media' && detail ? detail : null);
+  const [closed, setClosed] = useState(parent === 'media' && detail === '');
+  usePagePath(true, 'media', closed ? '' : chosen ?? 'first');
   const [deleting, setDeleting] = useState<MediaItem | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const grid = useRef<HTMLUListElement>(null);

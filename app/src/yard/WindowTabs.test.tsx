@@ -136,3 +136,96 @@ describe('W3a-AC-2: Routes comes back as it was', () => {
     expect(screen.getByRole('heading', { name: 'No route is open' })).toBeInTheDocument();
   });
 });
+
+it('AC-1: web Back and Forward select the previous and next route without exposing their names', async () => {
+  vi.stubEnv('MODE', 'web');
+  try {
+    await openWindow();
+    await open('/b');
+    expect(tabs()).toEqual(['GET /a', 'GET /b*']);
+    expect(JSON.stringify(history.state)).not.toContain('get.b');
+    history.back();
+    await waitFor(() => expect(tabs()).toEqual(['GET /a*', 'GET /b']));
+    history.forward();
+    await waitFor(() => expect(tabs()).toEqual(['GET /a', 'GET /b*']));
+  } finally {
+    vi.unstubAllEnvs();
+    history.replaceState(null, '');
+  }
+});
+
+it('AC-1: Back restores a table and Forward reopens its record', async () => {
+  vi.stubEnv('MODE', 'web');
+  try {
+    await openWindow({ admin: adminRoutes({
+      'GET /definition': () => ({ name: 'shop', endpoints: routes }),
+      'GET /collections': () => [{ name: 'products', rows: 1, fields: [{ name: 'title', type: 'string' }] }],
+      'GET /data/products': () => ({ rows: [{ id: 2, title: 'Desk' }], total: 1, skip: 0, limit: 50 }),
+    }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Data' }));
+    (await screen.findByRole('gridcell', { name: '2' })).focus();
+    await userEvent.keyboard('{Enter}');
+    const record = () => screen.queryByRole('complementary', { name: 'Record 2 of products' });
+    expect(record()).toBeInTheDocument();
+    const field = within(screen.getByRole('complementary', { name: 'Record 2 of products' })).getByRole('textbox', { name: /title/i });
+    const before: unknown = history.state;
+    await userEvent.type(field, ' edited');
+    expect(history.state).toEqual(before);
+    history.back();
+    const question = await screen.findByRole('alertdialog', { name: 'Leave without saving?' });
+    await userEvent.click(within(question).getByRole('button', { name: 'Keep editing' }));
+    await waitFor(() => expect(history.state).toEqual(before));
+    expect(field).toHaveValue('Desk edited');
+    history.back();
+    await userEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
+    await waitFor(() => expect(record()).toBeNull());
+    expect(await screen.findByRole('gridcell', { name: 'Desk' })).toBeInTheDocument();
+    history.forward();
+    await waitFor(() => expect(record()).toBeInTheDocument());
+  } finally {
+    vi.unstubAllEnvs();
+    history.replaceState(null, '');
+  }
+});
+
+it('AC-1: Back past a deleted route keeps Forward and resolves against the current definition', async () => {
+  vi.stubEnv('MODE', 'web');
+  try {
+    const first = await openWindow();
+    await open('/b');
+    await open('/c');
+    first.unmount();
+    routes = [route('/a'), route('/c')];
+    await openWindow();
+    expect(tabs()).toEqual(['GET /a', 'GET /c*']);
+    history.back();
+    await waitFor(() => expect(tabs()).toEqual(['GET /a*', 'GET /c']));
+    history.forward();
+    await waitFor(() => expect(tabs()).toEqual(['GET /a', 'GET /c*']));
+  } finally {
+    vi.unstubAllEnvs();
+    history.replaceState(null, '');
+  }
+});
+
+it('AC-1: the browser returns to a Help article without remembering its search', async () => {
+  vi.stubEnv('MODE', 'web');
+  try {
+    await openWindow();
+    await userEvent.click(screen.getByRole('button', { name: /^Quick open/ }));
+    await userEvent.type(within(screen.getByRole('dialog')).getByRole('combobox'), '?Port already');
+    await userEvent.click(screen.getByRole('option', { name: 'Port already in use' }));
+    const panel = within(screen.getByRole('main'));
+    await panel.findByRole('region', { name: 'Port already in use' });
+    const before: unknown = history.state;
+    await userEvent.type(panel.getByRole('searchbox', { name: 'Search help' }), 'Trust HTTPS');
+    expect(history.state).toEqual(before);
+    await userEvent.click(panel.getByRole('button', { name: 'Trust HTTPS on a device' }));
+    expect(history.state).not.toEqual(before);
+    history.back();
+    await panel.findByRole('region', { name: 'Port already in use' });
+  } finally {
+    vi.unstubAllEnvs();
+    history.replaceState(null, '');
+  }
+});

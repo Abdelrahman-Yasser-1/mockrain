@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from '../yard/browserHistory';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -199,7 +200,11 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
   const environments = useAdminQuery<EnvironmentList>(backend, '/runner/environments');
   const history = useHistory(backend);
   const [start] = useState(() => opening(backend, handed));
-  const [drafts, setDrafts] = useState<Drafts>(start.drafts);
+  const restored = useInitialItem();
+  const [drafts, setDrafts] = useState<Drafts>(() =>
+    restored && start.drafts.tabs.some(item => item.id === restored)
+      ? { ...start.drafts, active: restored } : start.drafts);
+  usePageItem(drafts.active ?? '');
   const [environmentName, pickEnvironment] = useState(start.environment);
   const [section, setSection] = useState<Section>('params');
   const [split, setSplit] = useState(55);

@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from '../yard/browserHistory';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -77,7 +78,9 @@ export function HistoryPlace({ backend, onOpen, onOpenRoute, onOpenRoutes }: His
   const { rows, error, refresh } = useEverySend(backend, log.entries.at(-1)?.at);
   const definition = useAdminQuery<Definition>(backend, '/definition');
   const [filter, setFilter] = useState<HistoryFilter>(EMPTY_FILTER);
-  const [open, setOpen] = useState<string | null>(null);
+  const restored = useInitialItem();
+  const [open, setOpen] = useState<string | null>(restored || null);
+  usePageItem(rows === undefined ? undefined : rows.some(row => row.id === open) ? open ?? '' : '');
   const [goTo, setGoTo] = useState<string | null>(null);
   const [headers, setHeaders] = useState(NO_HEADERS);
   const [clearing, setClearing] = useState(false);

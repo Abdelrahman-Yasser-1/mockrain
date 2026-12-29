@@ -1,3 +1,4 @@
+import { usePageItem } from '../yard/browserHistory';
 import { useEffect, useEffectEvent, useRef, useState, type ClipboardEvent } from 'react';
 
 import { useApi } from '../api/context';
@@ -108,6 +109,7 @@ export function MocksScreen({
   // A route that Quick open wants to send shows at once, over a form for a new route.
   const panel = askedSend === undefined ? ownPanel : null;
   const open = useRouteTabs(path, definition.data, keptView, panel === null ? undefined : () => { setPanel(null); });
+  usePageItem(definition.data === undefined ? undefined : open.active?.id ?? '');
   const filter = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const running = useRunningCalls(path, open.tabs.map((tab) => tab.id));

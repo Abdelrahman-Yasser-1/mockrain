@@ -22,7 +22,7 @@ const FIRST_TOUR: ShowTarget = { page: 'endpoints', place: 'mocks' };
 function FirstRequest({ backend }: Readonly<{ backend: BackendStatus }>) {
   const [since] = useState(() => Date.now());
   const log = useRequestLog(backend.path);
-  const first = log.entries.find((entry) => entry.source !== 'shared' && Date.parse(entry.at) >= since);
+  const first = log.entries.find((entry) => entry.source === undefined && Date.parse(entry.at) >= since);
   return (
     <p role="status" className={first === undefined ? 'signal-muted' : 'guide-onboarding-win'}>
       {first === undefined ? 'Waiting for the first request from your app…' : `Your app just called ${callLine(first.method, first.url)}.`}

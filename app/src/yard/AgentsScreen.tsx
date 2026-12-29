@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from './browserHistory';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -374,8 +375,10 @@ export function ConnectAgents({ backend, onAgents }: Readonly<{ backend: Backend
 export function AgentsScreen({ recent }: { recent: readonly string[] }) {
   const backends = useBackends();
   const running = runningFirst(backends.data ?? [], recent);
-  const [chosen, setChosen] = useState<string | undefined>();
+  const restored = useInitialItem();
+  const [chosen, setChosen] = useState<string | undefined>(restored);
   const backend = running.find((candidate) => candidate.path === chosen) ?? running[0];
+  usePageItem(backends.data === undefined ? undefined : backend?.path ?? '');
   const status = useAdminQuery<McpStatus>(backend?.path ?? '', '/mcp', { enabled: backend !== undefined });
   const owner = useRoleOn(backend?.path ?? '') === 'owner';
 

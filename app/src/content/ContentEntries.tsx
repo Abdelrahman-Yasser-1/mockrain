@@ -1,3 +1,4 @@
+import { useInitialPath, usePagePath } from '../yard/browserHistory';
 import { useContext, useRef, useState, type KeyboardEvent } from 'react';
 
 import { atLeast } from '../api/team';
@@ -125,7 +126,9 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
   const canWrite = atLeast(useRole(), 'editor');
   const config = useAdminQuery<ContentConfig>(backend, '/content/config');
   const types = useAdminQuery<ContentTypeDef[]>(backend, '/content/types');
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [parent, name, id] = useInitialPath();
+  const [chosen, setChosen] = useState<string | null>(parent === 'entries' ? name ?? null : null);
+  const [restore, setRestore] = useState(parent === 'entries' && id ? Number(id) : null);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -136,6 +139,18 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
 
   const list = types.data ?? [];
   const type = list.find((item) => item.name === chosen) ?? list[0];
+  // Reuse the initial list query to validate the entry before mounting its editor.
+  const initial = useAdminQuery<EntryPage>(backend, `/content/entries?type=${encodeURIComponent(type?.name ?? '')}&limit=200`, {
+    enabled: restore !== null && type !== undefined && type.name === chosen,
+  });
+  if (restore !== null && types.data && (type?.name !== chosen || initial.data || initial.isError)) {
+    setRestore(null);
+    if (type?.name === chosen && initial.data?.items.some(item => item.id === restore)) {
+      setCurrent(restore);
+      setOpened({ entryId: restore, n: 1 });
+    }
+  }
+  usePagePath(restore === null && types.data !== undefined, 'entries', type?.name ?? '', current === null ? '' : String(current));
   function close() {
     setOpened(null);
     setCurrent(null);
