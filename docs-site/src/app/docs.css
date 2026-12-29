@@ -1,0 +1,37 @@
+#nd-docs-layout { --fd-layout-width: 94rem; }
+#nd-sidebar { background: var(--page); border: none; }
+#nd-sidebar a[data-active] {
+  border-radius: var(--r-full);
+  color: var(--dim);
+  padding: .55rem .9rem;
+  font-weight: 450;
+}
+#nd-sidebar a[data-active]:hover { background: var(--hover); color: var(--ink); }
+#nd-sidebar a[data-active=true] { background: var(--ink); color: var(--on-ink); }
+#nd-sidebar button[data-search-full] { background: var(--sheet); box-shadow: var(--shadow-control); }
+#nd-docs-layout [data-layout-main] { padding: clamp(.5rem, 1.5vw, 1.5rem); }
+#nd-page {
+  background: var(--sheet);
+  border-radius: var(--r-window);
+  box-shadow: var(--shadow-sheet);
+  padding: clamp(1.25rem, 4vw, 3.75rem);
+  overflow-wrap: anywhere;
+}
+#nd-page h1 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
+#nd-page h2 { letter-spacing: -.035em; }
+#nd-page .prose { color: var(--dim); line-height: 1.8; }
+#nd-page .prose :is(h2,h3,h4,strong) { color: var(--ink); }
+#nd-page .prose a:not([data-card]) { color: var(--accent); }
+#nd-page table { background: var(--sheet); border-radius: var(--r-card); border-spacing: 0; border-collapse: separate; overflow: hidden; border: 1px solid var(--line); }
+#nd-page :is(th,td) { padding: .8rem 1rem; border: 0; }
+#nd-page td { border-top: 1px solid var(--line); }
+#nd-page th { background: var(--raised); color: var(--dim); }
+figure.shiki { background: var(--raised); border-radius: var(--r-card); box-shadow: none; }
+
+/* Shiki's muted comments need more contrast against the raised surface. */
+figure.shiki code span[style*="--shiki-light"] {
+  color: color-mix(in srgb, var(--shiki-light), var(--ink) 12%);
+}
+.dark figure.shiki code span[style*="--shiki-dark"] {
+  color: color-mix(in srgb, var(--shiki-dark), var(--ink) 24%);
+}
