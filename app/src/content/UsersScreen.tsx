@@ -1,3 +1,5 @@
+import { APP_USERS } from './appUsers';
+import { useInitialPath, usePagePath } from '../yard/browserHistory';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -102,7 +104,9 @@ export function UsersScreen({ backend }: Readonly<{ backend: string }>) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [issued, setIssued] = useState<IssuedToken | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [parent, restoredId] = useInitialPath();
+  const [open, setOpen] = useState<string | null>(parent === APP_USERS && restoredId ? restoredId : null);
+  usePagePath(true, APP_USERS, open ?? '');
   const [goTo, setGoTo] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const users = useAdminQuery<UsersPage>(backend, `/users?limit=${String(LIMIT)}${q === '' ? '' : `&q=${encodeURIComponent(q)}`}`);

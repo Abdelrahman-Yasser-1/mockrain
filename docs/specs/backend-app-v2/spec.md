@@ -813,6 +813,7 @@ All of them open from Quick open (⌘K). Windows and Linux use Ctrl where macOS 
     status row. Filled actions stay white on violet in both tones. The ribbon stays clear with rain at 16 and 32 px.
     W9 takes new picture baselines after the screens change.
 - [x] **T17.W2** The shell: header, bar, More, status bar.
+  - [x] Dashboard follow-up (2026-12-29). Browser Back and Forward restore places through the leave guard. Traffic identifies schema reads by the dashboard. Missing WebSocket routes use the HTTP 404 wording.
   - **Header:** the wordmark, Show or hide routes, the backend's name, its state, Quick open in the middle, Connect,
     light or dark. On macOS it leaves room for the window buttons, and its empty parts drag the window on every OS.
   - **The backend's name** opens the list of backends with their state, Workspace, New backend and Import.

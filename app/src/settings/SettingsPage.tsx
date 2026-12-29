@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from '../yard/browserHistory';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
@@ -81,14 +82,16 @@ export function SettingsPage({
   const running = backend.state === 'running';
   const definition = useAdminQuery<Definition>(backend.path, '/definition', { enabled: running });
   const certs = useQuery({ queryKey: keys.admin(backend.path, 'certs'), queryFn: () => api.certInfo(backend.path) });
-  const [current, setCurrent] = useState<SectionId>('server');
-  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set(['server']));
+  const restored = useInitialItem();
+  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
+  const [current, setCurrent] = useState<SectionId>(() => sections.find(section => section.id === restored)?.id ?? 'server');
+  const [seen, setSeen] = useState<ReadonlySet<SectionId>>(() => new Set([current]));
+  usePageItem(current);
   /** `base` is what the edits started from. */
   const [draft, setDraft] = useKeptDraft<{ base: SettingsForm; edited: SettingsForm }>(`settings:${backend.path}`);
   const [discarding, setDiscarding] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const sections = SECTIONS.filter((section) => (section.id !== 'team' || (team && canEdit)) && (section.id !== 'trust' || role === 'owner'));
   const data = running ? definition.data : undefined;
   const base = data === undefined ? null : formFrom(data);
   const form = draft === null || base === null ? base : mergeDraft(draft.base, draft.edited, base);

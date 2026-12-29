@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
+import { restorePage, useDashboardHistory, useSelection, type Page } from './browserHistory';
 import type { BackendStatus, EndpointDef } from '../api/types';
 import { openTab } from '../mocks/routeTabs';
 import type { HandedEntry } from '../requests/model';
@@ -15,6 +16,7 @@ import {
   type Place,
   type RoutesView,
   type SignalAction,
+  type SignalState,
 } from './signalStore';
 
 /** What Quick open asks Routes for: a route to open or to send, or the form for a new one. */
@@ -33,8 +35,17 @@ const isArea = (id: Destination): id is Area => AREAS.some((area) => area === id
  * Where the window is and every way to somewhere else. The bar, More, Quick open, the menu and the shortcuts all go
  * through `go`, so they agree. A step that closes unsaved work waits for the person's answer (`leaving`).
  */
-export function useNavigation(list: readonly BackendStatus[]) {
-  const [state, move] = useReducer(signalReducer, undefined, () => loadSignalState());
+const navigate = (state: SignalState, action: SignalAction | { type: 'restore'; page: Page }) =>
+  action.type === 'restore' ? restorePage(state, action.page) : signalReducer(state, action);
+
+export function useNavigation(list: readonly BackendStatus[], ready = true) {
+  const { browser, arrival, setArrival } = useDashboardHistory();
+  const [visit, revisit] = useReducer((n: number) => n + 1, 0);
+  const [state, move] = useReducer(navigate, arrival, page =>
+    page ? restorePage(loadSignalState(), page) : loadSignalState());
+  const selection = useSelection(browser, state.route, arrival);
+  const [reading, setReading] = useState<string | null>(() =>
+    arrival?.route.kind === 'area' && arrival.route.area === 'help' ? arrival.item || null : null);
   const [request, setRequest] = useState<PlaceRequest | null>(null);
   const [editors] = useState(createEditors);
   const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
@@ -65,6 +76,19 @@ export function useNavigation(list: readonly BackendStatus[]) {
     },
     [editors],
   );
+  useEffect(() => browser?.listen(leave, page => {
+    setArrival(page);
+    if (page.route.kind === 'area' && page.route.area === 'help') setReading(page.item || null);
+    setRequest(null);
+    revisit();
+    move({ type: 'restore', page });
+  }, () => { setLeaving(null); }), [browser, leave, setArrival]);
+  useEffect(() => {
+    if (browser && ready && route.kind === 'place' && !backend) {
+      browser.replaceMissing({ kind: 'home' });
+      move({ type: 'forget', backend: route.backend });
+    }
+  }, [browser, ready, route, backend]);
   const leavingContext = useMemo(() => ({ editors, leave }), [editors, leave]);
   /** Goes somewhere, with what the place there should show. `then` runs on arrival, so not when the person stays. */
   const travel = (action: SignalAction, next: PlaceRequest | null = null, then?: () => void) => {
@@ -74,6 +98,7 @@ export function useNavigation(list: readonly BackendStatus[]) {
       (to.kind !== 'place' || (route.kind === 'place' && to.place === route.place && to.backend === route.backend)) &&
       (to.kind !== 'area' || (route.kind === 'area' && to.area === route.area));
     const arrive = () => {
+      setArrival(undefined);
       move(action);
       setRequest(next);
       then?.();
@@ -93,6 +118,10 @@ export function useNavigation(list: readonly BackendStatus[]) {
   };
   return {
     state,
+    selection,
+    reading,
+    setReading,
+    visit,
     route,
     backend,
     current,
@@ -162,6 +191,7 @@ export function useNavigation(list: readonly BackendStatus[]) {
     /** Set while a step waits for the answer to "Leave without saving?". */
     leaving: leaving !== null,
     stay: () => {
+      browser?.stay();
       setLeaving(null);
     },
     leaveNow: () => {

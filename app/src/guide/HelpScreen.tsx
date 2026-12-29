@@ -1,3 +1,4 @@
+import { usePageItem } from '../yard/browserHistory';
 import { useEffect, useMemo, useRef } from 'react';
 
 import type { Command } from '../commands/registry';
@@ -32,6 +33,7 @@ export function HelpScreen({ page: chosen, onPage, commands, canOpenPlaces, onGo
   const root = useRef<HTMLDivElement>(null);
   const pages = useMemo(() => [...guidePages()].sort((a, b) => a.title.localeCompare(b.title)), []);
   const page = pages.find((entry) => entry.id === chosen);
+  usePageItem(page?.id ?? '');
   const shown = useRef<string | null>(null);
   useEffect(() => {
     const now = page?.id ?? null;

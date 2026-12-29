@@ -1,3 +1,4 @@
+import { SelectionContext } from './browserHistory';
 import { requestEnvironmentMenu } from '../requests/EnvironmentMenu';
 import { GuideContext } from '../guide/context';
 import { GuidePanel } from '../guide/GuidePanel';
@@ -75,7 +76,7 @@ function SignalWindow() {
   const { addToast } = useToast();
   const theme = useAppearance();
   const list = backends.data ?? [];
-  const nav = useNavigation(list);
+  const nav = useNavigation(list, backends.data !== undefined);
   const { route, backend } = nav;
   const [dialog, setDialog] = useState<'create' | 'import' | 'open' | 'profile' | null>(null);
   const [connecting, setConnecting] = useState<BackendStatus | null>(null);
@@ -97,7 +98,7 @@ function SignalWindow() {
   /** A guide page over Connect. */
   const [helpPage, setHelpPage] = useState<string | null>(null);
   /** The guide page that Help shows. Without one, Help shows its start. */
-  const [reading, setReading] = useState<string | null>(null);
+  const { reading, setReading } = nav;
   const [guideOpen, setGuideOpen] = useState(false);
   const [tour, setTour] = useState<TourDef | null>(null);
   const [guidePick, setGuidePick] = useState<Readonly<{ page: string; screen: GuideScreen }> | null>(null);
@@ -411,6 +412,7 @@ function SignalWindow() {
           {backends.isError && backends.data !== undefined && <div className="signal-notice error" role="alert" aria-label="Connection"><p>{backends.error.message}</p></div>}
           {engine.error && <p role="alert">{engine.error.message}</p>}
           <main className="signal-page">
+            <SelectionContext value={nav.selection} key={nav.visit}>
             {route.kind === 'area' && route.area === 'agents' ? (
               <AgentsScreen recent={nav.state.recentBackends} />
             ) : route.kind === 'area' && route.area === 'share' ? (
@@ -478,6 +480,7 @@ function SignalWindow() {
                 </button>
               </div>
             )}
+            </SelectionContext>
           </main>
         </div>
         <StatusBar

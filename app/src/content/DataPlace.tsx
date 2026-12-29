@@ -1,3 +1,4 @@
+import { useInitialPath, usePageItem } from '../yard/browserHistory';
 import { useContext, useState, type ReactNode } from 'react';
 
 import type { BackendStatus, CollectionDef } from '../api/types';
@@ -20,17 +21,21 @@ import './content.css';
 /** What is open: Users and tokens, or a table by its name. */
 type Part = Readonly<{ kind: 'users' } | { kind: 'table'; name: string }>;
 
-function RunningData({ backend, initialTable }: Readonly<{ backend: BackendStatus; initialTable?: string }>) {
+function RunningData({ backend, initialTable: requested }: Readonly<{ backend: BackendStatus; initialTable?: string }>) {
   const collections = useAdminQuery<CollectionDef[]>(backend.path, '/collections');
   const refresh = useRefresh(backend.path);
   const showGuide = useContext(GuideContext);
   const canWrite = atLeast(useRole(), 'editor');
   const leave = useLeave();
+  const [restored] = useInitialPath();
+  const initialTable = requested ?? restored;
   const [chosen, setChosen] = useState<Part | null>(initialTable === undefined ? null : initialTable === APP_USERS ? { kind: 'users' } : { kind: 'table', name: initialTable });
   const [adding, setAdding] = useState(false);
   const tables = collections.data ?? [];
   /** The first table shows until something is chosen, and when the chosen one is gone. */
   const table = chosen?.kind === 'users' ? undefined : (tables.find((item) => item.name === chosen?.name) ?? tables[0]);
+
+  usePageItem(collections.data && !table && chosen?.kind !== 'users' ? '' : undefined);
 
   /** Another section closes this one's open record, so the window asks first when it has unsaved changes. */
   const choose = (part: Part) => {

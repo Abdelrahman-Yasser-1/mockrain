@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from '../yard/browserHistory';
 import { useState } from 'react';
 
 import type { BackendStatus } from '../api/types';
@@ -25,8 +26,10 @@ const LABELS: TabLabels = { list: 'Traffic sections', more: 'More sections', clo
  * sent from it stays listed.
  */
 export function TrafficScreen({ onSettings, ...live }: LiveRequestsProps & Readonly<{ onSettings?: (() => void) | undefined; backend: BackendStatus }>) {
-  const [section, setSection] = useState<Section>('live');
-  const [sendOpened, setSendOpened] = useState(false);
+  const restored = useInitialItem();
+  const [section, setSection] = useState<Section>(() => SECTIONS.find(item => item.id === restored)?.id ?? 'live');
+  const [sendOpened, setSendOpened] = useState(section === 'send');
+  usePageItem(section === 'live' ? undefined : section);
   return (
     <div className="traffic">
       <div className="calls-title">
@@ -50,7 +53,7 @@ export function TrafficScreen({ onSettings, ...live }: LiveRequestsProps & Reado
         onReorder={none}
       />
       <TabPanel groupId={GROUP} tabId="live" active={section === 'live'}>
-        <LiveRequests {...live} />
+        <LiveRequests {...live} visibleSection={section === 'live'} />
       </TabPanel>
       <TabPanel groupId={GROUP} tabId="log" active={section === 'log'}>{section === 'log' ? <ServerLog backend={live.backend} /> : null}</TabPanel>
       <TabPanel groupId={GROUP} tabId="send" active={section === 'send'}>{sendOpened ? <SendToApp backend={live.backend} onSettings={onSettings} /> : null}</TabPanel>

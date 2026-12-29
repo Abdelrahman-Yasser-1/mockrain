@@ -1,3 +1,4 @@
+import { useInitialPath, usePagePath } from '../yard/browserHistory';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef, useState } from 'react';
 
@@ -69,7 +70,9 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const [changed, setChanged] = useState<readonly string[]>([]);
   useUnsaved(changed.length > 0);
   const [leaving, setLeaving] = useState<{ target: Target; then?: () => void } | null>(null);
-  const [view, setView] = useState<TableView>('records');
+  const [parent, panel, record] = useInitialPath();
+  const [restore, setRestore] = useState(parent === table.name ? record : undefined);
+  const [view, setView] = useState<TableView>(parent === table.name && panel === 'fields' ? 'fields' : 'records');
   const switched = useRef(false);
   const takeFocus = useCallback(() => { const was = switched.current; switched.current = false; return was; }, []);
   const openRow = opened === null ? null : opened.row;
@@ -85,6 +88,13 @@ export function TablesScreen({ backend, table, tables }: Readonly<{ backend: str
   const page = useAdminQuery<DataPage>(backend, query);
   const definition = useAdminQuery<Definition>(backend, '/definition');
   const rows = page.data?.rows ?? [];
+  // Resolve a saved id only once, before opening the editor. A missing record leaves its table open.
+  if (restore && page.data) {
+    setRestore(undefined);
+    const row = rows.find(item => rowKey(item) === restore);
+    if (row) setOpened({ row, n: 1 });
+  }
+  usePagePath(!restore || page.isError, table.name, view, openRow ? rowKey(openRow) : '');
   const total = page.data?.total;
   const picked = (keys: readonly string[]) => rows.filter((row) => keys.includes(rowKey(row)));
   const restart = () => { setSelection(emptySelection); setSkip(0); };

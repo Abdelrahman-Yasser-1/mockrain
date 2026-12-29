@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Back and Forward in the web dashboard return to the backend, screen and item you visited.
+- Traffic shows Mockrain as the source when it reads a GraphQL schema.
+- A WebSocket connection to a missing route now gets the same 404 message as an HTTP request.
 - Reset to seed keeps seeded rows with their original owners and signs everyone out.
 - A GraphQL connection that is closing no longer runs what arrives on it.
 - The JSON of a response has colours in Traffic, History and Requests too, not only in Routes.

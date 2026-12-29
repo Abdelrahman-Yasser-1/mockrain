@@ -1,3 +1,4 @@
+import { useInitialPath, usePagePath } from '../yard/browserHistory';
 import { useContext, useMemo, useState } from 'react';
 
 import { adminSend } from '../api/client';
@@ -85,7 +86,9 @@ export function ContentTypes({ backend }: Readonly<{ backend: string }>) {
   const canWrite = atLeast(useRole(), 'editor');
   const config = useAdminQuery<ContentConfig>(backend, '/content/config');
   const types = useAdminQuery<ContentTypeDef[]>(backend, '/content/types');
-  const [open, setOpen] = useState<string | null>(null);
+  const [parent, detail] = useInitialPath();
+  const [open, setOpen] = useState<string | null>(parent === 'types' && detail ? detail : null);
+  usePagePath(true, 'types', open ?? '');
   const [goTo, setGoTo] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ContentTypeDef | 'new' | null>(null);
   const [dropping, setDropping] = useState<ContentTypeDef | null>(null);

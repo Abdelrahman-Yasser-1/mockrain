@@ -1,3 +1,4 @@
+import { useInitialItem, usePageItem } from '../yard/browserHistory';
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -53,6 +54,7 @@ export type LiveRequestsProps = Readonly<{
   /** Opens a route by its id, without sending it. */
   onOpenRoute: (id: string, endpoints: readonly EndpointDef[]) => void;
   onOpenRoutes: () => void;
+  visibleSection?: boolean;
   /** The key of the request that is open first. */
   shows?: string | null;
 }>;
@@ -62,7 +64,9 @@ export type LiveRequestsProps = Readonly<{
  * got. A row opens in place. The filters, the last-hour line, Pause, Export HAR and Clear with Undo change only what
  * shows here: the engine keeps its log, and History keeps what was sent from this app.
  */
-export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoutes, shows = null }: LiveRequestsProps) {
+export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoutes, shows: requested, visibleSection = true }: LiveRequestsProps) {
+  const restored = useInitialItem();
+  const shows = requested ?? (restored?.includes('@') ? restored : null);
   const api = useApi();
   const { addToast } = useToast();
   const canSend = atLeast(useRole(), 'editor');
@@ -74,6 +78,7 @@ export function LiveRequests({ backend, onOpenRequests, onOpenRoute, onOpenRoute
   const [paused, setPaused] = useState<readonly RequestEntry[] | null>(null);
   const [filters, setFilters] = useState<TrafficFilters>(NO_TRAFFIC_FILTERS);
   const [open, setOpen] = useState<string | null>(shows);
+  usePageItem(visibleSection ? open ?? 'live' : undefined);
   const [goTo, setGoTo] = useState<string | null>(shows);
   /** The call that another place asked for. It shows also when Traffic was cleared after it, until it is cleared here. */
   const [asked, setAsked] = useState(shows);
