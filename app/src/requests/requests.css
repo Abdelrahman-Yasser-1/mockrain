@@ -1,5 +1,4 @@
-/* Requests (R1, R2): the list of saved requests, the open requests, the request line, its parts and the response.
-   Values come from the Familiar tokens (src/design/tokens.css). */
+/* Requests (R1, R2): the list of saved requests, the open requests, the request line, its parts and the response. */
 .signal-place.runner-place {
   padding: 0;
   height: 100%;
@@ -33,30 +32,6 @@
   flex: none;
 }
 
-/* Methods, coloured as in the design: GET green, POST blue, PUT purple, PATCH amber, DELETE red. */
-.runner-method {
-  font-family: var(--md-mono);
-  font-size: var(--md-fs-xs);
-  font-weight: var(--md-fw-semibold);
-  min-width: 42px;
-  color: var(--md-dim);
-}
-.m-get {
-  color: var(--md-healthy);
-}
-.m-post {
-  color: var(--md-machine);
-}
-.m-put {
-  color: var(--md-mock);
-}
-.m-patch {
-  color: var(--md-warn);
-}
-.m-delete {
-  color: var(--md-failed);
-}
-
 /* The list beside the requests: the pane and the rows are those of Routes (components/side-pane.css, tree.css). */
 .runner-list-head {
   display: flex;
@@ -69,7 +44,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: var(--md-fs-base);
+  font-size: var(--md-fs-title);
   font-weight: var(--md-fw-semibold);
 }
 .runner-list-head button {
@@ -123,10 +98,6 @@
   flex: 1;
   min-height: 0;
 }
-.runner-list-body .runner-method {
-  flex: none;
-  min-width: 34px;
-}
 .runner-list-empty {
   flex: 1;
   padding: var(--md-s10) var(--md-s7);
@@ -171,7 +142,7 @@
   align-items: center;
   gap: var(--md-s4);
   width: 100%;
-  min-height: 31px;
+  min-height: 34px;
   padding: 0 var(--md-s4);
   border: 0;
   border-radius: var(--md-r1);
@@ -213,8 +184,7 @@
   flex: none;
   align-items: center;
   min-width: 0;
-  background: var(--md-panel);
-  border-bottom: 1px solid var(--md-line);
+  padding-bottom: 8px;
 }
 .runner-top .md-tabs {
   flex: 1;
@@ -236,11 +206,18 @@
   background: var(--md-failed-dim);
 }
 .runner-env-menu {
+  max-width: 42%;
   position: relative;
   flex: none;
   margin: var(--md-s2) var(--md-s3) var(--md-s2) auto;
 }
+.runner-env-trigger > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .runner-env-trigger {
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: var(--md-s3);
@@ -251,6 +228,10 @@
   right: 0;
   z-index: 20;
   min-width: 220px;
+  max-width: min(360px, 50vw);
+  max-height: 50vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
   margin-top: var(--md-s2);
   padding: var(--md-s3);
   background: var(--md-panel);
@@ -328,11 +309,9 @@
 }
 /* The address line of Routes, with a field to type in (T17.W6). */
 .runner-line {
-  padding: var(--md-s6) var(--md-s6) var(--md-s4);
-  border-bottom: 1px solid var(--md-line);
-}
-.runner-line .md-address {
-  align-items: center;
+  flex: none;
+  max-height: 45%;
+  overflow: auto;
 }
 /* The URL never gets narrower than this, at any width (UX-3, M7); the buttons wrap below it instead. */
 .runner-line .md-address-field {
@@ -340,7 +319,7 @@
   padding-inline-end: 0;
 }
 .runner-line .md-address-field:focus-within {
-  border-color: var(--md-live);
+  box-shadow: var(--md-shadow-focus);
 }
 .runner-url {
   position: relative;
@@ -409,6 +388,9 @@
 }
 .runner-warnings,
 .runner-note {
+  max-height: 20%;
+  overflow: auto;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: var(--md-s4) var(--md-s6);
   border-bottom: 1px solid var(--md-line);
@@ -601,18 +583,6 @@
 }
 
 /* The response, in the panel of Routes: what its views hold. */
-.runner-status {
-  font-weight: var(--md-fw-semibold);
-}
-.runner-status.ok {
-  color: var(--md-healthy);
-}
-.runner-status.redirect {
-  color: var(--md-machine);
-}
-.runner-status.bad {
-  color: var(--md-failed);
-}
 .runner-view {
   min-width: 0;
   padding: var(--md-s5) var(--md-s6);
@@ -924,7 +894,7 @@
   display: grid;
   align-content: start;
   gap: var(--md-s4);
-  padding: 25px 28px;
+  padding: 20px 24px;
   min-width: 0;
 }
 .runner-env-head {
@@ -1036,7 +1006,7 @@
   flex: 1;
   min-width: 0;
   overflow: auto;
-  padding: 25px 28px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: var(--md-s5);

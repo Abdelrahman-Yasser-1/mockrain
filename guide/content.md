@@ -8,7 +8,7 @@ questions: [How do I publish an entry?, How do I add a language?, How do I make 
 ---
 # Entries, types and languages
 
-**Content** has four sections: **Entries**, **Content types**, **Languages** and **Media**.
+In **Content**, use arrows and Enter to open **Entries**, **Content types**, **Languages** or **Media**.
 
 To publish your first entry:
 

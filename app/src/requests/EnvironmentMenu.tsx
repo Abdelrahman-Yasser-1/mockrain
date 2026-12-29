@@ -112,7 +112,7 @@ export function EnvironmentMenu({
                   }}
                 >
                   <span className="runner-env-dot" aria-hidden="true" />
-                  <span>{item.name}</span>
+                  <span dir="auto">{item.name}</span>
                   {item.name === active && <span className="runner-count">active</span>}
                 </button>
               </li>

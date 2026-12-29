@@ -1,8 +1,9 @@
+import { CallStatus } from '../calls/parts';
 import { useState } from 'react';
 
 import { clockTime } from '../lib/clock';
 import type { RunnerRunReport } from '../api/admin-api.gen';
-import { formatSize, statusTone } from './model';
+import { formatSize } from './model';
 import { checkCount, checksText, failedPaths, isFailure, runCommand } from './runs';
 
 export type RunReportProps = Readonly<{
@@ -196,7 +197,7 @@ export function RunReport({
                         }}
                       >
                         {result.method !== undefined && (
-                          <span className={`runner-method m-${result.method.toLowerCase()}`}>
+                          <span className="sky-method" data-method={result.method}>
                             {result.method === 'DELETE' ? 'DEL' : result.method}
                           </span>
                         )}
@@ -211,9 +212,7 @@ export function RunReport({
                       ) : result.status === undefined ? (
                         <span className="runner-muted">no answer</span>
                       ) : (
-                        <span className={`runner-status ${statusTone(result.status)}`}>
-                          {result.status}
-                        </span>
+                        <CallStatus status={result.status} />
                       )}
                     </td>
                     <td

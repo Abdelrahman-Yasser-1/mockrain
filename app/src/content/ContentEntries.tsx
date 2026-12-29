@@ -231,7 +231,7 @@ export function ContentEntries({ backend }: Readonly<{ backend: string }>) {
         <nav ref={typeNav} className="entries-types" aria-label="Content types" onKeyDown={onTypeKey}>
           {list.map((item) => (
             <button key={item.name} type="button" aria-current={item.name === type.name ? 'page' : undefined} aria-label={`${labelOf(item)}, ${String(item.entries ?? 0)} ${item.entries === 1 ? 'entry' : 'entries'}`} onClick={() => { choose(item.name); }}>
-              <span>{labelOf(item)}</span>
+              <span dir="auto" title={labelOf(item)}>{labelOf(item)}</span>
               <span className="content-count">{item.entries ?? 0}</span>
             </button>
           ))}

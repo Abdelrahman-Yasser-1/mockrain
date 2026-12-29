@@ -59,8 +59,8 @@ const drawn = (method: string) => (method === 'DELETE' ? 'DEL' : method);
 function RowContent({ summary, edited }: Readonly<{ summary: RunnerRequestSummary; edited: boolean }>) {
   return (
     <>
-      <span className={`runner-method m-${summary.method.toLowerCase()}`} aria-hidden="true">{drawn(summary.method)}</span>
-      <span className="runner-request-name" aria-hidden="true">{summary.name}</span>
+      <span className="sky-method" data-method={summary.method} aria-hidden="true">{drawn(summary.method)}</span>
+      <span className="runner-request-name" dir="auto" aria-hidden="true">{summary.name}</span>
       {edited ? <span className="runner-dot" aria-hidden="true" /> : null}
     </>
   );
@@ -201,7 +201,7 @@ export function RequestTree(props: RequestTreeProps) {
             {environments.map((item) => (
               <li key={item.name}>
                 <button type="button" title={item.name} aria-current={item.name === props.shownEnvironment ? 'true' : undefined} onClick={() => { props.onEnvironment(item.name); }}>
-                  <span className="runner-request-name">{item.name}</span>
+                  <span className="runner-request-name" dir="auto">{item.name}</span>
                   {item.name === props.activeEnvironment ? <span className="runner-env-active">Active</span> : null}
                 </button>
               </li>
@@ -240,7 +240,7 @@ export function RequestTree(props: RequestTreeProps) {
           ) : collections.length === 0 ? (
             <div className="runner-list-empty">
               <p>No saved requests yet</p>
-              <p className="runner-muted">Send one, then choose Save to keep it as a file in this backend&apos;s folder.</p>
+              {canWrite && <p className="runner-muted">Send one, then choose Save to keep it as a file in this backend&apos;s folder.</p>}
             </div>
           ) : shown.length === 0 ? (
             <div className="runner-list-empty">

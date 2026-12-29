@@ -65,7 +65,7 @@ function Editor({ field, draft, label, onDraft, onKey, onBlur }: Readonly<{ fiel
       </select>
     );
   }
-  return <input {...common} value={draft} spellCheck={false} onChange={(event) => { onDraft(event.target.value); }} />;
+  return <input dir="auto" {...common} value={draft} spellCheck={false} onChange={(event) => { onDraft(event.target.value); }} />;
 }
 
 /** The records of one table as a spreadsheet-like grid: one focused cell, inline edit and multi-select. */
@@ -247,7 +247,7 @@ export function Grid({ table, fields, rows, selection, onSelection, canWrite, so
                 const isEditing = editing?.row === r && editing.col === col;
                 const value = row[field.name];
                 return (
-                  <td key={field.name} {...props(col)} className={[field.type === 'number' || field.type === 'relation' || field.type === 'boolean' ? 'mono' : '', isEditing ? 'edit' : ''].join(' ').trim() || undefined}>
+                  <td dir="auto" title={cellText(value)} key={field.name} {...props(col)} className={[field.type === 'number' || field.type === 'relation' || field.type === 'boolean' ? 'mono' : '', isEditing ? 'edit' : ''].join(' ').trim() || undefined}>
                     {isEditing ? (
                       <Editor
                         field={field}

@@ -6,7 +6,7 @@ export function PageHead({ id, title, count, line, children }: Readonly<{ id: st
   return (
     <header className="content-head">
       <div className="content-title">
-        <h2 id={id} tabIndex={-1}>{title}</h2>
+        <h2 dir="auto" id={id} tabIndex={-1}>{title}</h2>
         {count === undefined ? null : <span className="calls-count">{count}</span>}
         <div className="content-actions">{children}</div>
       </div>

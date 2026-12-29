@@ -1,3 +1,4 @@
+import { CallStatus } from '../calls/parts';
 import { useState } from 'react';
 
 import type { RunnerHistoryEntry } from '../api/admin-api.gen';
@@ -15,7 +16,7 @@ import {
   type HistoryFilter,
   type StatusFilter,
 } from './history';
-import { formatSize, shortUrl, statusTone } from './model';
+import { formatSize, shortUrl } from './model';
 
 export type HistoryViewProps = Readonly<{
   entries: readonly RunnerHistoryEntry[];
@@ -29,7 +30,7 @@ export type HistoryViewProps = Readonly<{
 }>;
 
 const methodChip = (method: string) => (
-  <span className={`runner-method m-${method.toLowerCase()}`}>
+  <span className="sky-method" data-method={method}>
     {method === 'DELETE' ? 'DEL' : method}
   </span>
 );
@@ -38,7 +39,7 @@ const statusCell = (entry: RunnerHistoryEntry) =>
   entry.status === undefined ? (
     <span className="runner-run-bad">no answer</span>
   ) : (
-    <span className={`runner-status ${statusTone(entry.status)}`}>{entry.status}</span>
+    <CallStatus status={entry.status} />
   );
 
 /**

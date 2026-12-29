@@ -12,19 +12,27 @@
   gap: var(--md-s4);
   height: var(--md-controlSm);
   padding: 0 var(--md-s5);
-  border: 1px solid var(--md-line2);
-  border-radius: var(--md-r2);
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--md-full);
   background: transparent;
   color: var(--md-dim);
   font-size: var(--md-fs-sm);
 }
+.entries-types button > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entries-types button:hover {
+  background: var(--md-elev);
+}
 .entries-types button[aria-current='page'] {
-  border-color: var(--md-live);
+  color: var(--md-live);
   background: var(--md-live-dim);
-  color: var(--md-chalk);
 }
 .entries-types button.entries-new-type {
-  border-style: dashed;
+  color: var(--md-live);
 }
 .entries-types .content-count {
   margin-left: 0;

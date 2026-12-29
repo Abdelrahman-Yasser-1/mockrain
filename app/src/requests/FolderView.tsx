@@ -1,3 +1,4 @@
+import { CallStatus } from '../calls/parts';
 import { useState, type DragEvent, type KeyboardEvent } from 'react';
 
 import type { RunnerFolder, RunnerFolderSettings, RunnerRunReport } from '../api/admin-api.gen';
@@ -15,7 +16,6 @@ import {
   parentOf,
   reordered,
 } from './folders';
-import { statusTone } from './model';
 import { Glyph } from '../ui/Glyph';
 
 export type FolderViewProps = Readonly<{
@@ -542,10 +542,10 @@ export function FolderView({
                           onOpenRequest(summary.path);
                         }}
                       >
-                        <span className={`runner-method m-${summary.method.toLowerCase()}`}>
+                        <span className="sky-method" data-method={summary.method}>
                           {summary.method === 'DELETE' ? 'DEL' : summary.method}
                         </span>
-                        <span>{summary.name}</span>
+                        <span dir="auto">{summary.name}</span>
                       </button>
                     </td>
                     <td className="runner-folder-file">{summary.name}.json</td>
@@ -556,9 +556,7 @@ export function FolderView({
                         <span className="runner-run-bad">{result.error ?? 'failed'}</span>
                       ) : (
                         <span>
-                          <span className={`runner-status ${statusTone(result.status)}`}>
-                            {result.status}
-                          </span>
+                          <CallStatus status={result.status} />
                           {result.totalMs === undefined ? '' : ` · ${String(result.totalMs)} ms`}
                         </span>
                       )}

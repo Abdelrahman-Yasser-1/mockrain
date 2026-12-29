@@ -9,7 +9,7 @@ questions: [How do I send a request?]
 # Send requests to any API
 
 1. Open **Requests** and choose **New request**.
-2. Pick a method, type a URL and choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The engine sends it, so CORS does not apply.
+2. In the bar below the editor, pick a method, type a URL and choose **Send**, or press ⌘↵ (Ctrl+Enter off a Mac). The engine sends it, so CORS does not apply.
 3. Read the status, the time and the body. **Tree** copies the path of a value when you choose it. **Save as response** keeps the answer on a route.
 4. Choose **Save**. The request is a file under `requests/`, ready for git.
 

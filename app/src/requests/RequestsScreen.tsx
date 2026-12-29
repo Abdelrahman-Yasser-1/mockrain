@@ -1153,7 +1153,7 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
                   id: item.id,
                   title: item.name,
                   icon: (
-                    <span className={`runner-method m-${item.input.request.method.toLowerCase()}`}>
+                    <span className="sky-method" data-method={item.input.request.method}>
                       {item.input.request.method}
                     </span>
                   ),
@@ -1382,10 +1382,14 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
             {tab === undefined ? (
               <div className="runner-empty">
                 <h2>No request open</h2>
-                <p>
-                  Open a saved request from the list, or start a new one. Requests are sent by this
-                  backend's engine, so CORS does not apply.
-                </p>
+                {canWrite ? (
+                  <p>
+                    Open a saved request from the list, or start a new one. Requests are sent by this
+                    backend's engine, so CORS does not apply.
+                  </p>
+                ) : (
+                  <p>Open a saved request from the list to inspect its method, URL and settings.</p>
+                )}
                 {canWrite && (
                   <button type="button" className="primary" onClick={() => { newRequest(); }}>
                     New request
@@ -1394,40 +1398,6 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
               </div>
             ) : (
               <TabPanel groupId={TAB_GROUP} tabId={tab.id} active>
-                <UrlBar
-                  method={tab.input.request.method}
-                  url={tab.input.request.url}
-                  urlRef={address}
-                  environment={chipEnvironment}
-                  environmentName={shownEnvironment}
-                  sending={send.isPending && send.variables.id === tab.id}
-                  canSend={canWrite}
-                  canSave={canWrite}
-                  dirty={isDirty(tab)}
-                  onMethod={(method) => {
-                    setRequest({ ...tab.input.request, method });
-                  }}
-                  onUrl={(url) => {
-                    setRequest({ ...tab.input.request, url });
-                  }}
-                  onCurl={(command) => {
-                    curl.mutate({ target: tab, command });
-                  }}
-                  onSend={sendNow}
-                  onSave={save}
-                  onCopyCurl={copyCurl}
-                  copied={copied?.id === tab.id ? copied.state : undefined}
-                  onCode={openCode}
-                  live={
-                    kind === undefined
-                      ? undefined
-                      : liveState?.opening === true
-                        ? 'opening'
-                        : liveState?.session?.state === 'open'
-                          ? 'open'
-                          : 'idle'
-                  }
-                />
                 {warnings.length > 0 && (
                   <ul className="runner-warnings" aria-label="Before you send">
                     {warnings.map((text) => (
@@ -1481,6 +1451,40 @@ export function RequestsScreen({ backend, handed }: Readonly<{ backend: string; 
                     />
                   </div>
                 )}
+                <UrlBar
+                  method={tab.input.request.method}
+                  url={tab.input.request.url}
+                  urlRef={address}
+                  environment={chipEnvironment}
+                  environmentName={shownEnvironment}
+                  sending={send.isPending && send.variables.id === tab.id}
+                  canSend={canWrite}
+                  canSave={canWrite}
+                  dirty={isDirty(tab)}
+                  onMethod={(method) => {
+                    setRequest({ ...tab.input.request, method });
+                  }}
+                  onUrl={(url) => {
+                    setRequest({ ...tab.input.request, url });
+                  }}
+                  onCurl={(command) => {
+                    curl.mutate({ target: tab, command });
+                  }}
+                  onSend={sendNow}
+                  onSave={save}
+                  onCopyCurl={copyCurl}
+                  copied={copied?.id === tab.id ? copied.state : undefined}
+                  onCode={openCode}
+                  live={
+                    kind === undefined
+                      ? undefined
+                      : liveState?.opening === true
+                        ? 'opening'
+                        : liveState?.session?.state === 'open'
+                          ? 'open'
+                          : 'idle'
+                  }
+                />
               </TabPanel>
             )}
           </div>

@@ -8,7 +8,7 @@ questions: [How do I edit a record?, How do I add a record?, How do I import rec
 ---
 # Tables and users
 
-**Data** lists the tables of the backend, then **Users and tokens**.
+**Data** lists the tables of the backend, then **Users and tokens**. In narrow windows the list moves above the records. Use arrows and Enter to open a table.
 
 To change a record:
 

@@ -36,7 +36,7 @@ and the owner merges it.
 - [x] **S3** Home: folders, routes with their live answer, live calls with the chart
 - [x] **S4** Routes: list, tabs, answers, parts of a route, send bar
 - [x] **S5** Traffic, History and Simulate
-- [ ] **S6** Requests, Data, Content
+- [x] **S6** Requests, Data, Content
 - [ ] **S7** Settings, Agents, Share, Connect, Help, About and what is left; old styles removed
 - [x] **S8** Docs site: first page and docs pages
 - [ ] **S9** New pictures of the app in the docs site, the guide and the design baseline
