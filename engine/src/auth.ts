@@ -105,7 +105,7 @@ export interface FixedTokens {
 /** App users, tokens and the checks `auth: "bearer"` endpoints use. One per engine. */
 export class AuthService {
   readonly accounts: Accounts;
-  private readonly secret: Buffer;
+  private secret: Buffer;
   private readonly settings: () => AuthConfigValue;
   private readonly now: () => Date;
   private readonly corsOrigins: () => readonly string[];
@@ -122,6 +122,12 @@ export class AuthService {
     this.secret = secret;
     this.settings = settings;
     this.now = now;
+  }
+
+  /** Reused user ids and token versions must never validate a JWT from before reset. */
+  useResetKey(master: Buffer, nonce: string): void {
+    this.secret = createHmac('sha256', master).update(`reset:${nonce}`).digest();
+    this.fixedVersion = -1;
   }
 
   /**

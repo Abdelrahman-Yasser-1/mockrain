@@ -4,12 +4,13 @@ import { Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { RunningBackend } from '../src/app.ts';
+import { startBackend, type RunningBackend } from '../src/app.ts';
 import { crudEndpoints } from '../src/folder.ts';
 import type { BackendInput } from '../src/schema.ts';
 import type { SeedReset, SnapshotInfo, SnapshotRestore } from '../src/shared/admin-api.ts';
 import { MAX_AUTOMATIC_SNAPSHOTS } from '../src/snapshots.ts';
 
+import { alerts, mine } from './crud-helpers.ts';
 import { serve, stopAll } from './helpers.ts';
 
 afterEach(stopAll);
@@ -23,13 +24,13 @@ const definition = (): BackendInput => ({
   auth: { seedUsers: [{ username: 'emilys', password: 'emilyspass' }] },
 });
 
-async function setup(): Promise<{ dir: string; backend: RunningBackend; admin: (method: string, path: string, body?: unknown) => Promise<Response> }> {
+async function setup(input = definition()): Promise<{ dir: string; backend: RunningBackend; admin: (method: string, path: string, body?: unknown) => Promise<Response> }> {
   // The seed file has to exist before the first start, so the backend is served from a folder written here.
   const served = await serve({ name: 'empty' }, { watch: false });
   const { dir, backend } = served;
   mkdirSync(join(dir, 'seed'), { recursive: true });
   writeFileSync(join(dir, 'seed', 'todos.json'), JSON.stringify(seed));
-  await backend.manager.commit(definition());
+  await backend.manager.commit(input);
   const admin = (method: string, path: string, body?: unknown): Promise<Response> =>
     fetch(`http://127.0.0.1:${String(backend.admin.port)}/__admin${path}`, {
       method,
@@ -158,6 +159,42 @@ describe('named snapshots', () => {
 });
 
 describe('reset to seed', () => {
+  it('AC-1: keeps seed owners and refuses both old tokens when user ids are reused', async () => {
+    const { backend, admin } = await setup(alerts([mine({ path: '/alerts', method: 'GET', action: 'list' })]));
+    const auth = backend.engine.auth;
+    const before = await auth.login('ocean', 'pass1234');
+    if (!before.ok) throw new Error('Seed login failed');
+    expect(before.user.id).toBe(2);
+    expect((await admin('POST', '/users', { username: 'newbie', password: 'secret-pass' })).status).toBe(201);
+
+    expect((await admin('POST', '/reset-to-seed')).status).toBe(200);
+    const after = await auth.login('ocean', 'pass1234');
+    if (!after.ok) throw new Error('Login after reset failed');
+    const response = await fetch(`http://127.0.0.1:${String(backend.port)}/alerts`, {
+      headers: { authorization: `Bearer ${after.accessToken}` },
+    });
+    expect(await response.json()).toMatchObject({ alerts: [{ title: 'Three', owner: 2 }] });
+    expect(after.user.id).toBe(before.user.id);
+    expect(auth.refresh(before.refreshToken).ok).toBe(false);
+    expect(auth.userFromToken(before.accessToken)).toBeUndefined();
+  });
+
+  it('keeps a login from after a reset, also when the reset is undone and the backend starts again', async () => {
+    const { dir, backend, admin } = await setup();
+    const reset = (await (await admin('POST', '/reset-to-seed')).json()) as SeedReset;
+    expect((await admin('POST', `/snapshots/${reset.before.id}/restore`)).status).toBe(200);
+    const login = await backend.engine.auth.login('emilys', 'emilyspass');
+    if (!login.ok) throw new Error('Login after the undo failed');
+    await backend.stop();
+
+    const again = await startBackend(dir, { port: 0, host: '127.0.0.1', https: false, adminListener: false });
+    try {
+      expect(again.engine.auth.userFromToken(login.accessToken)).toBeDefined();
+    } finally {
+      await again.stop();
+    }
+  });
+
   it('puts the seed rows and seed users back, after an automatic snapshot', async () => {
     const { backend, admin } = await setup();
     backend.engine.store.insert('todos', { title: 'Extra' });
