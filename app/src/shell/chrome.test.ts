@@ -69,6 +69,10 @@ describe('the window contract (T17.C13)', () => {
     expect(window).not.toHaveProperty('trafficLightPosition');
   });
 
+  it('S0: keeps the size of the window fixed on every system', () => {
+    for (const config of [shared, macos]) expect(main(config)).toMatchObject({ resizable: false });
+  });
+
   it('gives macOS the same window with only the overlay title bar added', () => {
     const window = main(macos);
     expect(window).toBeDefined();

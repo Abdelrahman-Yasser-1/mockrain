@@ -9,6 +9,7 @@
         "height": 760,
         "minWidth": 800,
         "minHeight": 600,
+        "resizable": false,
         "decorations": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
