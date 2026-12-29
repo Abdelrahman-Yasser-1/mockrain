@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulate slow and broken answers | Mockrain docs</title>
+  <meta name="description" content="Learn how to make Mockrain return errors, rate limits, and slow answers so you can test every path in your app.">
+  <meta property="og:title" content="Simulate slow and broken answers | Mockrain docs">
+  <meta property="og:description" content="Make Mockrain return errors, rate limits, and slow answers so you can test every path in your app.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#eceff4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314161c'/%3E%3Cpath d='M11 10l-1.5 9M16.5 9l-1.5 11M22 10l-1.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    (function () {
+      try {
+        var query = new URLSearchParams(window.location.search).get('tone');
+        var saved = null;
+        try { saved = localStorage.getItem('mockrain-tone'); } catch (err) {}
+        var tone = (query === 'dark' || query === 'light') ? query
+          : ((saved === 'dark' || saved === 'light') ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        document.documentElement.setAttribute('data-tone', tone);
+      } catch (err) {
+        document.documentElement.setAttribute('data-tone', 'light');
+      }
+    })();
+  </script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8.5 9.5l-1.2 5.5M12.5 9l-1.2 6M16.5 9.5l-1.2 5.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 1 0 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  </svg>
+
+  <header class="docs-top">
+    <div class="docs-top-inner">
+      <a class="brand" href="index.html" aria-label="Mockrain home"><img class="icon" src="brand-mark.svg" alt=""><span>Mockrain</span></a>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a class="docs-top-link" href="index.html">Home</a>
+        <a class="docs-top-link" href="index.html#download">Download</a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-side" id="guides" aria-label="Docs navigation">
+      <label class="search-field">
+        <span class="sr-only">Search docs</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input type="search" placeholder="Search docs" data-doc-search autocomplete="off" spellcheck="false">
+      </label>
+      <p class="search-empty" data-search-empty hidden>No pages match that search.</p>
+      <button class="pages-toggle" type="button" aria-expanded="false" aria-controls="doc-pages">All pages</button>
+      <nav class="side-nav" id="doc-pages" aria-label="Docs pages">
+        <div class="side-group">
+          <p class="side-label">Start here</p>
+          <ul class="side-list">
+            <li class="side-item"><a class="side-link" href="#overview">Overview</a></li>
+            <li class="side-item"><a class="side-link" href="index.html#try">Try the demo</a></li>
+            <li class="side-item"><a class="side-link" href="index.html#download">Download</a></li>
+          </ul>
+        </div>
+        <div class="side-group">
+          <p class="side-label">Build</p>
+          <ul class="side-list">
+            <li class="side-item"><a class="side-link" href="docs.html" aria-current="page">Simulate slow and broken answers</a></li>
+            <li class="side-item"><a class="side-link" href="#answers">Choose an answer</a></li>
+            <li class="side-item"><a class="side-link" href="#delay">Add a delay</a></li>
+            <li class="side-item"><a class="side-link" href="index.html#tests">Use it in tests</a></li>
+          </ul>
+        </div>
+        <div class="side-group">
+          <p class="side-label">Look up</p>
+          <ul class="side-list">
+            <li class="side-item"><a class="side-link" href="#answer-types">Answer types</a></li>
+            <li class="side-item"><a class="side-link" href="index.html#import">Import an API</a></li>
+            <li class="side-item"><a class="side-link" href="index.html#questions">Questions</a></li>
+            <li class="side-item"><a class="side-link" href="#changelog">Changelog</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="docs-sheet" id="main">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">Simulate slow and broken answers</span>
+      </nav>
+
+      <header>
+        <h1 id="overview">Simulate slow and broken answers</h1>
+        <p class="docs-meta">Updated for version 1.0.0-beta.1</p>
+        <p class="docs-intro">Most apps are only tested on the happy path. Real backends also return errors, rate limits, and answers that take too long. This guide shows how to make Mockrain answer that way on purpose, so you can check those paths without changing your real backend.</p>
+      </header>
+
+      <section>
+        <h2 id="answers">Choose an answer</h2>
+        <p class="doc-p">Every route has a set of answers. The first one is used by default. Open a route, choose the answer you want, and Mockrain serves it on the next call your app makes.</p>
+        <div class="table-wrap" id="answer-types">
+          <table class="docs-table">
+            <caption class="sr-only">Answers for GET /products/1 and what each one returns</caption>
+            <thead>
+              <tr>
+                <th scope="col">Answer</th>
+                <th scope="col">Status</th>
+                <th scope="col">What your app gets</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Normal</td>
+                <td><span class="state-badge ok">200</span></td>
+                <td>The product JSON from your route file</td>
+              </tr>
+              <tr>
+                <td>Not found</td>
+                <td><span class="state-badge bad">404</span></td>
+                <td>A JSON error that says the product does not exist</td>
+              </tr>
+              <tr>
+                <td>Rate limited</td>
+                <td><span class="state-badge warn">429</span></td>
+                <td>A JSON error asking the app to slow down</td>
+              </tr>
+              <tr>
+                <td>Server error</td>
+                <td><span class="state-badge bad">500</span></td>
+                <td>A JSON error with no product data</td>
+              </tr>
+              <tr>
+                <td>Slow</td>
+                <td><span class="state-badge ok">200</span></td>
+                <td>The normal product JSON, after the delay you set</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="delay">Add a delay</h2>
+        <p class="doc-p">Delay works like any other part of an answer. Select the route, open the answer list, and choose <strong>200 Slow</strong>. Then set how long Mockrain should wait before it sends the first byte.</p>
+        <p class="doc-p">Here is the answer used in the demo shop. It waits two seconds, then returns the normal product body.</p>
+        <div class="doc-code">
+          <div class="code-head">
+            <span class="mono">slow-product.json</span>
+            <button class="copy-btn" type="button" data-copy="slow-code" aria-label="Copy slow answer example">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <span class="copy-text">Copy</span>
+            </button>
+          </div>
+          <pre><code id="slow-code">{
+  <span class="l-key">"route"</span>: <span class="l-str">"GET /products/1"</span>,
+  <span class="l-key">"answer"</span>: <span class="l-str">"slow"</span>,
+  <span class="l-key">"status"</span>: <span class="l-num">200</span>,
+  <span class="l-key">"delayMs"</span>: <span class="l-num">2000</span>,
+  <span class="l-key">"body"</span>: {
+    <span class="l-key">"title"</span>: <span class="l-str">"Essence Mascara"</span>,
+    <span class="l-key">"price"</span>: <span class="l-num">9.99</span>
+  }
+}</code></pre>
+        </div>
+        <div class="doc-note" role="note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div>
+            <p class="doc-note-title">Slow answers still count as success</p>
+            <p>A delayed answer keeps status 200. If you want your app to treat the wait as a failure, choose 404 Not found or 500 Server error instead.</p>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Guide pages">
+        <a class="pager-link prev" href="#answers">
+          <span class="pager-dir"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Previous</span>
+          <span class="pager-title">Choose an answer</span>
+        </a>
+        <a class="pager-link next" href="index.html#tests">
+          <span class="pager-dir">Next<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+          <span class="pager-title">Use the same backend in your tests</span>
+        </a>
+      </nav>
+
+      <section class="doc-changelog" id="changelog" aria-labelledby="changelog-title">
+        <h2 id="changelog-title">Changelog</h2>
+        <p class="doc-p"><strong>1.0.0-beta.1</strong> is the first public beta. Installer files are not signed yet. If macOS warns you on first launch, see <a class="link" href="index.html#questions">Why does my Mac show a warning?</a></p>
+      </section>
+    </main>
+  </div>
+<script>
+{ // The menu of pages is closed on phones until it is asked for.
+  const toggle = document.querySelector('.pages-toggle');
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
+  document.querySelector('[data-doc-search]').addEventListener('input', () => toggle.setAttribute('aria-expanded', 'true'));
+}
+</script>
+</body>
+</html>

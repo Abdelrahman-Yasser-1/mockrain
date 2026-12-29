@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockrain, a fake backend on your computer</title>
+  <meta name="description" content="Mockrain runs a fake backend on your computer, for any app or framework. Switch a route to an error, and your app gets it on its next call.">
+  <meta property="og:title" content="Mockrain, a fake backend on your computer">
+  <meta property="og:description" content="Choose what your backend answers. Free and open source, for macOS, Windows and Linux.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#eceff4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314161c'/%3E%3Cpath d='M11 10l-1.5 9M16.5 9l-1.5 11M22 10l-1.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    (function () {
+      try {
+        var query = new URLSearchParams(window.location.search).get('tone');
+        var saved = null;
+        try { saved = localStorage.getItem('mockrain-tone'); } catch (err) {}
+        var tone = (query === 'dark' || query === 'light') ? query
+          : ((saved === 'dark' || saved === 'light') ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        document.documentElement.setAttribute('data-tone', tone);
+      } catch (err) {
+        document.documentElement.setAttribute('data-tone', 'light');
+      }
+    })();
+  </script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8.5 9.5l-1.2 5.5M12.5 9l-1.2 6M16.5 9.5l-1.2 5.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4 19.5h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h6.5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6.5 5 13L17 12h4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.75"/><path d="M5 5.5v6c0 1.5 3.1 2.75 7 2.75s7-1.25 7-2.75v-6M5 11.5v6c0 1.5 3.1 2.75 7 2.75s7-1.25 7-2.75v-6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H7Z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.3"/><path d="m4.5 17 4.5-4 3.5 3 2.5-2 4.5 4"/></symbol>
+    <symbol id="i-code-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H7Z"/><path d="M14 3.5v4h4M10.5 12l-2 2 2 2M14 12l2 2-2 2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+  </svg>
+
+  <div class="mobile-menu" id="mobile-menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu-top">
+      <a class="brand" href="index.html"><img class="icon" src="brand-mark.svg" alt=""><span>Mockrain</span></a>
+      <button class="icon-btn" type="button" data-menu-close aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <nav class="mobile-menu-links" aria-label="Mobile">
+      <a href="docs.html">Docs <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+      <a href="docs.html#guides">Guides <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+      <a href="docs.html#changelog">Changelog <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+      <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    </nav>
+    <div class="mobile-menu-foot">
+      <button class="menu-tone theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
+        <svg class="icon icon-sm icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-sm icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <span data-tone-text>Dark mode</span>
+      </button>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+
+      <nav class="notch" aria-label="Main">
+        <span class="notch-shoulder left" aria-hidden="true"></span>
+        <div class="notch-bar">
+          <a class="brand" href="index.html" aria-label="Mockrain home"><img class="icon" src="brand-mark.svg" alt=""><span>Mockrain</span></a>
+          <div class="notch-links">
+            <a class="notch-link" href="docs.html">Docs</a>
+            <a class="notch-link" href="docs.html#guides">Guides</a>
+            <a class="notch-link" href="docs.html#changelog">Changelog</a>
+            <a class="notch-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <div class="notch-actions">
+            <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+              <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+              <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            </button>
+            <a class="btn btn-ink btn-sm" href="#download">Download</a>
+          </div>
+          <div class="notch-mobile">
+            <a class="btn btn-ink btn-sm" href="#download">Download</a>
+            <button class="icon-btn" type="button" data-menu-open aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+              <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+            </button>
+          </div>
+        </div>
+        <span class="notch-shoulder right" aria-hidden="true"></span>
+      </nav>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Choose what your backend answers</h1>
+          <p class="hero-lede">Mockrain runs a fake backend on your computer, for any app or framework. Switch a route to an error, and your app gets it on its next call.</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#download">Download the beta</a>
+            <a class="btn btn-soft" href="docs.html">Read the docs</a>
+          </div>
+          <p class="hero-note">Free and open source, for macOS, Windows and Linux.</p>
+        </div>
+        <div class="app-window" role="img" aria-label="The Mockrain app: a shop backend with a tree of routes and a 200 Normal answer for GET /products/1 that returns the Essence Mascara product as JSON.">
+          <div class="aw-bar">
+            <span class="aw-brand"><img class="icon" src="brand-mark.svg" alt="">Mockrain</span>
+            <span class="aw-divider" aria-hidden="true"></span>
+            <span class="aw-project">Shop</span>
+            <span class="aw-running"><span class="live-dot"></span>Running</span>
+            <span class="aw-bar-spacer"></span>
+            <span class="aw-url-chip">localhost:8443</span>
+          </div>
+          <div class="aw-body">
+            <div class="aw-rail" aria-hidden="true">
+              <span class="is-active"><svg class="icon"><use href="#i-route"></use></svg></span>
+              <span><svg class="icon"><use href="#i-activity"></use></svg></span>
+              <span><svg class="icon"><use href="#i-database"></use></svg></span>
+              <span><svg class="icon"><use href="#i-folder"></use></svg></span>
+              <span><svg class="icon"><use href="#i-message"></use></svg></span>
+            </div>
+            <div class="aw-tree" aria-hidden="true">
+              <div class="aw-tree-head"><span>Routes</span><svg class="icon"><use href="#i-plus"></use></svg></div>
+              <p class="aw-group"><svg class="icon"><use href="#i-folder"></use></svg>Products</p>
+              <div class="aw-route"><span class="m m-get">GET</span>/products</div>
+              <div class="aw-route is-active"><span class="m m-get">GET</span>/products/1</div>
+              <div class="aw-route"><span class="m m-post">POST</span>/products</div>
+              <div class="aw-route"><span class="m m-del">DELETE</span>/products/1</div>
+              <p class="aw-group"><svg class="icon"><use href="#i-folder"></use></svg>Orders</p>
+              <div class="aw-route"><span class="m m-get">GET</span>/orders</div>
+              <div class="aw-route"><span class="m m-post">POST</span>/orders</div>
+              <p class="aw-group"><svg class="icon"><use href="#i-folder"></use></svg>Auth</p>
+              <div class="aw-route"><span class="m m-post">POST</span>/login</div>
+            </div>
+            <div class="aw-main" aria-hidden="true">
+              <div class="aw-tabs">
+                <div class="aw-tab is-active"><span class="m m-get">GET</span>/products/1</div>
+                <div class="aw-tab"><span class="m m-post">POST</span>/cart</div>
+              </div>
+              <div class="aw-request">
+                <span class="aw-method">GET</span>
+                <span class="aw-url">http://localhost:8443/products/1</span>
+                <span class="aw-answer">200 Normal</span>
+              </div>
+              <div class="aw-label">Response body</div>
+              <pre class="aw-json"><code>{
+  <span class="k">"id"</span>: <span class="n">1</span>,
+  <span class="k">"title"</span>: <span class="s">"Essence Mascara"</span>,
+  <span class="k">"price"</span>: <span class="n">9.99</span>,
+  <span class="k">"category"</span>: <span class="s">"beauty"</span>,
+  <span class="k">"stock"</span>: <span class="n">99</span>,
+  <span class="k">"inStock"</span>: <span class="n">true</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 2. Try it -->
+    <section class="section" id="try" aria-labelledby="try-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <h2 id="try-title">Try it before you wire anything up</h2>
+          <p class="section-lede">Pick an answer on the right. The shop screen and the JSON change together, the same way your app would see them.</p>
+        </div>
+        <div class="try-grid">
+          <div class="phone-stage">
+            <div class="phone" role="group" aria-label="Example shop app">
+              <div class="phone-screen">
+                <div class="phone-speaker" aria-hidden="true"></div>
+                <div class="phone-bar">
+                  <span class="phone-shop">Shop</span>
+                  <span class="cart-wrap">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
+                    <span class="sr-only">Cart items</span>
+                    <span class="cart-count" id="cart-count" hidden></span>
+                  </span>
+                </div>
+                <div class="phone-view" id="phone-view" aria-live="polite">
+                  <div class="product-art" aria-hidden="true">
+                    <svg viewBox="0 0 120 148" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="44" y="42" width="32" height="84" rx="9" fill="var(--sheet)" />
+                      <rect x="40" y="14" width="40" height="32" rx="9" fill="var(--ink)" stroke="var(--ink)" />
+                      <path d="M49 23v9" stroke="var(--sheet)" />
+                      <path d="M44 58h32" />
+                      <path d="M52 76h16" />
+                      <path d="M54 85h12" />
+                      <path d="M52 108c4 3 8 3 12 0" />
+                    </svg>
+                  </div>
+                  <div class="product-info">
+                    <p class="product-cat">Beauty</p>
+                    <h3 class="product-title">Essence Mascara</h3>
+                    <p class="product-desc">A popular mascara for everyday wear.</p>
+                    <div class="product-buy">
+                      <span class="price">$9.99</span>
+                      <button class="btn btn-ink btn-sm" type="button" data-action="add">Add to cart</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-card">
+            <div class="demo-head">
+              <div>
+                <p class="demo-path"><span class="m m-get">GET</span>/products/1</p>
+                <h3>Choose the answer</h3>
+              </div>
+              <span class="live"><span class="live-dot"></span>Live</span>
+            </div>
+            <div class="answers" role="group" aria-label="Choose what GET /products/1 returns">
+              <button class="answer" type="button" data-answer="normal" aria-pressed="true">
+                <span class="answer-code">200</span><span>Normal</span>
+                <svg class="icon icon-sm answer-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="answer" type="button" data-answer="notfound" aria-pressed="false">
+                <span class="answer-code">404</span><span>Not found</span>
+                <svg class="icon icon-sm answer-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="answer" type="button" data-answer="limited" aria-pressed="false">
+                <span class="answer-code">429</span><span>Rate limited</span>
+                <svg class="icon icon-sm answer-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="answer" type="button" data-answer="error" aria-pressed="false">
+                <span class="answer-code">500</span><span>Server error</span>
+                <svg class="icon icon-sm answer-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="answer" type="button" data-answer="slow" aria-pressed="false">
+                <span class="answer-code">200</span><span>Slow</span>
+                <svg class="icon icon-sm answer-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+            </div>
+            <div class="json-box">
+              <div class="json-head">
+                <span class="json-status" id="json-status">200 OK</span>
+                <button class="copy-btn" type="button" data-copy="json-output" aria-label="Copy JSON response">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                  <span class="copy-text">Copy JSON</span>
+                </button>
+              </div>
+              <pre><code id="json-output">{
+  <span class="j-key">"id"</span><span class="j-dim">: </span><span class="j-num">1</span><span class="j-dim">,</span>
+  <span class="j-key">"title"</span><span class="j-dim">: </span><span class="j-str">"Essence Mascara"</span><span class="j-dim">,</span>
+  <span class="j-key">"price"</span><span class="j-dim">: </span><span class="j-num">9.99</span><span class="j-dim">,</span>
+  <span class="j-key">"category"</span><span class="j-dim">: </span><span class="j-str">"beauty"</span><span class="j-dim">,</span>
+  <span class="j-key">"stock"</span><span class="j-dim">: </span><span class="j-num">99</span><span class="j-dim">,</span>
+  <span class="j-key">"inStock"</span><span class="j-dim">: </span><span class="j-lit">true</span>
+<span class="j-dim">}</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Bento grid -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <h2 id="features-title">Everything your app needs from a backend</h2>
+          <p class="section-lede">Mock it, break it, slow it down, and reshape it without changing how your app makes calls.</p>
+        </div>
+        <div class="bento">
+          <article class="b-card b-wide">
+            <svg class="icon b-icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+            <h3>See each call your app makes</h3>
+            <p>Every request lands in one list with its method, path, status, and timing. Open a call to inspect the headers and body your app sent.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="viz-box">
+                <div class="viz-bar"><span class="live"><span class="live-dot"></span>Live</span><span class="viz-bar-title">Calls from Shop</span></div>
+                <div class="log-row"><span class="log-m m-get">GET</span><span class="log-path">/products</span><span class="log-src">Route</span><span class="state-badge ok log-status">200</span></div>
+                <div class="log-row"><span class="log-m m-post">POST</span><span class="log-path">/cart</span><span class="log-src">Rule</span><span class="state-badge warn log-status">429</span></div>
+                <div class="log-row"><span class="log-m m-get">GET</span><span class="log-path">/products/1</span><span class="log-src">Rule</span><span class="state-badge bad log-status">500</span></div>
+                <div class="log-row"><span class="log-m m-other">PATCH</span><span class="log-path">/products/1</span><span class="log-src">Route</span><span class="state-badge ok log-status">200</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="b-card b-mid">
+            <svg class="icon b-icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <h3>Slow it down or break it</h3>
+            <p>Add latency, pick a status, or return a body that changes with the request. Your app sees what it would see on a bad day in production.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="viz-box viz-inset">
+                <div class="viz-pills">
+                  <span class="viz-pill"><span class="state-dot"></span>200 Normal</span>
+                  <span class="viz-pill"><span class="state-dot"></span>404 Not found</span>
+                  <span class="viz-pill"><span class="state-dot"></span>429 Rate limited</span>
+                  <span class="viz-pill is-on"><span class="state-dot"></span>500 Server error</span>
+                </div>
+                <div class="delay-row">
+                  <span class="delay-label">Delay</span>
+                  <span class="delay-track"></span>
+                  <span class="delay-val">2 s</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="b-card b-files">
+            <svg class="icon b-icon" aria-hidden="true"><use href="#i-file"></use></svg>
+            <h3>Answer with files and images</h3>
+            <p>Send back a PDF, an image, or a binary file with the right headers. Point a route at a real file and Mockrain returns its bytes unchanged.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="viz-box viz-files">
+                <div class="file-row is-on"><svg class="icon"><use href="#i-image"></use></svg><span class="file-name">hero.webp</span><span class="file-kind">Image</span></div>
+                <div class="file-row"><svg class="icon"><use href="#i-file"></use></svg><span class="file-name">receipt.pdf</span><span class="file-kind">Document</span></div>
+                <div class="file-row"><svg class="icon"><use href="#i-code-file"></use></svg><span class="file-name">catalog.json</span><span class="file-kind">Data</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="b-card b-data">
+            <svg class="icon b-icon" aria-hidden="true"><use href="#i-database"></use></svg>
+            <h3>Data that remembers</h3>
+            <p>Writes stick. Change a record in one call and the next request sees it, so carts and sign-ups behave like the real thing.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="viz-box viz-data">
+                <div class="data-op"><span class="m m-other">PATCH</span><span>/products/1</span></div>
+                <div class="data-body">{ "stock": <b>98</b> }</div>
+                <div class="data-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></div>
+                <div class="data-op"><span class="m m-get">GET</span><span>/products/1</span></div>
+                <div class="data-body">{ "stock": <b>98</b> }</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="b-card b-ai">
+            <svg class="icon b-icon" aria-hidden="true"><use href="#i-message"></use></svg>
+            <h3>Let your AI tool change it</h3>
+            <p>Connect your coding assistant over MCP. It can add routes, edit answers, and write seed data without leaving your editor.</p>
+            <div class="viz" aria-hidden="true">
+              <div class="viz-box viz-prompt">
+                <div class="prompt-label"><svg class="icon"><use href="#i-message"></use></svg>Your AI tool</div>
+                <p class="prompt-text">Add a 429 to POST /cart after ten requests.</p>
+                <div class="prompt-result"><svg class="icon"><use href="#i-check"></use></svg><span>routes/cart.json updated</span></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- 4. Ink panel: tests -->
+    <section class="ink-panel" id="tests" aria-labelledby="tests-title">
+      <div class="ink-wrap">
+        <div class="ink-copy">
+          <h2 id="tests-title">Use the same backend in your tests</h2>
+          <p class="ink-lede">Start the same shop routes inside your test run. There is no second config to maintain and no server to start by hand.</p>
+          <ul class="ink-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Same routes, answers, and seed data</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>No separate server to start or stop</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>One backend per test, closed when the test ends</span></li>
+          </ul>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="mono">shop.test.js</span>
+            <button class="copy-btn" type="button" data-copy="test-code" aria-label="Copy test example">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <span class="copy-text">Copy</span>
+            </button>
+          </div>
+          <pre class="ink-code"><code id="test-code"><span class="c-kw">import</span> { setupMockrainBackend } <span class="c-kw">from</span> <span class="c-str">'mockrain/test'</span>;
+
+<span class="c-kw">const</span> backend = <span class="c-fn">setupMockrainBackend</span>({ source: <span class="c-str">'./shop'</span> });
+
+<span class="c-fn">test</span>(<span class="c-str">'lists products'</span>, <span class="c-kw">async</span> () =&gt; {
+  <span class="c-kw">const</span> response = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(<span class="c-str">`${backend.url}/products`</span>);
+  <span class="c-fn">expect</span>(response.status).<span class="c-fn">toBe</span>(<span class="c-num">200</span>);
+});</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Bring the API you have -->
+    <section class="section api-section" id="import" aria-labelledby="api-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <h2 id="api-title">Bring the API you have</h2>
+          <p class="section-lede">Import the contract you already work with. Mockrain turns it into routes you can run, slow down, or edit.</p>
+        </div>
+        <ul class="api-tiles" aria-label="Supported imports">
+          <li class="api-tile">OpenAPI</li>
+          <li class="api-tile">Postman</li>
+          <li class="api-tile">Insomnia</li>
+          <li class="api-tile">Bruno</li>
+          <li class="api-tile">Mockoon</li>
+          <li class="api-tile">HAR</li>
+          <li class="api-tile">cURL</li>
+        </ul>
+      </div>
+    </section>
+    <!-- 6. Download panel -->
+    <section class="download-panel" id="download" aria-labelledby="download-title">
+      <div class="download-inner">
+        <div class="download-copy">
+          <span class="version-pill">Version 1.0.0-beta.1</span>
+          <h2 id="download-title">Download Mockrain</h2>
+          <p>Pick your platform and run a fake backend on your computer. It is free and open source.</p>
+        </div>
+        <div class="download-card">
+          <div class="os-tabs" role="group" aria-label="Choose your operating system">
+            <button class="os-option" type="button" data-os="macos" aria-pressed="true">macOS</button>
+            <button class="os-option" type="button" data-os="windows" aria-pressed="false">Windows</button>
+            <button class="os-option" type="button" data-os="linux" aria-pressed="false">Linux</button>
+          </div>
+          <button class="btn btn-ink btn-wide" type="button" id="download-button">Download for macOS</button>
+          <p class="download-note" id="download-note">Version 1.0.0-beta.1 for macOS</p>
+          <p class="download-status" id="download-status" role="status" hidden></p>
+          <div class="cmd-row">
+            <span class="cmd-label">Or run it without installing</span>
+            <div class="cmd-box">
+              <code>npx mockrain</code>
+              <button class="copy-btn" type="button" data-copy-text="npx mockrain" aria-label="Copy command npx mockrain">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Questions -->
+    <section class="faq-section" id="questions" aria-labelledby="questions-title">
+      <div class="faq-wrap">
+        <div class="section-head center">
+          <h2 id="questions-title">Questions</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary><span>Is it free?</span><span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span></summary>
+            <div class="faq-answer"><p>Yes. Mockrain is free and open source. Run it on your own computer for as long as you like, for personal or commercial projects.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Does my data leave my computer?</span><span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span></summary>
+            <div class="faq-answer"><p>No. Mockrain runs locally, and your routes, responses, and request history stay on your computer. Nothing is uploaded to us.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Which apps can use it?</span><span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span></summary>
+            <div class="faq-answer"><p>Any app that can make an HTTP request. Point a browser, a mobile app, a desktop app, or a test suite at the local address and it gets the answers you set up.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Why does my Mac show a warning?</span><span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span></summary>
+            <div class="faq-answer"><p>The beta installer files are not signed yet, so macOS cannot verify the developer on first launch. Try opening Mockrain once, then allow it under System Settings, Privacy &amp; Security, and open it again.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Mockrain home"><img class="icon" src="brand-mark.svg" alt=""><span>Mockrain</span></a>
+        <p>A fake backend on your computer. Free and open source.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="docs.html">Docs</a>
+        <a href="docs.html#guides">Guides</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
