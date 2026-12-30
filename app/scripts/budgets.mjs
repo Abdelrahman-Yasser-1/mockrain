@@ -125,7 +125,7 @@ async function dashboardOpens(context, origin) {
     network.on('Network.loadingFinished', (event) => { bytes += event.encodedDataLength; });
     await page.goto(origin);
     note('dashboardStart', await when(page, () => {
-      const send = [...document.querySelectorAll('[role="group"][aria-label="Request"] button')].some((button) => button.textContent === 'Send' && !button.disabled);
+      const send = [...document.querySelectorAll('[role="group"][aria-label="Request"] button')].some((button) => /^Send\b/.test(button.textContent) && !button.disabled);
       return send && document.querySelector('[role="tree"] [role="treeitem"]') !== null ? performance.now() : false;
     }));
     note('dashboardSize', bytes / 1000);
